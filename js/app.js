@@ -441,7 +441,7 @@ function updateBookshelfCounts() {
   for (const r of reads) {
     const b = bookOf(r.bid);
     if (!b) continue;
-    const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트'))) ||
+    const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책')) ||
                  (b.level && b.level.startsWith('JK'));
     if (isKo) koSet.add(b.id);
     else engSet.add(b.id);
@@ -1181,7 +1181,7 @@ function getNoteBooks(who, date) {
   for (const r of reads) {
     const b = bookOf(r.bid);
     if (!b) continue;
-    const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트'))) ||
+    const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책')) ||
                  (b.level && b.level.startsWith('JK'));
     if (isKo) ko.push(b);
     else eng.push(b);
@@ -1932,7 +1932,7 @@ function renderBugReadingBox() {
   for (let i = reads.length - 1; i >= 0; i--) {
     const b = bookOf(reads[i].bid);
     if (!b) continue;
-    const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트'))) ||
+    const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책')) ||
                  (b.level && b.level.startsWith('JK'));
     if (isEng ? !isKo : isKo) {
       latest = { read: reads[i], book: b };
@@ -2097,7 +2097,7 @@ function renderBugShelfTab() {
   for (const r of myReads) {
     const b = bookOf(r.bid);
     if (!b) continue;
-    const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트'))) ||
+    const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책')) ||
                  (b.level && b.level.startsWith('JK'));
     if (isKo) {
       if (!seenKo.has(b.id)) { seenKo.add(b.id); koBooks.push({ book: b, read: r }); }
@@ -2405,7 +2405,7 @@ function wire() {
 
       const isEng = ui.bugTab === 'english';
       const hits = BOOKS.filter(b => {
-        const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트'))) ||
+        const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책')) ||
                      (b.level && b.level.startsWith('JK'));
         if (isEng ? isKo : !isKo) return false;
         return (b.title && b.title.toLowerCase().includes(q)) ||
@@ -2413,11 +2413,37 @@ function wire() {
                (b.isbn && b.isbn.includes(q));
       }).slice(0, 10);
 
-      if (hits.length === 0) {
-        resBox.hidden = false;
-        resBox.innerHTML = `<div style="padding:10px;font-size:12px;color:#888">일치하는 책이 없습니다.</div>`;
-        return;
-      }
+      const rawQ = bugSearch.value.trim();
+      const customBoxHtml = `
+        <div class="bug-custom-add-box" style="padding:10px;background:#f8fafc;border-top:1px solid #e2e8f0">
+          <div style="font-size:12px;color:#475569;margin-bottom:6px">
+            ${hits.length === 0 ? '목록에 없는 책이에요. 바로 새 책으로 등록할까요?' : '찾는 책이 목록에 없다면 바로 새 책으로 등록하세요:'}
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <select id="quickCustomLevel" class="select" style="flex:1;min-width:100px;font-size:12px;padding:6px">
+              <option value="">단계 없음</option>
+              ${isEng ? `
+                <option value="J1">J1 (유아)</option>
+                <option value="J2">J2 (취학전)</option>
+                <option value="J3">J3 (초1)</option>
+                <option value="J4">J4 (초2)</option>
+                <option value="J5">J5 (초3)</option>
+                <option value="J6">J6 (초4)</option>
+              ` : `
+                <option value="JK1">JK1 (유아)</option>
+                <option value="JK2">JK2 (취학전)</option>
+                <option value="JK3">JK3 (초1)</option>
+                <option value="JK4">JK4 (초2)</option>
+                <option value="JK5">JK5 (초3)</option>
+                <option value="JK6">JK6 (초4)</option>
+              `}
+            </select>
+            <button class="btn small primary" id="btnQuickCreateBook" style="background:#28a745;border-color:#28a745">
+              + '${esc(rawQ)}' 새 책으로 등록
+            </button>
+          </div>
+        </div>
+      `;
 
       resBox.hidden = false;
       resBox.innerHTML = hits.map(b => `
@@ -2429,7 +2455,12 @@ function wire() {
           </div>
           <button class="bug-res-btn" onclick="quickRegisterRead('${b.id}')">+읽음 등록</button>
         </div>
-      `).join('');
+      `).join('') + customBoxHtml;
+      const btnCreate = document.getElementById('btnQuickCreateBook');
+      if (btnCreate) {
+        btnCreate.onclick = () => quickCreateAndRead(rawQ, isEng);
+      }
+
     };
   }
 
@@ -2707,6 +2738,34 @@ document.addEventListener('DOMContentLoaded', init);
 window.quickRegisterRead = function(bid) {
   addRead(bid, ui.bugWho, todayStr());
   toast(`${whoName(ui.bugWho)} 읽음으로 등록되었어요!`);
+  const resBox = $('#bugSearchResults');
+  if (resBox) { resBox.innerHTML = ''; resBox.hidden = true; }
+  const searchInput = $('#bugSearchInput');
+  if (searchInput) searchInput.value = '';
+  renderBug();
+  updateBookshelfCounts();
+};
+
+
+window.quickCreateAndRead = function(title, isEng) {
+  const lvlEl = document.getElementById('quickCustomLevel');
+  const level = lvlEl ? lvlEl.value : '';
+  const id = 'c_' + Date.now();
+  Store.state.custom.push({
+    id,
+    title: title.trim(),
+    author: '',
+    isbn13: '',
+    cover: null,
+    category: isEng ? '새 영어책' : '새 한글책',
+    stage: level || '직접 등록',
+    substage: '',
+    level: level,
+    initialRead: { eunwoo: false, jiu: false }
+  });
+  addRead(id, ui.bugWho, todayStr(), {});
+  reindex();
+  toast(`'${title}'을(를) 새 책으로 등록하고 읽음 처리했어요!`);
   const resBox = $('#bugSearchResults');
   if (resBox) { resBox.innerHTML = ''; resBox.hidden = true; }
   const searchInput = $('#bugSearchInput');
