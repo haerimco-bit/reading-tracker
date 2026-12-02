@@ -1396,14 +1396,16 @@ function normVid(s) { return (s || '').toLowerCase().replace(/\s+/g, ' ').trim()
 function searchVideos(q, limit) {
   const s = normVid(q);
   if (!s) return [];
+  const sN = s.replace(/\s+/g, '');
   const words = s.split(' ').filter(Boolean);
   const hits = [];
   for (const v of VIDEOS) {
     const e = normVid(v.titleEn), k = normVid(v.titleKo), t = normVid(v.title);
+    const eN = e.replace(/\s+/g, ''), kN = k.replace(/\s+/g, ''), tN = t.replace(/\s+/g, '');
     let sc = 0;
-    if (e.startsWith(s) || k.startsWith(s)) sc = 5;
-    else if (e.includes(s) || k.includes(s)) sc = 4;
-    else if (t.includes(s)) sc = 3;
+    if (e.startsWith(s) || k.startsWith(s) || eN.startsWith(sN) || kN.startsWith(sN)) sc = 5;
+    else if (e.includes(s) || k.includes(s) || eN.includes(sN) || kN.includes(sN)) sc = 4;
+    else if (t.includes(s) || tN.includes(sN)) sc = 3;
     else if (words.length > 1 && words.every(w => e.includes(w) || k.includes(w) || t.includes(w))) sc = 2;
     else if (s.length > 2 && words.some(w => w.length > 2 && (e.includes(w) || k.includes(w)))) sc = 1;
     if (sc) hits.push([sc, v]);
@@ -1457,13 +1459,15 @@ function applyVideo(vid) {
 function searchMath(q, limit) {
   const s = normVid(q);
   if (!s) return [];
+  const sN = s.replace(/\s+/g, '');
   const words = s.split(' ').filter(Boolean);
   const hits = [];
   for (const m of MATHBOOKS) {
     const t = normVid(m.title), p = normVid(m.publisher || ''), path = normVid(m.path || '');
+    const tN = t.replace(/\s+/g, '');
     let sc = 0;
-    if (t.startsWith(s)) sc = 4;
-    else if (t.includes(s)) sc = 3;
+    if (t.startsWith(s) || tN.startsWith(sN)) sc = 4;
+    else if (t.includes(s) || tN.includes(sN)) sc = 3;
     else if (p.includes(s)) sc = 2;
     else if (path.includes(s)) sc = 1;
     else if (words.every(w => t.includes(w) || p.includes(w) || path.includes(w))) sc = 1;
