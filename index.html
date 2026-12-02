@@ -36,83 +36,198 @@
 
   <!-- ================= 책벌레 (입력 화면) ================= -->
   <section class="view" id="view-scan">
-    <!-- 잠수네 책벌레 입장하기 카드 (사진 속 UI 재현) -->
-    <div class="card bug-entry-card">
-      <div class="bug-entry-title">
-        <span class="bar-accent"></span>
-        <h2>책벌레 입장하기</h2>
-      </div>
-
-      <div class="bug-child-row">
-        <div class="child-info"><b>1. 천은우</b> <span class="muted">/ 초3</span></div>
-        <div class="bug-action-btns">
-          <button class="bug-btn ko" data-who="eunwoo" data-mode="koreanRead">한글책</button>
-          <button class="bug-btn eng" data-who="eunwoo" data-mode="engRead">영어책</button>
-          <button class="bug-btn listen" data-who="eunwoo" data-mode="engListen">집중듣기</button>
-          <button class="bug-btn stream" data-who="eunwoo" data-mode="video">흘려듣기</button>
+    <!-- 잠수네 책벌레 모바일 UI (사진 완벽 재현) -->
+    <div class="bug-app-container">
+      <!-- 1. 최상단 아이 선택 바 -->
+      <div class="bug-top-header">
+        <div class="bug-brand-label">잠수네 책벌레</div>
+        <div class="bug-child-switch" id="bugChildSwitch">
+          <button class="child-btn" data-who="eunwoo" id="btnBugEunwoo">천은우</button>
+          <button class="child-btn on" data-who="jiu" id="btnBugJiu">천지우</button>
         </div>
       </div>
 
-      <div class="bug-child-row">
-        <div class="child-info"><b>2. 천지우</b> <span class="muted">/ 초1</span></div>
-        <div class="bug-action-btns">
-          <button class="bug-btn ko" data-who="jiu" data-mode="koreanRead">한글책</button>
-          <button class="bug-btn eng" data-who="jiu" data-mode="engRead">영어책</button>
-          <button class="bug-btn listen" data-who="jiu" data-mode="engListen">집중듣기</button>
-          <button class="bug-btn stream" data-who="jiu" data-mode="video">흘려듣기</button>
+      <!-- 2. 민트 서브 탭바 -->
+      <div class="bug-nav-bar">
+        <span class="bug-grade-badge" id="bugGradeBadge">초1</span>
+        <div class="bug-tabs" id="bugTabs">
+          <button class="bug-tab on" data-tab="korean">한글책</button>
+          <button class="bug-tab" data-tab="english">영어책</button>
+          <button class="bug-tab" data-tab="listen">집중듣기</button>
+          <button class="bug-tab" data-tab="stream">흘려듣기</button>
+          <button class="bug-tab" data-tab="shelf">우리집책장</button>
         </div>
       </div>
 
-      <div class="bookshelf-summary">
-        <span class="shelf-icon">🏠 우리집책장</span>
-        <span class="shelf-stat">한글책 <b id="shelfKoCount">0</b>권</span>
-        <span class="sep">|</span>
-        <span class="shelf-stat">영어책 <b id="shelfEngCount">0</b>권</span>
+      <!-- 3. 서브 메뉴 링크 바 -->
+      <div class="bug-subnav-bar">
+        <button class="bug-sublink on" data-subview="input">입력</button>
+        <button class="bug-sublink" data-subview="history">읽은책목록</button>
+        <button class="bug-sublink" data-subview="myrecord">My기록</button>
+        <button class="bug-sublink" data-subview="mytreasure">My보물</button>
+        <button class="bug-sublink" data-subview="challenge" id="bugChallengeBtn">도전! 한글책</button>
       </div>
 
-      <div class="bug-notice-box">
-        <div class="notice-head">&lt;잠수네 책벌레&gt;는 아이가 읽은 책을 기록하는 곳입니다.</div>
-        <div class="notice-body">
-          <p><b>- 잠수네 책벌레 VS 잠수네 책나무</b></p>
-          <p><span class="red">[책벌레]</span> 아이가 읽은 책을 기록하는 곳 <mark class="hl-yellow">(읽어 준 책은 입력 금지)</mark></p>
-          <p><span class="red">[책나무]</span> 아이가 읽을 책을 고르는 곳 (잠수네에서 선별 후, 등록)</p>
+      <!-- ===== A) 한글책 / 영어책 입력 화면 ===== -->
+      <div id="bugBookSection" class="bug-tab-content">
+        <div class="bug-title-row">
+          <div class="bug-title"><span class="teal-sq">■</span> <b id="bugSectionTitle">한글 책벌레 입력</b></div>
+          <div class="bug-actions">
+            <button class="bug-action-btn" id="btnBugSearchHistory">읽은책 검색</button>
+            <button class="bug-action-btn cam-btn" id="btnToggleBugCam">📷 바코드 스캔</button>
+          </div>
+        </div>
+
+        <!-- 민트 검색바 박스 -->
+        <div class="bug-search-box">
+          <div class="bug-search-inner">
+            <input type="search" id="bugSearchInput" class="bug-search-input"
+                   placeholder="책제목 또는 ISBN 입력 (음성인식가능)" autocomplete="off">
+            <button class="search-ico-btn" id="btnBugSearch" title="검색">🔍</button>
+            <button class="barcode-ico-btn" id="btnBugBarcode" title="바코드 스캔">▌║▌║</button>
+          </div>
+        </div>
+
+        <!-- 카메라 스캐너 (접이식) -->
+        <div class="bug-cam-container" id="bugCamWrap" hidden>
+          <div class="cam-viewport">
+            <video id="cam" playsinline muted></video>
+            <div class="cam-scan-line"></div>
+            <div class="cam-hint-overlay">바코드를 사각형 안에 비춰주세요</div>
+          </div>
+          <div class="cam-controls">
+            <button class="btn small" id="btnStopCam">카메라 닫기</button>
+            <button class="btn small" id="btnTorch" hidden>손전등</button>
+          </div>
+        </div>
+
+        <!-- 실시간 검색 결과 드롭다운 / 리스트 -->
+        <div id="bugSearchResults" class="bug-results-box" hidden></div>
+
+        <!-- 영어책 AR 지수 실시간 환산 등록 카드 (영어책 모드 시) -->
+        <div id="bugArBox" class="bug-ar-card" hidden>
+          <div class="ar-head">
+            <span>🇺🇸 새 영어책 등록 (AR ➔ 잠수네 J단계 자동 환산)</span>
+          </div>
+          <div class="ar-body">
+            <div class="row gap">
+              <input id="bugArInput" type="number" step="0.1" min="0" max="12" placeholder="AR 지수 (예: 2.4)" class="input small">
+              <span id="bugArConvertedBadge" class="badge">➔ J3 (초1)</span>
+              <button class="btn small primary" id="btnBugRegisterAr">등록</button>
+            </div>
+            <p class="hint">AR 숫자를 넣으면 잠수네 학년 단계로 자동 변환되어 저장됩니다.</p>
+          </div>
+        </div>
+
+        <!-- <읽는 중> 상자 (사진 그대로 재현) -->
+        <div class="bug-reading-card" id="bugReadingCard">
+          <div class="reading-card-head">
+            <span class="badge-blue">읽는 중</span>
+            <span class="reading-hint">&lt;읽는 중&gt; 인 책은 다 읽어야 쪽수/권수에 집계됩니다.</span>
+          </div>
+          <div class="reading-card-body" id="bugReadingBody">
+            <div class="reading-book-info">
+              <div class="rb-title"><span class="badge-level">JK6</span> <b>용선생 교과서 한국사 1: 선사 시대부터 조선 전기까지</b></div>
+              <div class="rb-meta">사회평론 역사연구소 | 사회평론 | 읽은날짜: 26-12-02</div>
+            </div>
+            <div class="rb-action">
+              <button class="btn-subtle danger" id="btnStopReading">중지</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 접이식 도움말: 바코드 안내 -->
+        <details class="bug-collapse">
+          <summary>책에 바코드가 있는데 스마트폰으로 안 찍혀요~ <span class="arr">∨</span></summary>
+          <div class="collapse-content">
+            <p>1. UPC 표시가 있는 외국 원서는 바코드 인식이 안 될 수 있습니다. 표지 뒤의 <b>[ISBN] 10자리 또는 13자리 숫자</b>를 검색창에 직접 입력해 주세요.</p>
+            <p>2. 바코드가 손상된 경우 책 제목의 핵심 단어(예: 용선생, Dog Man)를 검색하시면 바로 등록됩니다.</p>
+          </div>
+        </details>
+
+        <!-- 접이식: 오늘 입력 내용보기 + My 새책등록 -->
+        <details class="bug-collapse" id="bugTodayCollapse" open>
+          <summary>오늘 입력 내용보기 (<b id="bugTodayCountNum">0</b>권) + My 새책등록 <span class="arr">∨</span></summary>
+          <div class="collapse-content" id="bugTodayListWrap">
+            <!-- 오늘 등록된 책 목록 -->
+            <div id="bugTodayBooksList" class="today-books-list"></div>
+          </div>
+        </details>
+      </div>
+
+      <!-- ===== B) 집중듣기 입력 화면 ===== -->
+      <div id="bugListenSection" class="bug-tab-content" hidden>
+        <div class="bug-title-row">
+          <div class="bug-title"><span class="teal-sq">■</span> <b>집중듣기 입력</b></div>
+        </div>
+        <div class="card bug-time-card">
+          <div class="time-header">
+            <span>오늘 집중듣기 기록 시간</span>
+            <b class="time-num" id="bugListenTotalDisp">0분</b>
+          </div>
+          <div class="quick-time-grid">
+            <button class="btn-time" data-min="5">+5분</button>
+            <button class="btn-time" data-min="15">+15분</button>
+            <button class="btn-time" data-min="30">+30분</button>
+            <button class="btn-time" data-min="60">+1시간</button>
+            <button class="btn-time time-zero" data-min="0">안함</button>
+            <button class="btn-time time-custom" id="btnCustomListen">직접입력</button>
+          </div>
+          <div class="memo-field-wrap">
+            <label>집중듣기 대상 / 메모</label>
+            <input type="text" id="bugListenMemo" class="input" placeholder="책 제목 또는 오디오명 (선택)">
+          </div>
+          <div id="bugListenBooksAttach" class="attach-box">
+            <div class="attach-title">📖 오늘 읽은 영어책에서 선택:</div>
+            <div id="bugListenBooksChips" class="chip-strip"></div>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- 현재 기록 대상 배너 -->
-    <div id="bugTargetBanner" class="target-mode-banner" hidden>
-      <span id="bugTargetText">🎯 천은우 / 한글책 기록 중</span>
-      <button class="linklike small" id="btnCancelTarget">전체로 변경</button>
-    </div>
-
-    <div class="card scan-card">
-      <div class="cam-wrap">
-        <video id="cam" playsinline muted></video>
-        <div class="cam-placeholder" id="camPlaceholder">
-          <div class="cam-icon">📷</div>
-          <p>책 뒷면의 <b>ISBN 바코드</b>를 비추면<br>잠수네 몇 단계 책인지 바로 알려드려요.</p>
+      <!-- ===== C) 흘려듣기 입력 화면 ===== -->
+      <div id="bugStreamSection" class="bug-tab-content" hidden>
+        <div class="bug-title-row">
+          <div class="bug-title"><span class="teal-sq">■</span> <b>흘려듣기 입력</b></div>
         </div>
-        <div class="scan-frame"></div>
+        <div class="card bug-time-card">
+          <div class="time-header">
+            <span>오늘 흘려듣기 기록 시간</span>
+            <b class="time-num" id="bugStreamTotalDisp">0분</b>
+          </div>
+          <div class="quick-time-grid">
+            <button class="btn-time" data-min="15">+15분</button>
+            <button class="btn-time" data-min="30">+30분</button>
+            <button class="btn-time" data-min="60">+1시간</button>
+            <button class="btn-time time-zero" data-min="0">안함</button>
+            <button class="btn-time time-custom" id="btnCustomStream">직접입력</button>
+          </div>
+          <div class="stream-search-wrap">
+            <label>🎬 잠수네 영어영상 <b>555편</b>에서 찾기</label>
+            <input type="search" id="bugStreamQ" class="input" placeholder="영상 제목 검색 (예: 토이스토리, 페파피그, 옥토넛...)">
+            <div id="bugStreamVideoResults" class="video-results-list"></div>
+          </div>
+        </div>
       </div>
-      <div class="row gap">
-        <button class="btn primary" id="btnCam">카메라 켜기</button>
-        <button class="btn" id="btnTorch" hidden>손전등</button>
-      </div>
-      <p class="hint" id="camHint"></p>
-    </div>
 
-    <div class="card">
-      <h2 class="card-title">직접 입력</h2>
-      <div class="row gap">
-        <input id="manualInput" class="input" type="search" inputmode="numeric"
-               placeholder="ISBN 13자리 또는 책 제목" autocomplete="off">
-        <button class="btn primary" id="btnManual">찾기</button>
+      <!-- ===== D) 우리집책장 화면 ===== -->
+      <div id="bugShelfSection" class="bug-tab-content" hidden>
+        <div class="bug-title-row">
+          <div class="bug-title"><span class="teal-sq">■</span> <b id="bugShelfTitle">우리집책장</b></div>
+          <div class="shelf-stats-pill">
+            <span>한글책 <b id="bugShelfKo">0</b>권</span> | <span>영어책 <b id="bugShelfEng">0</b>권</span>
+          </div>
+        </div>
+        <div class="shelf-filter-row">
+          <div class="shelf-chips" id="bugShelfChips">
+            <button class="chip on" data-kind="all">전체</button>
+            <button class="chip" data-kind="ko">한글책</button>
+            <button class="chip" data-kind="eng">영어책</button>
+          </div>
+          <input type="search" id="bugShelfQ" class="input small" placeholder="책장 내 검색">
+        </div>
+        <div id="bugShelfGrid" class="shelf-book-grid"></div>
       </div>
-      <div id="manualResults" class="mini-list"></div>
     </div>
-
-    <div class="card" id="scanResult" hidden></div>
   </section>
 
   <!-- ================= 서재 ================= -->
@@ -145,63 +260,58 @@
   </section>
 
   <!-- ================= 학습노트 ================= -->
-  <section class="view" id="view-note" hidden>
-    <!-- 아이 선택 서브 탭 (잠수네 스타일) -->
-    <div class="note-child-tabs" id="noteChildTabs">
-      <button data-who="eunwoo" class="child-tab eon on">
+  <section class="view" id="view-portfolio" hidden>
+    <!-- 상단 아이 선택 (잠수네 스타일) -->
+    <div class="pf-child-bar">
+      <button data-who="eunwoo" class="pf-child-tab on" id="btnPfEunwoo">
         <span class="nick">누쥬사랑</span>
         <span class="name">천은우 · 초3</span>
       </button>
-      <button data-who="jiu" class="child-tab jiu">
+      <button data-who="jiu" class="pf-child-tab" id="btnPfJiu">
         <span class="nick">누쥬최고</span>
         <span class="name">천지우 · 초1</span>
       </button>
     </div>
 
-    <!-- 달력 및 날짜 이동 카드 -->
-    <div class="card note-date-card">
-      <div class="note-date-bar">
-        <button class="btn icon-btn" id="btnNotePrevDay" title="이전 날">◀</button>
-        <div class="note-current-date">
-          <span class="date-txt" id="noteDateDisplay">2026년 12월 2일 (수)</span>
-          <button class="btn small text-btn" id="btnNoteToday">오늘</button>
+    <!-- 날짜 이동 카드 & 달력 토글 -->
+    <div class="card pf-date-card">
+      <div class="pf-date-bar">
+        <button class="btn icon-btn" id="btnPfPrevDay" title="이전 날">◀</button>
+        <div class="pf-current-date">
+          <span class="date-txt" id="pfDateDisplay">2026년 12월 2일 (수)</span>
+          <button class="btn small text-btn" id="btnPfToday">오늘</button>
         </div>
-        <button class="btn icon-btn" id="btnNoteNextDay" title="다음 날">▶</button>
+        <button class="btn icon-btn" id="btnPfNextDay" title="다음 날">▶</button>
       </div>
 
-      <!-- 접이식 미니 달력 토글 -->
-      <div class="note-cal-toggle-row">
-        <button class="linklike" id="btnToggleCal">📅 달력 열기 / 날짜 선택</button>
-        <span class="note-day-total" id="noteDayTotalTop">오늘 총 0분</span>
+      <div class="pf-cal-toggle-row">
+        <button class="linklike" id="btnPfToggleCal">📅 달력 열기 / 날짜 선택</button>
+        <button class="linklike" id="btnPfToggleStats">📊 주별·월별 학습시간 통계</button>
       </div>
-      <div id="noteCalendarWrap" class="note-calendar-wrap" hidden>
+
+      <div id="pfCalendarWrap" class="pf-calendar-wrap" hidden>
         <div class="cal-header">
-          <button class="btn small" id="btnCalPrevMonth">◀</button>
-          <span id="calMonthLabel" class="cal-month-label">2026년 12월</span>
-          <button class="btn small" id="btnCalNextMonth">▶</button>
+          <button class="btn small" id="btnPfCalPrev">◀</button>
+          <span id="pfCalMonthLabel" class="cal-month-label">2026년 12월</span>
+          <button class="btn small" id="btnPfCalNext">▶</button>
         </div>
-        <div class="cal-grid" id="noteCalGrid"></div>
-      </div>
-
-      <!-- 상단 과목별 요약 & 책벌레 불러오기 버튼 -->
-      <div class="note-status-box">
-        <div class="status-chips" id="noteStatusChips"></div>
-        <div class="note-tools-row">
-          <button class="btn small" id="btnLoadBooks">📖 오늘 읽은 책(책벌레) 불러오기</button>
-        </div>
+        <div class="cal-grid" id="pfCalGrid"></div>
       </div>
     </div>
 
-    <!-- 7대 과목 입력 카드들 -->
-    <div class="note-items" id="noteItems"></div>
-
-    <!-- 하단 저장 및 총 시간 바 -->
-    <div class="card note-bottom-bar">
-      <div class="time-summary">
-        <span class="label">이 날 총 시간</span>
-        <span class="val" id="noteTotalTime">0시간 0분</span>
+    <!-- 잠수네 포트폴리오 메인 결과표 (사진 완벽 재현) -->
+    <div class="pf-table-card">
+      <div class="pf-table-red-header" id="pfTableDateHead">2026년 12월 2일 (수)</div>
+      
+      <div class="pf-table-body" id="pfTableBody">
+        <!-- JS 동적 주입: 각 과목별 1줄 슬림 행, 표지 스트립, 소계, 전체 합계 -->
       </div>
-      <button class="btn primary" id="btnSaveNote">💾 오늘의 학습노트 저장</button>
+    </div>
+
+    <!-- 주별·월별 학습 시간 차트 (접이식) -->
+    <div class="card pf-chart-card" id="pfChartCard" hidden>
+      <h3 class="card-title">📈 주별 / 월별 학습 시간 추이</h3>
+      <div class="chart-box" id="pfTimeChartBox"></div>
     </div>
   </section>
 
@@ -340,8 +450,8 @@
 
 <nav class="tabbar">
   <button data-view="scan" class="on"><span>🐛</span>책벌레</button>
+  <button data-view="portfolio"><span>📂</span>포트폴리오</button>
   <button data-view="library"><span>🌳</span>책나무</button>
-  <button data-view="note"><span>📝</span>학습노트</button>
   <button data-view="stats"><span>📊</span>통계</button>
   <button data-view="settings"><span>⚙️</span>설정</button>
 </nav>

@@ -1,3 +1,11 @@
+
+function videoCoverImg(v) {
+  if (v && v.cover) {
+    return `<img src="${esc(v.cover)}" alt="${esc(v.title)}" loading="lazy">`;
+  }
+  return `<div class="cov-ph">🎬</div>`;
+}
+
 /* 책나무 — 잠수네 독서기록 (정적 웹앱) */
 'use strict';
 
@@ -178,10 +186,13 @@ function toast(msg, ms) {
 
 /* ============================================================ 화면 전환 */
 function showView(name) {
+  if (name === 'note') name = 'portfolio';
   ui.view = name;
+  document.body.className = 'view-' + name;
   $$('.view').forEach(v => { v.hidden = v.id !== 'view-' + name; });
   $$('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.view === name));
-  if (name === 'note') renderNote();
+  if (name === 'scan' || name === 'bug') renderBug();
+  if (name === 'portfolio') renderPortfolio();
   if (name === 'stats') renderStats();
   if (name === 'library') renderLibrary(true);
   if (name === 'settings') renderSettings();
@@ -1833,7 +1844,636 @@ function showTimePeriodDetail(title, data) {
 }
 
 /* ============================================================ 이벤트 연결 */
+
+/* ============================================================ 책벌레 모바일 UI */
+ui.bugWho = ui.bugWho || 'jiu';
+ui.bugTab = ui.bugTab || 'korean';
+
+function renderBug() {
+  ui.bugWho = ui.bugWho || (ui.who === 'jiu' ? 'jiu' : 'eunwoo');
+  ui.bugTab = ui.bugTab || 'korean';
+
+  // 1. 아이 스위치
+  const btnEunwoo = $('#btnBugEunwoo');
+  const btnJiu = $('#btnBugJiu');
+  if (btnEunwoo && btnJiu) {
+    btnEunwoo.classList.toggle('on', ui.bugWho === 'eunwoo');
+    btnJiu.classList.toggle('on', ui.bugWho === 'jiu');
+  }
+
+  // 2. 학년 배지
+  const gradeBadge = $('#bugGradeBadge');
+  if (gradeBadge) {
+    gradeBadge.textContent = ui.bugWho === 'eunwoo' ? '초3' : '초1';
+  }
+
+  // 3. 서브 탭바
+  $$('#bugTabs .bug-tab').forEach(b => {
+    b.classList.toggle('on', b.dataset.tab === ui.bugTab);
+  });
+
+  // 4. 서브링크 도전 텍스트
+  const chalBtn = $('#bugChallengeBtn');
+  if (chalBtn) {
+    chalBtn.textContent = ui.bugTab === 'english' ? '도전! 영어책' : '도전! 한글책';
+  }
+
+  // 5. 탭별 섹션 표시/숨김
+  const secBook = $('#bugBookSection');
+  const secListen = $('#bugListenSection');
+  const secStream = $('#bugStreamSection');
+  const secShelf = $('#bugShelfSection');
+
+  if (secBook) secBook.hidden = (ui.bugTab !== 'korean' && ui.bugTab !== 'english');
+  if (secListen) secListen.hidden = (ui.bugTab !== 'listen');
+  if (secStream) secStream.hidden = (ui.bugTab !== 'stream');
+  if (secShelf) secShelf.hidden = (ui.bugTab !== 'shelf');
+
+  if (ui.bugTab === 'korean' || ui.bugTab === 'english') {
+    renderBugBookTab();
+  } else if (ui.bugTab === 'listen') {
+    renderBugListenTab();
+  } else if (ui.bugTab === 'stream') {
+    renderBugStreamTab();
+  } else if (ui.bugTab === 'shelf') {
+    renderBugShelfTab();
+  }
+}
+
+function renderBugBookTab() {
+  const isEng = ui.bugTab === 'english';
+  const title = $('#bugSectionTitle');
+  if (title) title.textContent = isEng ? '영어 책벌레 입력' : '한글 책벌레 입력';
+
+  const arBox = $('#bugArBox');
+  if (arBox) arBox.hidden = !isEng;
+
+  const searchInput = $('#bugSearchInput');
+  if (searchInput) {
+    searchInput.placeholder = isEng ? '영어 원서 제목 또는 ISBN (음성인식가능)' : '책제목 또는 ISBN 입력 (음성인식가능)';
+  }
+
+  renderBugReadingBox();
+  renderBugTodayBooks();
+}
+
+function renderBugReadingBox() {
+  const isEng = ui.bugTab === 'english';
+  const reads = (Store.state.reads || []).filter(r => r.who === ui.bugWho);
+  
+  let latest = null;
+  for (let i = reads.length - 1; i >= 0; i--) {
+    const b = bookOf(reads[i].bid);
+    if (!b) continue;
+    const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트'))) ||
+                 (b.level && b.level.startsWith('JK'));
+    if (isEng ? !isKo : isKo) {
+      latest = { read: reads[i], book: b };
+      break;
+    }
+  }
+
+  const box = $('#bugReadingBody');
+  if (!box) return;
+
+  if (latest) {
+    const b = latest.book;
+    const r = latest.read;
+    const dateStr = r.date ? r.date.slice(2) : '최근';
+    box.innerHTML = `
+      <div class="reading-book-info">
+        <div class="rb-title"><span class="badge-level">${esc(b.level || '')}</span> <b>${esc(b.title)}</b></div>
+        <div class="rb-meta">${esc(b.author || '')} | ${esc(b.category || '')} | 읽은날짜: ${dateStr}</div>
+      </div>
+      <div class="rb-action">
+        <button class="btn-subtle danger" onclick="cancelLatestRead('${r.rid}')">삭제</button>
+      </div>
+    `;
+  } else {
+    box.innerHTML = `
+      <div class="reading-book-info">
+        <div class="rb-title" style="color:#6c757d">오늘 아직 기록된 책이 없습니다.</div>
+        <div class="rb-meta">위 검색창에서 책을 검색하거나 바코드를 비춰 바로 등록하세요.</div>
+      </div>
+    `;
+  }
+}
+
+function renderBugTodayBooks() {
+  const today = todayStr();
+  const reads = (Store.state.reads || []).filter(r => r.who === ui.bugWho && r.date === today);
+  const countNum = $('#bugTodayCountNum');
+  if (countNum) countNum.textContent = String(reads.length);
+
+  const list = $('#bugTodayBooksList');
+  if (!list) return;
+
+  if (reads.length === 0) {
+    list.innerHTML = '<div style="color:#888;padding:8px;font-size:12px">오늘 등록된 책이 없습니다.</div>';
+    return;
+  }
+
+  list.innerHTML = reads.map(r => {
+    const b = bookOf(r.bid);
+    if (!b) return '';
+    return `
+      <div class="today-book-row">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0">
+          <div style="width:28px;height:38px;border-radius:2px;overflow:hidden;background:#eee;flex-shrink:0">
+            ${coverImg(b)}
+          </div>
+          <div style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+            <span class="badge-level">${esc(b.level || '')}</span> <b>${esc(b.title)}</b>
+          </div>
+        </div>
+        <button class="btn-subtle danger" onclick="cancelLatestRead('${r.rid}')">취소</button>
+      </div>
+    `;
+  }).join('');
+}
+
+window.cancelLatestRead = function(rid) {
+  removeRead(rid);
+  renderBug();
+  updateBookshelfCounts();
+  toast('기록을 삭제했습니다');
+};
+
+function renderBugListenTab() {
+  ui.bugDate = ui.bugDate || todayStr();
+  const note = Store.getNote(ui.bugWho, ui.bugDate);
+  const item = (note.items && note.items['listen']) || { min: 0, memo: '' };
+  
+  const disp = $('#bugListenTotalDisp');
+  if (disp) disp.textContent = fmtHM(item.min || 0);
+
+  const memoInput = $('#bugListenMemo');
+  if (memoInput) memoInput.value = item.memo || '';
+
+  const nb = getNoteBooks(ui.bugWho, ui.bugDate);
+  const chipsBox = $('#bugListenBooksChips');
+  if (chipsBox) {
+    if (nb.eng.length === 0) {
+      chipsBox.innerHTML = '<span style="color:#888;font-size:12px">오늘 등록된 영어책이 없습니다.</span>';
+    } else {
+      chipsBox.innerHTML = nb.eng.map(b => `
+        <button class="chip-book-pick" onclick="attachListenBook('${esc(b.title)}')">
+          ${esc(b.level || '')} ${esc(b.title)}
+        </button>
+      `).join('');
+    }
+  }
+}
+
+window.attachListenBook = function(title) {
+  const note = Store.getNote(ui.bugWho, todayStr());
+  note.items = note.items || {};
+  note.items['listen'] = note.items['listen'] || { min: 0, memo: '' };
+  note.items['listen'].memo = (note.items['listen'].memo ? note.items['listen'].memo + ', ' : '') + title;
+  Store.saveNote(ui.bugWho, todayStr(), note.items);
+  renderBugListenTab();
+  toast(`집중듣기 메모에 '${title}'을 넣었어요`);
+};
+
+function renderBugStreamTab() {
+  ui.bugDate = ui.bugDate || todayStr();
+  const note = Store.getNote(ui.bugWho, ui.bugDate);
+  const item = (note.items && note.items['stream']) || { min: 0, memo: '' };
+
+  const disp = $('#bugStreamTotalDisp');
+  if (disp) disp.textContent = fmtHM(item.min || 0);
+
+  const qInput = $('#bugStreamQ');
+  if (qInput) {
+    qInput.oninput = () => {
+      const q = qInput.value.trim();
+      const hits = searchVideos(q, 8);
+      const res = $('#bugStreamVideoResults');
+      if (!res) return;
+      if (!q) { res.innerHTML = ''; return; }
+      res.innerHTML = hits.map(v => `
+        <div class="video-pick-item" onclick="pickStreamVideo('${esc(v.title)}', ${v.recMin || 30})">
+          <div style="width:36px;height:36px;border-radius:3px;overflow:hidden;background:#eee;flex-shrink:0">
+            ${videoCoverImg(v)}
+          </div>
+          <div style="flex:1;min-width:0;font-size:12px">
+            <span class="badge" style="background:#17a2b8;color:#fff">${esc(v.jd || '')}</span> <b>${esc(v.title)}</b>
+            <span style="color:#6c757d;margin-left:4px">${v.recMin || 30}분</span>
+          </div>
+          <button class="btn small primary">+선택</button>
+        </div>
+      `).join('');
+    };
+  }
+}
+
+window.pickStreamVideo = function(title, min) {
+  const note = Store.getNote(ui.bugWho, todayStr());
+  note.items = note.items || {};
+  note.items['stream'] = note.items['stream'] || { min: 0, memo: '' };
+  note.items['stream'].min = (note.items['stream'].min || 0) + min;
+  note.items['stream'].memo = (note.items['stream'].memo ? note.items['stream'].memo + ', ' : '') + title;
+  Store.saveNote(ui.bugWho, todayStr(), note.items);
+  renderBugStreamTab();
+  toast(`흘려듣기에 '${title}' (${min}분) 추가했어요`);
+};
+
+function renderBugShelfTab() {
+  const reads = Store.state.reads || [];
+  const myReads = reads.filter(r => r.who === ui.bugWho);
+  
+  const koBooks = [];
+  const engBooks = [];
+  const seenKo = new Set();
+  const seenEng = new Set();
+
+  for (const r of myReads) {
+    const b = bookOf(r.bid);
+    if (!b) continue;
+    const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트'))) ||
+                 (b.level && b.level.startsWith('JK'));
+    if (isKo) {
+      if (!seenKo.has(b.id)) { seenKo.add(b.id); koBooks.push({ book: b, read: r }); }
+    } else {
+      if (!seenEng.has(b.id)) { seenEng.add(b.id); engBooks.push({ book: b, read: r }); }
+    }
+  }
+
+  const shelfKo = $('#bugShelfKo');
+  const shelfEng = $('#bugShelfEng');
+  if (shelfKo) shelfKo.textContent = String(koBooks.length);
+  if (shelfEng) shelfEng.textContent = String(engBooks.length);
+
+  const kind = ui.shelfKind || 'all';
+  let target = [];
+  if (kind === 'all') target = [...koBooks, ...engBooks];
+  else if (kind === 'ko') target = koBooks;
+  else target = engBooks;
+
+  const q = ($('#bugShelfQ') ? $('#bugShelfQ').value.trim().toLowerCase() : '');
+  if (q) {
+    target = target.filter(item => (item.book.title && item.book.title.toLowerCase().includes(q)) ||
+                                   (item.book.author && item.book.author.toLowerCase().includes(q)));
+  }
+
+  const grid = $('#bugShelfGrid');
+  if (!grid) return;
+  grid.innerHTML = target.slice(0, 120).map(item => `
+    <div class="shelf-book-card" onclick="openDetail('${item.book.id}')">
+      <div class="shelf-cov">${coverImg(item.book)}</div>
+      <div class="shelf-t">${esc(item.book.title)}</div>
+    </div>
+  `).join('');
+}
+
+/* ============================================================ 포트폴리오 결과표 */
+function renderPortfolio() {
+  ui.pfWho = ui.pfWho || (ui.who === 'jiu' ? 'jiu' : 'eunwoo');
+  ui.pfDate = ui.pfDate || todayStr();
+
+  // 1. 아이 선택
+  const btnE = $('#btnPfEunwoo');
+  const btnJ = $('#btnPfJiu');
+  if (btnE && btnJ) {
+    btnE.classList.toggle('on', ui.pfWho === 'eunwoo');
+    btnJ.classList.toggle('on', ui.pfWho === 'jiu');
+  }
+
+  // 2. 날짜 표시
+  const disp = $('#pfDateDisplay');
+  if (disp) disp.textContent = fmtDateWithDay(ui.pfDate);
+  const headDate = $('#pfTableDateHead');
+  if (headDate) headDate.textContent = fmtDateWithDay(ui.pfDate);
+
+  // 3. 데이터 로드
+  const note = Store.getNote(ui.pfWho, ui.pfDate);
+  const nb = getNoteBooks(ui.pfWho, ui.pfDate);
+  const items = note.items || {};
+
+  // 4. 결과표 생성
+  const body = $('#pfTableBody');
+  if (!body) return;
+  body.innerHTML = '';
+
+  const streamMin = (items.stream && items.stream.min) || 0;
+  const listenMin = (items.listen && items.listen.min) || 0;
+  const engReadMin = (items.engRead && items.engRead.min) || 0;
+  const engWbMin = (items.engWb && items.engWb.min) || 0;
+  const audioMin = (items.streamAudio && items.streamAudio.min) || 0;
+  const engTotalMin = streamMin + listenMin + engReadMin + engWbMin + audioMin;
+
+  const koReadMin = (items.koreanRead && items.koreanRead.min) || 0;
+  const mathMin = (items.math && items.math.min) || 0;
+  const sportsMin = (items.sports && items.sports.min) || 0;
+  const musicMin = (items.music && items.music.min) || 0;
+  const otherTotalMin = koReadMin + mathMin + sportsMin + musicMin;
+  const grandTotalMin = engTotalMin + otherTotalMin;
+
+  function makeRow(subId, title, min, extraHtml, memo) {
+    const row = document.createElement('div');
+    row.className = 'pf-row';
+    row.dataset.sub = subId;
+    const timeTxt = min > 0 ? fmtHM(min) : '<span style="color:#aaa">미입력</span>';
+    row.innerHTML = `
+      <div class="pf-row-head">
+        <span class="pf-row-title"><b>${title}</b></span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="pf-row-time">${timeTxt}</span>
+          <button class="btn-subtle" onclick="togglePfRowEdit('${subId}')">수정 ▾</button>
+        </div>
+      </div>
+      ${memo ? `<div style="font-size:12px;color:#495057;margin-top:4px">📝 ${esc(memo)}</div>` : ''}
+      ${extraHtml ? `<div class="pf-row-books">${extraHtml}</div>` : ''}
+      <div id="pfEdit_${subId}" class="pf-row-edit" hidden>
+        <div class="quick-time-grid" style="margin-bottom:6px">
+          <button class="btn-time" onclick="quickPfAdd('${subId}', 5)">+5분</button>
+          <button class="btn-time" onclick="quickPfAdd('${subId}', 15)">+15분</button>
+          <button class="btn-time" onclick="quickPfAdd('${subId}', 30)">+30분</button>
+          <button class="btn-time" onclick="quickPfAdd('${subId}', 60)">+1시간</button>
+          <button class="btn-time time-zero" onclick="quickPfSet('${subId}', 0)">안함</button>
+        </div>
+        <div style="display:flex;gap:6px">
+          <input type="text" id="pfMemo_${subId}" class="input small" placeholder="메모 입력" value="${esc(memo || '')}">
+          <button class="btn small primary" onclick="savePfRowMemo('${subId}')">저장</button>
+        </div>
+      </div>
+    `;
+    return row;
+  }
+
+  // 1) 영어 > 흘려듣기
+  body.appendChild(makeRow('stream', '영어 > 흘려듣기', streamMin, '', (items.stream && items.stream.memo)));
+  // 2) 영어 > 집중듣기
+  body.appendChild(makeRow('listen', '영어 > 집중듣기', listenMin, '', (items.listen && items.listen.memo)));
+  // 3) 영어 > 영어책읽기
+  let engStrip = '';
+  if (nb.eng.length > 0) {
+    engStrip = `
+      <div class="read-books-strip">
+        ${nb.eng.map(b => `
+          <div class="mini-book-thumb" title="${esc(b.title)}">
+            <div class="cov">${coverImg(b)}</div>
+            <div class="thumb-t">${esc(b.level || '')} ${esc(b.title)}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+  body.appendChild(makeRow('engRead', `영어 > 영어책읽기 (총 ${nb.eng.length}권)`, engReadMin, engStrip, (items.engRead && items.engRead.memo)));
+
+  // 영어 총시간 소계
+  const divEngSub = document.createElement('div');
+  divEngSub.className = 'pf-subtotal';
+  divEngSub.innerHTML = `<span>🕒 영어 총시간 : <b>${fmtHM(engTotalMin)}</b></span>`;
+  body.appendChild(divEngSub);
+
+  // 4) 한글책읽기
+  let koStrip = '';
+  if (nb.ko.length > 0) {
+    koStrip = `
+      <div class="read-books-strip">
+        ${nb.ko.map(b => `
+          <div class="mini-book-thumb" title="${esc(b.title)}">
+            <div class="cov">${coverImg(b)}</div>
+            <div class="thumb-t">${esc(b.level || '')} ${esc(b.title)}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+  body.appendChild(makeRow('koreanRead', `한글책읽기 (총 ${nb.ko.length}권)`, koReadMin, koStrip, (items.koreanRead && items.koreanRead.memo)));
+
+  // 5) 수학
+  body.appendChild(makeRow('math', '수학', mathMin, '', (items.math && items.math.memo)));
+  // 6) 운동
+  body.appendChild(makeRow('sports', '운동', sportsMin, '', (items.sports && items.sports.memo)));
+  // 7) 피아노
+  body.appendChild(makeRow('music', '피아노', musicMin, '', (items.music && items.music.memo)));
+
+  // 영어 외 총시간 소계
+  const divOtherSub = document.createElement('div');
+  divOtherSub.className = 'pf-subtotal other';
+  divOtherSub.innerHTML = `<span>🕒 영어 外 총시간 : <b>${fmtHM(otherTotalMin)}</b></span>`;
+  body.appendChild(divOtherSub);
+
+  // 전체 총시간
+  const divGrand = document.createElement('div');
+  divGrand.className = 'pf-grand-total';
+  divGrand.innerHTML = `<span>🕒 전체 총시간 : <b>${fmtHM(grandTotalMin)}</b></span>`;
+  body.appendChild(divGrand);
+
+  renderPfMiniCal();
+}
+
+window.togglePfRowEdit = function(subId) {
+  const el = document.getElementById('pfEdit_' + subId);
+  if (el) el.hidden = !el.hidden;
+};
+
+window.quickPfAdd = function(subId, addMin) {
+  const note = Store.getNote(ui.pfWho, ui.pfDate);
+  note.items = note.items || {};
+  note.items[subId] = note.items[subId] || { min: 0, memo: '' };
+  note.items[subId].min = (note.items[subId].min || 0) + addMin;
+  Store.saveNote(ui.pfWho, ui.pfDate, note.items);
+  renderPortfolio();
+  toast(`${fmtHM(note.items[subId].min)}으로 변경되었어요`);
+};
+
+window.quickPfSet = function(subId, setMin) {
+  const note = Store.getNote(ui.pfWho, ui.pfDate);
+  note.items = note.items || {};
+  note.items[subId] = note.items[subId] || { min: 0, memo: '' };
+  note.items[subId].min = setMin;
+  Store.saveNote(ui.pfWho, ui.pfDate, note.items);
+  renderPortfolio();
+  toast('시간을 초기화했어요');
+};
+
+window.savePfRowMemo = function(subId) {
+  const input = document.getElementById('pfMemo_' + subId);
+  if (!input) return;
+  const memo = input.value.trim();
+  const note = Store.getNote(ui.pfWho, ui.pfDate);
+  note.items = note.items || {};
+  note.items[subId] = note.items[subId] || { min: 0, memo: '' };
+  note.items[subId].memo = memo;
+  Store.saveNote(ui.pfWho, ui.pfDate, note.items);
+  renderPortfolio();
+  toast('메모를 저장했어요');
+};
+
+function renderPfMiniCal() {
+  const wrap = $('#pfCalGrid');
+  if (!wrap) return;
+  const cur = parseDate(ui.pfDate);
+  const y = cur.getFullYear(), m = cur.getMonth();
+  const lbl = $('#pfCalMonthLabel');
+  if (lbl) lbl.textContent = `${y}년 ${m + 1}월`;
+
+  const first = new Date(y, m, 1);
+  const last = new Date(y, m + 1, 0);
+  const startDay = first.getDay();
+  const totalDays = last.getDate();
+
+  const notes = Store.listNotes(ui.pfWho);
+  const notedDays = new Set(notes.map(n => n.date));
+
+  let html = '<div class="cal-dow">일</div><div class="cal-dow">월</div><div class="cal-dow">화</div><div class="cal-dow">수</div><div class="cal-dow">목</div><div class="cal-dow">금</div><div class="cal-dow">토</div>';
+
+  for (let i = 0; i < startDay; i++) html += '<div class="cal-cell empty"></div>';
+
+  for (let day = 1; day <= totalDays; day++) {
+    const dStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const isSel = dStr === ui.pfDate;
+    const isToday = dStr === todayStr();
+    const hasNote = notedDays.has(dStr);
+    html += `
+      <div class="cal-cell ${isSel ? 'sel' : ''} ${isToday ? 'today' : ''} ${hasNote ? 'has-note' : ''}"
+           onclick="selectPfDate('${dStr}')">
+        <span class="day-num">${day}</span>
+        ${hasNote ? '<span class="note-dot"></span>' : ''}
+      </div>
+    `;
+  }
+  wrap.innerHTML = html;
+}
+
+window.selectPfDate = function(dStr) {
+  ui.pfDate = dStr;
+  renderPortfolio();
+};
+
 function wire() {
+  // 책벌레 상단 아이 스위치
+  $('#btnBugEunwoo') && ($('#btnBugEunwoo').onclick = () => { ui.bugWho = 'eunwoo'; renderBug(); });
+  $('#btnBugJiu') && ($('#btnBugJiu').onclick = () => { ui.bugWho = 'jiu'; renderBug(); });
+
+  // 책벌레 서브 탭
+  $$('#bugTabs .bug-tab').forEach(btn => {
+    btn.onclick = () => { ui.bugTab = btn.dataset.tab; renderBug(); };
+  });
+
+  // 책벌레 카메라 토글
+  $('#btnToggleBugCam') && ($('#btnToggleBugCam').onclick = () => {
+    const wrap = $('#bugCamWrap');
+    if (wrap.hidden) { wrap.hidden = false; startCamera(); }
+    else { wrap.hidden = true; stopCamera(); }
+  });
+  $('#btnBugBarcode') && ($('#btnBugBarcode').onclick = () => {
+    const wrap = $('#bugCamWrap');
+    if (wrap.hidden) { wrap.hidden = false; startCamera(); }
+    else { wrap.hidden = true; stopCamera(); }
+  });
+  $('#btnStopCam') && ($('#btnStopCam').onclick = () => {
+    $('#bugCamWrap').hidden = true; stopCamera();
+  });
+
+  // 책벌레 실시간 검색 인풋
+  const bugSearch = $('#bugSearchInput');
+  if (bugSearch) {
+    bugSearch.oninput = () => {
+      const q = bugSearch.value.trim().toLowerCase();
+      const resBox = $('#bugSearchResults');
+      if (!resBox) return;
+      if (!q) { resBox.innerHTML = ''; resBox.hidden = true; return; }
+
+      const isEng = ui.bugTab === 'english';
+      const hits = BOOKS.filter(b => {
+        const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트'))) ||
+                     (b.level && b.level.startsWith('JK'));
+        if (isEng ? isKo : !isKo) return false;
+        return (b.title && b.title.toLowerCase().includes(q)) ||
+               (b.author && b.author.toLowerCase().includes(q)) ||
+               (b.isbn && b.isbn.includes(q));
+      }).slice(0, 10);
+
+      if (hits.length === 0) {
+        resBox.hidden = false;
+        resBox.innerHTML = `<div style="padding:10px;font-size:12px;color:#888">일치하는 책이 없습니다.</div>`;
+        return;
+      }
+
+      resBox.hidden = false;
+      resBox.innerHTML = hits.map(b => `
+        <div class="bug-res-item">
+          <div class="bug-res-cov">${coverImg(b)}</div>
+          <div class="bug-res-info">
+            <div class="bug-res-title"><span class="badge-level">${esc(b.level || '')}</span> ${esc(b.title)}</div>
+            <div class="bug-res-sub">${esc(b.author || '')} | ${esc(b.category || '')}</div>
+          </div>
+          <button class="bug-res-btn" onclick="quickRegisterRead('${b.id}')">+읽음 등록</button>
+        </div>
+      `).join('');
+    };
+  }
+
+  // 집중듣기 시간 버튼들
+  $$('#bugListenSection .btn-time').forEach(b => {
+    b.onclick = () => {
+      const min = parseInt(b.dataset.min, 10);
+      const note = Store.getNote(ui.bugWho, todayStr());
+      note.items = note.items || {};
+      note.items['listen'] = note.items['listen'] || { min: 0, memo: '' };
+      if (min === 0) note.items['listen'].min = 0;
+      else note.items['listen'].min = (note.items['listen'].min || 0) + min;
+      Store.saveNote(ui.bugWho, todayStr(), note.items);
+      renderBugListenTab();
+      toast(`집중듣기 ${fmtHM(note.items['listen'].min)}으로 저장되었어요`);
+    };
+  });
+
+  // 흘려듣기 시간 버튼들
+  $$('#bugStreamSection .btn-time').forEach(b => {
+    b.onclick = () => {
+      const min = parseInt(b.dataset.min, 10);
+      const note = Store.getNote(ui.bugWho, todayStr());
+      note.items = note.items || {};
+      note.items['stream'] = note.items['stream'] || { min: 0, memo: '' };
+      if (min === 0) note.items['stream'].min = 0;
+      else note.items['stream'].min = (note.items['stream'].min || 0) + min;
+      Store.saveNote(ui.bugWho, todayStr(), note.items);
+      renderBugStreamTab();
+      toast(`흘려듣기 ${fmtHM(note.items['stream'].min)}으로 저장되었어요`);
+    };
+  });
+
+  // 우리집책장 필터
+  $$('#bugShelfChips .chip').forEach(b => {
+    b.onclick = () => {
+      $$('#bugShelfChips .chip').forEach(x => x.classList.toggle('on', x === b));
+      ui.shelfKind = b.dataset.kind;
+      renderBugShelfTab();
+    };
+  });
+  $('#bugShelfQ') && ($('#bugShelfQ').oninput = () => renderBugShelfTab());
+
+  // 포트폴리오 아이 스위치 & 날짜 이동
+  $('#btnPfEunwoo') && ($('#btnPfEunwoo').onclick = () => { ui.pfWho = 'eunwoo'; renderPortfolio(); });
+  $('#btnPfJiu') && ($('#btnPfJiu').onclick = () => { ui.pfWho = 'jiu'; renderPortfolio(); });
+  $('#btnPfToday') && ($('#btnPfToday').onclick = () => { ui.pfDate = todayStr(); renderPortfolio(); });
+  $('#btnPfPrevDay') && ($('#btnPfPrevDay').onclick = () => {
+    const cur = parseDate(ui.pfDate); cur.setDate(cur.getDate() - 1);
+    ui.pfDate = `${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}-${String(cur.getDate()).padStart(2,'0')}`;
+    renderPortfolio();
+  });
+  $('#btnPfNextDay') && ($('#btnPfNextDay').onclick = () => {
+    const cur = parseDate(ui.pfDate); cur.setDate(cur.getDate() + 1);
+    ui.pfDate = `${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}-${String(cur.getDate()).padStart(2,'0')}`;
+    renderPortfolio();
+  });
+  $('#btnPfToggleCal') && ($('#btnPfToggleCal').onclick = () => {
+    const wrap = $('#pfCalendarWrap');
+    if (wrap) wrap.hidden = !wrap.hidden;
+  });
+  $('#btnPfToggleStats') && ($('#btnPfToggleStats').onclick = () => {
+    const card = $('#pfChartCard');
+    if (card) {
+      card.hidden = !card.hidden;
+      if (!card.hidden) renderTimeStats();
+    }
+  });
+
   $$('.tabbar button').forEach(b => b.onclick = () => showView(b.dataset.view));
 
   $('#whoSwitch').onclick = (e) => {
@@ -1890,7 +2530,7 @@ function wire() {
 
   const btnCancelTarget = $('#btnCancelTarget');
   if (btnCancelTarget) {
-    btnCancelTarget.onclick = () => {
+    if (btnCancelTarget) btnCancelTarget.onclick = () => {
       ui.targetWho = null;
       ui.targetMode = null;
       $('#bugTargetBanner').hidden = true;
@@ -1912,26 +2552,26 @@ function wire() {
     ui.noteDate = d.toISOString().slice(0, 10);
     renderNote();
   };
-  $('#btnNotePrevDay').onclick = () => shiftNoteDate(-1);
-  $('#btnNoteNextDay').onclick = () => shiftNoteDate(1);
-  $('#btnNoteToday').onclick = () => { ui.noteDate = todayStr(); renderNote(); };
+  $('#btnNotePrevDay') && ($('#btnNotePrevDay').onclick = () => shiftNoteDate(-1));
+  $('#btnNoteNextDay') && ($('#btnNoteNextDay').onclick = () => shiftNoteDate(1));
+  $('#btnNoteToday') && ($('#btnNoteToday').onclick = () => { ui.noteDate = todayStr(); renderNote(); });
 
-  $('#btnToggleCal').onclick = () => {
+  if ($('#btnToggleCal')) $('#btnToggleCal').onclick = () => {
     const wrap = $('#noteCalendarWrap');
     wrap.hidden = !wrap.hidden;
   };
-  $('#btnCalPrevMonth').onclick = () => {
+  if ($('#btnCalPrevMonth')) $('#btnCalPrevMonth').onclick = () => {
     ui.calMonth--;
     if (ui.calMonth < 1) { ui.calMonth = 12; ui.calYear--; }
     renderMiniCalendar();
   };
-  $('#btnCalNextMonth').onclick = () => {
+  if ($('#btnCalNextMonth')) $('#btnCalNextMonth').onclick = () => {
     ui.calMonth++;
     if (ui.calMonth > 12) { ui.calMonth = 1; ui.calYear++; }
     renderMiniCalendar();
   };
 
-  $('#btnLoadBooks').onclick = () => {
+  if ($('#btnLoadBooks')) $('#btnLoadBooks').onclick = () => {
     const nb = getNoteBooks(ui.noteWho, ui.noteDate);
     if (nb.total === 0) {
       toast('이 날짜에 스캔하거나 서재에서 읽음 표시한 책이 없어요');
@@ -1953,7 +2593,7 @@ function wire() {
     toast(`오늘 읽은 책 ${nb.total}권을 불러왔어요!`);
   };
 
-  $('#btnSaveNote').onclick = () => {
+  if ($('#btnSaveNote')) $('#btnSaveNote').onclick = () => {
     toast('오늘의 학습노트를 저장했어요!');
   };
 
@@ -1989,14 +2629,14 @@ function wire() {
   $('#yearSel').onchange = (e) => { ui.statYear = e.target.value; renderMonthChart(statsReads().filter(r => r.date)); };
   $('#stageMode').onchange = (e) => { ui.stageMode = e.target.value; renderStats(); };
 
-  $('#btnCam').onclick = startCamera;
-  $('#btnTorch').onclick = async () => {
+  if ($('#btnCam')) $('#btnCam').onclick = startCamera;
+  if ($('#btnTorch')) $('#btnTorch').onclick = async () => {
     const t = camStream && camStream.getVideoTracks()[0];
     if (!t) return;
     try { await t.applyConstraints({ advanced: [{ torch: !t.getSettings().torch }] }); } catch (e) {}
   };
-  $('#btnManual').onclick = manualSearch;
-  $('#manualInput').addEventListener('keydown', e => { if (e.key === 'Enter') manualSearch(); });
+  if ($('#btnManual')) $('#btnManual').onclick = manualSearch;
+  if ($('#manualInput')) $('#manualInput').addEventListener('keydown', e => { if (e.key === 'Enter') manualSearch(); });
 
   $('#btnExport').onclick = exportJSON;
   $('#btnImport').onclick = () => $('#fileImport').click();
@@ -2037,3 +2677,15 @@ function init() {
   }
 }
 document.addEventListener('DOMContentLoaded', init);
+
+
+window.quickRegisterRead = function(bid) {
+  addRead(bid, ui.bugWho, todayStr());
+  toast(`${whoName(ui.bugWho)} 읽음으로 등록되었어요!`);
+  const resBox = $('#bugSearchResults');
+  if (resBox) { resBox.innerHTML = ''; resBox.hidden = true; }
+  const searchInput = $('#bugSearchInput');
+  if (searchInput) searchInput.value = '';
+  renderBug();
+  updateBookshelfCounts();
+};
