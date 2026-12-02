@@ -708,21 +708,21 @@ function cleanIsbn(raw) {
 async function startCamera() {
   if (scanning) { stopCamera(); return; }
   const video = $('#cam');
-  $('#camHint').textContent = '';
+  if ($('.cam-hint-overlay')) $('.cam-hint-overlay').textContent = '바코드를 사각형 안에 비춰주세요';
   try {
     camStream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false
     });
     video.srcObject = camStream;
     await video.play();
-    $('.cam-wrap').classList.add('live');
-    $('#btnCam').textContent = '카메라 끄기';
+    if ($('.cam-viewport')) $('.cam-viewport').classList.add('live');
+    if ($('#btnCam')) $('#btnCam').textContent = '카메라 끄기';
     scanning = true;
     $('#btnTorch').hidden = !(camStream.getVideoTracks()[0].getCapabilities && camStream.getVideoTracks()[0].getCapabilities().torch);
     runDetection();
   } catch (e) {
     console.warn(e);
-    $('#camHint').textContent = '카메라를 열 수 없어요. 브라우저 권한을 확인하거나 아래에 ISBN을 직접 입력해 주세요.';
+    if ($('.cam-hint-overlay')) $('.cam-hint-overlay').textContent = '카메라를 열 수 없어요. 브라우저 권한을 확인하거나 아래에 ISBN을 직접 입력해 주세요.';
   }
 }
 function stopCamera() {
@@ -730,7 +730,8 @@ function stopCamera() {
   if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
   if (html5qr) { try { html5qr.stop().catch(() => {}); } catch (e) {} html5qr = null; }
   const v = $('#cam'); if (v) v.srcObject = null;
-  const w = $('.cam-wrap'); if (w) w.classList.remove('live');
+  const qr = $('#qrReader'); if (qr) qr.remove();
+  const w = $('.cam-viewport'); if (w) w.classList.remove('live');
   const b = $('#btnCam'); if (b) b.textContent = '카메라 켜기';
   const t = $('#btnTorch'); if (t) t.hidden = true;
 }
@@ -752,33 +753,34 @@ async function runDetection() {
           setTimeout(loop, 260);
         };
         loop();
-        $('#camHint').textContent = '바코드를 사각형 안에 맞춰 주세요.';
+        if ($('.cam-hint-overlay')) $('.cam-hint-overlay').textContent = '바코드를 사각형 안에 맞춰 주세요.';
         return;
       }
     } catch (e) { console.warn(e); }
   }
   // 폴백: html5-qrcode (CDN)
-  $('#camHint').textContent = '바코드 인식 모듈을 불러오는 중…';
+  if ($('.cam-hint-overlay')) $('.cam-hint-overlay').textContent = '바코드 인식 모듈을 불러오는 중…';
   try {
     await loadScript('https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js');
     stopCameraSilentVideo();
     const holder = document.createElement('div');
     holder.id = 'qrReader';
     holder.style.cssText = 'position:absolute;inset:0;';
-    $('.cam-wrap').appendChild(holder);
+    if ($('.cam-viewport')) $('.cam-viewport').appendChild(holder);
     html5qr = new Html5Qrcode('qrReader', false);
     await html5qr.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 260, height: 140 } },
       (text) => onCode(text), () => {});
-    $('#camHint').textContent = '바코드를 사각형 안에 맞춰 주세요.';
+    if ($('.cam-hint-overlay')) $('.cam-hint-overlay').textContent = '바코드를 사각형 안에 맞춰 주세요.';
   } catch (e) {
     console.warn(e);
-    $('#camHint').textContent = '이 브라우저에서는 카메라 스캔이 어려워요. 아래 ISBN 직접 입력을 사용해 주세요.';
+    if ($('.cam-hint-overlay')) $('.cam-hint-overlay').textContent = '이 브라우저에서는 카메라 스캔이 어려워요. 아래 ISBN 직접 입력을 사용해 주세요.';
   }
 }
 function stopCameraSilentVideo() {
   if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
   const v = $('#cam'); if (v) v.srcObject = null;
-  const w2 = $('.cam-wrap'); if (w2) w2.classList.add('live');
+  const qr = $('#qrReader'); if (qr) qr.remove();
+  const w2 = $('.cam-viewport'); if (w2) w2.classList.add('live');
 }
 function loadScript(src) {
   return new Promise((res, rej) => {
@@ -796,6 +798,8 @@ function onCode(raw) {
   if (isbn === lastCode && now - lastCodeAt < 3000) return;
   lastCode = isbn; lastCodeAt = now;
   if (navigator.vibrate) navigator.vibrate(40);
+  if ($('#bugCamWrap')) $('#bugCamWrap').hidden = true;
+  stopCamera();
   handleIsbn(isbn);
 }
 
@@ -894,7 +898,8 @@ function bigram(a, b) {
 
 /* ---------- 스캔 결과 카드 ---------- */
 function showResult(book, opt) {
-  const box = $('#scanResult');
+  const box = $('#bugSearchResults');
+  if (!box) return;
   box.hidden = false;
   opt = opt || {};
   if (opt.loading) {
@@ -992,9 +997,9 @@ function showResult(book, opt) {
     }
 
     let pendingWho = null;
-    $$('#scanResult .who-btn').forEach(b => b.onclick = () => {
+    $$('#bugSearchResults .who-btn').forEach(b => b.onclick = () => {
       pendingWho = b.dataset.who;
-      $$('#scanResult .who-btn').forEach(x => {
+      $$('#bugSearchResults .who-btn').forEach(x => {
         x.classList.toggle('eon', x.dataset.who === 'eunwoo' && pendingWho === 'eunwoo');
         x.classList.toggle('jiu', x.dataset.who === 'jiu' && pendingWho === 'jiu');
       });
@@ -1068,7 +1073,7 @@ function showResult(book, opt) {
         <button class="btn" id="rDetail" style="flex:1">자세히 보기</button>
       </div>
     </div>`;
-  $$('#scanResult .who-btn').forEach(b => b.onclick = () => {
+  $$('#bugSearchResults .who-btn').forEach(b => b.onclick = () => {
     const who = b.dataset.who;
     const date = $('#rDate').value || todayStr();
     const res = addRead(book.id, who, date, {});
@@ -1087,7 +1092,9 @@ async function manualSearch() {
   box.innerHTML = '';
   if (!raw) return;
   const isbn = cleanIsbn(raw);
-  if (isbn) { handleIsbn(isbn); return; }
+  if (isbn) { if ($('#bugCamWrap')) $('#bugCamWrap').hidden = true;
+  stopCamera();
+  handleIsbn(isbn); return; }
   const list = await searchBooks(raw);
   if (!list.length) {
     box.innerHTML = `<p class="hint">목록에서 찾지 못했어요. ISBN으로 다시 찾아보시겠어요?</p>`;
@@ -2368,6 +2375,24 @@ function wire() {
   $('#btnStopCam') && ($('#btnStopCam').onclick = () => {
     $('#bugCamWrap').hidden = true; stopCamera();
   });
+
+  // 책벌레 검색 버튼 & 엔터키 ISBN 조회 지원
+  const runBugSearchAction = () => {
+    const q = ($('#bugSearchInput') ? $('#bugSearchInput').value.trim() : '');
+    if (!q) return;
+    const isbn = cleanIsbn(q);
+    if (isbn && (isbn.length === 10 || isbn.length === 13)) {
+      handleIsbn(isbn);
+    } else if ($('#bugSearchInput')) {
+      $('#bugSearchInput').dispatchEvent(new Event('input'));
+    }
+  };
+  if ($('#btnBugSearch')) $('#btnBugSearch').onclick = runBugSearchAction;
+  if ($('#bugSearchInput')) {
+    $('#bugSearchInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); runBugSearchAction(); }
+    });
+  }
 
   // 책벌레 실시간 검색 인풋
   const bugSearch = $('#bugSearchInput');
