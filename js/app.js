@@ -1925,45 +1925,43 @@ function renderBugBookTab() {
 }
 
 function renderBugReadingBox() {
-  const isEng = ui.bugTab === 'english';
-  const reads = (Store.state.reads || []).filter(r => r.who === ui.bugWho);
-  
-  let latest = null;
-  for (let i = reads.length - 1; i >= 0; i--) {
-    const b = bookOf(reads[i].bid);
-    if (!b) continue;
-    const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책')) ||
-                 (b.level && b.level.startsWith('JK'));
-    if (isEng ? !isKo : isKo) {
-      latest = { read: reads[i], book: b };
-      break;
-    }
+  const card = $('#bugReadingCard');
+  if (!card) return;
+
+  const readingList = (Store.state.reading || []).filter(r => r.who === ui.bugWho);
+  if (readingList.length === 0) {
+    card.hidden = true;
+    return;
   }
+
+  card.hidden = false;
+  const latest = readingList[readingList.length - 1];
+  const b = bookOf(latest.bid);
+  const title = b ? b.title : (latest.title || '도서');
+  const level = b ? b.level : (latest.level || '');
+  const author = b ? b.author : (latest.author || '');
+  const dateStr = latest.date ? latest.date.slice(2) : todayStr().slice(2);
+  const pagesTxt = latest.pages ? `${latest.pages}쪽` : '';
 
   const box = $('#bugReadingBody');
   if (!box) return;
 
-  if (latest) {
-    const b = latest.book;
-    const r = latest.read;
-    const dateStr = r.date ? r.date.slice(2) : '최근';
-    box.innerHTML = `
-      <div class="reading-book-info">
-        <div class="rb-title"><span class="badge-level">${esc(b.level || '')}</span> <b>${esc(b.title)}</b></div>
-        <div class="rb-meta">${esc(b.author || '')} | ${esc(b.category || '')} | 읽은날짜: ${dateStr}</div>
+  box.innerHTML = `
+    <div class="reading-book-info">
+      <div class="rb-title">
+        ${level ? `<span class="badge-level">${esc(level)}</span> ` : ''}
+        <b>${esc(title)}</b>
+        <span class="badge" style="background:#0284c7;color:#fff;margin-left:4px">${esc(pagesTxt)} 읽는 중</span>
       </div>
-      <div class="rb-action">
-        <button class="btn-subtle danger" onclick="cancelLatestRead('${r.rid}')">삭제</button>
-      </div>
-    `;
-  } else {
-    box.innerHTML = `
-      <div class="reading-book-info">
-        <div class="rb-title" style="color:#6c757d">오늘 아직 기록된 책이 없습니다.</div>
-        <div class="rb-meta">위 검색창에서 책을 검색하거나 바코드를 비춰 바로 등록하세요.</div>
-      </div>
-    `;
-  }
+      <div class="rb-meta">${esc(author)} | 시작날짜: ${dateStr}</div>
+    </div>
+    <div class="rb-action" style="display:flex;gap:4px">
+      <button class="btn-subtle" style="background:#28a745;color:#fff;border-color:#28a745;font-weight:600"
+              onclick="finishReadingBook('${latest.id}')">완독</button>
+      <button class="btn-subtle" onclick="editReadingPage('${latest.id}')">쪽수수정</button>
+      <button class="btn-subtle danger" onclick="stopReadingBook('${latest.id}')">중지</button>
+    </div>
+  `;
 }
 
 function renderBugTodayBooks() {
@@ -2438,9 +2436,14 @@ function wire() {
                 <option value="JK6">JK6 (초4)</option>
               `}
             </select>
-            <button class="btn small primary" id="btnQuickCreateBook" style="background:#28a745;border-color:#28a745">
-              + '${esc(rawQ)}' 새 책으로 등록
-            </button>
+            <div style="display:flex;gap:4px;flex-wrap:wrap">
+              <button class="btn small primary" id="btnQuickCreateBook" style="background:#28a745;border-color:#28a745">
+                + '${esc(rawQ)}' 완독 등록
+              </button>
+              <button class="btn small" id="btnQuickCreateReading" style="background:#f1f5f9;border:1px solid #cbd5e1">
+                🔖 쪽수 입력 (읽는 중)
+              </button>
+            </div>
           </div>
         </div>
       `;
@@ -2453,12 +2456,19 @@ function wire() {
             <div class="bug-res-title"><span class="badge-level">${esc(b.level || '')}</span> ${esc(b.title)}</div>
             <div class="bug-res-sub">${esc(b.author || '')} | ${esc(b.category || '')}</div>
           </div>
-          <button class="bug-res-btn" onclick="quickRegisterRead('${b.id}')">+읽음 등록</button>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <button class="bug-res-btn" onclick="quickRegisterRead('${b.id}')">완독 등록</button>
+            <button class="btn-subtle" style="font-size:11px;padding:3px 6px" onclick="promptReadingPage('${b.id}')">🔖 쪽수 (읽는 중)</button>
+          </div>
         </div>
       `).join('') + customBoxHtml;
       const btnCreate = document.getElementById('btnQuickCreateBook');
       if (btnCreate) {
         btnCreate.onclick = () => quickCreateAndRead(rawQ, isEng);
+      }
+      const btnReading = document.getElementById('btnQuickCreateReading');
+      if (btnReading) {
+        btnReading.onclick = () => promptCustomReadingPage(rawQ, isEng);
       }
 
     };
@@ -2772,4 +2782,99 @@ window.quickCreateAndRead = function(title, isEng) {
   if (searchInput) searchInput.value = '';
   renderBug();
   updateBookshelfCounts();
+};
+
+
+window.promptReadingPage = function(bid) {
+  const p = prompt('몇 쪽까지 읽었나요? (예: 45)');
+  if (p === null) return;
+  const pages = p.trim();
+  if (!pages) return;
+  addReadingBook(bid, ui.bugWho, pages);
+};
+
+window.promptCustomReadingPage = function(rawTitle, isEng) {
+  const p = prompt(`'${rawTitle}' 몇 쪽까지 읽었나요? (예: 45)`);
+  if (p === null) return;
+  const pages = p.trim();
+  if (!pages) return;
+
+  const lvlEl = document.getElementById('quickCustomLevel');
+  const level = lvlEl ? lvlEl.value : '';
+  const id = 'c_' + Date.now();
+  Store.state.custom = Store.state.custom || [];
+  Store.state.custom.push({
+    id,
+    title: rawTitle.trim(),
+    author: '',
+    isbn13: '',
+    cover: null,
+    category: isEng ? '새 영어책' : '새 한글책',
+    stage: level || '직접 등록',
+    substage: '',
+    level: level,
+    initialRead: { eunwoo: false, jiu: false }
+  });
+  reindex();
+  addReadingBook(id, ui.bugWho, pages);
+  const resBox = $('#bugSearchResults');
+  if (resBox) { resBox.innerHTML = ''; resBox.hidden = true; }
+  const searchInput = $('#bugSearchInput');
+  if (searchInput) searchInput.value = '';
+};
+
+function addReadingBook(bid, who, pages) {
+  Store.state.reading = Store.state.reading || [];
+  // 기존 같은 책 읽는 중이 있으면 갱신, 없으면 추가
+  const exist = Store.state.reading.find(r => r.bid === bid && r.who === who);
+  if (exist) {
+    exist.pages = pages;
+    exist.date = todayStr();
+  } else {
+    Store.state.reading.push({
+      id: 'rb_' + Date.now(),
+      bid,
+      who,
+      pages,
+      date: todayStr()
+    });
+  }
+  Store.save();
+  renderBug();
+  toast(`'${pages}쪽까지 읽는 중'으로 등록했어요!`);
+}
+
+window.finishReadingBook = function(id) {
+  Store.state.reading = Store.state.reading || [];
+  const item = Store.state.reading.find(r => r.id === id);
+  if (!item) return;
+
+  // 완독 처리: reads에 추가
+  addRead(item.bid, item.who, todayStr(), {});
+  // reading에서 제거
+  Store.state.reading = Store.state.reading.filter(r => r.id !== id);
+  Store.save();
+  renderBug();
+  updateBookshelfCounts();
+  toast('완독했습니다! 우리집책장에 등록되었어요.');
+};
+
+window.editReadingPage = function(id) {
+  Store.state.reading = Store.state.reading || [];
+  const item = Store.state.reading.find(r => r.id === id);
+  if (!item) return;
+  const p = prompt('몇 쪽까지 읽었나요?', item.pages || '');
+  if (p === null) return;
+  item.pages = p.trim();
+  Store.save();
+  renderBug();
+  toast('쪽수를 수정했어요');
+};
+
+window.stopReadingBook = function(id) {
+  Store.state.reading = Store.state.reading || [];
+  Store.state.reading = Store.state.reading.filter(r => r.id !== id);
+  Store.save();
+  renderBug();
+  toast('읽는 중 목록에서 삭제했습니다');
 };
