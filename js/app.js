@@ -2013,32 +2013,144 @@ function renderBugListenTab() {
   if (disp) disp.textContent = fmtHM(item.min || 0);
 
   const memoInput = $('#bugListenMemo');
-  if (memoInput) memoInput.value = item.memo || '';
-
-  const nb = getNoteBooks(ui.bugWho, ui.bugDate);
-  const chipsBox = $('#bugListenBooksChips');
-  if (chipsBox) {
-    if (nb.eng.length === 0) {
-      chipsBox.innerHTML = '<span style="color:#888;font-size:12px">오늘 등록된 영어책이 없습니다.</span>';
-    } else {
-      chipsBox.innerHTML = nb.eng.map(b => `
-        <button class="chip-book-pick" onclick="attachListenBook('${esc(b.title)}')">
-          ${esc(b.level || '')} ${esc(b.title)}
-        </button>
-      `).join('');
-    }
+  if (memoInput) {
+    memoInput.value = item.memo || '';
+    memoInput.onchange = () => {
+      const n = Store.getNote(ui.bugWho, ui.bugDate);
+      n.items = n.items || {};
+      n.items['listen'] = n.items['listen'] || { min: 0, memo: '' };
+      n.items['listen'].memo = memoInput.value.trim();
+      Store.saveNote(ui.bugWho, ui.bugDate, n.items);
+    };
   }
+
+  // <듣는 중> 상자 렌더링
+  renderBugListeningBox();
+
+  // 영어책 검색 + J1~J10 필터
+  renderListenSearchResults();
 }
 
-window.attachListenBook = function(title) {
-  const note = Store.getNote(ui.bugWho, todayStr());
-  note.items = note.items || {};
-  note.items['listen'] = note.items['listen'] || { min: 0, memo: '' };
-  note.items['listen'].memo = (note.items['listen'].memo ? note.items['listen'].memo + ', ' : '') + title;
-  Store.saveNote(ui.bugWho, todayStr(), note.items);
-  renderBugListenTab();
-  toast(`집중듣기 메모에 '${title}'을 넣었어요`);
+function renderBugListeningBox() {
+  const card = $('#bugListeningCard');
+  if (!card) return;
+  const list = (Store.state.listening || []).filter(r => r.who === ui.bugWho);
+  if (list.length === 0) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+  const body = $('#bugListeningBody');
+  if (!body) return;
+  body.innerHTML = list.map(l => {
+    const b = bookOf(l.bid);
+    const title = b ? b.title : l.title;
+    const level = b ? b.level : l.level;
+    const author = b ? b.author : (l.author || '');
+    const dateStr = l.date ? l.date.slice(2) : todayStr().slice(2);
+    return `
+      <div class="reading-card-body" style="border-bottom:1px solid #e2eef6">
+        <div class="reading-book-info">
+          <div class="rb-title">${level ? `<span class="badge-level">${esc(level)}</span> ` : ''}<b>${esc(title)}</b></div>
+          <div class="rb-meta">${esc(author)} | 시작: ${dateStr}</div>
+        </div>
+        <div class="rb-action" style="display:flex;gap:4px">
+          <button class="btn-subtle" style="background:#17a2b8;color:#fff;border-color:#17a2b8" onclick="selectListenBook('${l.bid}')">+시간</button>
+          <button class="btn-subtle danger" onclick="stopListeningBook('${l.id}')">중지</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.stopListeningBook = function(id) {
+  Store.state.listening = (Store.state.listening || []).filter(r => r.id !== id);
+  Store.save();
+  renderBugListeningBox();
+  toast('듣는 중 목록에서 뺐어요');
 };
+
+function renderListenSearchResults() {
+  const res = $('#bugListenBookResults');
+  if (!res) return;
+  const q = ($('#bugListenQ') ? $('#bugListenQ').value.trim().toLowerCase() : '');
+  const jFilter = ui.listenJ || '';
+
+  if (!q && !jFilter) {
+    res.innerHTML = '<div style="padding:12px;text-align:center;font-size:12px;color:#888">검색어를 입력하거나 위 J1~J10 단계를 눌러 집중듣기 할 책을 찾으세요.</div>';
+    return;
+  }
+
+  const hits = BOOKS.filter(b => {
+    const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책')) ||
+                 (b.level && b.level.startsWith('JK'));
+    if (isKo) return false;
+    if (jFilter && b.level !== jFilter) return false;
+    if (q) {
+      return (b.title && b.title.toLowerCase().includes(q)) ||
+             (b.author && b.author.toLowerCase().includes(q));
+    }
+    return true;
+  }).slice(0, 20);
+
+  if (hits.length === 0) {
+    res.innerHTML = '<div style="padding:12px;text-align:center;font-size:12px;color:#888">일치하는 영어책이 없습니다.</div>';
+    return;
+  }
+
+  res.innerHTML = hits.map(b => `
+    <div class="video-pick-item" onclick="selectListenBook('${b.id}')">
+      <div style="width:32px;height:44px;border-radius:3px;overflow:hidden;background:#eee;flex-shrink:0">
+        ${coverImg(b)}
+      </div>
+      <div style="flex:1;min-width:0;font-size:12px">
+        ${b.level ? `<span class="badge-level">${esc(b.level)}</span> ` : ''}<b>${esc(b.title)}</b>
+        <div style="color:#6c757d;font-size:11px;margin-top:2px">${esc(b.author || '')}</div>
+      </div>
+      <button class="btn small primary">+선택</button>
+    </div>
+  `).join('');
+}
+
+window.selectListenBook = function(bid) {
+  const b = bookOf(bid);
+  if (!b) return;
+  const minStr = prompt(`'${b.title}' 몇 분 집중듣기 했나요?`, '30');
+  if (minStr === null) return;
+  const addMin = parseInt(minStr, 10) || 0;
+
+  const today = todayStr();
+  const note = Store.getNote(ui.bugWho, today);
+  note.items = note.items || {};
+  note.items['listen'] = note.items['listen'] || { min: 0, memo: '', books: [] };
+  note.items['listen'].min = (note.items['listen'].min || 0) + addMin;
+  note.items['listen'].memo = (note.items['listen'].memo ? note.items['listen'].memo + ', ' : '') + b.title;
+  note.items['listen'].books = note.items['listen'].books || [];
+  if (!note.items['listen'].books.some(x => x.id === b.id)) {
+    note.items['listen'].books.push({ id: b.id, title: b.title, level: b.level || '', cover: b.cover || null });
+  }
+  Store.saveNote(ui.bugWho, today, note.items);
+
+  // 듣는 중 목록에도 추가
+  Store.state.listening = Store.state.listening || [];
+  if (!Store.state.listening.some(r => r.bid === b.id && r.who === ui.bugWho)) {
+    Store.state.listening.push({ id: 'lb_' + Date.now(), bid: b.id, who: ui.bugWho, date: today });
+    Store.save();
+  }
+
+  renderBugListenTab();
+  toast(`집중듣기 '${b.title}' (${addMin}분) 저장되었어요!`);
+};
+
+function getStarterVideos() {
+  const starters = ['Miraculous Ladybug', 'Phineas and Ferb', 'Bluey', 'Peppa Pig', 'SpongeBob', 'Hilda'];
+  const found = [];
+  for (const kw of starters) {
+    const v = VIDEOS.find(x => x.title && x.title.toLowerCase().includes(kw.toLowerCase()));
+    if (v) found.push(v);
+  }
+  return found;
+}
 
 function renderBugStreamTab() {
   ui.bugDate = ui.bugDate || todayStr();
@@ -2048,39 +2160,97 @@ function renderBugStreamTab() {
   const disp = $('#bugStreamTotalDisp');
   if (disp) disp.textContent = fmtHM(item.min || 0);
 
-  const qInput = $('#bugStreamQ');
-  if (qInput) {
-    qInput.oninput = () => {
-      const q = qInput.value.trim();
-      const hits = searchVideos(q, 8);
-      const res = $('#bugStreamVideoResults');
-      if (!res) return;
-      if (!q) { res.innerHTML = ''; return; }
-      res.innerHTML = hits.map(v => `
-        <div class="video-pick-item" onclick="pickStreamVideo('${esc(v.title)}', ${v.recMin || 30})">
-          <div style="width:36px;height:36px;border-radius:3px;overflow:hidden;background:#eee;flex-shrink:0">
-            ${videoCoverImg(v)}
-          </div>
-          <div style="flex:1;min-width:0;font-size:12px">
-            <span class="badge" style="background:#17a2b8;color:#fff">${esc(v.jd || '')}</span> <b>${esc(v.title)}</b>
-            <span style="color:#6c757d;margin-left:4px">${v.recMin || 30}분</span>
-          </div>
-          <button class="btn small primary">+선택</button>
-        </div>
-      `).join('');
-    };
-  }
+  // ※ 최근 흘려듣기 목록 렌더링
+  renderRecentVideosStrip();
+
+  // 영상 검색 + JD1~JD9 결과 렌더링
+  renderStreamSearchResults();
 }
 
-window.pickStreamVideo = function(title, min) {
-  const note = Store.getNote(ui.bugWho, todayStr());
+function renderRecentVideosStrip() {
+  const strip = $('#bugStreamRecentStrip');
+  if (!strip) return;
+  Store.state.recentVideos = Store.state.recentVideos || { eunwoo: [], jiu: [] };
+  let list = Store.state.recentVideos[ui.bugWho] || [];
+  if (list.length === 0) {
+    list = getStarterVideos().map(v => ({ id: v.id, title: v.title, stage: v.stage, cover: v.cover, minutes: v.minutes || 30 }));
+  }
+
+  strip.innerHTML = list.map(v => `
+    <div class="rv-card">
+      <div class="rv-cov">${videoCoverImg(v)}</div>
+      <div class="rv-title">[${esc(v.stage || '영상')}] ${esc(v.title)}</div>
+      <button class="rv-select-btn" onclick="pickStreamVideoObj('${esc(v.id)}', '${esc(v.title)}', '${esc(v.stage || '')}', '${esc(v.cover || '')}', ${v.minutes || 30})">선택</button>
+    </div>
+  `).join('');
+}
+
+function renderStreamSearchResults() {
+  const res = $('#bugStreamVideoResults');
+  if (!res) return;
+  const q = ($('#bugStreamQ') ? $('#bugStreamQ').value.trim() : '');
+  const jd = ui.streamJd || '';
+
+  if (!q && !jd) {
+    res.innerHTML = '<div style="padding:12px;text-align:center;font-size:12px;color:#888">검색어를 입력하거나 JD1~JD9 단계를 눌러 영상을 찾아보세요.</div>';
+    return;
+  }
+
+  let hits = [];
+  if (q) {
+    hits = searchVideos(q, 40);
+    if (jd) hits = hits.filter(v => v.stage === jd);
+  } else {
+    hits = VIDEOS.filter(v => v.stage === jd).slice(0, 30);
+  }
+
+  if (hits.length === 0) {
+    res.innerHTML = '<div style="padding:12px;text-align:center;font-size:12px;color:#888">일치하는 영상이 없습니다. 상단 [+ 새 영상 등록]을 눌러 직접 추가할 수 있어요!</div>';
+    return;
+  }
+
+  res.innerHTML = hits.slice(0, 20).map(v => `
+    <div class="video-pick-item" onclick="pickStreamVideoObj('${esc(v.id)}', '${esc(v.title)}', '${esc(v.stage || '')}', '${esc(v.cover || '')}', ${v.minutes || 30})">
+      <div style="width:36px;height:46px;border-radius:3px;overflow:hidden;background:#eee;flex-shrink:0">
+        ${videoCoverImg(v)}
+      </div>
+      <div style="flex:1;min-width:0;font-size:12px">
+        <span class="badge" style="background:#17a2b8;color:#fff">${esc(v.stage || '')}</span> <b>${esc(v.title)}</b>
+        <div style="color:#6c757d;font-size:11px;margin-top:2px">${esc(v.rating || '')} · 추천 ${v.minutes || 30}분</div>
+      </div>
+      <button class="btn small primary">+선택</button>
+    </div>
+  `).join('');
+}
+
+window.pickStreamVideoObj = function(id, title, stage, cover, recMin) {
+  const minStr = prompt(`'${title}' 몇 분 흘려듣기 했나요?`, String(recMin || 30));
+  if (minStr === null) return;
+  const min = parseInt(minStr, 10) || 0;
+
+  const today = todayStr();
+  const note = Store.getNote(ui.bugWho, today);
   note.items = note.items || {};
-  note.items['stream'] = note.items['stream'] || { min: 0, memo: '' };
+  note.items['stream'] = note.items['stream'] || { min: 0, memo: '', videos: [] };
   note.items['stream'].min = (note.items['stream'].min || 0) + min;
-  note.items['stream'].memo = (note.items['stream'].memo ? note.items['stream'].memo + ', ' : '') + title;
-  Store.saveNote(ui.bugWho, todayStr(), note.items);
+  const label = stage ? `[${stage}] ${title}` : title;
+  note.items['stream'].memo = (note.items['stream'].memo ? note.items['stream'].memo + ', ' : '') + label;
+  note.items['stream'].videos = note.items['stream'].videos || [];
+  if (!note.items['stream'].videos.some(x => x.title === title)) {
+    note.items['stream'].videos.push({ id, title, stage, cover, min });
+  }
+  Store.saveNote(ui.bugWho, today, note.items);
+
+  // 최근 흘려듣기 목록 맨 앞에 추가
+  Store.state.recentVideos = Store.state.recentVideos || { eunwoo: [], jiu: [] };
+  let rv = Store.state.recentVideos[ui.bugWho] || [];
+  rv = rv.filter(x => x.title !== title);
+  rv.unshift({ id, title, stage, cover, minutes: recMin || 30 });
+  Store.state.recentVideos[ui.bugWho] = rv.slice(0, 12);
+  Store.save();
+
   renderBugStreamTab();
-  toast(`흘려듣기에 '${title}' (${min}분) 추가했어요`);
+  toast(`흘려듣기에 '${title}' (${min}분) 추가했어요!`);
 };
 
 function renderBugShelfTab() {
@@ -2207,9 +2377,37 @@ function renderPortfolio() {
   }
 
   // 1) 영어 > 흘려듣기
-  body.appendChild(makeRow('stream', '영어 > 흘려듣기', streamMin, '', (items.stream && items.stream.memo)));
+  let streamStrip = '';
+  const stVids = (items.stream && items.stream.videos) || [];
+  if (stVids.length > 0) {
+    streamStrip = `
+      <div class="read-books-strip">
+        ${stVids.map(v => `
+          <div class="mini-book-thumb" title="${esc(v.title)}">
+            <div class="cov">${videoCoverImg(v)}</div>
+            <div class="thumb-t">${v.stage ? `[${esc(v.stage)}] ` : ''}${esc(v.title)}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+  body.appendChild(makeRow('stream', '영어 > 흘려듣기', streamMin, streamStrip, (items.stream && items.stream.memo)));
   // 2) 영어 > 집중듣기
-  body.appendChild(makeRow('listen', '영어 > 집중듣기', listenMin, '', (items.listen && items.listen.memo)));
+  let listenStrip = '';
+  const lsBooks = (items.listen && items.listen.books) || [];
+  if (lsBooks.length > 0) {
+    listenStrip = `
+      <div class="read-books-strip">
+        ${lsBooks.map(b => `
+          <div class="mini-book-thumb" title="${esc(b.title)}">
+            <div class="cov">${coverImg(b)}</div>
+            <div class="thumb-t">${b.level ? `[${esc(b.level)}] ` : ''}${esc(b.title)}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+  body.appendChild(makeRow('listen', '영어 > 집중듣기', listenMin, listenStrip, (items.listen && items.listen.memo)));
   // 3) 영어 > 영어책읽기
   let engStrip = '';
   if (nb.eng.length > 0) {
@@ -2502,6 +2700,59 @@ function wire() {
       renderBugStreamTab();
       toast(`흘려듣기 ${fmtHM(note.items['stream'].min)}으로 저장되었어요`);
     };
+  });
+
+
+  // 집중듣기 검색 & J1~J10 칩 & 직접입력
+  $('#bugListenQ') && ($('#bugListenQ').oninput = () => renderListenSearchResults());
+  $('#btnListenSearch') && ($('#btnListenSearch').onclick = () => renderListenSearchResults());
+  $$('#bugListenJChips .chip').forEach(b => {
+    b.onclick = () => {
+      $$('#bugListenJChips .chip').forEach(x => x.classList.toggle('on', x === b));
+      ui.listenJ = b.dataset.j;
+      renderListenSearchResults();
+    };
+  });
+  $('#btnCustomListen') && ($('#btnCustomListen').onclick = () => {
+    const mStr = prompt('집중듣기 몇 분 입력할까요? (예: 25)');
+    if (mStr === null) return;
+    const m = parseInt(mStr, 10) || 0;
+    const note = Store.getNote(ui.bugWho, todayStr());
+    note.items = note.items || {};
+    note.items['listen'] = note.items['listen'] || { min: 0, memo: '' };
+    note.items['listen'].min = m;
+    Store.saveNote(ui.bugWho, todayStr(), note.items);
+    renderBugListenTab();
+    toast(`집중듣기 ${fmtHM(m)}으로 저장되었어요`);
+  });
+
+  // 흘려듣기 검색 & JD1~JD9 칩 & 직접입력 & 새 영상 등록
+  $('#bugStreamQ') && ($('#bugStreamQ').oninput = () => renderStreamSearchResults());
+  $('#btnStreamSearch') && ($('#btnStreamSearch').onclick = () => renderStreamSearchResults());
+  $$('#bugStreamJdChips .chip').forEach(b => {
+    b.onclick = () => {
+      $$('#bugStreamJdChips .chip').forEach(x => x.classList.toggle('on', x === b));
+      ui.streamJd = b.dataset.jd;
+      renderStreamSearchResults();
+    };
+  });
+  $('#btnCustomStream') && ($('#btnCustomStream').onclick = () => {
+    const mStr = prompt('흘려듣기 몇 분 입력할까요? (예: 45)');
+    if (mStr === null) return;
+    const m = parseInt(mStr, 10) || 0;
+    const note = Store.getNote(ui.bugWho, todayStr());
+    note.items = note.items || {};
+    note.items['stream'] = note.items['stream'] || { min: 0, memo: '' };
+    note.items['stream'].min = m;
+    Store.saveNote(ui.bugWho, todayStr(), note.items);
+    renderBugStreamTab();
+    toast(`흘려듣기 ${fmtHM(m)}으로 저장되었어요`);
+  });
+  $('#btnNewCustomVideo') && ($('#btnNewCustomVideo').onclick = () => {
+    const title = prompt('새로 추가할 영상이나 유튜브 채널 이름을 입력하세요 (예: Mark Rober CrunchLabs)');
+    if (!title || !title.trim()) return;
+    const stage = prompt('잠수네 JD 단계를 입력하세요 (예: JD5, 모르면 빈칸)', 'JD5') || '';
+    pickStreamVideoObj('cv_' + Date.now(), title.trim(), stage.trim(), '', 30);
   });
 
   // 우리집책장 필터

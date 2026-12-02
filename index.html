@@ -152,12 +152,14 @@
         <div class="bug-title-row">
           <div class="bug-title"><span class="teal-sq">■</span> <b>집중듣기 입력</b></div>
         </div>
-        <div class="card bug-time-card">
+
+        <!-- 오늘 시간 & 간편 버튼 -->
+        <div class="card bug-time-card" style="margin-bottom:12px">
           <div class="time-header">
             <span>오늘 집중듣기 기록 시간</span>
             <b class="time-num" id="bugListenTotalDisp">0분</b>
           </div>
-          <div class="quick-time-grid">
+          <div class="quick-time-grid" style="margin-bottom:8px">
             <button class="btn-time" data-min="5">+5분</button>
             <button class="btn-time" data-min="15">+15분</button>
             <button class="btn-time" data-min="30">+30분</button>
@@ -165,14 +167,45 @@
             <button class="btn-time time-zero" data-min="0">안함</button>
             <button class="btn-time time-custom" id="btnCustomListen">직접입력</button>
           </div>
-          <div class="memo-field-wrap">
-            <label>집중듣기 대상 / 메모</label>
-            <input type="text" id="bugListenMemo" class="input" placeholder="책 제목 또는 오디오명 (선택)">
+          <div class="memo-field-wrap" style="margin-top:6px">
+            <input type="text" id="bugListenMemo" class="input small" placeholder="메모 (선택, 책 선택 시 자동 입력)">
           </div>
-          <div id="bugListenBooksAttach" class="attach-box">
-            <div class="attach-title">📖 오늘 읽은 영어책에서 선택:</div>
-            <div id="bugListenBooksChips" class="chip-strip"></div>
+        </div>
+
+        <!-- <듣는 중> 상자 (집중듣기 책 목록) -->
+        <div class="bug-reading-card" id="bugListeningCard" hidden>
+          <div class="reading-card-head">
+            <span class="badge-blue">듣는 중</span>
+            <span class="reading-hint">집중듣기 진행 중인 책입니다.</span>
           </div>
+          <div id="bugListeningBody"></div>
+        </div>
+
+        <!-- 영어책 검색 & J1~J10 단계 필터 -->
+        <div class="stream-filter-card card">
+          <div class="bug-search-box" style="margin-bottom:8px;padding:6px 8px">
+            <div class="bug-search-inner">
+              <input type="search" id="bugListenQ" class="bug-search-input"
+                     placeholder="집중듣기 책 검색 (예: Treehouse, Magic Tree House...)" autocomplete="off">
+              <button class="search-ico-btn" id="btnListenSearch">🔍</button>
+            </div>
+          </div>
+
+          <div class="jd-chips-row" id="bugListenJChips">
+            <button class="chip on" data-j="">전체</button>
+            <button class="chip" data-j="J1">J1</button>
+            <button class="chip" data-j="J2">J2</button>
+            <button class="chip" data-j="J3">J3</button>
+            <button class="chip" data-j="J4">J4</button>
+            <button class="chip" data-j="J5">J5</button>
+            <button class="chip" data-j="J6">J6</button>
+            <button class="chip" data-j="J7">J7</button>
+            <button class="chip" data-j="J8">J8</button>
+            <button class="chip" data-j="J9">J9</button>
+            <button class="chip" data-j="J10">J10</button>
+          </div>
+
+          <div id="bugListenBookResults" class="video-results-list"></div>
         </div>
       </div>
 
@@ -180,24 +213,58 @@
       <div id="bugStreamSection" class="bug-tab-content" hidden>
         <div class="bug-title-row">
           <div class="bug-title"><span class="teal-sq">■</span> <b>흘려듣기 입력</b></div>
+          <div class="bug-actions">
+            <button class="bug-action-btn" id="btnNewCustomVideo">+ 새 영상 등록</button>
+          </div>
         </div>
-        <div class="card bug-time-card">
+
+        <!-- 오늘 기록 시간 & 빠른 시간 버튼 -->
+        <div class="card bug-time-card" style="margin-bottom:12px">
           <div class="time-header">
             <span>오늘 흘려듣기 기록 시간</span>
             <b class="time-num" id="bugStreamTotalDisp">0분</b>
           </div>
-          <div class="quick-time-grid">
+          <div class="quick-time-grid" style="margin-bottom:0">
             <button class="btn-time" data-min="15">+15분</button>
             <button class="btn-time" data-min="30">+30분</button>
             <button class="btn-time" data-min="60">+1시간</button>
             <button class="btn-time time-zero" data-min="0">안함</button>
             <button class="btn-time time-custom" id="btnCustomStream">직접입력</button>
           </div>
-          <div class="stream-search-wrap">
-            <label>🎬 잠수네 영어영상 <b>555편</b>에서 찾기</label>
-            <input type="search" id="bugStreamQ" class="input" placeholder="영상 제목 검색 (예: 토이스토리, 페파피그, 옥토넛...)">
-            <div id="bugStreamVideoResults" class="video-results-list"></div>
+        </div>
+
+        <!-- ※ 최근 흘려듣기 목록 (사진 속 가로 스크롤 표지+선택 버튼) -->
+        <div class="recent-videos-box">
+          <div class="rv-header">※ 최근 흘려듣기 목록</div>
+          <div class="rv-strip" id="bugStreamRecentStrip">
+            <!-- JS 동적 주입 -->
           </div>
+        </div>
+
+        <!-- 영상 검색 & JD1~JD9 단계 필터 -->
+        <div class="stream-filter-card card">
+          <div class="bug-search-box" style="margin-bottom:8px;padding:6px 8px">
+            <div class="bug-search-inner">
+              <input type="search" id="bugStreamQ" class="bug-search-input"
+                     placeholder="영상 제목 검색 (예: 토이스토리, 페파피그, 블루이...)" autocomplete="off">
+              <button class="search-ico-btn" id="btnStreamSearch">🔍</button>
+            </div>
+          </div>
+
+          <div class="jd-chips-row" id="bugStreamJdChips">
+            <button class="chip on" data-jd="">전체</button>
+            <button class="chip" data-jd="JD1">JD1</button>
+            <button class="chip" data-jd="JD2">JD2</button>
+            <button class="chip" data-jd="JD3">JD3</button>
+            <button class="chip" data-jd="JD4">JD4</button>
+            <button class="chip" data-jd="JD5">JD5</button>
+            <button class="chip" data-jd="JD6">JD6</button>
+            <button class="chip" data-jd="JD7">JD7</button>
+            <button class="chip" data-jd="JD8">JD8</button>
+            <button class="chip" data-jd="JD9">JD9</button>
+          </div>
+
+          <div id="bugStreamVideoResults" class="video-results-list"></div>
         </div>
       </div>
 

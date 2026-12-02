@@ -95,6 +95,8 @@ const Store = (() => {
     if (!Array.isArray(state.custom)) state.custom = [];
     if (!Array.isArray(state.notes)) state.notes = [];
     if (!Array.isArray(state.reading)) state.reading = [];
+    if (!state.recentVideos || typeof state.recentVideos !== 'object') state.recentVideos = { eunwoo: [], jiu: [] };
+    if (!Array.isArray(state.listening)) state.listening = [];
     return state;
   }
 
@@ -189,6 +191,8 @@ const Store = (() => {
   function getNote(who, date) {
     if (!Array.isArray(state.notes)) state.notes = [];
     if (!Array.isArray(state.reading)) state.reading = [];
+    if (!state.recentVideos || typeof state.recentVideos !== 'object') state.recentVideos = { eunwoo: [], jiu: [] };
+    if (!Array.isArray(state.listening)) state.listening = [];
     const found = state.notes.find(n => n.who === who && n.date === date);
     if (!found) return emptyNote(who, date);
     const copy = JSON.parse(JSON.stringify(found));
@@ -202,6 +206,8 @@ const Store = (() => {
   function saveNote(who, date, items) {
     if (!Array.isArray(state.notes)) state.notes = [];
     if (!Array.isArray(state.reading)) state.reading = [];
+    if (!state.recentVideos || typeof state.recentVideos !== 'object') state.recentVideos = { eunwoo: [], jiu: [] };
+    if (!Array.isArray(state.listening)) state.listening = [];
     let found = state.notes.find(n => n.who === who && n.date === date);
     if (!found) {
       found = { id: 'n_' + who + '_' + date, who, date, items: {}, ts: Date.now() };
@@ -216,6 +222,8 @@ const Store = (() => {
   function listNotes(who) {
     if (!Array.isArray(state.notes)) state.notes = [];
     if (!Array.isArray(state.reading)) state.reading = [];
+    if (!state.recentVideos || typeof state.recentVideos !== 'object') state.recentVideos = { eunwoo: [], jiu: [] };
+    if (!Array.isArray(state.listening)) state.listening = [];
     const arr = who && who !== 'all' ? state.notes.filter(n => n.who === who) : state.notes;
     return arr.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   }
