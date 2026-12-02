@@ -149,7 +149,7 @@ function seedInitialReads() {
 /* ============================================================ UI 상태 */
 const ui = {
   view: 'scan',
-  who: 'all',              // all | eunwoo | jiu
+  who: 'eunwoo',           // eunwoo | jiu
   cat: '',
   level: '',
   read: '',
@@ -2353,8 +2353,8 @@ window.selectPfDate = function(dStr) {
 
 function wire() {
   // 책벌레 상단 아이 스위치
-  $('#btnBugEunwoo') && ($('#btnBugEunwoo').onclick = () => { ui.bugWho = 'eunwoo'; renderBug(); });
-  $('#btnBugJiu') && ($('#btnBugJiu').onclick = () => { ui.bugWho = 'jiu'; renderBug(); });
+  $('#btnBugEunwoo') && ($('#btnBugEunwoo').onclick = () => { ui.who = 'eunwoo'; ui.bugWho = 'eunwoo'; ui.pfWho = 'eunwoo'; renderBug(); });
+  $('#btnBugJiu') && ($('#btnBugJiu').onclick = () => { ui.who = 'jiu'; ui.bugWho = 'jiu'; ui.pfWho = 'jiu'; renderBug(); });
 
   // 책벌레 서브 탭
   $$('#bugTabs .bug-tab').forEach(btn => {
@@ -2474,8 +2474,8 @@ function wire() {
   $('#bugShelfQ') && ($('#bugShelfQ').oninput = () => renderBugShelfTab());
 
   // 포트폴리오 아이 스위치 & 날짜 이동
-  $('#btnPfEunwoo') && ($('#btnPfEunwoo').onclick = () => { ui.pfWho = 'eunwoo'; renderPortfolio(); });
-  $('#btnPfJiu') && ($('#btnPfJiu').onclick = () => { ui.pfWho = 'jiu'; renderPortfolio(); });
+  $('#btnPfEunwoo') && ($('#btnPfEunwoo').onclick = () => { ui.who = 'eunwoo'; ui.bugWho = 'eunwoo'; ui.pfWho = 'eunwoo'; renderPortfolio(); });
+  $('#btnPfJiu') && ($('#btnPfJiu').onclick = () => { ui.who = 'jiu'; ui.bugWho = 'jiu'; ui.pfWho = 'jiu'; renderPortfolio(); });
   $('#btnPfToday') && ($('#btnPfToday').onclick = () => { ui.pfDate = todayStr(); renderPortfolio(); });
   $('#btnPfPrevDay') && ($('#btnPfPrevDay').onclick = () => {
     const cur = parseDate(ui.pfDate); cur.setDate(cur.getDate() - 1);
