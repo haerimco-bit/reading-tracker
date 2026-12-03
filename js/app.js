@@ -162,6 +162,8 @@ const ui = {
   period: null,
   statKind: 'books',       // books | time
   timeStatYear: String(CUR_YEAR),
+  wkPlan: 1,
+  wkMonth: null,
   noteWho: 'eunwoo',
   noteDate: todayStr(),
   calYear: CUR_YEAR,
@@ -258,7 +260,10 @@ function buildCatChips() {
     const el = document.createElement('button');
     el.className = 'chip' + (ui.cat === val ? ' on' : '');
     el.textContent = label;
-    el.onclick = () => { ui.cat = val; buildCatChips(); buildLevelOptions(); renderLibrary(true); };
+    el.onclick = () => {
+      if (ui.cat !== val) { ui.wkPlan = 1; ui.wkMonth = null; }
+      ui.cat = val; buildCatChips(); buildLevelOptions(); renderLibrary(true);
+    };
     box.appendChild(el);
   };
   mk('', '전체');
@@ -345,8 +350,15 @@ function filteredBooks() {
 
 let currentList = [];
 function renderLibrary(reset) {
-  if (reset) { ui.shown = 0; currentList = filteredBooks(); $('#bookGrid').innerHTML = ''; }
-  const grid = $('#bookGrid');
+  const weekly = weeklyMode();
+  const panel = $('#wkPanel'), weeks = $('#wkWeeks'), grid = $('#bookGrid');
+  const moreWrap = document.querySelector('.more-wrap');
+  if (panel) panel.hidden = !weekly;
+  if (weeks) weeks.hidden = !weekly;
+  if (grid) grid.hidden = weekly;
+  if (moreWrap) moreWrap.hidden = weekly;
+  if (weekly) { renderWeeklyPlan(); return; }
+  if (reset) { ui.shown = 0; currentList = filteredBooks(); grid.innerHTML = ''; }
   const slice = currentList.slice(ui.shown, ui.shown + ui.pageSize);
   const frag = document.createDocumentFragment();
   for (const b of slice) frag.appendChild(bookCard(b));
@@ -354,6 +366,163 @@ function renderLibrary(reset) {
   ui.shown += slice.length;
   $('#btnMore').hidden = ui.shown >= currentList.length;
   $('#libCount').textContent = `${currentList.length.toLocaleString()}권 중 ${Math.min(ui.shown, currentList.length).toLocaleString()}권 표시`;
+}
+
+/* ============================================================ 책나무 · 위클리 Plan/월/주차 보기 */
+const WK_MONTH_EN = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const WK_SUB_RE = /^(\d{1,2})월\s*·\s*Plan\s*(\d+)\s*·\s*(\d)주차$/;
+let WK_INDEX = null;
+
+function weeklyIndex() {
+  if (WK_INDEX) return WK_INDEX;
+  const idx = new Map();
+  for (const b of allBooks()) {
+    for (const a of (b.appearances || [])) {
+      if (!a || !a.category || a.category.indexOf('위클리') < 0) continue;
+      const m = WK_SUB_RE.exec(a.substage || '');
+      if (!m) continue;
+      if (!idx.has(a.category)) idx.set(a.category, []);
+      idx.get(a.category).push({ book: b, month: +m[1], plan: +m[2], week: +m[3] });
+    }
+  }
+  WK_INDEX = idx;
+  return idx;
+}
+
+function weeklyMode() {
+  if (!ui.cat || ui.cat.indexOf('위클리') < 0) return false;
+  if (ui.q && ui.q.trim()) return false;          // 검색 중에는 일반 목록
+  return weeklyIndex().has(ui.cat);
+}
+
+function wkReadOk(b) {
+  if (!ui.read) return true;
+  const e = hasRead(b.id, 'eunwoo'), j = hasRead(b.id, 'jiu');
+  if (ui.read === 'read') return e || j;
+  if (ui.read === 'unread') return !e && !j;
+  if (ui.read === 'eunwoo') return e;
+  if (ui.read === 'jiu') return j;
+  if (ui.read === 'both') return e && j;
+  return true;
+}
+
+function wkDots(b) {
+  const e = hasRead(b.id, 'eunwoo'), j = hasRead(b.id, 'jiu');
+  if (!e && !j) return '';
+  return `<span class="dots">${e ? '<span class="dot eon"></span>' : ''}${j ? '<span class="dot jiu"></span>' : ''}</span>`;
+}
+
+function renderWeeklyPlan() {
+  const cat = ui.cat;
+  const all = weeklyIndex().get(cat) || [];
+  const months = [...new Set(all.map(e => e.month))].sort((a, b) => a - b);
+  const plans = [...new Set(all.map(e => e.plan))].sort((a, b) => a - b);
+  const curM = new Date().getMonth() + 1;
+  if (months.indexOf(ui.wkMonth) < 0) ui.wkMonth = months.indexOf(curM) >= 0 ? curM : months[0];
+  if (plans.indexOf(ui.wkPlan) < 0) ui.wkPlan = plans[0];
+
+  // Plan 탭
+  const pb = $('#wkPlans');
+  pb.innerHTML = '';
+  for (const p of plans) {
+    const n = all.filter(e => e.plan === p && e.month === ui.wkMonth).length;
+    const btn = document.createElement('button');
+    btn.className = 'wk-plan' + (p === ui.wkPlan ? ' on' : '');
+    btn.textContent = `Plan ${p}`;
+    btn.setAttribute('aria-pressed', p === ui.wkPlan ? 'true' : 'false');
+    btn.dataset.plan = p;
+    btn.dataset.count = n;
+    btn.onclick = () => { ui.wkPlan = p; renderWeeklyPlan(); };
+    pb.appendChild(btn);
+  }
+
+  // 월 스트립
+  const mb = $('#wkMonths');
+  mb.innerHTML = '';
+  for (const m of months) {
+    const btn = document.createElement('button');
+    btn.className = 'wk-month' + (m === ui.wkMonth ? ' on' : '');
+    btn.innerHTML = `<b>${m}</b><span>${WK_MONTH_EN[m - 1] || ''}</span>`;
+    btn.dataset.month = m;
+    btn.onclick = () => { ui.wkMonth = m; renderWeeklyPlan(); };
+    mb.appendChild(btn);
+  }
+  const onM = mb.querySelector('.wk-month.on');
+  if (onM) mb.scrollLeft = Math.max(0, onM.offsetLeft - mb.clientWidth / 2 + onM.clientWidth / 2);
+
+  // 선택한 (Plan · 월)의 책
+  let entries = all.filter(e => e.plan === ui.wkPlan && e.month === ui.wkMonth);
+  const total = entries.length;
+  if (ui.level) entries = entries.filter(e => e.book.level === ui.level);
+  entries = entries.filter(e => wkReadOk(e.book));
+
+  const weekNums = [...new Set(entries.map(e => e.week))].sort((a, b) => a - b);
+  const sortFn = (a, b) => {
+    if (ui.sort === 'title') return a.book.title.localeCompare(b.book.title, 'ko');
+    if (ui.sort === 'level') return cmpLevel(a.book.level || '', b.book.level || '');
+    if (ui.sort === 'recent') {
+      const last = x => { const rs = readsOf(x.book.id).filter(r => r.date); return rs.length ? rs[0].date : ''; };
+      return last(b).localeCompare(last(a));
+    }
+    return 0;
+  };
+
+  const box = $('#wkWeeks');
+  box.innerHTML = '';
+
+  $('#libCount').textContent = `${labelOfCat(cat)} · Plan ${ui.wkPlan} · ${ui.wkMonth}월 — ${entries.length}권` +
+    (entries.length !== total ? ` (전체 ${total}권 중)` : '');
+
+  if (!entries.length) {
+    const p = document.createElement('p');
+    p.className = 'wk-empty';
+    p.textContent = ui.level || ui.read
+      ? '선택한 조건에 맞는 책이 이 달에는 없어요.'
+      : `${ui.wkMonth}월 Plan ${ui.wkPlan}에는 등록된 책이 없어요.`;
+    box.appendChild(p);
+    return;
+  }
+
+  for (const w of weekNums) {
+    const list = entries.filter(e => e.week === w).sort(sortFn);
+    if (!list.length) continue;
+    const card = document.createElement('div');
+    card.className = 'wk-week';
+
+    const head = document.createElement('div');
+    head.className = 'wk-week-head';
+    head.innerHTML = `<span class="wk-num">${w}</span><span class="wk-unit">주차</span>` +
+      `<span class="wk-count">${list.length}권</span>`;
+    head.setAttribute('aria-label', `${w}주차 ${list.length}권`);
+    card.appendChild(head);
+
+    const covers = document.createElement('div');
+    covers.className = 'wk-covers';
+    for (const e of list) {
+      const cb = document.createElement('button');
+      cb.className = 'wk-cover';
+      cb.title = e.book.title;
+      cb.innerHTML = coverImg(e.book) + wkDots(e.book);
+      cb.onclick = () => openDetail(e.book.id);
+      covers.appendChild(cb);
+    }
+    card.appendChild(covers);
+
+    const rows = document.createElement('div');
+    rows.className = 'wk-rows';
+    for (const e of list) {
+      const b = e.book;
+      const row = document.createElement('button');
+      row.className = 'wk-row';
+      const meta = [b.level || '', b.field || ''].filter(Boolean).join(' ');
+      row.innerHTML = `<span class="wk-meta">${esc(meta || '단계 미정')}</span>` +
+        `<span class="wk-title">${esc(b.title)}${wkDots(b)}</span>`;
+      row.onclick = () => openDetail(b.id);
+      rows.appendChild(row);
+    }
+    card.appendChild(rows);
+    box.appendChild(card);
+  }
 }
 
 function bookCard(b) {
@@ -3532,6 +3701,14 @@ function wire() {
   $('#readSel').onchange = (e) => { ui.read = e.target.value; renderLibrary(true); };
   $('#sortSel').onchange = (e) => { ui.sort = e.target.value; renderLibrary(true); };
   $('#btnMore').onclick = () => renderLibrary(false);
+
+  // 위클리 보기 — 월 스트립 좌우 이동
+  const wkShift = (dir) => {
+    const strip = $('#wkMonths');
+    if (strip) strip.scrollLeft += dir * Math.max(120, strip.clientWidth * 0.6);
+  };
+  if ($('#wkMonthPrev')) $('#wkMonthPrev').onclick = () => wkShift(-1);
+  if ($('#wkMonthNext')) $('#wkMonthNext').onclick = () => wkShift(1);
 
   $('#yearSel').onchange = (e) => { ui.statYear = e.target.value; renderMonthChart(statsReads().filter(r => r.date)); };
   $('#stageMode').onchange = (e) => { ui.stageMode = e.target.value; renderStats(); };

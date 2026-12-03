@@ -235,6 +235,73 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 .dot.jiu{background:var(--green)}
 .more-wrap{display:flex; justify-content:center; margin-top:16px}
 
+/* ---------- 책나무 · 위클리 Plan/월/주차 보기 ---------- */
+.wk-panel{margin-bottom:12px}
+.wk-plans{display:flex; gap:4px; background:#eef2ee; padding:4px; border-radius:12px; margin-bottom:10px}
+.wk-plan{
+  flex:1; border:0; background:transparent; border-radius:9px; padding:9px 6px;
+  font-size:13.5px; font-weight:800; color:var(--muted);
+}
+.wk-plan.on{background:#fff; color:var(--green); box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.wk-plan:disabled{opacity:.35}
+
+.wk-months-wrap{
+  display:flex; align-items:center; gap:2px; background:#fff; border:1px solid var(--line);
+  border-radius:14px; box-shadow:var(--shadow); padding:2px 4px;
+}
+.wk-month-arrow{
+  flex:0 0 auto; width:26px; height:44px; border:0; background:transparent; color:#a9b8ae;
+  font-size:20px; font-weight:800; line-height:1; padding:0;
+}
+.wk-month-arrow:active{color:var(--green)}
+.wk-months{
+  display:flex; gap:0; overflow-x:auto; flex:1; scrollbar-width:none; scroll-behavior:smooth;
+  -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  mask-image:linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+}
+.wk-months::-webkit-scrollbar{display:none}
+.wk-month{
+  flex:0 0 auto; border:0; background:transparent; padding:7px 9px 5px;
+  display:flex; flex-direction:column; align-items:center; gap:1px;
+  color:#bccac2; border-bottom:3px solid transparent;
+}
+.wk-month b{font-size:19px; font-weight:800; letter-spacing:-.04em; line-height:1.1}
+.wk-month span{font-size:9.5px; font-weight:800; letter-spacing:.08em}
+.wk-month.on{color:var(--green); border-bottom-color:var(--green)}
+.wk-month.on b{font-size:22px}
+
+.wk-weeks{display:flex; flex-direction:column; gap:12px}
+.wk-week{
+  background:#fff; border:1px solid var(--line); border-radius:16px;
+  box-shadow:var(--shadow); padding:12px 12px 6px;
+}
+.wk-week-head{display:flex; align-items:baseline; gap:4px; margin-bottom:9px}
+.wk-week-head .wk-num{font-size:25px; font-weight:900; color:#cbe2d2; letter-spacing:-.04em; line-height:1}
+.wk-week-head .wk-unit{font-size:12.5px; font-weight:800; color:var(--muted)}
+.wk-week-head .wk-count{margin-left:auto; font-size:11.5px; font-weight:700; color:#9aa8a0}
+
+.wk-covers{display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; margin-bottom:6px; scrollbar-width:none}
+.wk-covers::-webkit-scrollbar{display:none}
+.wk-cover{
+  position:relative; flex:0 0 auto; width:58px; height:80px; padding:0; border:1px solid #e8eee8;
+  border-radius:7px; overflow:hidden; background:#f3f6f3; box-shadow:0 1px 3px rgba(20,40,30,.08);
+}
+.wk-cover img{width:100%; height:100%; object-fit:cover}
+.wk-cover .dots{top:3px; right:3px; gap:2px}
+.wk-cover .dot{width:7px; height:7px}
+
+.wk-rows{display:flex; flex-direction:column}
+.wk-row{
+  display:flex; align-items:center; gap:10px; width:100%; border:0; border-top:1px solid #f0f3f0;
+  background:#fff; padding:10px 2px; text-align:left;
+}
+.wk-row:active{background:#f8fbf9}
+.wk-meta{flex:0 0 auto; width:104px; font-size:11px; font-weight:800; color:#7d8b83; line-height:1.35}
+.wk-title{flex:1; font-size:13.5px; font-weight:700; color:var(--ink); line-height:1.35}
+.wk-title .dots{position:static; display:inline-flex; margin-left:6px; vertical-align:middle}
+.wk-empty{font-size:13px; color:var(--muted); padding:14px 4px 16px; text-align:center}
+
+
 /* ---------- stats ---------- */
 .kpis{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px}
 .kpi{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 10px; text-align:center;
