@@ -162,6 +162,8 @@ const ui = {
   stageMode: 'level',
   period: null,
   statKind: 'books',       // books | time
+  statUnit: 'books',       // books(권수) | pages(쪽수) — 통계 오른쪽 위 탭
+  pageStatYear: String(CUR_YEAR),
   timeStatYear: String(CUR_YEAR),
   wkPlan: 1,
   wkMonth: null,
@@ -233,6 +235,7 @@ function showView(name) {
   syncChildSwitches();
   $$('.view').forEach(v => { v.hidden = v.id !== 'view-' + name; });
   $$('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.view === name));
+  syncStatUnits();
   if (name === 'scan' || name === 'bug') renderBug();
   if (name === 'portfolio') renderPortfolio();
   if (name === 'stats') renderStats();
@@ -240,6 +243,18 @@ function showView(name) {
   if (name === 'settings') renderSettings();
   if (name !== 'scan') stopCamera();
   window.scrollTo({ top: 0 });
+}
+
+/* 통계 상단 오른쪽 권수 | 쪽수 탭 — 통계 화면의 책 통계일 때만 보인다 */
+function syncStatUnits() {
+  const sw = $('#statUnitSwitch');
+  if (!sw) return;
+  sw.hidden = !(ui.view === 'stats' && ui.statKind === 'books');
+  $$('#statUnitSwitch button').forEach(b => {
+    const on = (b.dataset.unit === 'pages') === (ui.statUnit === 'pages');
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
 }
 
 /* ============================================================ 서재 */
@@ -759,9 +774,7 @@ function updateBookshelfCounts() {
   for (const r of reads) {
     const b = bookOf(r.bid);
     if (!b) continue;
-    const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책')) ||
-                 (b.level && b.level.startsWith('JK'));
-    if (isKo) koSet.add(b.id);
+    if (isKoBook(b)) koSet.add(b.id);
     else engSet.add(b.id);
   }
 
@@ -777,6 +790,12 @@ function statsReads() {
   return rs;
 }
 function renderStats() {
+  const pagesMode = ui.statUnit === 'pages';
+  const bu = $('#statBooksUnit'), pu = $('#statPagesUnit');
+  if (bu) bu.hidden = pagesMode;
+  if (pu) pu.hidden = !pagesMode;
+  if (pagesMode) { renderPageStats(); return; }
+
   const rs = statsReads();
   const dated = rs.filter(r => r.date);
   const books = new Set(rs.map(r => r.bid));
@@ -794,12 +813,13 @@ function renderStats() {
   if (ui.period) renderPeriodBooks(ui.period);
 }
 
-function barEl(label, value, max, on, cls) {
+function barEl(label, value, max, on, cls, fmt) {
   const btn = document.createElement('button');
   btn.className = 'bar' + (on ? ' on' : '') + (cls ? ' ' + cls : '');
   const h = max ? Math.max(2, Math.round(value / max * 100)) : 2;
+  const nTxt = value ? (fmt ? fmt(value) : value) : '';
   btn.innerHTML = `<div class="col"><div class="fill" style="height:${h}%"></div></div>
-    <div class="n">${value || ''}</div><div class="l">${esc(label)}</div>`;
+    <div class="n">${nTxt}</div><div class="l">${esc(label)}</div>`;
   return btn;
 }
 
@@ -916,8 +936,8 @@ function renderStageChart() {
   }
 }
 
-function renderPeriodBooks(p) {
-  const rs = statsReads().filter(r => {
+function readsForPeriod(p) {
+  return statsReads().filter(r => {
     if (p.kind === 'year') return r.date && r.date.slice(0, 4) === p.key;
     if (p.kind === 'month') return r.date && r.date.slice(0, 7) === p.key;
     if (p.kind === 'week') return r.date && weekStartOf(r.date) === p.key;
@@ -928,6 +948,10 @@ function renderPeriodBooks(p) {
     }
     return false;
   });
+}
+
+function renderPeriodBooks(p) {
+  const rs = readsForPeriod(p);
   const byBook = new Map();
   for (const r of rs) {
     if (!byBook.has(r.bid)) byBook.set(r.bid, []);
@@ -947,6 +971,227 @@ function renderPeriodBooks(p) {
     el.innerHTML = `${coverImg(b)}
       <div><div class="t">${esc(b.title)}</div>
       <div class="s">${whoTxt} · ${list.filter(r => r.date).map(r => fmtDate(r.date)).filter((v, i, a) => a.indexOf(v) === i).join(', ') || '기존'} · ${esc(b.level || '')}</div></div>`;
+    el.onclick = () => openDetail(bid);
+    wrap.appendChild(el);
+  }
+  box.appendChild(wrap);
+}
+
+/* ============================================================ 쪽수 통계 */
+/* 한 기록의 쪽수: 시작~끝이 있으면 그 범위, 끝쪽만 있으면 끝쪽, 둘 다 없으면 책 전체 쪽수 */
+function readPagesNum(r) {
+  if (!r) return 0;
+  const sp = parseInt(r.startPage, 10);
+  const ep = parseInt(r.endPage, 10);
+  if (!isNaN(sp) && !isNaN(ep) && sp > 0 && ep >= sp) return ep - sp + 1;
+  if (!isNaN(ep) && ep > 0) return ep;
+  return bookPagesNum(bookOf(r.bid));
+}
+
+/* 읽은 기록 여러 개의 쪽수 합계 (한글책·영어책 구분은 isKoBook 기준) */
+function sumPages(rs) {
+  let n = 0;
+  for (const r of rs) n += readPagesNum(r);
+  return n;
+}
+
+function pageFmt(v) { return v.toLocaleString(); }
+
+function renderPageStats() {
+  const rs = statsReads();
+  const dated = rs.filter(r => r.date);
+  const today = todayStr();
+  const yearKey = today.slice(0, 4);
+  const monthKey = today.slice(0, 7);
+  let total = 0, yearP = 0, monthP = 0, todayP = 0, koP = 0, enP = 0;
+  const knownBooks = new Set(), allBooks = new Set();
+  for (const r of rs) {
+    const n = readPagesNum(r);
+    total += n;
+    if (r.date) {
+      if (r.date.slice(0, 4) === yearKey) yearP += n;
+      if (r.date.slice(0, 7) === monthKey) monthP += n;
+      if (r.date === today) todayP += n;
+    }
+    if (r.bid) {
+      allBooks.add(r.bid);
+      if (n > 0) knownBooks.add(r.bid);
+    }
+    if (n > 0) {
+      if (isKoBook(bookOf(r.bid))) koP += n; else enP += n;
+    }
+  }
+  const kpis = $('#pageKpis');
+  const psm = $('#pageStageMode');
+  if (psm) psm.value = ui.stageMode;
+  if (kpis) kpis.innerHTML = `
+    <div class="kpi"><div class="v">${total.toLocaleString()}</div><div class="k">총 읽은 쪽수</div></div>
+    <div class="kpi"><div class="v">${yearP.toLocaleString()}</div><div class="k">올해 쪽수</div></div>
+    <div class="kpi"><div class="v">${monthP.toLocaleString()}</div><div class="k">이번 달 쪽수</div></div>
+    <div class="kpi"><div class="v">${todayP.toLocaleString()}</div><div class="k">오늘 쪽수</div></div>`;
+  const chips = $('#pageSummary');
+  if (chips) chips.innerHTML =
+    `<span class="ps-chip">한글책 <b>${koP.toLocaleString()}</b>쪽</span>` +
+    `<span class="ps-chip">영어책 <b>${enP.toLocaleString()}</b>쪽</span>`;
+  const note = $('#pageNote');
+  if (note) {
+    note.textContent = allBooks.size
+      ? `쪽수가 기록된 책 ${knownBooks.size.toLocaleString()}권 기준(전체 ${allBooks.size.toLocaleString()}권) · 쪽수 미기록은 0쪽으로 계산`
+      : '아직 읽은 기록이 없어요. 책을 읽고 쪽수(시작~끝)를 남기면 쪽수 통계가 채워져요.';
+  }
+  renderPageYearChart(rs, dated);
+  renderPageMonthChart(dated);
+  renderPageWeekChart(dated);
+  renderPageStageChart();
+  if (ui.period) {
+    renderPagePeriodBooks(ui.period);
+  } else {
+    const t = $('#pagePeriodTitle');
+    if (t) t.textContent = '선택한 기간의 책';
+    const box = $('#pagePeriodBooks');
+    if (box) box.innerHTML = '<p class="muted">막대를 누르면 그 기간에 읽은 책이 나옵니다.</p>';
+  }
+}
+
+function renderPageYearChart(rs, dated) {
+  const sums = new Map();
+  for (const r of dated) {
+    const y = r.date.slice(0, 4);
+    sums.set(y, (sums.get(y) || 0) + readPagesNum(r));
+  }
+  const undated = rs.filter(r => !r.date);
+  const years = [...sums.keys()].sort();
+  const max = Math.max(1, ...sums.values());
+  const box = $('#chartPageYear');
+  if (!box) return;
+  box.innerHTML = '';
+  if (!years.length) {
+    box.innerHTML = '<p class="hint">아직 날짜가 있는 기록이 없어요. 책을 스캔해 읽음을 남겨 보세요.</p>';
+  } else {
+    for (const y of years) {
+      const el = barEl(y + '년', sums.get(y), max,
+        ui.period && ui.period.kind === 'year' && ui.period.key === y, 'pgs', pageFmt);
+      el.onclick = () => { ui.period = { kind: 'year', key: y, label: y + '년' }; renderStats(); };
+      box.appendChild(el);
+    }
+  }
+  const note = $('#pageYearNote');
+  if (note) {
+    note.innerHTML = undated.length
+      ? `<button class="linklike" id="pageSeedLink">스캔 전 읽음 표시 ${undated.length.toLocaleString()}권</button> — 날짜가 없어 연도 통계에서 뺐습니다. 단계별 통계에는 포함됩니다.`
+      : '';
+    const sl = $('#pageSeedLink');
+    if (sl) sl.onclick = () => { ui.period = { kind: 'seed', key: '', label: '스캔 전 읽음 표시' }; renderStats(); };
+  }
+}
+
+function renderPageMonthChart(dated) {
+  const sel = $('#pageYearSel');
+  if (!sel) return;
+  const years = [...new Set(dated.map(r => r.date.slice(0, 4)))].sort().reverse();
+  if (!years.includes(ui.pageStatYear)) ui.pageStatYear = years[0] || String(CUR_YEAR);
+  sel.innerHTML = (years.length ? years : [String(CUR_YEAR)])
+    .map(y => `<option value="${y}"${y === ui.pageStatYear ? ' selected' : ''}>${y}년</option>`).join('');
+  const sums = Array(12).fill(0);
+  for (const r of dated) {
+    if (r.date.slice(0, 4) === ui.pageStatYear) sums[+r.date.slice(5, 7) - 1] += readPagesNum(r);
+  }
+  const max = Math.max(1, ...sums);
+  const box = $('#chartPageMonth');
+  box.innerHTML = '';
+  sums.forEach((v, i) => {
+    const key = `${ui.pageStatYear}-${String(i + 1).padStart(2, '0')}`;
+    const el = barEl((i + 1) + '월', v, max,
+      ui.period && ui.period.kind === 'month' && ui.period.key === key, 'pgs', pageFmt);
+    el.onclick = () => { ui.period = { kind: 'month', key, label: `${ui.pageStatYear}년 ${i + 1}월` }; renderStats(); };
+    box.appendChild(el);
+  });
+}
+
+function renderPageWeekChart(dated) {
+  const byWeek = new Map();
+  for (const r of dated) {
+    const w = weekStartOf(r.date);
+    byWeek.set(w, (byWeek.get(w) || 0) + readPagesNum(r));
+  }
+  const weeks = [];
+  let cur = weekStartOf(todayStr());
+  for (let i = 0; i < 12; i++) {
+    weeks.unshift(cur);
+    const d = parseDate(cur); d.setDate(d.getDate() - 7); cur = todayStr(d);
+  }
+  const vals = weeks.map(w => byWeek.get(w) || 0);
+  const max = Math.max(1, ...vals);
+  const box = $('#chartPageWeek');
+  box.innerHTML = '';
+  weeks.forEach((w, i) => {
+    const d = parseDate(w);
+    const label = `${d.getMonth() + 1}/${d.getDate()}`;
+    const el = barEl(label, vals[i], max,
+      ui.period && ui.period.kind === 'week' && ui.period.key === w, 'pgs', pageFmt);
+    el.onclick = () => { ui.period = { kind: 'week', key: w, label: `${label} 주 (${w} 시작)` }; renderStats(); };
+    box.appendChild(el);
+  });
+}
+
+function renderPageStageChart() {
+  const mode = ui.stageMode;
+  const rs = statsReads();
+  const groups = new Map();
+  for (const r of rs) {
+    const b = bookOf(r.bid); if (!b) continue;
+    const key = mode === 'level' ? (b.level || '단계 없음') : (b.category || '기타');
+    groups.set(key, (groups.get(key) || 0) + readPagesNum(r));
+  }
+  const keys = [...groups.keys()].filter(k => groups.get(k) > 0)
+    .sort((a, b) => mode === 'level' ? cmpLevel(a, b) : groups.get(b) - groups.get(a));
+  const max = Math.max(1, ...groups.values());
+  const box = $('#chartPageStage');
+  box.innerHTML = '';
+  const note = $('#pageStageNote');
+  if (note) {
+    const readAll = new Set(rs.map(r => r.bid)).size;
+    note.textContent = `잠수네 목록 ${BOOKS.length.toLocaleString()}권 중 ${readAll.toLocaleString()}권을 읽었어요 · 막대는 단계별 읽은 쪽수`;
+  }
+  if (!keys.length) { box.innerHTML = '<p class="hint">쪽수가 기록된 책이 아직 없어요.</p>'; return; }
+  for (const k of keys) {
+    const n = groups.get(k);
+    const el = document.createElement('div');
+    el.className = 'hbar' + (ui.period && ui.period.kind === 'stage' && ui.period.key === k ? ' on' : '');
+    el.innerHTML = `<div class="lb">${esc(mode === 'category' ? shortCat(k) : k)}</div>
+      <div class="tr"><div class="fl" style="width:${Math.round(n / max * 100)}%"></div></div>
+      <div class="nm">${n.toLocaleString()}<span>쪽</span></div>`;
+    el.onclick = () => { ui.period = { kind: 'stage', key: k, label: mode === 'level' ? k + '단계' : shortCat(k) }; renderStats(); };
+    box.appendChild(el);
+  }
+}
+
+function renderPagePeriodBooks(p) {
+  const rs = readsForPeriod(p);
+  const byBook = new Map();
+  for (const r of rs) {
+    if (!byBook.has(r.bid)) byBook.set(r.bid, []);
+    byBook.get(r.bid).push(r);
+  }
+  const total = sumPages(rs);
+  const title = $('#pagePeriodTitle');
+  if (title) title.textContent = `${p.label} · ${byBook.size.toLocaleString()}권 · ${total.toLocaleString()}쪽`;
+  const box = $('#pagePeriodBooks');
+  box.innerHTML = '';
+  if (!byBook.size) { box.innerHTML = '<p class="hint">이 기간에 읽은 책이 없어요.</p>'; return; }
+  const wrap = document.createElement('div');
+  wrap.className = 'period-books';
+  for (const [bid, list] of [...byBook].sort((a, b) => (b[1][0].date || '').localeCompare(a[1][0].date || ''))) {
+    const b = bookOf(bid); if (!b) continue;
+    const pg = sumPages(list);
+    const el = document.createElement('button');
+    el.className = 'mini-item';
+    const whoTxt = [...new Set(list.map(r => whoName(r.who)))].join('·');
+    const dateTxt = list.filter(r => r.date).map(r => fmtDate(r.date))
+      .filter((v, i, a) => a.indexOf(v) === i).join(', ') || '기존';
+    el.innerHTML = `${coverImg(b)}
+      <div><div class="t">${esc(b.title)}</div>
+      <div class="s">${whoTxt} · ${dateTxt} · ${pg ? pg.toLocaleString() + '쪽' : '쪽수 미기록'}${b.level ? ' · ' + esc(b.level) : ''}</div></div>`;
     el.onclick = () => openDetail(bid);
     wrap.appendChild(el);
   }
@@ -4957,10 +5202,29 @@ function wire() {
       $$('#statTypeSwitch button').forEach(x => x.classList.toggle('on', x === b));
       $('#statBooksSection').hidden = ui.statKind !== 'books';
       $('#statTimeSection').hidden = ui.statKind !== 'time';
+      syncStatUnits();
       if (ui.statKind === 'time') renderTimeStats();
       else renderStats();
     };
   });
+
+  // 통계 오른쪽 위 권수 | 쪽수 단위 탭
+  $$('#statUnitSwitch button').forEach(b => {
+    b.onclick = () => {
+      ui.statUnit = b.dataset.unit === 'pages' ? 'pages' : 'books';
+      syncStatUnits();
+      renderStats();
+    };
+  });
+  if ($('#pageYearSel')) $('#pageYearSel').onchange = (e) => {
+    ui.pageStatYear = e.target.value;
+    renderPageMonthChart(statsReads().filter(r => r.date));
+  };
+  if ($('#pageStageMode')) $('#pageStageMode').onchange = (e) => {
+    ui.stageMode = e.target.value;
+    if ($('#stageMode')) $('#stageMode').value = ui.stageMode;
+    renderPageStageChart();
+  };
   const timeYearSel = $('#timeYearSel');
   if (timeYearSel) {
     timeYearSel.onchange = (e) => {
@@ -4988,7 +5252,11 @@ function wire() {
   if ($('#wkMonthNext')) $('#wkMonthNext').onclick = () => wkShift(1);
 
   $('#yearSel').onchange = (e) => { ui.statYear = e.target.value; renderMonthChart(statsReads().filter(r => r.date)); };
-  $('#stageMode').onchange = (e) => { ui.stageMode = e.target.value; renderStats(); };
+  $('#stageMode').onchange = (e) => {
+    ui.stageMode = e.target.value;
+    if ($('#pageStageMode')) $('#pageStageMode').value = ui.stageMode;
+    renderStats();
+  };
 
   if ($('#btnCam')) $('#btnCam').onclick = startCamera;
   if ($('#btnTorch')) $('#btnTorch').onclick = async () => {
