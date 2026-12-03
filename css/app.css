@@ -1371,3 +1371,213 @@ body.view-portfolio .topbar {
   border-color: #d92431;
   font-weight: 700;
 }
+
+/* ============================================================
+   집중듣기 / 흘려듣기 — 검색 결과에서 바로 '몇 분' 입력
+   ============================================================ */
+.pick-panel {
+  background: #eef9fb;
+  border: 1px solid #b6e3ea;
+  border-radius: 6px;
+  padding: 10px;
+  margin: 4px 0 10px;
+}
+
+.pick-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.pick-cover {
+  width: 40px;
+  height: 54px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #d7ecf1;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pick-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pick-cover .cov-ph {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.pick-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.pick-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  color: #0c5460;
+  margin-bottom: 2px;
+}
+
+.pick-title {
+  font-size: 13px;
+  line-height: 1.3;
+  color: #212529;
+}
+
+.pick-meta {
+  font-size: 11px;
+  color: #6c757d;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pick-close {
+  border: 0;
+  background: transparent;
+  color: #6c757d;
+  font-size: 14px;
+  line-height: 1;
+  padding: 4px;
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+.min-entry-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.min-field {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  background: #fff;
+  border: 1px solid #9fd4de;
+  border-radius: 8px;
+  padding: 4px 10px;
+}
+
+.min-field input {
+  width: 62px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 24px;
+  font-weight: 800;
+  color: #0c5460;
+  text-align: right;
+  -moz-appearance: textfield;
+}
+
+.min-field input::-webkit-outer-spin-button,
+.min-field input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.min-field .unit {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0c5460;
+}
+
+.min-presets {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.min-preset {
+  padding: 6px 11px;
+  border-radius: 14px;
+  border: 1px solid #bce4eb;
+  background: #fff;
+  color: #0c5460;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.min-preset.on {
+  background: #17a2b8;
+  border-color: #17a2b8;
+  color: #fff;
+}
+
+.min-save-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.min-hint {
+  font-size: 11px;
+  color: #0c5460;
+  flex: 1 1 150px;
+}
+
+.min-save-row .btn.primary {
+  flex: 0 0 auto;
+  min-width: 88px;
+  padding: 9px 18px;
+  font-weight: 700;
+}
+
+.new-item-details {
+  margin-top: 8px;
+  border-top: 1px dashed #cfe3ea;
+  padding-top: 8px;
+}
+
+.new-item-details > summary {
+  font-size: 12px;
+  font-weight: 600;
+  color: #0c5460;
+  cursor: pointer;
+  list-style: none;
+}
+
+.new-item-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.new-item-body {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.new-item-body .input {
+  flex: 1 1 130px;
+  min-width: 0;
+}
+
+.new-item-body .select {
+  flex: 0 0 96px;
+}
+
+.video-pick-item.on {
+  background: #e0f5f8;
+  border-color: #17a2b8;
+}

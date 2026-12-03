@@ -97,6 +97,7 @@ const Store = (() => {
     if (!Array.isArray(state.reading)) state.reading = [];
     if (!state.recentVideos || typeof state.recentVideos !== 'object') state.recentVideos = { eunwoo: [], jiu: [] };
     if (!Array.isArray(state.listening)) state.listening = [];
+    if (!Array.isArray(state.customVideos)) state.customVideos = [];
     return state;
   }
 
@@ -160,6 +161,8 @@ const Store = (() => {
     });
     const customMap = new Map();
     [...(a.custom || []), ...(b.custom || [])].forEach(c => { if (!customMap.has(c.id)) customMap.set(c.id, c); });
+    const videoMap = new Map();
+    [...(a.customVideos || []), ...(b.customVideos || [])].forEach(v => { if (!videoMap.has(v.id)) videoMap.set(v.id, v); });
     const noteMap = new Map();
     [...(a.notes || []), ...(b.notes || [])].forEach(n => {
       const k = n.who + '|' + n.date;
@@ -172,6 +175,7 @@ const Store = (() => {
       seeded: a.seeded || b.seeded,
       reads: [...map.values()],
       custom: [...customMap.values()],
+      customVideos: [...videoMap.values()],
       notes: [...noteMap.values()]
     };
   }
@@ -193,6 +197,7 @@ const Store = (() => {
     if (!Array.isArray(state.reading)) state.reading = [];
     if (!state.recentVideos || typeof state.recentVideos !== 'object') state.recentVideos = { eunwoo: [], jiu: [] };
     if (!Array.isArray(state.listening)) state.listening = [];
+    if (!Array.isArray(state.customVideos)) state.customVideos = [];
     const found = state.notes.find(n => n.who === who && n.date === date);
     if (!found) return emptyNote(who, date);
     const copy = JSON.parse(JSON.stringify(found));
@@ -208,6 +213,7 @@ const Store = (() => {
     if (!Array.isArray(state.reading)) state.reading = [];
     if (!state.recentVideos || typeof state.recentVideos !== 'object') state.recentVideos = { eunwoo: [], jiu: [] };
     if (!Array.isArray(state.listening)) state.listening = [];
+    if (!Array.isArray(state.customVideos)) state.customVideos = [];
     let found = state.notes.find(n => n.who === who && n.date === date);
     if (!found) {
       found = { id: 'n_' + who + '_' + date, who, date, items: {}, ts: Date.now() };
@@ -224,6 +230,7 @@ const Store = (() => {
     if (!Array.isArray(state.reading)) state.reading = [];
     if (!state.recentVideos || typeof state.recentVideos !== 'object') state.recentVideos = { eunwoo: [], jiu: [] };
     if (!Array.isArray(state.listening)) state.listening = [];
+    if (!Array.isArray(state.customVideos)) state.customVideos = [];
     const arr = who && who !== 'all' ? state.notes.filter(n => n.who === who) : state.notes;
     return arr.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   }

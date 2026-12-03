@@ -151,42 +151,17 @@
       <div id="bugListenSection" class="bug-tab-content" hidden>
         <div class="bug-title-row">
           <div class="bug-title"><span class="teal-sq">■</span> <b>집중듣기 입력</b></div>
-        </div>
-
-        <!-- 오늘 시간 & 간편 버튼 -->
-        <div class="card bug-time-card" style="margin-bottom:12px">
-          <div class="time-header">
-            <span>오늘 집중듣기 기록 시간</span>
-            <b class="time-num" id="bugListenTotalDisp">0분</b>
-          </div>
-          <div class="quick-time-grid" style="margin-bottom:8px">
-            <button class="btn-time" data-min="5">+5분</button>
-            <button class="btn-time" data-min="15">+15분</button>
-            <button class="btn-time" data-min="30">+30분</button>
-            <button class="btn-time" data-min="60">+1시간</button>
-            <button class="btn-time time-zero" data-min="0">안함</button>
-            <button class="btn-time time-custom" id="btnCustomListen">직접입력</button>
-          </div>
-          <div class="memo-field-wrap" style="margin-top:6px">
-            <input type="text" id="bugListenMemo" class="input small" placeholder="메모 (선택, 책 선택 시 자동 입력)">
+          <div class="bug-actions">
+            <button class="bug-action-btn" id="btnOpenListenNewBook">+ 새 책 등록</button>
           </div>
         </div>
 
-        <!-- <듣는 중> 상자 (집중듣기 책 목록) -->
-        <div class="bug-reading-card" id="bugListeningCard" hidden>
-          <div class="reading-card-head">
-            <span class="badge-blue">듣는 중</span>
-            <span class="reading-hint">집중듣기 진행 중인 책입니다.</span>
-          </div>
-          <div id="bugListeningBody"></div>
-        </div>
-
-        <!-- 영어책 검색 & J1~J10 단계 필터 -->
-        <div class="stream-filter-card card">
+        <!-- ① 집중듣기 책 검색 & J1~J10 단계 필터 (탭 맨 위) -->
+        <div class="stream-filter-card card" id="bugListenSearchCard">
           <div class="bug-search-box" style="margin-bottom:8px;padding:6px 8px">
             <div class="bug-search-inner">
               <input type="search" id="bugListenQ" class="bug-search-input"
-                     placeholder="집중듣기 책 검색 (예: Treehouse, Magic Tree House...)" autocomplete="off">
+                     placeholder="집중듣기 영어책 검색 (예: Treehouse, Magic Tree House...)" autocomplete="off">
               <button class="search-ico-btn" id="btnListenSearch">🔍</button>
             </div>
           </div>
@@ -205,7 +180,87 @@
             <button class="chip" data-j="J10">J10</button>
           </div>
 
+          <!-- 책을 고르면 바로 뜨는 '몇 분 들었나요' 입력 패널 -->
+          <div id="bugListenPickPanel" class="pick-panel" hidden>
+            <div class="pick-head">
+              <div class="pick-cover" id="bugListenPickCover"></div>
+              <div class="pick-info">
+                <div class="pick-kicker">🎧 집중듣기 시간 입력</div>
+                <div class="pick-title" id="bugListenPickTitle">책을 선택하세요</div>
+                <div class="pick-meta" id="bugListenPickMeta"></div>
+              </div>
+              <button class="pick-close" id="btnCloseListenPick" title="닫기">✕</button>
+            </div>
+            <div class="min-entry-row">
+              <div class="min-field">
+                <input type="number" id="bugListenMinInput" inputmode="numeric" min="0" max="600" step="5" value="20">
+                <span class="unit">분</span>
+              </div>
+              <div class="min-presets" id="bugListenPresets">
+                <button class="min-preset" data-min="10">10</button>
+                <button class="min-preset" data-min="15">15</button>
+                <button class="min-preset on" data-min="20">20</button>
+                <button class="min-preset" data-min="30">30</button>
+                <button class="min-preset" data-min="45">45</button>
+              </div>
+            </div>
+            <div class="min-save-row">
+              <div class="min-hint" id="bugListenPickHint"></div>
+              <button class="btn primary" id="btnSaveListenPick">기록</button>
+            </div>
+          </div>
+
           <div id="bugListenBookResults" class="video-results-list"></div>
+
+          <!-- 목록에 없는 영어책 즉시 등록 -->
+          <details class="new-item-details" id="bugListenNewBookBox">
+            <summary>＋ 목록에 없는 책 새로 등록</summary>
+            <div class="new-item-body">
+              <input type="text" id="bugNewListenTitle" class="input small" placeholder="영어책 제목">
+              <select id="bugNewListenLevel" class="select small">
+                <option value="">단계 없음</option>
+                <option value="J1">J1</option>
+                <option value="J2">J2</option>
+                <option value="J3">J3</option>
+                <option value="J4">J4</option>
+                <option value="J5">J5</option>
+                <option value="J6">J6</option>
+                <option value="J7">J7</option>
+                <option value="J8">J8</option>
+                <option value="J9">J9</option>
+                <option value="J10">J10</option>
+              </select>
+              <button class="btn small primary" id="btnAddListenBook">등록</button>
+            </div>
+          </details>
+        </div>
+
+        <!-- ② 오늘 시간 & 간편 버튼 -->
+        <div class="card bug-time-card" id="bugListenTimeCard" style="margin-bottom:12px">
+          <div class="time-header">
+            <span>오늘 집중듣기 기록 시간</span>
+            <b class="time-num" id="bugListenTotalDisp">0분</b>
+          </div>
+          <div class="quick-time-grid" style="margin-bottom:8px">
+            <button class="btn-time" data-min="5">+5분</button>
+            <button class="btn-time" data-min="15">+15분</button>
+            <button class="btn-time" data-min="30">+30분</button>
+            <button class="btn-time" data-min="60">+1시간</button>
+            <button class="btn-time time-zero" data-min="0">안함</button>
+            <button class="btn-time time-custom" id="btnCustomListen">직접입력</button>
+          </div>
+          <div class="memo-field-wrap" style="margin-top:6px">
+            <input type="text" id="bugListenMemo" class="input small" placeholder="메모 (선택, 책 선택 시 자동 입력)">
+          </div>
+        </div>
+
+        <!-- ③ <듣는 중> 상자 (집중듣기 책 목록) -->
+        <div class="bug-reading-card" id="bugListeningCard" hidden>
+          <div class="reading-card-head">
+            <span class="badge-blue">듣는 중</span>
+            <span class="reading-hint">집중듣기 진행 중인 책입니다.</span>
+          </div>
+          <div id="bugListeningBody"></div>
         </div>
       </div>
 
@@ -218,31 +273,8 @@
           </div>
         </div>
 
-        <!-- 오늘 기록 시간 & 빠른 시간 버튼 -->
-        <div class="card bug-time-card" style="margin-bottom:12px">
-          <div class="time-header">
-            <span>오늘 흘려듣기 기록 시간</span>
-            <b class="time-num" id="bugStreamTotalDisp">0분</b>
-          </div>
-          <div class="quick-time-grid" style="margin-bottom:0">
-            <button class="btn-time" data-min="15">+15분</button>
-            <button class="btn-time" data-min="30">+30분</button>
-            <button class="btn-time" data-min="60">+1시간</button>
-            <button class="btn-time time-zero" data-min="0">안함</button>
-            <button class="btn-time time-custom" id="btnCustomStream">직접입력</button>
-          </div>
-        </div>
-
-        <!-- ※ 최근 흘려듣기 목록 (사진 속 가로 스크롤 표지+선택 버튼) -->
-        <div class="recent-videos-box">
-          <div class="rv-header">※ 최근 흘려듣기 목록</div>
-          <div class="rv-strip" id="bugStreamRecentStrip">
-            <!-- JS 동적 주입 -->
-          </div>
-        </div>
-
-        <!-- 영상 검색 & JD1~JD9 단계 필터 -->
-        <div class="stream-filter-card card">
+        <!-- ① 영상 검색 & JD1~JD9 단계 필터 (탭 맨 위) -->
+        <div class="stream-filter-card card" id="bugStreamSearchCard">
           <div class="bug-search-box" style="margin-bottom:8px;padding:6px 8px">
             <div class="bug-search-inner">
               <input type="search" id="bugStreamQ" class="bug-search-input"
@@ -264,7 +296,81 @@
             <button class="chip" data-jd="JD9">JD9</button>
           </div>
 
+          <!-- 영상을 고르면 바로 뜨는 '몇 분 봤나요' 입력 패널 -->
+          <div id="bugStreamPickPanel" class="pick-panel" hidden>
+            <div class="pick-head">
+              <div class="pick-cover" id="bugStreamPickCover"></div>
+              <div class="pick-info">
+                <div class="pick-kicker">📺 흘려듣기 시간 입력</div>
+                <div class="pick-title" id="bugStreamPickTitle">영상을 선택하세요</div>
+                <div class="pick-meta" id="bugStreamPickMeta"></div>
+              </div>
+              <button class="pick-close" id="btnCloseStreamPick" title="닫기">✕</button>
+            </div>
+            <div class="min-entry-row">
+              <div class="min-field">
+                <input type="number" id="bugStreamMinInput" inputmode="numeric" min="0" max="600" step="5" value="30">
+                <span class="unit">분</span>
+              </div>
+              <div class="min-presets" id="bugStreamPresets">
+                <button class="min-preset" data-min="10">10</button>
+                <button class="min-preset" data-min="15">15</button>
+                <button class="min-preset" data-min="20">20</button>
+                <button class="min-preset on" data-min="30">30</button>
+                <button class="min-preset" data-min="45">45</button>
+              </div>
+            </div>
+            <div class="min-save-row">
+              <div class="min-hint" id="bugStreamPickHint"></div>
+              <button class="btn primary" id="btnSaveStreamPick">기록</button>
+            </div>
+          </div>
+
           <div id="bugStreamVideoResults" class="video-results-list"></div>
+
+          <!-- 목록에 없는 영상 즉시 등록 -->
+          <details class="new-item-details" id="bugStreamNewVideoBox">
+            <summary>＋ 목록에 없는 영상 새로 등록</summary>
+            <div class="new-item-body">
+              <input type="text" id="bugNewVideoTitle" class="input small" placeholder="영상·유튜브 채널 이름">
+              <select id="bugNewVideoStage" class="select small">
+                <option value="">단계 없음</option>
+                <option value="JD1">JD1</option>
+                <option value="JD2">JD2</option>
+                <option value="JD3">JD3</option>
+                <option value="JD4">JD4</option>
+                <option value="JD5">JD5</option>
+                <option value="JD6">JD6</option>
+                <option value="JD7">JD7</option>
+                <option value="JD8">JD8</option>
+                <option value="JD9">JD9</option>
+              </select>
+              <button class="btn small primary" id="btnAddCustomVideo">등록</button>
+            </div>
+          </details>
+        </div>
+
+        <!-- ② 오늘 기록 시간 & 빠른 시간 버튼 -->
+        <div class="card bug-time-card" id="bugStreamTimeCard" style="margin-bottom:12px">
+          <div class="time-header">
+            <span>오늘 흘려듣기 기록 시간</span>
+            <b class="time-num" id="bugStreamTotalDisp">0분</b>
+          </div>
+          <div class="quick-time-grid" style="margin-bottom:0">
+            <button class="btn-time" data-min="15">+15분</button>
+            <button class="btn-time" data-min="30">+30분</button>
+            <button class="btn-time" data-min="60">+1시간</button>
+            <button class="btn-time time-zero" data-min="0">안함</button>
+            <button class="btn-time time-custom" id="btnCustomStream">직접입력</button>
+          </div>
+        </div>
+
+        <!-- ③ ※ 최근 흘려듣기 목록 (표지+선택 버튼) -->
+        <div class="recent-videos-box" id="bugStreamRecentBox">
+          <div class="rv-header">※ 최근 흘려듣기 목록</div>
+          <div class="rv-strip" id="bugStreamRecentStrip">
+            <!-- JS 동적 주입 -->
+          </div>
         </div>
       </div>
 
