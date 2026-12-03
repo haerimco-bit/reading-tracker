@@ -1167,6 +1167,27 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   border-color: #17a2b8;
 }
 
+/* 목록에 없는 영상(내가 등록) 삭제 버튼 */
+.vid-del-btn {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid #dee2e6;
+  border-radius: 50%;
+  background: #fff;
+  color: #868e96;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.vid-del-btn:active {
+  background: #ffe3e3;
+  color: #e03131;
+  border-color: #ffc9c9;
+}
+
 /* 우리집책장 그리드 */
 .shelf-book-grid {
   display: grid;
@@ -1364,6 +1385,7 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   border: 1px solid #e2e8f0;
   border-radius: 6px;
   padding: 6px;
+  position: relative;
 }
 
 .rv-cov {
@@ -1409,6 +1431,87 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   background: #17a2b8;
   color: #fff;
   border-color: #17a2b8;
+}
+
+/* 내가 등록한 영상 삭제 버튼 (최근 흘려듣기 카드 모서리) */
+.rv-del-btn {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #dee2e6;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  color: #868e96;
+  font-size: 11px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.rv-del-btn:active {
+  background: #ffe3e3;
+  color: #e03131;
+  border-color: #ffc9c9;
+}
+
+/* 내가 등록한 영상 관리 목록 */
+.custom-video-list {
+  margin-top: 10px;
+}
+
+.custom-video-list .cv-head {
+  font-size: 12px;
+  font-weight: 700;
+  color: #495057;
+  margin-bottom: 6px;
+}
+
+.custom-video-list .cv-empty {
+  font-size: 11px;
+  color: #868e96;
+}
+
+.custom-video-list .cv-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  margin-bottom: 4px;
+}
+
+.custom-video-list .cv-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  color: #212529;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.custom-video-list .cv-del-btn {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  background: #fff;
+  border: 1px solid #ffc9c9;
+  border-radius: 4px;
+  color: #e03131;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.custom-video-list .cv-del-btn:active {
+  background: #ffe3e3;
 }
 
 .stream-filter-card {

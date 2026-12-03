@@ -2813,6 +2813,9 @@ function renderBugStreamTab() {
 
   // 영상 검색 + JD1~JD9 결과 렌더링
   renderStreamSearchResults();
+
+  // 내가 등록한 영상 관리 목록
+  renderCustomVideoList();
 }
 
 function renderRecentVideosStrip() {
@@ -2826,6 +2829,7 @@ function renderRecentVideosStrip() {
 
   strip.innerHTML = list.map(v => `
     <div class="rv-card">
+      ${isCustomVideo(v) ? `<button class="rv-del-btn" type="button" title="삭제" onclick="removeCustomVideo('${esc(v.id)}')">✕</button>` : ''}
       <div class="rv-cov">${videoCoverImg(v)}</div>
       <div class="rv-title">[${esc(v.stage || '영상')}] ${esc(v.title)}</div>
       <button class="rv-select-btn" onclick="openStreamPick('${esc(v.id)}')">분 기록</button>
@@ -2833,7 +2837,75 @@ function renderRecentVideosStrip() {
   `).join('');
 }
 
+/* '새 영상 등록'으로 올린 영상 관리 목록 (등록한 영상 삭제) */
+function renderCustomVideoList() {
+  const box = $('#bugCustomVideoList');
+  if (!box) return;
+  const list = customVideos();
+  if (!list.length) {
+    box.innerHTML = '<div class="cv-empty">내가 등록한 영상이 없어요.</div>';
+    return;
+  }
+  box.innerHTML = `<div class="cv-head">내가 등록한 영상 <b>${list.length}</b>개</div>` +
+    list.map(v => `
+      <div class="cv-row">
+        <div class="cv-name">${v.stage ? `<span class="badge" style="background:#17a2b8;color:#fff">${esc(v.stage)}</span> ` : ''}${esc(v.title)}</div>
+        <button class="cv-del-btn" type="button" onclick="removeCustomVideo('${esc(v.id)}')">삭제</button>
+      </div>
+    `).join('');
+}
+
 function customVideos() { return Store.state.customVideos || []; }
+
+/* '새 영상 등록'으로 내가 올린 영상인지 (id가 cv_… 이거나 customVideos에 있으면) */
+function isCustomVideo(v) {
+  if (!v) return false;
+  const id = typeof v === 'string' ? v : v.id;
+  if (!id) return false;
+  if (String(id).indexOf('cv_') === 0) return true;
+  return customVideos().some(x => x.id === id);
+}
+
+/* 등록만 지운다 — 이미 기록한 시청 시간(학습노트)은 그대로 남긴다.
+   최근 흘려듣기 목록(은우·지우)에서도 같은 영상을 뺀다. */
+function removeCustomVideoData(id, title) {
+  const t = title || ((customVideos().find(v => v.id === id) || {}).title || '');
+  Store.state.customVideos = customVideos().filter(v => v.id !== id);
+  const rv = Store.state.recentVideos || { eunwoo: [], jiu: [] };
+  for (const who of Object.keys(rv)) {
+    rv[who] = (rv[who] || []).filter(x => x.id !== id && !(t && x.title === t));
+  }
+  Store.state.recentVideos = rv;
+  if (ui.streamPick && (ui.streamPick.id === id || (t && ui.streamPick.title === t))) ui.streamPick = null;
+  return t;
+}
+
+window.removeCustomVideo = function(id) {
+  const rec = customVideos().find(v => v.id === id) || findVideo(id);
+  if (!rec) return;
+  const title = rec.title || '';
+  if (!confirm(`'${title}' 영상을 흘려듣기 목록에서 지울까요?\n이미 기록한 시청 시간은 그대로 남습니다.`)) return;
+  removeCustomVideoData(id, title);
+  Store.save();
+  const sec = $('#bugStreamSection');
+  if (sec && !sec.hidden) renderBugStreamTab();
+  toast(`'${title}' 영상을 삭제했어요`);
+};
+
+/* 2026-12-03 요청: '새 영상 등록'으로 잘못 올린 '넷플릭스'를 한 번만 정리한다. */
+function cleanupNetflixVideoOnce() {
+  const KEY = 'chaeknamu.cleanup.netflix.v1';
+  let done = false;
+  try { done = !!localStorage.getItem(KEY); } catch (e) { return; }
+  if (done) return;
+  const hit = customVideos().filter(v => /넷플릭스|netflix/i.test(v.title || ''));
+  if (hit.length) {
+    hit.forEach(v => removeCustomVideoData(v.id, v.title));
+    Store.save();
+    toast(`'${hit.map(v => v.title).join("', '")}' 영상을 흘려듣기 목록에서 삭제했어요`);
+  }
+  try { localStorage.setItem(KEY, '1'); } catch (e) {}
+}
 
 function findVideo(id) {
   return VIDEOS.find(v => v.id === id) ||
@@ -2879,6 +2951,7 @@ function renderStreamSearchResults() {
         <span class="badge" style="background:#17a2b8;color:#fff">${esc(v.stage || '')}</span> <b>${esc(v.title)}</b>
         <div style="color:#6c757d;font-size:11px;margin-top:2px">${esc(v.rating || '')}${v.minutes ? ` · 추천 ${v.minutes}분` : ''}</div>
       </div>
+      ${isCustomVideo(v) ? `<button class="vid-del-btn" type="button" title="삭제" onclick="event.stopPropagation(); removeCustomVideo('${esc(v.id)}')">✕</button>` : ''}
       <button class="btn small primary" type="button">분 기록</button>
     </div>
   `).join('');
@@ -4115,6 +4188,7 @@ function wire() {
 /* ============================================================ 시작 */
 function init() {
   Store.load();
+  cleanupNetflixVideoOnce();
   seedInitialReads();
   reindex();
   wire();
