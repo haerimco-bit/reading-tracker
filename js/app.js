@@ -1133,8 +1133,10 @@ async function handleIsbn(isbn) {
     return;
   }
   const match = findSimilar(info.title, info.author);
-  if (match) showResult(match, { via: '제목으로 잠수네 목록과 연결', api: info, isbn });
-  else showResult(null, { notFound: true, isbn, api: info });
+  if (match) {
+    if (info.pages) rememberBookPages(match.id, info.pages);
+    showResult(match, { via: '제목으로 잠수네 목록과 연결', api: info, isbn });
+  } else showResult(null, { notFound: true, isbn, api: info });
 }
 
 async function lookupByIsbn(isbn) {
@@ -1153,7 +1155,8 @@ async function lookupByIsbn(isbn) {
           const d = j[key];
           return {
             title: d.title, author: (d.authors || []).map(a => a.name).join(', '),
-            cover: (d.cover && (d.cover.medium || d.cover.small)) || null, source: 'Open Library'
+            cover: (d.cover && (d.cover.medium || d.cover.small)) || null,
+            pages: parseInt(d.number_of_pages, 10) || 0, source: 'Open Library'
           };
         }
       } else if (j.items && j.items.length) {
@@ -1161,7 +1164,7 @@ async function lookupByIsbn(isbn) {
         return {
           title: v.title, author: (v.authors || []).join(', '),
           cover: (v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail)) || null,
-          source: 'Google Books'
+          pages: parseInt(v.pageCount, 10) || 0, source: 'Google Books'
         };
       }
     } catch (e) { /* 다음 소스 */ }
@@ -1349,6 +1352,7 @@ function showResult(book, opt) {
       Store.state.custom.push({
         id, title, author: $('#nAuthor').value.trim(),
         isbn13: opt.isbn || '', cover: api && api.cover ? api.cover : null,
+        pages: api && api.pages ? api.pages : '',
         category: isEnglish ? '새 영어책' : '새 한글책',
         stage: chosenLevel ? chosenLevel : '직접 등록',
         substage: '', level: chosenLevel, ar: arVal,
@@ -2712,6 +2716,70 @@ function bookReadStats(bid, who) {
   return { total: rs.length, year: thisYear, recent };
 }
 
+/* ---------- 책 전체 쪽수 ----------
+   도서 DB의 pages / 새 책의 pages, 도서 API로 알아낸 값(Store.state.bookPages) 순서로 찾는다. */
+function bookPagesNum(b) {
+  if (!b) return 0;
+  const map = Store.state.bookPages || {};
+  for (const v of [b.pages, b.pageCount, map[b.id]]) {
+    const n = parseInt(v, 10);
+    if (!isNaN(n) && n > 0 && n <= 9999) return n;
+  }
+  return 0;
+}
+
+/* 전체 쪽수 기억 — 도서 API에서 알았거나 '1권 다 읽음'으로 끝까지 읽었다고 적었을 때 */
+function rememberBookPages(bid, n) {
+  n = parseInt(n, 10);
+  if (!bid || isNaN(n) || n < 1 || n > 9999) return false;
+  Store.state.bookPages = Store.state.bookPages || {};
+  if (Store.state.bookPages[bid] === n) return false;
+  Store.state.bookPages[bid] = n;
+  Store.save();
+  return true;
+}
+
+/* ISBN으로 도서 API에 물어 전체 쪽수를 얻는다 (못 찾으면 0) */
+async function fetchPagesByIsbn(isbn) {
+  const code = String(isbn || '').replace(/[^0-9Xx]/g, '');
+  if (!/^(97[89]\d{10}|\d{9}[\dXx])$/.test(code)) return 0;
+  const pick = v => { const n = parseInt(v, 10); return !isNaN(n) && n > 0 && n <= 9999 ? n : 0; };
+  try {
+    const r = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${code}`, { signal: AbortSignal.timeout(8000) });
+    if (r.ok) {
+      const j = await r.json();
+      const v = j.items && j.items[0] && j.items[0].volumeInfo;
+      if (v) {
+        const ids = (v.industryIdentifiers || []).map(x => String(x.identifier || '').replace(/[^0-9Xx]/g, ''));
+        const n = pick(v.pageCount);
+        if (n && (!ids.length || ids.includes(code))) return n;
+      }
+    }
+  } catch (e) { /* 다음 소스 */ }
+  try {
+    const r = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${code}&format=json&jscmd=data`, { signal: AbortSignal.timeout(8000) });
+    if (r.ok) {
+      const j = await r.json();
+      const n = pick(j['ISBN:' + code] && j['ISBN:' + code].number_of_pages);
+      if (n) return n;
+    }
+  } catch (e) { /* 못 찾음 */ }
+  return 0;
+}
+
+/* 카드가 열려 있는 책이면 쪽수 표시와 끝쪽 칸을 바로 채운다 */
+function bdTotalLabelHtml(n) {
+  return n ? `쪽수 : <b>${n}쪽</b>` : '쪽수';
+}
+function applyBookPagesUI(bid, n) {
+  const d = ui.bookDetail;
+  if (!d || d.bid !== bid || !n) return;
+  const lab = $('#bdTotalPages');
+  if (lab) lab.innerHTML = bdTotalLabelHtml(n);
+  const endEl = $('#bdEndPage');
+  if (endEl && !endEl.value) { endEl.value = String(n); d.end = String(n); }
+}
+
 window.openBookPick = function(bid) {
   const b = bookOf(bid);
   if (!b) return;
@@ -2719,7 +2787,7 @@ window.openBookPick = function(bid) {
   const last = rs[0] || null;
   const box = $('#bugSearchResults');
   if (box) { box.hidden = true; box.innerHTML = ''; }
-  const bookPages = b.pages || b.pageCount || 0;
+  const bookPages = bookPagesNum(b);
   ui.bookDetail = {
     bid: b.id,
     date: todayStr(),
@@ -2729,6 +2797,12 @@ window.openBookPick = function(bid) {
   };
   renderBugBookTab();
   try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+  /* 쪽수를 모르는 책은 ISBN으로 한 번 물어보고, 알게 되면 카드에 바로 채운다 */
+  if (!bookPages && b.isbn13) {
+    fetchPagesByIsbn(b.isbn13).then(n => {
+      if (n && rememberBookPages(b.id, n)) applyBookPagesUI(b.id, n);
+    }).catch(() => {});
+  }
 };
 
 function renderBookDetail() {
@@ -2740,8 +2814,9 @@ function renderBookDetail() {
 
   const stats = bookReadStats(b.id, ui.bugWho);
   const statTxt = stats.recent ? `(올해 ${stats.year}회, 최근 ${fmtDot(stats.recent)})` : '';
+  const pagesNum = bookPagesNum(b);
   const meta1 = [b.author || '저자 미상', shortCat(b.category)].filter(Boolean).join(' | ');
-  const meta2 = [b.field, (b.pages || b.pageCount) ? `${b.pages || b.pageCount}쪽` : ''].filter(Boolean).join(' · ');
+  const meta2 = [b.field, pagesNum ? `${pagesNum}쪽` : ''].filter(Boolean).join(' · ');
 
   box.hidden = false;
   box.innerHTML = `
@@ -2762,7 +2837,7 @@ function renderBookDetail() {
 
       <div class="sd-sec bd-page-sec">
         <div class="bd-page-row">
-          <span class="sd-label">쪽수</span>
+          <span class="sd-label bd-total" id="bdTotalPages">${bdTotalLabelHtml(pagesNum)}</span>
           <div class="min-field bd-page"><input type="number" id="bdStartPage" inputmode="numeric" min="1" max="9999" step="1" value="${d.start === '' || d.start == null ? '' : d.start}" placeholder="1"><span class="unit">쪽</span></div>
           <span class="bd-tilde">~</span>
           <div class="min-field bd-page"><input type="number" id="bdEndPage" inputmode="numeric" min="1" max="9999" step="1" value="${d.end == null ? '' : d.end}" placeholder="끝"><span class="unit">쪽</span></div>
@@ -2888,6 +2963,8 @@ window.saveBookRead = function(alsoShelf) {
     toast('끝 쪽수가 시작 쪽수보다 작아요');
     return;
   }
+  /* 1쪽부터 끝까지 다 읽었다고 적었는데 전체 쪽수를 아직 모르면, 이 값을 기억해 두었다가 다음부터 자동으로 채운다 */
+  if (start === 1 && end > 0 && !bookPagesNum(b)) rememberBookPages(b.id, end);
   const date = d.date || todayStr();
   const pages = bdPagesTxt(start, end);
   const res = addRead(d.bid, ui.bugWho, date, {

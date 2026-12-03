@@ -7,7 +7,7 @@ const Store = (() => {
   const LS_STATE = 'chaeknamu.state.v1';
   const LS_SET = 'chaeknamu.settings.v1';
 
-  const empty = () => ({ v: 1, seeded: false, reads: [], custom: [], notes: [] });
+  const empty = () => ({ v: 1, seeded: false, reads: [], custom: [], notes: [], bookPages: {} });
 
   let state = empty();
   let settings = { syncKind: 'local', syncTarget: '', syncToken: '' };
@@ -99,6 +99,7 @@ const Store = (() => {
     if (!state.recentVideos || typeof state.recentVideos !== 'object') state.recentVideos = { eunwoo: [], jiu: [] };
     if (!Array.isArray(state.listening)) state.listening = [];
     if (!Array.isArray(state.customVideos)) state.customVideos = [];
+    if (!state.bookPages || typeof state.bookPages !== 'object') state.bookPages = {};
     if (normalizeNotes()) writeLS(LS_STATE, state);
     return state;
   }
@@ -178,6 +179,7 @@ const Store = (() => {
         noteMap.set(k, n);
       }
     });
+    const bookPages = Object.assign({}, b.bookPages || {}, a.bookPages || {});
     return {
       v: 1,
       seeded: a.seeded || b.seeded,
@@ -185,7 +187,8 @@ const Store = (() => {
       custom: [...customMap.values()],
       owned: [...ownedMap.values()],
       customVideos: [...videoMap.values()],
-      notes: [...noteMap.values()]
+      notes: [...noteMap.values()],
+      bookPages
     };
   }
 

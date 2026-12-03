@@ -2448,7 +2448,8 @@ body.view-scan .bug-results-box{border-color:#d9ebdf; border-radius:12px; paddin
 
 /* 쪽수 줄 */
 .bd-page-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
-.bd-page-row .sd-label{margin-bottom:0; flex:0 0 auto}
+.bd-page-row .sd-label{margin-bottom:0; flex:0 0 auto; white-space:nowrap}
+.bd-page-row .bd-total b{color:#1f5e3a; font-size:12.5px; letter-spacing:-.02em}
 .bd-page-row .bd-page{border:1px solid #cfe3d5; border-radius:12px; padding:3px 10px; background:#fff}
 .bd-page-row .bd-page input{width:56px; font-size:20px; color:#1f5e3a; font-weight:900; text-align:right}
 .bd-page-row .bd-page .unit{color:#4a7a5c; font-weight:800; font-size:12.5px}
