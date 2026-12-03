@@ -187,6 +187,7 @@ function toast(msg, ms) {
 /* ============================================================ 화면 전환 */
 function showView(name) {
   if (name === 'note') name = 'portfolio';
+  if (ui.view === 'portfolio' && name !== 'portfolio') pfFlushDraft();
   ui.view = name;
   document.body.className = 'view-' + name;
   $$('.view').forEach(v => { v.hidden = v.id !== 'view-' + name; });
@@ -1639,8 +1640,7 @@ function renderTimeStats() {
     let daySum = 0;
     const isThisMonth = n.date && n.date.startsWith(thisMonthStr);
     for (const s of NOTE_SUBJECTS) {
-      const it = (n.items && n.items[s.id]) || { min: 0 };
-      const m = it.min || 0;
+      const m = pfSubjectMin(n, s.id);
       daySum += m;
       if (isThisMonth) {
         thisMonthTotal += m;
@@ -1689,8 +1689,7 @@ function renderTimeWeekChart(notes) {
     if (!weekSums.has(wStart)) return;
     const st = weekSums.get(wStart);
     for (const s of NOTE_SUBJECTS) {
-      const it = (n.items && n.items[s.id]) || { min: 0 };
-      const m = it.min || 0;
+      const m = pfSubjectMin(n, s.id);
       st.total += m;
       if (s.group === 'english') st.eng += m;
       else st.other += m;
@@ -1750,8 +1749,7 @@ function renderTimeMonthChart(notes) {
     if (!monthSums.has(mKey)) return;
     const st = monthSums.get(mKey);
     for (const s of NOTE_SUBJECTS) {
-      const it = (n.items && n.items[s.id]) || { min: 0 };
-      const m = it.min || 0;
+      const m = pfSubjectMin(n, s.id);
       st.total += m;
       if (s.group === 'english') st.eng += m;
       else st.other += m;
@@ -1795,8 +1793,7 @@ function renderTimeSubjectBars(notes) {
 
   notes.forEach(n => {
     for (const s of NOTE_SUBJECTS) {
-      const it = (n.items && n.items[s.id]) || { min: 0 };
-      const m = it.min || 0;
+      const m = pfSubjectMin(n, s.id);
       subTotals.set(s.id, subTotals.get(s.id) + m);
       grandTotal += m;
     }
@@ -2536,251 +2533,503 @@ function renderBugShelfTab() {
   `).join('');
 }
 
-/* ============================================================ 포트폴리오 결과표 */
+/* ============================================================ 포트폴리오 학습노트 (달력 · 책벌레 불러오기) */
+const PF_SUBJECTS = [
+  { id: 'video',       name: '영어 > 흘려듣기',       short: '흘려듣기',      group: 'english' },
+  { id: 'audio',       name: '영어 > 오디오흘려듣기', short: '오디오흘려듣기', group: 'english' },
+  { id: 'engListen',   name: '영어 > 집중듣기',       short: '집중듣기',      group: 'english' },
+  { id: 'engRead',     name: '영어 > 영어책읽기',     short: '영어책',        group: 'english', books: 'eng' },
+  { id: 'engWorkbook', name: '영어 > 영어워크북',     short: '영어워크북',    group: 'english' },
+  { id: 'koreanRead',  name: '한글책읽기',            short: '한글책',        group: 'other', books: 'ko' },
+  { id: 'math',        name: '수학',                  short: '수학',          group: 'other' },
+  { id: 'exercise',    name: '운동',                  short: '운동',          group: 'other' },
+  { id: 'piano',       name: '피아노',                short: '피아노',        group: 'other' }
+];
+
+const PF_IMPORT_ROWS = [
+  { id: 'video', label: '흘려듣기' },
+  { id: 'audio', label: '오디오흘듣' },
+  { id: 'engListen', label: '집중듣기' },
+  { id: 'engRead', label: '영어책' },
+  { id: 'koreanRead', label: '한글책' }
+];
+
+const PF_WHO = {
+  eunwoo: { nick: '은우', grade: '초3', name: '천은우' },
+  jiu: { nick: '지우', grade: '초1', name: '천지우' }
+};
+
+ui.pfMode = ui.pfMode || 'write';
+ui.pfImportSel = ui.pfImportSel || { video: true, audio: true, engListen: true, engRead: true, koreanRead: true };
+
+let pfWorking = null;       /* 지금 입력 중인 학습노트 값 */
+let pfDirty = false;        /* 임시저장에 아직 안 담긴 변경이 있는지 */
+let pfDraftTimer = null;
+
+function pfPad(n) { return String(n).padStart(2, '0'); }
+function pfMonthDay(dStr) { const d = parseDate(dStr); return `${d.getMonth() + 1}/${d.getDate()}`; }
+function pfBarDate(dStr) {
+  const d = parseDate(dStr);
+  const dow = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+  return `${d.getMonth() + 1}/${d.getDate()}(${dow})`;
+}
+function pfClone(o) { return JSON.parse(JSON.stringify(o || {})); }
+function pfMinOf(it) { return Math.max(0, Math.round((it && it.min) || 0)); }
+function pfHasValue(it) {
+  return !!it && (pfMinOf(it) > 0 || !!String(it.memo || '').trim() ||
+    (it.books || []).length > 0 || (it.videos || []).length > 0);
+}
+
+/* 책벌레(note.items)에 기록된 과목별 분 */
+function pfBugMinutes(note, subId) {
+  const items = (note && note.items) || {};
+  const pick = (...keys) => {
+    for (const k of keys) {
+      const it = items[k];
+      if (it && pfMinOf(it) > 0) return pfMinOf(it);
+    }
+    return 0;
+  };
+  if (subId === 'video') return pick('stream', 'video');
+  if (subId === 'audio') return pick('audio', 'streamAudio');
+  if (subId === 'engListen') return pick('listen', 'engListen');
+  return pick(subId);
+}
+
+/* 통계·보기에서 쓰는 과목별 분: 학습노트에 입력된 값 우선, 없으면 책벌레 기록 */
+function pfSubjectMin(n, subId) {
+  const pf = (n && n.pfItems) || {};
+  if (pfMinOf(pf[subId]) > 0) return pfMinOf(pf[subId]);
+  const it = (n && n.items && n.items[subId]) || null;
+  return pfMinOf(it);
+}
+
+function pfDayHasRecord(n) {
+  const pf = (n && n.pfItems) || {};
+  for (const k in pf) if (pfHasValue(pf[k])) return true;
+  const items = (n && n.items) || {};
+  for (const k in items) if (pfMinOf(items[k]) > 0) return true;
+  return false;
+}
+
+function pfGetWorking(note) {
+  if (pfWorking && pfWorking.who === ui.pfWho && pfWorking.date === ui.pfDate) return pfWorking.items;
+  const base = (note.draftItems && Object.keys(note.draftItems).length) ? note.draftItems : (note.pfItems || {});
+  pfWorking = { who: ui.pfWho, date: ui.pfDate, items: pfClone(base) };
+  pfDirty = false;
+  return pfWorking.items;
+}
+
+function pfScheduleDraftSave() {
+  if (!pfWorking) return;
+  pfDirty = true;
+  const badge = $('#pfBarDraft');
+  if (badge) badge.hidden = false;
+  clearTimeout(pfDraftTimer);
+  pfDraftTimer = setTimeout(pfFlushDraft, 600);
+}
+
+function pfFlushDraft() {
+  clearTimeout(pfDraftTimer);
+  pfDraftTimer = null;
+  if (!pfWorking || !pfDirty) return;
+  Store.savePfDraft(pfWorking.who, pfWorking.date, pfClone(pfWorking.items));
+  pfDirty = false;
+}
+
+function pfBookStripFromBooks(books) {
+  if (!books || !books.length) return '';
+  return `<div class="read-books-strip pf-strip">${books.map(b => `
+      <div class="mini-book-thumb" title="${esc(b.title)}">
+        <div class="cov">${coverImg(b)}</div>
+        <div class="thumb-t">${b.level ? `[${esc(b.level)}] ` : ''}${esc(b.title)}</div>
+      </div>`).join('')}</div>`;
+}
+
+function pfVideoStrip(videos) {
+  if (!videos || !videos.length) return '';
+  return `<div class="read-books-strip pf-strip">${videos.map(v => `
+      <div class="mini-book-thumb" title="${esc(v.title)}">
+        <div class="cov">${videoCoverImg(v)}</div>
+        <div class="thumb-t">${v.stage ? `[${esc(v.stage)}] ` : ''}${esc(v.title)}</div>
+      </div>`).join('')}</div>`;
+}
+
+/* ---------- 달력 ---------- */
+function renderPfCalendar() {
+  const grid = $('#pfCalGrid');
+  if (!grid) return;
+  const y = ui.pfCalY, m = ui.pfCalM;
+  const lbl = $('#pfCalMonthLabel');
+  if (lbl) lbl.textContent = `${y}년 ${m}월`;
+
+  const noted = new Set();
+  (Store.listNotes(ui.pfWho) || []).forEach(fill);
+  function fill(n) { if (n.date && pfDayHasRecord(n)) noted.add(n.date); }
+
+  const first = new Date(y, m - 1, 1);
+  const totalDays = new Date(y, m, 0).getDate();
+  const gridStart = new Date(y, m - 1, 1 - first.getDay());
+  const cellCount = Math.ceil((first.getDay() + totalDays) / 7) * 7;
+  const today = todayStr();
+  let html = '';
+  for (let i = 0; i < cellCount; i++) {
+    const d = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+    const ds = `${d.getFullYear()}-${pfPad(d.getMonth() + 1)}-${pfPad(d.getDate())}`;
+    const dow = d.getDay();
+    const cls = ['pf-cal-cell'];
+    if (d.getMonth() !== m - 1) cls.push('other');
+    if (dow === 0) cls.push('sun');
+    if (dow === 6) cls.push('sat');
+    if (ds === ui.pfDate) cls.push('sel');
+    else if (noted.has(ds)) cls.push('rec');
+    if (ds === today && ds !== ui.pfDate) cls.push('today');
+    html += `<button type="button" class="${cls.join(' ')}" data-date="${ds}" aria-label="${d.getMonth() + 1}월 ${d.getDate()}일">
+      <span class="pf-cal-num">${d.getDate()}</span></button>`;
+  }
+  grid.innerHTML = html;
+}
+
+/* ---------- 책벌레 불러오기 미리보기 ---------- */
+function renderPfImport(note) {
+  const list = $('#pfImportList');
+  if (!list) return;
+  const nb = getNoteBooks(ui.pfWho, ui.pfDate);
+  list.innerHTML = PF_IMPORT_ROWS.map(def => {
+    let valTxt = '미입력';
+    let has = false;
+    if (def.id === 'engRead') {
+      has = nb.eng.length > 0;
+      valTxt = has ? `${nb.eng.length}권` : '미입력';
+    } else if (def.id === 'koreanRead') {
+      has = nb.ko.length > 0;
+      valTxt = has ? `${nb.ko.length}권` : '미입력';
+    } else {
+      const min = pfBugMinutes(note, def.id);
+      has = min > 0;
+      valTxt = has ? fmtHM(min) : '미입력';
+    }
+    const checked = ui.pfImportSel[def.id] ? 'checked' : '';
+    return `<label class="pf-imp-row${has ? ' has' : ''}">
+      <input type="checkbox" data-imp="${def.id}" ${checked}>
+      <span class="pf-imp-box" aria-hidden="true"></span>
+      <span class="pf-imp-label">${def.label}</span>
+      <span class="pf-imp-val">${valTxt}</span>
+    </label>`;
+  }).join('');
+  const btn = $('#btnPfImport');
+  if (btn) btn.textContent = `${pfMonthDay(ui.pfDate)} 책벌레 불러오기`;
+}
+
+/* ---------- 학습노트 쓰기 ---------- */
+function renderPfWrite(note, working) {
+  const box = $('#pfWriteBody');
+  if (!box) return;
+  const nb = getNoteBooks(ui.pfWho, ui.pfDate);
+  box.innerHTML = PF_SUBJECTS.map(s => {
+    const it = working[s.id] || {};
+    const min = pfMinOf(it);
+    const h = Math.floor(min / 60), mm = min % 60;
+    const bugMin = pfBugMinutes(note, s.id);
+    const books = s.books === 'eng' ? nb.eng : s.books === 'ko' ? nb.ko : null;
+    let srcTxt = '';
+    if (bugMin > 0) srcTxt = `책벌레 ${fmtHM(bugMin)}`;
+    else if (books) srcTxt = `총 ${books.length}권`;
+    let strip = '';
+    if (s.id === 'video') strip = pfVideoStrip(it.videos);
+    else if (s.id === 'engListen') strip = pfBookStripFromBooks(it.books);
+    else if (books && books.length) strip = pfBookStripFromBooks(books);
+    return `
+    <div class="pf-wblock" data-sub="${s.id}">
+      <div class="pf-whead">
+        <span class="pf-wtitle">${esc(s.name)}</span>
+        ${srcTxt ? `<span class="pf-wsrc">${srcTxt}</span>` : ''}
+      </div>
+      <div class="pf-wtime">
+        <input class="pf-in pf-h" type="number" inputmode="numeric" min="0" max="99" value="${h}"
+               data-sub="${s.id}" data-unit="h" aria-label="${esc(s.short)} 시간">
+        <span class="pf-unit">h</span>
+        <input class="pf-in pf-m" type="number" inputmode="numeric" min="0" max="59" value="${mm}"
+               data-sub="${s.id}" data-unit="m" aria-label="${esc(s.short)} 분">
+        <span class="pf-unit">m</span>
+        <span class="pf-quick">
+          <button type="button" data-quick="5" data-sub="${s.id}">5m</button>
+          <button type="button" data-quick="15" data-sub="${s.id}">15m</button>
+          <button type="button" data-quick="30" data-sub="${s.id}">30m</button>
+          <button type="button" data-quick="60" data-sub="${s.id}">1h</button>
+          <button type="button" data-zero="1" data-sub="${s.id}" class="zero">안함</button>
+          <button type="button" data-fix="1" data-sub="${s.id}" class="fix">정정</button>
+        </span>
+      </div>
+      <textarea class="pf-memo" rows="2" data-sub="${s.id}" placeholder="<${esc(s.short)}> 내용을 입력해 주세요.">${esc(it.memo || '')}</textarea>
+      ${strip}
+    </div>`;
+  }).join('');
+}
+
+function pfReadRow(subId) {
+  const block = document.querySelector(`.pf-wblock[data-sub="${subId}"]`);
+  if (!block) return null;
+  const hEl = block.querySelector('.pf-h');
+  const mEl = block.querySelector('.pf-m');
+  const h = Math.max(0, parseInt(hEl ? hEl.value : '0', 10) || 0);
+  const m = Math.max(0, parseInt(mEl ? mEl.value : '0', 10) || 0);
+  return h * 60 + m;
+}
+
+function pfSetRowInputs(subId, min) {
+  const block = document.querySelector(`.pf-wblock[data-sub="${subId}"]`);
+  if (!block) return;
+  const hEl = block.querySelector('.pf-h');
+  const mEl = block.querySelector('.pf-m');
+  if (hEl) hEl.value = String(Math.floor(min / 60));
+  if (mEl) mEl.value = String(min % 60);
+}
+
+/* ---------- 학습노트 보기 ---------- */
+function renderPfView(note) {
+  const box = $('#pfViewBody');
+  if (!box) return;
+  const pf = note.pfItems || {};
+  const nb = getNoteBooks(ui.pfWho, ui.pfDate);
+  let engTotal = 0, otherTotal = 0;
+  const rows = PF_SUBJECTS.map(s => {
+    const min = pfMinOf(pf[s.id]);
+    if (s.group === 'english') engTotal += min;
+    else otherTotal += min;
+    const books = s.books === 'eng' ? nb.eng : s.books === 'ko' ? nb.ko : null;
+    const cnt = (books && books.length > 0) ? ` <span class="pf-v-count">${books.length}권</span>` : '';
+    let strip = '';
+    if (s.id === 'video') strip = pfVideoStrip(pf.video && pf.video.videos);
+    else if (s.id === 'engListen') strip = pfBookStripFromBooks(pf.engListen && pf.engListen.books);
+    else if (books && books.length) strip = pfBookStripFromBooks(books);
+    return `<div class="pf-vrow" data-sub="${s.id}">
+      <div class="pf-vline">
+        <span class="pf-vname">${esc(s.name)}</span>
+        <span class="pf-vtime">${min > 0 ? fmtHM(min) : '<span class="muted">미입력</span>'}${cnt}</span>
+      </div>
+      ${strip ? `<div class="pf-vbooks">${strip}</div>` : ''}
+    </div>`;
+  }).join('');
+  const hasDraft = note.draftItems && Object.keys(note.draftItems).length;
+  box.innerHTML = `
+    <div class="pf-table-card">
+      ${hasDraft ? '<div class="pf-draft-notice">임시저장된 내용이 있어요. <b>학습노트 쓰기</b>에서 <b>입력</b>을 누르면 통계에 반영돼요.</div>' : ''}
+      ${rows}
+      <div class="pf-subtotal"><span>🕒 영어 총시간 : <b>${fmtHM(engTotal)}</b></span></div>
+      <div class="pf-subtotal other"><span>🕒 영어 外 총시간 : <b>${fmtHM(otherTotal)}</b></span></div>
+      <div class="pf-grand-total"><span>🕒 전체 총시간 : <b>${fmtHM(engTotal + otherTotal)}</b></span></div>
+    </div>`;
+}
+
+/* ---------- 화면 그리기 ---------- */
 function renderPortfolio() {
   ui.pfWho = ui.pfWho || (ui.who === 'jiu' ? 'jiu' : 'eunwoo');
   ui.pfDate = ui.pfDate || todayStr();
+  ui.pfMode = ui.pfMode || 'write';
+  if (!ui.pfCalY) {
+    const d = parseDate(ui.pfDate);
+    ui.pfCalY = d.getFullYear();
+    ui.pfCalM = d.getMonth() + 1;
+  }
 
-  // 1. 아이 선택
-  const btnE = $('#btnPfEunwoo');
-  const btnJ = $('#btnPfJiu');
+  const btnE = $('#btnPfEunwoo'), btnJ = $('#btnPfJiu');
   if (btnE && btnJ) {
     btnE.classList.toggle('on', ui.pfWho === 'eunwoo');
     btnJ.classList.toggle('on', ui.pfWho === 'jiu');
   }
+  const info = PF_WHO[ui.pfWho] || PF_WHO.eunwoo;
+  const nameEl = $('#pfMainName');
+  if (nameEl) nameEl.textContent = info.nick;
 
-  // 2. 날짜 표시
-  const disp = $('#pfDateDisplay');
-  if (disp) disp.textContent = fmtDateWithDay(ui.pfDate);
-  const headDate = $('#pfTableDateHead');
-  if (headDate) headDate.textContent = fmtDateWithDay(ui.pfDate);
+  const wBtn = $('#btnPfWrite'), vBtn = $('#btnPfView');
+  if (wBtn && vBtn) {
+    wBtn.classList.toggle('on', ui.pfMode === 'write');
+    vBtn.classList.toggle('on', ui.pfMode === 'view');
+  }
 
-  // 3. 데이터 로드
   const note = Store.getNote(ui.pfWho, ui.pfDate);
-  const nb = getNoteBooks(ui.pfWho, ui.pfDate);
-  const items = note.items || {};
+  const bd = $('#pfBarDate');
+  if (bd) bd.textContent = pfBarDate(ui.pfDate);
 
-  // 4. 결과표 생성
-  const body = $('#pfTableBody');
-  if (!body) return;
-  body.innerHTML = '';
+  renderPfCalendar();
+  renderPfImport(note);
 
-  const streamMin = (items.stream && items.stream.min) || 0;
-  const listenMin = (items.listen && items.listen.min) || 0;
-  const engReadMin = (items.engRead && items.engRead.min) || 0;
-  const engWbMin = (items.engWb && items.engWb.min) || 0;
-  const audioMin = (items.streamAudio && items.streamAudio.min) || 0;
-  const engTotalMin = streamMin + listenMin + engReadMin + engWbMin + audioMin;
+  const write = ui.pfMode === 'write';
+  const writeBody = $('#pfWriteBody');
+  const viewBody = $('#pfViewBody');
+  if (writeBody) writeBody.hidden = !write;
+  if (viewBody) viewBody.hidden = write;
+  ['#btnPfCancel', '#btnPfSaveDraft', '#btnPfCommit'].forEach(sel => {
+    const el = $(sel);
+    if (el) el.hidden = !write;
+  });
 
-  const koReadMin = (items.koreanRead && items.koreanRead.min) || 0;
-  const mathMin = (items.math && items.math.min) || 0;
-  const sportsMin = (items.sports && items.sports.min) || 0;
-  const musicMin = (items.music && items.music.min) || 0;
-  const otherTotalMin = koReadMin + mathMin + sportsMin + musicMin;
-  const grandTotalMin = engTotalMin + otherTotalMin;
-
-  function makeRow(subId, title, min, extraHtml, memo) {
-    const row = document.createElement('div');
-    row.className = 'pf-row';
-    row.dataset.sub = subId;
-    const timeTxt = min > 0 ? fmtHM(min) : '<span style="color:#aaa">미입력</span>';
-    row.innerHTML = `
-      <div class="pf-row-head">
-        <span class="pf-row-title"><b>${title}</b></span>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span class="pf-row-time">${timeTxt}</span>
-          <button class="btn-subtle" onclick="togglePfRowEdit('${subId}')">수정 ▾</button>
-        </div>
-      </div>
-      ${memo ? `<div style="font-size:12px;color:#495057;margin-top:4px">📝 ${esc(memo)}</div>` : ''}
-      ${extraHtml ? `<div class="pf-row-books">${extraHtml}</div>` : ''}
-      <div id="pfEdit_${subId}" class="pf-row-edit" hidden>
-        <div class="quick-time-grid" style="margin-bottom:6px">
-          <button class="btn-time" onclick="quickPfAdd('${subId}', 5)">+5분</button>
-          <button class="btn-time" onclick="quickPfAdd('${subId}', 15)">+15분</button>
-          <button class="btn-time" onclick="quickPfAdd('${subId}', 30)">+30분</button>
-          <button class="btn-time" onclick="quickPfAdd('${subId}', 60)">+1시간</button>
-          <button class="btn-time time-zero" onclick="quickPfSet('${subId}', 0)">안함</button>
-        </div>
-        <div style="display:flex;gap:6px">
-          <input type="text" id="pfMemo_${subId}" class="input small" placeholder="메모 입력" value="${esc(memo || '')}">
-          <button class="btn small primary" onclick="savePfRowMemo('${subId}')">저장</button>
-        </div>
-      </div>
-    `;
-    return row;
+  const totalEl = $('#pfBarTotal');
+  if (write) {
+    const working = pfGetWorking(note);
+    renderPfWrite(note, working);
+  } else {
+    renderPfView(note);
+  }
+  if (totalEl) {
+    totalEl.hidden = write;
+    let t = 0;
+    const pf = note.pfItems || {};
+    PF_SUBJECTS.forEach(s => { t += pfMinOf(pf[s.id]); });
+    totalEl.textContent = '총 ' + fmtHM(t);
   }
 
-  // 1) 영어 > 흘려듣기
-  let streamStrip = '';
-  const stVids = (items.stream && items.stream.videos) || [];
-  if (stVids.length > 0) {
-    streamStrip = `
-      <div class="read-books-strip">
-        ${stVids.map(v => `
-          <div class="mini-book-thumb" title="${esc(v.title)}">
-            <div class="cov">${videoCoverImg(v)}</div>
-            <div class="thumb-t">${v.stage ? `[${esc(v.stage)}] ` : ''}${esc(v.title)}</div>
-          </div>
-        `).join('')}
-      </div>
-    `;
+  const draftBadge = $('#pfBarDraft');
+  if (draftBadge) draftBadge.hidden = !(note.draftItems && Object.keys(note.draftItems).length);
+
+  const topCollapsed = !!ui.pfTopCollapsed;
+  const calCard = $('#pfCalCard'), impCard = $('#pfImportCard'), colBtn = $('#btnPfCollapse');
+  if (calCard) calCard.hidden = topCollapsed;
+  if (impCard) impCard.hidden = topCollapsed;
+  if (colBtn) {
+    colBtn.textContent = topCollapsed ? '⌄' : '⌃';
+    colBtn.setAttribute('aria-label', topCollapsed ? '달력 펴기' : '달력 접기');
   }
-  body.appendChild(makeRow('stream', '영어 > 흘려듣기', streamMin, streamStrip, (items.stream && items.stream.memo)));
-  // 2) 영어 > 집중듣기
-  let listenStrip = '';
-  const lsBooks = (items.listen && items.listen.books) || [];
-  if (lsBooks.length > 0) {
-    listenStrip = `
-      <div class="read-books-strip">
-        ${lsBooks.map(b => `
-          <div class="mini-book-thumb" title="${esc(b.title)}">
-            <div class="cov">${coverImg(b)}</div>
-            <div class="thumb-t">${b.level ? `[${esc(b.level)}] ` : ''}${esc(b.title)}</div>
-          </div>
-        `).join('')}
-      </div>
-    `;
-  }
-  body.appendChild(makeRow('listen', '영어 > 집중듣기', listenMin, listenStrip, (items.listen && items.listen.memo)));
-  // 3) 영어 > 영어책읽기
-  let engStrip = '';
-  if (nb.eng.length > 0) {
-    engStrip = `
-      <div class="read-books-strip">
-        ${nb.eng.map(b => `
-          <div class="mini-book-thumb" title="${esc(b.title)}">
-            <div class="cov">${coverImg(b)}</div>
-            <div class="thumb-t">${esc(b.level || '')} ${esc(b.title)}</div>
-          </div>
-        `).join('')}
-      </div>
-    `;
-  }
-  body.appendChild(makeRow('engRead', `영어 > 영어책읽기 (총 ${nb.eng.length}권)`, engReadMin, engStrip, (items.engRead && items.engRead.memo)));
-
-  // 영어 총시간 소계
-  const divEngSub = document.createElement('div');
-  divEngSub.className = 'pf-subtotal';
-  divEngSub.innerHTML = `<span>🕒 영어 총시간 : <b>${fmtHM(engTotalMin)}</b></span>`;
-  body.appendChild(divEngSub);
-
-  // 4) 한글책읽기
-  let koStrip = '';
-  if (nb.ko.length > 0) {
-    koStrip = `
-      <div class="read-books-strip">
-        ${nb.ko.map(b => `
-          <div class="mini-book-thumb" title="${esc(b.title)}">
-            <div class="cov">${coverImg(b)}</div>
-            <div class="thumb-t">${esc(b.level || '')} ${esc(b.title)}</div>
-          </div>
-        `).join('')}
-      </div>
-    `;
-  }
-  body.appendChild(makeRow('koreanRead', `한글책읽기 (총 ${nb.ko.length}권)`, koReadMin, koStrip, (items.koreanRead && items.koreanRead.memo)));
-
-  // 5) 수학
-  body.appendChild(makeRow('math', '수학', mathMin, '', (items.math && items.math.memo)));
-  // 6) 운동
-  body.appendChild(makeRow('sports', '운동', sportsMin, '', (items.sports && items.sports.memo)));
-  // 7) 피아노
-  body.appendChild(makeRow('music', '피아노', musicMin, '', (items.music && items.music.memo)));
-
-  // 영어 외 총시간 소계
-  const divOtherSub = document.createElement('div');
-  divOtherSub.className = 'pf-subtotal other';
-  divOtherSub.innerHTML = `<span>🕒 영어 外 총시간 : <b>${fmtHM(otherTotalMin)}</b></span>`;
-  body.appendChild(divOtherSub);
-
-  // 전체 총시간
-  const divGrand = document.createElement('div');
-  divGrand.className = 'pf-grand-total';
-  divGrand.innerHTML = `<span>🕒 전체 총시간 : <b>${fmtHM(grandTotalMin)}</b></span>`;
-  body.appendChild(divGrand);
-
-  renderPfMiniCal();
 }
 
-window.togglePfRowEdit = function(subId) {
-  const el = document.getElementById('pfEdit_' + subId);
-  if (el) el.hidden = !el.hidden;
-};
-
-window.quickPfAdd = function(subId, addMin) {
-  const note = Store.getNote(ui.pfWho, ui.pfDate);
-  note.items = note.items || {};
-  note.items[subId] = note.items[subId] || { min: 0, memo: '' };
-  note.items[subId].min = (note.items[subId].min || 0) + addMin;
-  Store.saveNote(ui.pfWho, ui.pfDate, note.items);
+/* ---------- 날짜·모드 이동 ---------- */
+function pfSelectDate(ds) {
+  pfFlushDraft();
+  ui.pfDate = ds;
+  const d = parseDate(ds);
+  ui.pfCalY = d.getFullYear();
+  ui.pfCalM = d.getMonth() + 1;
   renderPortfolio();
-  toast(`${fmtHM(note.items[subId].min)}으로 변경되었어요`);
-};
-
-window.quickPfSet = function(subId, setMin) {
-  const note = Store.getNote(ui.pfWho, ui.pfDate);
-  note.items = note.items || {};
-  note.items[subId] = note.items[subId] || { min: 0, memo: '' };
-  note.items[subId].min = setMin;
-  Store.saveNote(ui.pfWho, ui.pfDate, note.items);
-  renderPortfolio();
-  toast('시간을 초기화했어요');
-};
-
-window.savePfRowMemo = function(subId) {
-  const input = document.getElementById('pfMemo_' + subId);
-  if (!input) return;
-  const memo = input.value.trim();
-  const note = Store.getNote(ui.pfWho, ui.pfDate);
-  note.items = note.items || {};
-  note.items[subId] = note.items[subId] || { min: 0, memo: '' };
-  note.items[subId].memo = memo;
-  Store.saveNote(ui.pfWho, ui.pfDate, note.items);
-  renderPortfolio();
-  toast('메모를 저장했어요');
-};
-
-function renderPfMiniCal() {
-  const wrap = $('#pfCalGrid');
-  if (!wrap) return;
-  const cur = parseDate(ui.pfDate);
-  const y = cur.getFullYear(), m = cur.getMonth();
-  const lbl = $('#pfCalMonthLabel');
-  if (lbl) lbl.textContent = `${y}년 ${m + 1}월`;
-
-  const first = new Date(y, m, 1);
-  const last = new Date(y, m + 1, 0);
-  const startDay = first.getDay();
-  const totalDays = last.getDate();
-
-  const notes = Store.listNotes(ui.pfWho);
-  const notedDays = new Set(notes.map(n => n.date));
-
-  let html = '<div class="cal-dow">일</div><div class="cal-dow">월</div><div class="cal-dow">화</div><div class="cal-dow">수</div><div class="cal-dow">목</div><div class="cal-dow">금</div><div class="cal-dow">토</div>';
-
-  for (let i = 0; i < startDay; i++) html += '<div class="cal-cell empty"></div>';
-
-  for (let day = 1; day <= totalDays; day++) {
-    const dStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    const isSel = dStr === ui.pfDate;
-    const isToday = dStr === todayStr();
-    const hasNote = notedDays.has(dStr);
-    html += `
-      <div class="cal-cell ${isSel ? 'sel' : ''} ${isToday ? 'today' : ''} ${hasNote ? 'has-note' : ''}"
-           onclick="selectPfDate('${dStr}')">
-        <span class="day-num">${day}</span>
-        ${hasNote ? '<span class="note-dot"></span>' : ''}
-      </div>
-    `;
-  }
-  wrap.innerHTML = html;
 }
 
-window.selectPfDate = function(dStr) {
-  ui.pfDate = dStr;
+function pfShiftMonth(delta) {
+  let m = ui.pfCalM + delta;
+  let y = ui.pfCalY;
+  y += Math.floor((m - 1) / 12);
+  m = ((m - 1) % 12 + 12) % 12 + 1;
+  ui.pfCalY = y;
+  ui.pfCalM = m;
+  renderPfCalendar();
+}
+
+function pfSetMode(mode) {
+  if (ui.pfMode === mode) return;
+  pfFlushDraft();
+  ui.pfMode = mode;
   renderPortfolio();
+}
+
+window.pfEditSubject = function(subId) {
+  ui.pfMode = 'write';
+  renderPortfolio();
+  const block = document.querySelector(`.pf-wblock[data-sub="${subId}"]`);
+  if (block) {
+    try { block.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    block.classList.add('pf-flash');
+    setTimeout(() => block.classList.remove('pf-flash'), 1500);
+  }
 };
+
+/* ---------- 책벌레 불러오기 ---------- */
+window.pfImportFromBug = function() {
+  const who = ui.pfWho, date = ui.pfDate;
+  const note = Store.getNote(who, date);
+  const nb = getNoteBooks(who, date);
+  const working = pfGetWorking(note);
+  const sel = ui.pfImportSel || {};
+  const src = note.items || {};
+  const msgs = [];
+
+  function putMin(subId, min, extras) {
+    const cur = working[subId] || { min: 0, memo: '' };
+    working[subId] = Object.assign({}, cur, extras || {}, { min });
+  }
+
+  if (sel.video) {
+    const s = (src.stream && pfMinOf(src.stream) > 0) ? src.stream : src.video;
+    if (s && pfMinOf(s) > 0) {
+      const memo = (working.video && working.video.memo) || s.memo || '';
+      putMin('video', pfMinOf(s), { videos: pfClone(s.videos || []), memo });
+      msgs.push(`흘려듣기 ${fmtHM(pfMinOf(s))}`);
+    }
+  }
+  if (sel.audio) {
+    const s = (src.audio && pfMinOf(src.audio) > 0) ? src.audio : src.streamAudio;
+    if (s && pfMinOf(s) > 0) {
+      const memo = (working.audio && working.audio.memo) || s.memo || '';
+      putMin('audio', pfMinOf(s), { memo });
+      msgs.push(`오디오흘려듣기 ${fmtHM(pfMinOf(s))}`);
+    }
+  }
+  if (sel.engListen) {
+    const s = (src.listen && pfMinOf(src.listen) > 0) ? src.listen : src.engListen;
+    if (s && pfMinOf(s) > 0) {
+      const memo = (working.engListen && working.engListen.memo) || s.memo || '';
+      putMin('engListen', pfMinOf(s), { books: pfClone(s.books || []), memo });
+      msgs.push(`집중듣기 ${fmtHM(pfMinOf(s))}`);
+    }
+  }
+  if (sel.engRead && nb.eng.length > 0) {
+    const books = nb.eng.map(b => ({ id: b.id, title: b.title, level: b.level || '', cover: b.cover || null }));
+    working.engRead = Object.assign({}, working.engRead || { min: 0, memo: '' }, { books, count: books.length });
+    msgs.push(`영어책 ${books.length}권`);
+  }
+  if (sel.koreanRead && nb.ko.length > 0) {
+    const books = nb.ko.map(b => ({ id: b.id, title: b.title, level: b.level || '', cover: b.cover || null }));
+    working.koreanRead = Object.assign({}, working.koreanRead || { min: 0, memo: '' }, { books, count: books.length });
+    msgs.push(`한글책 ${books.length}권`);
+  }
+
+  if (msgs.length === 0) {
+    toast(`${pfMonthDay(date)} 책벌레에 입력된 기록이 없어요`);
+    return;
+  }
+
+  Store.savePfItems(who, date, pfClone(working));
+  pfWorking = { who, date, items: pfClone(working) };
+  pfDirty = false;
+  clearTimeout(pfDraftTimer);
+  pfDraftTimer = null;
+  renderPortfolio();
+  toast(`✅ ${pfMonthDay(date)} 책벌레 불러오기 완료 · ${msgs.join(', ')}`, 3600);
+};
+
+/* ---------- 임시저장 · 입력 · 취소 ---------- */
+window.savePfDraftNow = function() {
+  if (!pfWorking) return;
+  clearTimeout(pfDraftTimer);
+  pfDraftTimer = null;
+  Store.savePfDraft(pfWorking.who, pfWorking.date, pfClone(pfWorking.items));
+  pfDirty = false;
+  const badge = $('#pfBarDraft');
+  if (badge) badge.hidden = false;
+  toast('임시저장했어요. 입력을 누르면 통계에 반영돼요', 2600);
+};
+
+window.pfCommitNote = function() {
+  if (!pfWorking) return;
+  clearTimeout(pfDraftTimer);
+  pfDraftTimer = null;
+  Store.savePfItems(pfWorking.who, pfWorking.date, pfClone(pfWorking.items));
+  pfDirty = false;
+  renderPortfolio();
+  toast(`${pfMonthDay(ui.pfDate)} 학습노트를 저장했어요`);
+};
+
+window.pfCancelEdits = function() {
+  const note = Store.getNote(ui.pfWho, ui.pfDate);
+  const had = pfDirty || !!(note.draftItems && Object.keys(note.draftItems).length);
+  Store.clearPfDraft(ui.pfWho, ui.pfDate);
+  pfWorking = null;
+  pfDirty = false;
+  clearTimeout(pfDraftTimer);
+  pfDraftTimer = null;
+  renderPortfolio();
+  toast(had ? '입력 중이던 내용을 취소했어요' : '이미 저장된 내용이에요');
+};
+
+window.selectPfDate = pfSelectDate;
 
 function wire() {
   // 책벌레 상단 아이 스위치
@@ -3038,30 +3287,90 @@ function wire() {
   });
   $('#bugShelfQ') && ($('#bugShelfQ').oninput = () => renderBugShelfTab());
 
-  // 포트폴리오 아이 스위치 & 날짜 이동
-  $('#btnPfEunwoo') && ($('#btnPfEunwoo').onclick = () => { ui.who = 'eunwoo'; ui.bugWho = 'eunwoo'; ui.pfWho = 'eunwoo'; renderPortfolio(); });
-  $('#btnPfJiu') && ($('#btnPfJiu').onclick = () => { ui.who = 'jiu'; ui.bugWho = 'jiu'; ui.pfWho = 'jiu'; renderPortfolio(); });
-  $('#btnPfToday') && ($('#btnPfToday').onclick = () => { ui.pfDate = todayStr(); renderPortfolio(); });
-  $('#btnPfPrevDay') && ($('#btnPfPrevDay').onclick = () => {
-    const cur = parseDate(ui.pfDate); cur.setDate(cur.getDate() - 1);
-    ui.pfDate = `${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}-${String(cur.getDate()).padStart(2,'0')}`;
+  // 포트폴리오 — 아이 선택 · 달력 · 학습노트 쓰기/보기
+  $('#btnPfEunwoo') && ($('#btnPfEunwoo').onclick = () => {
+    pfFlushDraft();
+    ui.who = 'eunwoo'; ui.bugWho = 'eunwoo'; ui.pfWho = 'eunwoo';
+    pfWorking = null;
     renderPortfolio();
   });
-  $('#btnPfNextDay') && ($('#btnPfNextDay').onclick = () => {
-    const cur = parseDate(ui.pfDate); cur.setDate(cur.getDate() + 1);
-    ui.pfDate = `${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}-${String(cur.getDate()).padStart(2,'0')}`;
+  $('#btnPfJiu') && ($('#btnPfJiu').onclick = () => {
+    pfFlushDraft();
+    ui.who = 'jiu'; ui.bugWho = 'jiu'; ui.pfWho = 'jiu';
+    pfWorking = null;
     renderPortfolio();
   });
-  $('#btnPfToggleCal') && ($('#btnPfToggleCal').onclick = () => {
-    const wrap = $('#pfCalendarWrap');
-    if (wrap) wrap.hidden = !wrap.hidden;
+  $('#btnPfWrite') && ($('#btnPfWrite').onclick = () => pfSetMode('write'));
+  $('#btnPfView') && ($('#btnPfView').onclick = () => pfSetMode('view'));
+  $('#btnPfCalPrevYear') && ($('#btnPfCalPrevYear').onclick = () => pfShiftMonth(-12));
+  $('#btnPfCalPrev') && ($('#btnPfCalPrev').onclick = () => pfShiftMonth(-1));
+  $('#btnPfCalNext') && ($('#btnPfCalNext').onclick = () => pfShiftMonth(1));
+  $('#btnPfCalNextYear') && ($('#btnPfCalNextYear').onclick = () => pfShiftMonth(12));
+  $('#btnPfCollapse') && ($('#btnPfCollapse').onclick = () => {
+    ui.pfTopCollapsed = !ui.pfTopCollapsed;
+    renderPortfolio();
   });
-  $('#btnPfToggleStats') && ($('#btnPfToggleStats').onclick = () => {
-    const card = $('#pfChartCard');
-    if (card) {
-      card.hidden = !card.hidden;
-      if (!card.hidden) renderTimeStats();
+  $('#btnPfImport') && ($('#btnPfImport').onclick = () => pfImportFromBug());
+  $('#btnPfSaveDraft') && ($('#btnPfSaveDraft').onclick = () => savePfDraftNow());
+  $('#btnPfCommit') && ($('#btnPfCommit').onclick = () => pfCommitNote());
+  $('#btnPfCancel') && ($('#btnPfCancel').onclick = () => pfCancelEdits());
+
+  // 달력 날짜 선택
+  $('#pfCalGrid') && $('#pfCalGrid').addEventListener('click', e => {
+    const cell = e.target.closest('.pf-cal-cell');
+    if (cell && cell.dataset.date) pfSelectDate(cell.dataset.date);
+  });
+
+  // 책벌레 불러오기 체크박스
+  $('#pfImportList') && $('#pfImportList').addEventListener('change', e => {
+    const cb = e.target.closest('input[data-imp]');
+    if (!cb) return;
+    ui.pfImportSel[cb.dataset.imp] = cb.checked;
+  });
+
+  // 학습노트 쓰기 — 시간 입력 · 빠른 버튼 · 메모
+  $('#pfWriteBody') && $('#pfWriteBody').addEventListener('input', e => {
+    const t = e.target;
+    const subId = t.dataset && t.dataset.sub;
+    if (!subId || !pfWorking) return;
+    const it = pfWorking.items[subId] || (pfWorking.items[subId] = { min: 0, memo: '' });
+    if (t.classList.contains('pf-in')) {
+      it.min = pfReadRow(subId) || 0;
+    } else if (t.classList.contains('pf-memo')) {
+      it.memo = t.value;
+    } else {
+      return;
     }
+    pfScheduleDraftSave();
+  });
+  $('#pfWriteBody') && $('#pfWriteBody').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-quick], button[data-zero], button[data-fix]');
+    if (!btn || !pfWorking) return;
+    const subId = btn.dataset.sub;
+    const it = pfWorking.items[subId] || (pfWorking.items[subId] = { min: 0, memo: '' });
+    if (btn.dataset.zero) {
+      it.min = 0;
+    } else if (btn.dataset.fix) {
+      const note = Store.getNote(ui.pfWho, ui.pfDate);
+      const bugMin = pfBugMinutes(note, subId);
+      if (!(bugMin > 0)) {
+        toast('책벌레에 기록이 없어요');
+        return;
+      }
+      it.min = bugMin;
+      toast(`책벌레 기록(${fmtHM(bugMin)})으로 정정했어요`);
+    } else {
+      it.min = (it.min || 0) + (parseInt(btn.dataset.quick, 10) || 0);
+    }
+    pfSetRowInputs(subId, it.min || 0);
+    pfScheduleDraftSave();
+  });
+  $('#pfWriteBody') && $('#pfWriteBody').addEventListener('change', () => pfFlushDraft());
+
+  // 학습노트 보기 — 과목 수정
+  $('#pfViewBody') && $('#pfViewBody').addEventListener('click', e => {
+    const row = e.target.closest('.pf-vrow');
+    if (row && row.dataset.sub) pfEditSubject(row.dataset.sub);
   });
 
   $$('.tabbar button').forEach(b => b.onclick = () => showView(b.dataset.view));

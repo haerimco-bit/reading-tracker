@@ -38,12 +38,12 @@
     <!-- 잠수네 책벌레 모바일 UI (사진 완벽 재현) -->
     <div class="bug-app-container">
       <!-- 1. 최상단 아이 선택 바 -->
-      <div class="bug-top-header">
-        <div class="bug-brand-label">잠수네 책벌레</div>
-        <div class="bug-child-switch" id="bugChildSwitch">
-          <button class="child-btn" data-who="eunwoo" id="btnBugEunwoo">천은우</button>
-          <button class="child-btn on" data-who="jiu" id="btnBugJiu">천지우</button>
-        </div>
+      <div class="bug-title-header">
+        <div class="bug-brand-label">책벌레</div>
+      </div>
+      <div class="bug-kid-row" id="bugChildSwitch">
+        <button class="child-btn" data-who="eunwoo" id="btnBugEunwoo">은우</button>
+        <button class="child-btn on" data-who="jiu" id="btnBugJiu">지우</button>
       </div>
 
       <!-- 2. 민트 서브 탭바 -->
@@ -424,59 +424,64 @@
     <div class="more-wrap"><button class="btn" id="btnMore" hidden>더 보기</button></div>
   </section>
 
-  <!-- ================= 학습노트 ================= -->
+  <!-- ================= 포트폴리오 (학습노트) ================= -->
   <section class="view" id="view-portfolio" hidden>
-    <!-- 상단 아이 선택 (잠수네 스타일) -->
-    <div class="pf-child-bar">
-      <button data-who="eunwoo" class="pf-child-tab on" id="btnPfEunwoo">
-        <span class="nick">누쥬사랑</span>
-        <span class="name">천은우 · 초3</span>
-      </button>
-      <button data-who="jiu" class="pf-child-tab" id="btnPfJiu">
-        <span class="nick">누쥬최고</span>
-        <span class="name">천지우 · 초1</span>
-      </button>
-    </div>
+    <div class="pf-title-bar">포트폴리오</div>
+    <div class="pf-wrap">
+      <!-- 아이 선택 -->
+      <div class="pf-child-row">
+        <button data-who="eunwoo" class="pf-child-tab on" id="btnPfEunwoo">은우</button>
+        <button data-who="jiu" class="pf-child-tab" id="btnPfJiu">지우</button>
+      </div>
 
-    <!-- 날짜 이동 카드 & 달력 토글 -->
-    <div class="card pf-date-card">
-      <div class="pf-date-bar">
-        <button class="btn icon-btn" id="btnPfPrevDay" title="이전 날">◀</button>
-        <div class="pf-current-date">
-          <span class="date-txt" id="pfDateDisplay">2026년 12월 2일 (수)</span>
-          <button class="btn small text-btn" id="btnPfToday">오늘</button>
+      <!-- 선택한 아이 + 학습노트 쓰기/보기 -->
+      <div class="pf-main-bar">
+        <div class="pf-main-name">
+          <span class="pf-avatar">🙂</span>
+          <span id="pfMainName">은우</span>
         </div>
-        <button class="btn icon-btn" id="btnPfNextDay" title="다음 날">▶</button>
-      </div>
-
-      <div class="pf-cal-toggle-row">
-        <button class="linklike" id="btnPfToggleCal">📅 달력 열기 / 날짜 선택</button>
-        <button class="linklike" id="btnPfToggleStats">📊 주별·월별 학습시간 통계</button>
-      </div>
-
-      <div id="pfCalendarWrap" class="pf-calendar-wrap" hidden>
-        <div class="cal-header">
-          <button class="btn small" id="btnPfCalPrev">◀</button>
-          <span id="pfCalMonthLabel" class="cal-month-label">2026년 12월</span>
-          <button class="btn small" id="btnPfCalNext">▶</button>
+        <div class="pf-mode-switch">
+          <button class="pf-mode-btn on" id="btnPfWrite">학습노트 쓰기</button>
+          <button class="pf-mode-btn" id="btnPfView">학습노트 보기</button>
         </div>
-        <div class="cal-grid" id="pfCalGrid"></div>
       </div>
-    </div>
 
-    <!-- 잠수네 포트폴리오 메인 결과표 (사진 완벽 재현) -->
-    <div class="pf-table-card">
-      <div class="pf-table-red-header" id="pfTableDateHead">2026년 12월 2일 (수)</div>
-      
-      <div class="pf-table-body" id="pfTableBody">
-        <!-- JS 동적 주입: 각 과목별 1줄 슬림 행, 표지 스트립, 소계, 전체 합계 -->
+      <!-- 월 달력 (항상 표시) -->
+      <div class="pf-cal-card" id="pfCalCard">
+        <div class="pf-cal-nav">
+          <button class="pf-cal-arrow" id="btnPfCalPrevYear" title="1년 전">◀◀</button>
+          <button class="pf-cal-arrow" id="btnPfCalPrev" title="1달 전">◀</button>
+          <span class="pf-cal-month" id="pfCalMonthLabel">2026년 12월</span>
+          <button class="pf-cal-arrow" id="btnPfCalNext" title="1달 후">▶</button>
+          <button class="pf-cal-arrow" id="btnPfCalNextYear" title="1년 후">▶▶</button>
+        </div>
+        <div class="pf-cal-dow-row">
+          <span class="sun">SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span class="sat">SAT</span>
+        </div>
+        <div class="pf-cal-grid" id="pfCalGrid"></div>
       </div>
-    </div>
 
-    <!-- 주별·월별 학습 시간 차트 (접이식) -->
-    <div class="card pf-chart-card" id="pfChartCard" hidden>
-      <h3 class="card-title">📈 주별 / 월별 학습 시간 추이</h3>
-      <div class="chart-box" id="pfTimeChartBox"></div>
+      <!-- 책벌레 불러오기 -->
+      <div class="pf-import-card" id="pfImportCard">
+        <div class="pf-import-list" id="pfImportList"></div>
+        <button class="pf-import-btn" id="btnPfImport">12/3 책벌레 불러오기</button>
+      </div>
+
+      <button class="pf-collapse" id="btnPfCollapse" aria-label="달력 접기">⌃</button>
+
+      <!-- 학습노트 쓰기 / 보기 -->
+      <div class="pf-editor">
+        <div class="pf-editor-bar">
+          <button class="pf-bar-btn" id="btnPfCancel">취소</button>
+          <span class="pf-bar-date" id="pfBarDate">12/3(목)</span>
+          <span class="pf-bar-draft" id="pfBarDraft" hidden>임시</span>
+          <span class="pf-bar-total" id="pfBarTotal" hidden>총 0분</span>
+          <button class="pf-bar-btn" id="btnPfSaveDraft">임시저장</button>
+          <button class="pf-bar-btn strong" id="btnPfCommit">입력</button>
+        </div>
+        <div id="pfWriteBody" class="pf-write-body"></div>
+        <div id="pfViewBody" class="pf-view-body" hidden></div>
+      </div>
     </div>
   </section>
 
@@ -614,8 +619,8 @@
 </main>
 
 <nav class="tabbar">
-  <button data-view="scan" class="on"><span>🐛</span>책벌레</button>
   <button data-view="portfolio"><span>📂</span>포트폴리오</button>
+  <button data-view="scan"><span>🐛</span>책벌레</button>
   <button data-view="library"><span>🌳</span>책나무</button>
   <button data-view="stats"><span>📊</span>통계</button>
   <button data-view="settings"><span>⚙️</span>설정</button>

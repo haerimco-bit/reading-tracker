@@ -98,6 +98,7 @@ const Store = (() => {
     if (!state.recentVideos || typeof state.recentVideos !== 'object') state.recentVideos = { eunwoo: [], jiu: [] };
     if (!Array.isArray(state.listening)) state.listening = [];
     if (!Array.isArray(state.customVideos)) state.customVideos = [];
+    if (normalizeNotes()) writeLS(LS_STATE, state);
     return state;
   }
 
@@ -139,6 +140,7 @@ const Store = (() => {
       merged = mergeStates(state, remote);
     }
     state = merged;
+    normalizeNotes();
     writeLS(LS_STATE, state);
     await c.push(state);
     markSync('동기화 완료 ' + new Date().toLocaleTimeString('ko-KR'));
@@ -186,10 +188,47 @@ const Store = (() => {
 
   const NOTE_KEYS = ['video', 'audio', 'engListen', 'engRead', 'engWorkbook', 'koreanRead', 'math', 'exercise', 'piano'];
 
+  /* 예전 포트폴리오·학습노트에서 쓰던 키 → 표준 과목 키 */
+  const PF_LEGACY = { stream: 'video', streamAudio: 'audio', listen: 'engListen', engWb: 'engWorkbook', sports: 'exercise', music: 'piano' };
+
+  /* 책벌레 기록(note.items)에서 포트폴리오 학습노트(note.pfItems)의 첫 값을 만든다.
+     한 번만 옮겨 담고, 이후에는 '책벌레 불러오기'를 눌렀을 때만 넘어간다. */
+  function derivePfItems(items) {
+    const out = {};
+    for (const k in (items || {})) {
+      const dest = PF_LEGACY[k] || k;
+      if (NOTE_KEYS.indexOf(dest) === -1) continue;
+      const src = items[k] || {};
+      const cur = out[dest] || { min: 0, memo: '' };
+      out[dest] = {
+        min: Math.max(cur.min || 0, src.min || 0),
+        memo: cur.memo || src.memo || ''
+      };
+    }
+    return out;
+  }
+
+  function normalizeNotes() {
+    if (!Array.isArray(state.notes)) state.notes = [];
+    let changed = false;
+    for (const n of state.notes) {
+      if (!n.items) { n.items = {}; changed = true; }
+      for (const k of NOTE_KEYS) {
+        if (!n.items[k]) { n.items[k] = { min: 0, memo: '' }; changed = true; }
+      }
+      if (n.pfItems === undefined || n.pfItems === null) {
+        n.pfItems = derivePfItems(n.items);
+        changed = true;
+      }
+      if (n.draftItems && typeof n.draftItems !== 'object') { n.draftItems = null; changed = true; }
+    }
+    return changed;
+  }
+
   function emptyNote(who, date) {
     const items = {};
     for (const k of NOTE_KEYS) items[k] = { min: 0, memo: '' };
-    return { id: 'n_' + who + '_' + date, who, date, items, ts: Date.now() };
+    return { id: 'n_' + who + '_' + date, who, date, items, pfItems: {}, draftItems: null, ts: Date.now() };
   }
 
   function getNote(who, date) {
@@ -205,6 +244,8 @@ const Store = (() => {
     for (const k of NOTE_KEYS) {
       if (!copy.items[k]) copy.items[k] = { min: 0, memo: '' };
     }
+    if (!copy.pfItems) copy.pfItems = derivePfItems(copy.items);
+    if (!copy.draftItems) copy.draftItems = null;
     return copy;
   }
 
@@ -216,13 +257,60 @@ const Store = (() => {
     if (!Array.isArray(state.customVideos)) state.customVideos = [];
     let found = state.notes.find(n => n.who === who && n.date === date);
     if (!found) {
-      found = { id: 'n_' + who + '_' + date, who, date, items: {}, ts: Date.now() };
+      found = { id: 'n_' + who + '_' + date, who, date, items: {}, pfItems: {}, draftItems: null, ts: Date.now() };
       state.notes.push(found);
     }
     found.items = items;
+    if (found.pfItems === undefined || found.pfItems === null) found.pfItems = {};
     found.ts = Date.now();
     save();
     return found;
+  }
+
+  /* ---------- 포트폴리오 학습노트 (책벌레 기록과 분리 저장) ---------- */
+  function getPfItems(who, date) {
+    const n = getNote(who, date);
+    return { items: n.pfItems || {}, draft: n.draftItems || null };
+  }
+
+  function ensureNote(who, date) {
+    if (!Array.isArray(state.notes)) state.notes = [];
+    let found = state.notes.find(n => n.who === who && n.date === date);
+    if (!found) {
+      found = { id: 'n_' + who + '_' + date, who, date, items: {}, pfItems: {}, draftItems: null, ts: Date.now() };
+      for (const k of NOTE_KEYS) found.items[k] = { min: 0, memo: '' };
+      state.notes.push(found);
+    }
+    if (!found.items) found.items = {};
+    if (!found.pfItems) found.pfItems = {};
+    return found;
+  }
+
+  /* 입력(확정) — 통계에 반영되고 임시저장은 지운다 */
+  function savePfItems(who, date, items) {
+    const found = ensureNote(who, date);
+    found.pfItems = items;
+    found.draftItems = null;
+    found.ts = Date.now();
+    save();
+    return found;
+  }
+
+  /* 임시저장 — 통계에는 아직 반영되지 않는다 */
+  function savePfDraft(who, date, items) {
+    const found = ensureNote(who, date);
+    found.draftItems = items;
+    found.ts = Date.now();
+    save();
+    return found;
+  }
+
+  function clearPfDraft(who, date) {
+    const found = state.notes.find(n => n.who === who && n.date === date);
+    if (!found || !found.draftItems) return false;
+    found.draftItems = null;
+    save();
+    return true;
   }
 
   function listNotes(who) {
@@ -238,6 +326,7 @@ const Store = (() => {
   return {
     load, save, saveSettings, getSettings, syncNow, onSync, getSyncNote,
     NOTE_KEYS, getNote, saveNote, listNotes,
+    getPfItems, savePfItems, savePfDraft, clearPfDraft,
     get state() { return state; },
     set setState(s) { state = s; },
     rid,
