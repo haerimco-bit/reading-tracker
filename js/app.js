@@ -3332,7 +3332,7 @@ function renderStreamDetail() {
         <span class="sd-label">흘려듣기한 날짜</span>
         <input type="date" id="bugStreamDetailDate" class="input small sd-date" value="${d.date}" max="2099-12-31">
         <span class="sd-dow" id="bugStreamDetailDow">${dowTxt(d.date)}</span>
-        <button type="button" class="sd-today" id="btnStreamDetailToday">오늘</button>
+        <button type="button" class="sd-today" id="btnStreamDetailToday" aria-pressed="false">오늘</button>
       </div>
       <p class="sd-hint" id="bugStreamDetailHint"></p>
 
@@ -3343,7 +3343,34 @@ function renderStreamDetail() {
     </div>`;
 
   wireStreamDetail();
+  syncStreamDetailDateUI();
   updateStreamDetailHint();
+}
+
+/* 흘려듣기한 날짜 — 오늘 ↔ 어제 토긇 버튼 상태 맞추기 */
+function yesterdayStr() {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return todayStr(d);
+}
+
+function syncStreamDetailDateUI() {
+  const d = ui.streamDetail;
+  if (!d) return;
+  const isYday = d.date === yesterdayStr();
+  const dateEl = $('#bugStreamDetailDate');
+  if (dateEl && dateEl.value !== d.date) dateEl.value = d.date;
+  const sec = $('.sd-date-sec');
+  if (sec) sec.classList.toggle('yday', isYday);
+  const dow = $('#bugStreamDetailDow');
+  if (dow) dow.textContent = dowTxt(d.date);
+  const btn = $('#btnStreamDetailToday');
+  if (btn) {
+    btn.textContent = isYday ? '어제' : '오늘';
+    btn.classList.toggle('yday', isYday);
+    btn.setAttribute('aria-pressed', isYday ? 'true' : 'false');
+    btn.title = isYday ? '누르면 오늘로 돌아갑니다' : '누르면 어제 날짜로 바뀝니다';
+  }
 }
 
 function updateStreamDetailHint() {
@@ -3355,7 +3382,7 @@ function updateStreamDetailHint() {
   const add = isNaN(val) || val < 0 ? 0 : val;
   d.min = add;
   const dayTotal = streamDayTotal(d.date);
-  const dayTxt = d.date === todayStr() ? '오늘' : fmtKDate(d.date);
+  const dayTxt = d.date === todayStr() ? '오늘' : (d.date === yesterdayStr() ? '어제' : fmtKDate(d.date));
   hint.innerHTML = `${dayTxt} <b>${fmtHM(dayTotal)}</b> → 입력하면 <b>${fmtHM(dayTotal + add)}</b>`;
 }
 
@@ -3400,17 +3427,16 @@ function wireStreamDetail() {
     dateEl.onchange = () => {
       if (!dateEl.value) return;
       ui.streamDetail.date = dateEl.value;
-      const dow = $('#bugStreamDetailDow');
-      if (dow) dow.textContent = dowTxt(dateEl.value);
+      syncStreamDetailDateUI();
       updateStreamDetailHint();
     };
   }
   $('#btnStreamDetailToday') && ($('#btnStreamDetailToday').onclick = () => {
-    ui.streamDetail.date = todayStr();
-    const dEl = $('#bugStreamDetailDate');
-    if (dEl) dEl.value = ui.streamDetail.date;
-    const dow = $('#bugStreamDetailDow');
-    if (dow) dow.textContent = dowTxt(ui.streamDetail.date);
+    const d = ui.streamDetail;
+    if (!d) return;
+    /* 오늘이면 → 어제, 그 밖(어제·다른 날짜)이면 → 오늘 */
+    d.date = d.date === todayStr() ? yesterdayStr() : todayStr();
+    syncStreamDetailDateUI();
     updateStreamDetailHint();
   });
   $('#btnStreamDetailCancel') && ($('#btnStreamDetailCancel').onclick = () => closeStreamPick());
