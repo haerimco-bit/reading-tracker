@@ -54,6 +54,19 @@
         <button class="bug-sublink" data-subview="challenge" id="bugChallengeBtn">도전! 한글책</button>
       </div>
 
+      <!-- ===== A-1) 읽은책목록 · 읽은책 수정 ===== -->
+      <div id="bugHistorySection" class="bug-tab-content" hidden>
+        <div id="bugHistListView">
+          <div class="bug-title-row">
+            <div class="bug-title"><span class="teal-sq">■</span> <b id="bugHistTitle">읽은책 목록</b></div>
+            <div class="bug-actions"><span class="hist-total" id="bugHistTotal">총 0권</span></div>
+          </div>
+          <div class="hist-list" id="bugHistList"></div>
+          <div class="hist-pager" id="bugHistPager"></div>
+        </div>
+        <div id="bugHistEdit" hidden></div>
+      </div>
+
       <!-- ===== A) 한글책 / 영어책 입력 화면 ===== -->
       <div id="bugBookSection" class="bug-tab-content">
         <div class="bug-title-row">

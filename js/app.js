@@ -157,6 +157,7 @@ const ui = {
   sort: 'default',
   shown: 0,
   pageSize: 120,
+  bestShown: 0,            // 베스트 보기: 지금까지 그린 묶음(5권) 수
   statYear: String(CUR_YEAR),
   stageMode: 'level',
   period: null,
@@ -180,7 +181,7 @@ function syncChildSwitches() {
 function selectChild(who) {
   if (who !== 'eunwoo' && who !== 'jiu') return;
   if (ui.view === 'portfolio') { pfFlushDraft(); pfWorking = null; }
-  if (ui.view === 'scan') { ui.listenPick = null; ui.streamPick = null; }
+  if (ui.view === 'scan') { ui.listenPick = null; ui.streamPick = null; ui.histEdit = null; ui.histPage = 1; }
   ui.who = who;
   ui.bugWho = who;
   ui.pfWho = who;
@@ -351,13 +352,15 @@ function filteredBooks() {
 let currentList = [];
 function renderLibrary(reset) {
   const weekly = weeklyMode();
+  const best = !weekly && bestMode();
   const panel = $('#wkPanel'), weeks = $('#wkWeeks'), grid = $('#bookGrid');
   const moreWrap = document.querySelector('.more-wrap');
   if (panel) panel.hidden = !weekly;
-  if (weeks) weeks.hidden = !weekly;
-  if (grid) grid.hidden = weekly;
+  if (weeks) weeks.hidden = !(weekly || best);
+  if (grid) grid.hidden = weekly || best;
   if (moreWrap) moreWrap.hidden = weekly;
   if (weekly) { renderWeeklyPlan(); return; }
+  if (best) { renderBest(reset); return; }
   if (reset) { ui.shown = 0; currentList = filteredBooks(); grid.innerHTML = ''; }
   const slice = currentList.slice(ui.shown, ui.shown + ui.pageSize);
   const frag = document.createDocumentFragment();
@@ -523,6 +526,113 @@ function renderWeeklyPlan() {
     card.appendChild(rows);
     box.appendChild(card);
   }
+}
+
+/* ============================================================ 책나무 · 베스트 5권씩 표지+목록 보기 */
+const BEST_RANK_RE = /^베스트\s*(\d+)위$/;
+const BEST_PER_PAGE = 10;            // 한 번에 10묶음(50권)씩 그린다
+let BEST_INDEX = null;               // cat -> Map(bookId -> {rank, score})
+
+function bestIndex(cat) {
+  if (!BEST_INDEX) BEST_INDEX = new Map();
+  if (BEST_INDEX.has(cat)) return BEST_INDEX.get(cat);
+  const m = new Map();
+  for (const b of allBooks()) {
+    for (const a of (b.appearances || [])) {
+      if (!a || a.category !== cat) continue;
+      const r = BEST_RANK_RE.exec(a.substage || '');
+      const sc = a.score != null && a.score !== '' ? +a.score : 0;
+      m.set(b.id, { rank: r ? +r[1] : 0, score: isNaN(sc) ? 0 : sc });
+    }
+  }
+  BEST_INDEX.set(cat, m);
+  return m;
+}
+
+function bestMode() {
+  if (!ui.cat || ui.cat.indexOf('베스트') < 0) return false;
+  if (ui.q && ui.q.trim()) return false;        // 검색 중에는 일반 목록
+  return true;
+}
+
+function bestCard(items, g, idx) {
+  const card = document.createElement('div');
+  card.className = 'wk-week bst-group';
+
+  const first = idx.get(items[0].id) || {};
+  const last = idx.get(items[items.length - 1].id) || {};
+  const ranked = ui.sort === 'default' && first.rank && last.rank;
+  const n0 = g * 5 + 1, n1 = g * 5 + items.length;
+  const range = ranked
+    ? (first.rank === last.rank ? `${first.rank}위` : `${first.rank}–${last.rank}위`)
+    : (n0 === n1 ? `${n0}` : `${n0}–${n1}`);
+
+  const head = document.createElement('div');
+  head.className = 'wk-week-head bst-head';
+  head.innerHTML = `<span class="bst-range">${range}</span><span class="wk-count">${items.length}권</span>`;
+  card.appendChild(head);
+
+  const covers = document.createElement('div');
+  covers.className = 'wk-covers bst-covers';
+  for (const b of items) {
+    const cb = document.createElement('button');
+    cb.className = 'wk-cover';
+    cb.title = b.title;
+    cb.innerHTML = coverImg(b) + wkDots(b);
+    cb.onclick = () => openDetail(b.id);
+    covers.appendChild(cb);
+  }
+  card.appendChild(covers);
+
+  const rows = document.createElement('div');
+  rows.className = 'wk-rows bst-rows';
+  for (const b of items) {
+    const m = idx.get(b.id) || {};
+    const meta = [b.level || '', b.field || ''].filter(Boolean).join(' ');
+    const score = m.score ? `<span class="bst-score">(${m.score})</span>` : '';
+    const row = document.createElement('button');
+    row.className = 'wk-row bst-row';
+    row.innerHTML = `<span class="wk-meta">${esc(meta || '단계 미정')}</span>` +
+      `<span class="wk-title">${esc(b.title)}${score}</span>` + wkDots(b);
+    row.onclick = () => openDetail(b.id);
+    rows.appendChild(row);
+  }
+  card.appendChild(rows);
+  return card;
+}
+
+function renderBest(reset) {
+  const cat = ui.cat;
+  const idx = bestIndex(cat);
+  const list = filteredBooks();
+  const total = list.length;
+  const groups = Math.ceil(total / 5);
+  const box = $('#wkWeeks');
+
+  if (reset) { ui.shown = 0; ui.bestShown = 0; box.innerHTML = ''; }
+  if (!ui.bestShown) ui.bestShown = 0;
+
+  if (!total) {
+    ui.bestShown = 0;
+    $('#btnMore').hidden = true;
+    const p = document.createElement('p');
+    p.className = 'wk-empty';
+    p.textContent = ui.level || ui.read ? '선택한 조건에 맞는 책이 없어요.' : '등록된 책이 없어요.';
+    box.appendChild(p);
+    $('#libCount').textContent = `${labelOfCat(cat)} — 0권`;
+    return;
+  }
+
+  const from = ui.bestShown;
+  const to = Math.min(groups, from + BEST_PER_PAGE);
+  const frag = document.createDocumentFragment();
+  for (let g = from; g < to; g++) frag.appendChild(bestCard(list.slice(g * 5, g * 5 + 5), g, idx));
+  box.appendChild(frag);
+  ui.bestShown = to;
+
+  $('#btnMore').hidden = to >= groups;
+  $('#libCount').textContent = `${labelOfCat(cat)} — ${total.toLocaleString()}권 중 ` +
+    `${Math.min(to * 5, total).toLocaleString()}권 표시`;
 }
 
 function bookCard(b) {
@@ -2059,6 +2169,9 @@ function showTimePeriodDetail(title, data) {
 /* ============================================================ 책벌레 모바일 UI */
 ui.bugWho = ui.bugWho || 'jiu';
 ui.bugTab = ui.bugTab || 'korean';
+ui.bugSub = ui.bugSub || 'input';      // input | history
+ui.histPage = ui.histPage || 1;
+ui.histEdit = ui.histEdit || null;
 
 function renderBug() {
   ui.bugWho = ui.bugWho || (ui.who === 'jiu' ? 'jiu' : 'eunwoo');
@@ -2083,6 +2196,13 @@ function renderBug() {
     b.classList.toggle('on', b.dataset.tab === ui.bugTab);
   });
 
+  // 3-2. 서브 메뉴 (입력 / 읽은책목록)
+  $$('.bug-subnav-bar .bug-sublink').forEach(b => {
+    const sv = b.dataset.subview;
+    if (sv === 'input' || sv === 'history') b.classList.toggle('on', sv === ui.bugSub);
+    else b.classList.remove('on');
+  });
+
   // 4. 서브링크 도전 텍스트
   const chalBtn = $('#bugChallengeBtn');
   if (chalBtn) {
@@ -2094,13 +2214,19 @@ function renderBug() {
   const secListen = $('#bugListenSection');
   const secStream = $('#bugStreamSection');
   const secShelf = $('#bugShelfSection');
+  const secHist = $('#bugHistorySection');
+  const hist = ui.bugSub === 'history' &&
+    (ui.bugTab === 'korean' || ui.bugTab === 'english' || ui.bugTab === 'listen' || ui.bugTab === 'stream');
 
-  if (secBook) secBook.hidden = (ui.bugTab !== 'korean' && ui.bugTab !== 'english');
-  if (secListen) secListen.hidden = (ui.bugTab !== 'listen');
-  if (secStream) secStream.hidden = (ui.bugTab !== 'stream');
+  if (secBook) secBook.hidden = hist || (ui.bugTab !== 'korean' && ui.bugTab !== 'english');
+  if (secListen) secListen.hidden = hist || (ui.bugTab !== 'listen');
+  if (secStream) secStream.hidden = hist || (ui.bugTab !== 'stream');
   if (secShelf) secShelf.hidden = (ui.bugTab !== 'shelf');
+  if (secHist) secHist.hidden = !hist;
 
-  if (ui.bugTab === 'korean' || ui.bugTab === 'english') {
+  if (hist) {
+    renderBugHistory();
+  } else if (ui.bugTab === 'korean' || ui.bugTab === 'english') {
     renderBugBookTab();
   } else if (ui.bugTab === 'listen') {
     renderBugListenTab();
@@ -2109,6 +2235,235 @@ function renderBug() {
   } else if (ui.bugTab === 'shelf') {
     renderBugShelfTab();
   }
+}
+
+/* ============================================================ 책벌레 · 읽은책목록 / 읽은책 수정 */
+const HIST_PER_PAGE = 20;
+
+/* 한글책인가? — 영어 코스는 J1~J10 단계, 한글 코스는 JK 단계 */
+function isKoBook(b) {
+  if (!b) return false;
+  const c = b.category || '';
+  if (c === '새 영어책') return false;
+  if (c === '새 한글책' || c === '직접 등록') return true;
+  if (/^J\d+$/.test(b.level || '')) return false;
+  return true;
+}
+
+function cmpReadDesc(a, b) {
+  const ad = a.date || '', bd = b.date || '';
+  if (!ad && bd) return 1;
+  if (ad && !bd) return -1;
+  const d = bd.localeCompare(ad);
+  return d || (b.ts || 0) - (a.ts || 0);
+}
+
+const histBookReads = (bid, who) => readsOf(bid).filter(r => r.who === who).slice().sort(cmpReadDesc);
+
+/* 목록에 보일 항목: 한글책·영어책은 책 한 줄씩(그 책의 읽은 날짜 전부), 집중·흘려듣기는 날짜별 기록 */
+function bugHistEntries() {
+  const who = ui.bugWho;
+  if (ui.bugTab === 'korean' || ui.bugTab === 'english') {
+    const wantKo = ui.bugTab === 'korean';
+    const map = new Map();
+    for (const r of (Store.state.reads || [])) {
+      if (r.who !== who) continue;
+      const b = bookOf(r.bid);
+      if (!b || isKoBook(b) !== wantKo) continue;
+      if (!map.has(b.id)) map.set(b.id, { book: b, reads: [] });
+      map.get(b.id).reads.push(r);
+    }
+    const rows = [...map.values()];
+    for (const row of rows) {
+      row.reads.sort(cmpReadDesc);
+      row.latest = row.reads.find(r => r.date) || row.reads[0] || null;
+    }
+    rows.sort((a, b) => cmpReadDesc(a.latest || {}, b.latest || {}));
+    return rows;
+  }
+
+  const key = ui.bugTab === 'listen' ? 'listen' : 'stream';
+  const rows = [];
+  for (const n of (Store.state.notes || [])) {
+    if (n.who !== who) continue;
+    const it = n.items && n.items[key];
+    if (!it) continue;
+    const min = +it.min || 0;
+    const memo = (it.memo || '').trim();
+    if (!min && !memo) continue;
+    rows.push({ kind: 'time', date: n.date, min, memo, books: it.books || [] });
+  }
+  rows.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  return rows;
+}
+
+function histDateTxt(s) {
+  return s ? s.slice(2) : '';
+}
+function fmtKDate(s) {
+  const [y, m, d] = String(s).split('-');
+  return `${y}년 ${m}월 ${d}일`;
+}
+
+function renderBugHistory() {
+  const view = $('#bugHistListView'), edit = $('#bugHistEdit');
+  if (!view || !edit) return;
+  if (ui.histEdit) { renderBugReadEdit(); return; }
+  view.hidden = false;
+  edit.hidden = true;
+  edit.innerHTML = '';
+
+  const isTime = ui.bugTab === 'listen' || ui.bugTab === 'stream';
+  const title = $('#bugHistTitle');
+  if (title) {
+    title.textContent = ui.bugTab === 'listen' ? '집중듣기 기록'
+      : ui.bugTab === 'stream' ? '흘려듣기 기록'
+      : `${ui.bugTab === 'english' ? '영어책' : '한글책'} 읽은책 목록`;
+  }
+
+  const rows = bugHistEntries();
+  const totalPages = Math.max(1, Math.ceil(rows.length / HIST_PER_PAGE));
+  if (!ui.histPage || ui.histPage < 1) ui.histPage = 1;
+  if (ui.histPage > totalPages) ui.histPage = totalPages;
+  const cur = ui.histPage;
+  const slice = rows.slice((cur - 1) * HIST_PER_PAGE, cur * HIST_PER_PAGE);
+
+  const totalEl = $('#bugHistTotal');
+  if (totalEl) {
+    totalEl.textContent = rows.length
+      ? `총 ${rows.length}${isTime ? '일' : '권'} · ${cur} / ${totalPages} 페이지`
+      : `총 0${isTime ? '일' : '권'}`;
+  }
+
+  const list = $('#bugHistList');
+  list.innerHTML = '';
+  if (!rows.length) {
+    const p = document.createElement('p');
+    p.className = 'hist-empty';
+    p.textContent = isTime ? '아직 기록이 없어요.' : '아직 읽은 책이 없어요.';
+    list.appendChild(p);
+  }
+
+  for (const row of slice) {
+    if (row.kind === 'time') {
+      const el = document.createElement('div');
+      el.className = 'hist-row';
+      el.innerHTML = `<div class="hist-body">
+          <div class="hist-title"><b>${fmtKDate(row.date)}</b></div>
+          <div class="hist-sub">${esc(row.memo || (ui.bugTab === 'listen' ? '집중듣기' : '흘려듣기'))}</div>
+        </div>
+        <div class="hist-right"><div class="hist-date">${fmtHM(row.min || 0)}</div></div>`;
+      list.appendChild(el);
+      continue;
+    }
+
+    const b = row.book;
+    const dated = row.reads.filter(r => r.date);
+    const latest = dated[0] || null;
+    const dateTxt = latest ? histDateTxt(latest.date) : '날짜 미상';
+    const el = document.createElement('button');
+    el.className = 'hist-row';
+    el.dataset.bid = b.id;
+    el.innerHTML = `<div class="hist-cov">${coverImg(b)}</div>
+      <div class="hist-body">
+        <div class="hist-title">${b.level ? `<span class="badge-level">${esc(b.level)}</span> ` : ''}<b>${esc(b.title)}</b></div>
+        <div class="hist-sub">${esc(b.author || '')}${!latest ? ' · 기존 기록' : ''}</div>
+      </div>
+      <div class="hist-right">
+        <div class="hist-date">${dateTxt}</div>
+        ${row.reads.length > 1 ? `<div class="hist-times">총 ${row.reads.length}회</div>` : ''}
+      </div>`;
+    el.onclick = () => { ui.histEdit = b.id; renderBugHistory(); window.scrollTo({ top: 0 }); };
+    list.appendChild(el);
+  }
+
+  const pager = $('#bugHistPager');
+  pager.innerHTML = histPagerHtml(cur, totalPages);
+  pager.onclick = (e) => {
+    const btn = e.target.closest('.hist-pg');
+    if (!btn || btn.disabled) return;
+    const p = +btn.dataset.p;
+    if (!p || p === ui.histPage) return;
+    ui.histPage = p;
+    renderBugHistory();
+    const top = $('#bugHistorySection');
+    if (top) top.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+}
+
+function histPagerHtml(cur, total) {
+  if (total <= 1) return '';
+  let html = `<button class="hist-pg nav" data-p="${cur - 1}"${cur === 1 ? ' disabled' : ''}>이전</button>`;
+  const nums = [...new Set([1, total, cur - 1, cur, cur + 1])]
+    .filter(n => n >= 1 && n <= total).sort((a, b) => a - b);
+  let prev = 0;
+  for (const n of nums) {
+    if (prev && n - prev > 1) html += '<span class="hist-pg-gap">…</span>';
+    html += `<button class="hist-pg${n === cur ? ' on' : ''}" data-p="${n}">${n}</button>`;
+    prev = n;
+  }
+  html += `<button class="hist-pg nav" data-p="${cur + 1}"${cur === total ? ' disabled' : ''}>다음</button>`;
+  return html;
+}
+
+function renderBugReadEdit() {
+  const view = $('#bugHistListView'), box = $('#bugHistEdit');
+  if (!view || !box) return;
+  const b = ui.histEdit ? bookOf(ui.histEdit) : null;
+  if (!b) { ui.histEdit = null; view.hidden = false; box.hidden = true; return; }
+  view.hidden = true;
+  box.hidden = false;
+
+  const reads = histBookReads(b.id, ui.bugWho);
+  const year = String(CUR_YEAR);
+  const inYear = reads.filter(r => (r.date || '').slice(0, 4) === year).length;
+  const latest = reads.find(r => r.date);
+  const sub = `책벌레기록 총 <b>${reads.length}회</b> (올해 <b>${inYear}회</b>${latest ? `, 최근 ${latest.date.replace(/-/g, '.')}` : ''})`;
+
+  box.innerHTML = `
+    <div class="bug-title-row hist-edit-head">
+      <div class="bug-title"><span class="teal-sq">■</span> <b>읽은책 수정</b></div>
+      <button class="bug-action-btn" id="histEditBack">목록으로</button>
+    </div>
+    <p class="hist-edit-sub">${sub}</p>
+    <div class="hist-edit-book">
+      <div class="hist-edit-cov">${coverImg(b)}</div>
+      <div class="hist-edit-info">
+        <div class="hist-edit-t">${b.level ? `<span class="badge-level">${esc(b.level)}</span> ` : ''}<b>${esc(b.title)}</b></div>
+        <div class="hist-edit-meta">${esc([b.author, shortCat(b.category), b.field].filter(Boolean).join(' | '))}</div>
+        ${b.isbn13 ? `<div class="hist-edit-meta">ISBN ${esc(b.isbn13)}</div>` : ''}
+      </div>
+    </div>
+    <div class="hist-dates">
+      <div class="hist-dates-head">읽은날짜 <span>(삭제할 날짜에 체크하세요.)</span></div>
+      ${reads.length ? reads.map(r => `
+        <label class="hist-date-row">
+          <input type="checkbox" class="hist-chk" value="${esc(r.rid)}">
+          <span class="hist-date-txt">${r.date ? fmtKDate(r.date) : '기존 읽음 표시(날짜 미상)'}</span>
+          ${r.rating ? `<span class="hist-rate">★${r.rating}</span>` : ''}
+        </label>`).join('') : '<p class="hist-empty">남은 기록이 없어요.</p>'}
+    </div>
+    <div class="hist-edit-actions">
+      <button class="btn" id="histEditCancel">취소</button>
+      <button class="btn danger" id="histEditDelete">삭제</button>
+    </div>`;
+
+  $('#histEditBack').onclick = () => { ui.histEdit = null; renderBugHistory(); };
+  $('#histEditCancel').onclick = () => { ui.histEdit = null; renderBugHistory(); };
+  $('#histEditDelete').onclick = () => {
+    const rids = [...box.querySelectorAll('.hist-chk:checked')].map(x => x.value);
+    if (!rids.length) return toast('삭제할 날짜를 체크해 주세요');
+    const set = new Set(rids);
+    const before = Store.state.reads.length;
+    Store.state.reads = Store.state.reads.filter(r => !set.has(r.rid));
+    const removed = before - Store.state.reads.length;
+    Store.save();
+    reindex();
+    if (!histBookReads(b.id, ui.bugWho).length) ui.histEdit = null;
+    renderBug();
+    updateBookshelfCounts();
+    toast(`읽은 기록 ${removed}개를 지웠어요`);
+  };
 }
 
 function renderBugBookTab() {
@@ -3241,7 +3596,20 @@ window.selectPfDate = pfSelectDate;
 function wire() {
   // 책벌레 서브 탭
   $$('#bugTabs .bug-tab').forEach(btn => {
-    btn.onclick = () => { ui.bugTab = btn.dataset.tab; renderBug(); };
+    btn.onclick = () => { ui.bugTab = btn.dataset.tab; ui.histEdit = null; ui.histPage = 1; renderBug(); };
+  });
+
+  // 책벌레 서브 메뉴 (입력 / 읽은책목록)
+  $$('.bug-subnav-bar .bug-sublink').forEach(btn => {
+    const sv = btn.dataset.subview;
+    if (sv !== 'input' && sv !== 'history') return;
+    btn.onclick = () => {
+      ui.bugSub = sv;
+      ui.histEdit = null;
+      ui.histPage = 1;
+      renderBug();
+      window.scrollTo({ top: 0 });
+    };
   });
 
   // 책벌레 카메라 토글

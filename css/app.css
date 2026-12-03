@@ -301,6 +301,27 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 .wk-title .dots{position:static; display:inline-flex; margin-left:6px; vertical-align:middle}
 .wk-empty{font-size:13px; color:var(--muted); padding:14px 4px 16px; text-align:center}
 
+/* ---------- 책나무 · 베스트 5권씩 표지+목록 보기 ---------- */
+.bst-group{padding:12px 12px 4px}
+.bst-head{align-items:center; margin-bottom:7px}
+.bst-range{font-size:12px; font-weight:800; color:#7d8b83; letter-spacing:0}
+.bst-covers{overflow:visible; margin-bottom:2px}
+.bst-covers .wk-cover{flex:1 1 0; width:auto; height:auto; min-width:0; aspect-ratio:132/180}
+.bst-rows{margin-top:2px}
+.bst-row{align-items:center}
+.bst-row .wk-meta{width:96px}
+.bst-row .wk-title{-webkit-line-clamp:2; -webkit-box-orient:vertical; display:-webkit-box; overflow:hidden}
+.bst-score{color:var(--red); font-weight:800; margin-left:3px}
+.bst-row .dots{position:static; flex:0 0 auto; margin-left:8px; box-shadow:none}
+.bst-row .dot{box-shadow:0 0 0 1.5px #fff}
+@media (min-width:720px){
+  .bst-covers{justify-content:center}
+  .bst-covers .wk-cover{flex:0 1 112px; width:112px}
+  .bst-row .wk-meta{width:150px}
+  .bst-row .wk-title{font-size:14.5px}
+  .bst-head{margin-bottom:10px}
+}
+
 
 /* ---------- stats ---------- */
 .kpis{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px}
@@ -1933,9 +1954,10 @@ body.view-scan .bug-nav-bar{
 }
 body.view-scan .bug-nav-bar::-webkit-scrollbar{display:none}
 body.view-scan .bug-grade-badge{display:none}
-body.view-scan .bug-tabs{gap:2px; min-width:0}
+body.view-scan .bug-tabs{gap:2px; min-width:0; display:flex; width:100%}
 body.view-scan .bug-tab{
-  border-radius:999px; padding:7px 9px; font-size:12.5px; font-weight:800;
+  flex:1 1 0; min-width:0; text-align:center; white-space:nowrap;
+  border-radius:999px; padding:7px 2px; font-size:12.5px; font-weight:800;
   color:#5f6f66; background:transparent;
 }
 body.view-scan .bug-tab.on{background:var(--green); color:#fff; font-weight:900}
@@ -2053,4 +2075,64 @@ body.view-scan .shelf-book-card{border:1px solid var(--line); border-radius:12px
 body.view-scan .shelf-stats-pill{
   background:var(--green-soft); color:#1f6b3f; border-radius:999px; padding:5px 10px;
   font-size:11.5px; font-weight:800;
+}
+
+/* ---------- 책벌레 · 읽은책목록 / 읽은책 수정 ---------- */
+body.view-scan .hist-total{font-size:11.5px; font-weight:800; color:var(--muted)}
+body.view-scan .hist-list{display:flex; flex-direction:column; gap:8px}
+body.view-scan .hist-row{
+  display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+  background:#fff; border:1px solid var(--line); border-radius:12px;
+  padding:9px 11px; box-shadow:var(--shadow); font-family:inherit;
+}
+body.view-scan button.hist-row:active{background:#f8fbf9}
+body.view-scan .hist-cov{flex:0 0 auto; width:34px; height:46px; border-radius:5px; overflow:hidden; background:#eef2ee; border:1px solid #e8eee8}
+body.view-scan .hist-cov img{width:100%; height:100%; object-fit:cover}
+body.view-scan .hist-body{flex:1; min-width:0}
+body.view-scan .hist-title{
+  font-size:13px; font-weight:700; color:var(--ink); line-height:1.35;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+body.view-scan .hist-title .badge-level{font-size:10.5px}
+body.view-scan .hist-sub{font-size:11px; color:var(--muted); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+body.view-scan .hist-sub b{color:#37453c; font-weight:800}
+body.view-scan .hist-right{flex:0 0 auto; text-align:right}
+body.view-scan .hist-date{font-size:12px; font-weight:800; color:#37453c}
+body.view-scan .hist-times{font-size:10px; color:var(--muted); font-weight:700}
+body.view-scan .hist-empty{font-size:13px; color:var(--muted); text-align:center; padding:24px 0}
+
+body.view-scan .hist-pager{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px; margin:14px 0 4px}
+body.view-scan .hist-pg{
+  min-width:32px; height:32px; padding:0 8px; border:1px solid var(--line); background:#fff;
+  border-radius:9px; font-size:12.5px; font-weight:800; color:#4a5a51;
+}
+body.view-scan .hist-pg.on{background:var(--green); border-color:var(--green); color:#fff}
+body.view-scan .hist-pg:disabled{opacity:.35}
+body.view-scan .hist-pg-gap{color:#9aa8a0; padding:0 2px; font-weight:700}
+
+body.view-scan .hist-edit-sub{font-size:12px; color:var(--muted); margin:-4px 0 10px; line-height:1.5}
+body.view-scan .hist-edit-sub b{color:var(--ink); font-weight:800}
+body.view-scan .hist-edit-book{display:flex; gap:12px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px; box-shadow:var(--shadow)}
+body.view-scan .hist-edit-cov{flex:0 0 auto; width:70px; height:96px; border-radius:8px; overflow:hidden; background:#eef2ee}
+body.view-scan .hist-edit-cov img{width:100%; height:100%; object-fit:cover}
+body.view-scan .hist-edit-info{min-width:0; display:flex; flex-direction:column; gap:5px}
+body.view-scan .hist-edit-t{font-size:13.5px; font-weight:800; line-height:1.4}
+body.view-scan .hist-edit-meta{font-size:11.5px; color:var(--muted); line-height:1.4}
+body.view-scan .hist-dates{margin-top:14px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 12px 6px; box-shadow:var(--shadow)}
+body.view-scan .hist-dates-head{font-size:12.5px; font-weight:900; color:var(--ink); margin-bottom:4px}
+body.view-scan .hist-dates-head span{font-weight:700; color:var(--muted); font-size:11.5px}
+body.view-scan .hist-date-row{display:flex; align-items:center; gap:8px; padding:10px 2px; border-top:1px solid #f0f3f0; font-size:13px; font-weight:700; color:#37453c}
+body.view-scan .hist-date-row input[type=checkbox]{width:18px; height:18px; accent-color:var(--green); flex:0 0 auto}
+body.view-scan .hist-date-txt{flex:1}
+body.view-scan .hist-rate{font-size:11px; font-weight:800; color:#c98a00}
+body.view-scan .hist-edit-actions{display:flex; gap:8px; margin-top:14px}
+body.view-scan .hist-edit-actions .btn{flex:1}
+body.view-scan .hist-edit-actions .btn.danger{background:#fdf5f3; color:#c0392b; border-color:#f3d3cd}
+
+/* 좁은 화면에서도 책벌레 서브 탭 5개가 한 줄에 */
+@media (max-width:380px){
+  body.view-scan .bug-tab{font-size:11.5px; padding:7px 1px}
+}
+@media (max-width:340px){
+  body.view-scan .bug-tab{font-size:10.5px; letter-spacing:-.03em; padding:7px 0}
 }
