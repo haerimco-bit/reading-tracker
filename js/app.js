@@ -2982,7 +2982,7 @@ window.pfImportFromBug = function() {
   }
 
   if (msgs.length === 0) {
-    toast(`${pfMonthDay(date)} 책벌레에 입력된 기록이 없어요`);
+    toast(`${pfMonthDay(date)} 책벌레에서 불러올 기록이 없어요`);
     return;
   }
 
