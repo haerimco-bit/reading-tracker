@@ -2275,7 +2275,9 @@ body.view-scan .audio-panel .min-preset.on{background:var(--green); border-color
 
 /* 검색 · JD 칩 · 새 영상 등록 한 줄 */
 .stream-tools{display:flex; align-items:center; gap:6px; margin-top:2px}
-.stream-tools .jd-chips-row{flex:1 1 auto; min-width:0; margin-bottom:0; padding-bottom:4px}
+.stream-tools .jd-chips-row{flex:1 1 auto; min-width:0; margin-bottom:0; padding-bottom:4px;
+  -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 12px),transparent);
+  mask-image:linear-gradient(to right,#000 calc(100% - 12px),transparent)}
 .stream-newbtn{
   flex:0 0 auto; border:1px solid #d9ebdf; background:#f4faf6; color:#1f6b3f;
   border-radius:999px; padding:6px 10px; font-size:11px; font-weight:900; white-space:nowrap;
