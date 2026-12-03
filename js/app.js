@@ -2197,9 +2197,10 @@ function renderBug() {
   });
 
   // 3-2. 서브 메뉴 (입력 / 읽은책목록)
+  const histTab = ui.bugTab === 'korean' || ui.bugTab === 'english' || ui.bugTab === 'listen' || ui.bugTab === 'stream';
   $$('.bug-subnav-bar .bug-sublink').forEach(b => {
     const sv = b.dataset.subview;
-    if (sv === 'input' || sv === 'history') b.classList.toggle('on', sv === ui.bugSub);
+    if (sv === 'input' || sv === 'history') b.classList.toggle('on', histTab && sv === ui.bugSub);
     else b.classList.remove('on');
   });
 
@@ -3607,6 +3608,7 @@ function wire() {
       ui.bugSub = sv;
       ui.histEdit = null;
       ui.histPage = 1;
+      if (sv === 'history' && ui.bugTab === 'shelf') ui.bugTab = 'korean';
       renderBug();
       window.scrollTo({ top: 0 });
     };
