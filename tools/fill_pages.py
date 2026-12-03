@@ -101,8 +101,12 @@ def _aladin_item_pages(item_id, isbn):
     m = re.search(r'<div class="conts_info_list1">(.*?)</div>', t, re.S)
     if not m:
         return 0, 'no info block'
+    return _aladin_item_pages_from_block(m.group(1), isbn)
+
+
+def _aladin_item_pages_from_block(html, isbn):
     cells = [re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', c)).strip()
-             for c in re.findall(r'<li[^>]*>(.*?)</li>', m.group(1), re.S)]
+             for c in re.findall(r'<li[^>]*>(.*?)</li>', html, re.S)]
     page_isbn = ''
     pages = 0
     for c in cells:
@@ -123,6 +127,16 @@ def _aladin_item_pages(item_id, isbn):
 
 
 def from_aladin(isbn):
+    # 알라딘 ISBN 직링크 (있으면 상품 페이지로 바로 연결된다)
+    try:
+        t = http_get('https://www.aladin.co.kr/shop/wproduct.aspx?ISBN=%s' % isbn)
+        m = re.search(r'<div class="conts_info_list1">(.*?)</div>', t, re.S)
+        if m and isbn in re.sub(r'<[^>]+>', ' ', m.group(1)):
+            n, why = _aladin_item_pages_from_block(m.group(1), isbn)
+            if n:
+                return n, '알라딘'
+    except Exception:
+        pass
     try:
         t = http_get('https://www.aladin.co.kr/search/wsearchresult.aspx'
                      '?SearchTarget=All&SearchWord=%s' % isbn)
