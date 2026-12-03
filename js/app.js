@@ -3025,20 +3025,48 @@ function applyBookPagesUI(bid, n) {
   if (endEl && !endEl.value) { endEl.value = String(n); d.end = String(n); }
 }
 
-window.openBookPick = function(bid) {
+/* 쪽수 문자열에서 마지막 쪽 ('1~15' → 15, '15' → 15, '' → 0) */
+function lastPageOf(pages) {
+  const m = String(pages == null ? '' : pages).match(/(\d+)\s*$/);
+  return m ? parseInt(m[1], 10) : 0;
+}
+
+window.openBookPick = function(bid, opts) {
   const b = bookOf(bid);
   if (!b) return;
+  const o = opts || {};
   const rs = readsOf(bid).filter(r => r.who === ui.bugWho);
   const last = rs[0] || null;
   const box = $('#bugSearchResults');
   if (box) { box.hidden = true; box.innerHTML = ''; }
   const bookPages = bookPagesNum(b);
+
+  /* <읽는 중> 책을 누르면 그 전에 읽던 페이지 다음 쪽부터 시작,
+     끝 쪽은 이 책의 전체 쪽수로 미리 채운다. (전체 쪽수를 넘겼으면 그 쪽에 맞춘다) */
+  let start = 1;
+  let resumeId = '';
+  let prevEnd = 0;
+  if (o.resumeId) {
+    const item = (Store.state.reading || []).find(r => r.id === o.resumeId && r.who === ui.bugWho);
+    if (item) {
+      resumeId = item.id;
+      prevEnd = parseInt(item.end, 10) || lastPageOf(item.pages);
+      if (prevEnd > 0) {
+        start = (bookPages && prevEnd >= bookPages) ? prevEnd : prevEnd + 1;
+        if (start > 9999) start = 9999;
+      }
+    }
+  }
+  const endVal = bookPages ? String(Math.max(bookPages, start)) : '';
+
   ui.bookDetail = {
     bid: b.id,
     date: todayStr(),
     rate: (last && last.rating) || 0,
-    start: 1,
-    end: bookPages ? String(bookPages) : ''
+    start,
+    end: endVal,
+    resumeId,
+    prevEnd
   };
   renderBugBookTab();
   try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
@@ -3060,6 +3088,9 @@ function renderBookDetail() {
   const stats = bookReadStats(b.id, ui.bugWho);
   const statTxt = stats.recent ? `(올해 ${stats.year}회, 최근 ${fmtDot(stats.recent)})` : '';
   const pagesNum = bookPagesNum(b);
+  const pageHint = (d.resumeId && d.prevEnd)
+    ? `앞서 ${d.prevEnd}쪽까지 읽었어요. ${d.start}쪽부터 이어서 적어 주세요.`
+    : '한번에 읽지 못한 책은 쪽수를 기입해주세요.';
   const meta1 = [b.author || '저자 미상', shortCat(b.category)].filter(Boolean).join(' | ');
   const meta2 = [b.field, pagesNum ? `${pagesNum}쪽` : ''].filter(Boolean).join(' · ');
 
@@ -3087,7 +3118,7 @@ function renderBookDetail() {
           <span class="bd-tilde">~</span>
           <div class="min-field bd-page"><input type="number" id="bdEndPage" inputmode="numeric" min="1" max="9999" step="1" value="${d.end == null ? '' : d.end}" placeholder="끝"><span class="unit">쪽</span></div>
         </div>
-        <p class="sd-hint">한번에 읽지 못한 책은 쪽수를 기입해주세요.</p>
+        <p class="sd-hint">${esc(pageHint)}</p>
       </div>
 
       <div class="sd-sec">
@@ -3208,16 +3239,28 @@ window.saveBookRead = function(alsoShelf) {
     toast('끝 쪽수가 시작 쪽수보다 작아요');
     return;
   }
+  /* <읽는 중>에서 이어 읽던 책이면, 그 상자에 적혀 있던 시작 쪽부터 이번 끝 쪽까지를 한 번에 기록한다 */
+  let recStart = start;
+  if (d.resumeId) {
+    const item = (Store.state.reading || []).find(r => r.id === d.resumeId && r.who === ui.bugWho);
+    const s0 = item ? (parseInt(item.start, 10) || 0) : 0;
+    if (s0 > 0 && start > 0 && s0 < start) recStart = s0;
+  }
   /* 1쪽부터 끝까지 다 읽었다고 적었는데 전체 쪽수를 아직 모르면, 이 값을 기억해 두었다가 다음부터 자동으로 채운다 */
-  if (start === 1 && end > 0 && !bookPagesNum(b)) rememberBookPages(b.id, end);
+  if (recStart === 1 && end > 0 && !bookPagesNum(b)) rememberBookPages(b.id, end);
   const date = d.date || todayStr();
-  const pages = bdPagesTxt(start, end);
+  const pages = bdPagesTxt(recStart, end);
   const res = addRead(d.bid, ui.bugWho, date, {
     rating: d.rate || 0,
-    startPage: start || '',
+    startPage: recStart || '',
     endPage: end || '',
     pages
   });
+  /* <읽는 중>에 있던 책을 다 읽었으면 그 상자에서 내린다 */
+  Store.state.reading = Store.state.reading || [];
+  const beforeLen = Store.state.reading.length;
+  Store.state.reading = Store.state.reading.filter(r => !(r.bid === d.bid && r.who === ui.bugWho));
+  if (Store.state.reading.length !== beforeLen) Store.save();
   if (alsoShelf) markShelfOwned(d.bid, ui.bugWho);
   reindex();
   ui.bookDetail = null;
@@ -3234,7 +3277,7 @@ window.saveBookRead = function(alsoShelf) {
   try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
 };
 
-/* 읽는 중 — 쪽수를 넣어 <읽는 중> 상자에 올린다 */
+/* 읽는 중 — 쪽수를 넣어 <읽는 중> 상자에 올린다 (같은 책이면 마지막 쪽으로 갱신) */
 window.saveBookReading = function() {
   const d = ui.bookDetail;
   if (!d) return;
@@ -3336,44 +3379,60 @@ function renderBookSearchResults() {
   if (btnCreate) btnCreate.onclick = () => quickCreateAndRead(rawQ, isEng);
 }
 
+/* <읽는 중> 책이 한글책인지 영어책인지 — 책 목록에서 사라졌으면 저장해 둔 값으로 판단 */
+function readingItemIsKo(r) {
+  const b = bookOf(r.bid);
+  if (b) return isKoBook(b);
+  if (typeof r.ko === 'boolean') return r.ko;
+  if (/^J\d+$/.test(r.level || '')) return false;
+  return true;
+}
+
 function renderBugReadingBox() {
   const card = $('#bugReadingCard');
   if (!card) return;
+  const box = $('#bugReadingBody');
 
-  const readingList = (Store.state.reading || []).filter(r => r.who === ui.bugWho);
+  /* 지금 탭(한글책/영어책)에 맞는 <읽는 중> 책만 보여 준다 */
+  const wantKo = ui.bugTab !== 'english';
+  const readingList = (Store.state.reading || [])
+    .filter(r => r.who === ui.bugWho && readingItemIsKo(r) === wantKo)
+    .slice().reverse();
+
   if (readingList.length === 0) {
     card.hidden = true;
+    if (box) box.innerHTML = '';
     return;
   }
 
   card.hidden = false;
-  const latest = readingList[readingList.length - 1];
-  const b = bookOf(latest.bid);
-  const title = b ? b.title : (latest.title || '도서');
-  const level = b ? b.level : (latest.level || '');
-  const author = b ? b.author : (latest.author || '');
-  const dateStr = latest.date ? latest.date.slice(2) : todayStr().slice(2);
-  const pagesTxt = latest.pages ? `${latest.pages}쪽` : '';
-
-  const box = $('#bugReadingBody');
   if (!box) return;
 
-  box.innerHTML = `
-    <div class="reading-book-info">
-      <div class="rb-title">
-        ${level ? `<span class="badge-level">${esc(level)}</span> ` : ''}
-        <b>${esc(title)}</b>
-        <span class="badge" style="background:#0284c7;color:#fff;margin-left:4px">${esc(pagesTxt)} 읽는 중</span>
+  box.innerHTML = readingList.map(r => {
+    const b = bookOf(r.bid);
+    const title = b ? b.title : (r.title || '도서');
+    const level = b ? b.level : (r.level || '');
+    const author = b ? b.author : (r.author || '');
+    const dateStr = r.date ? r.date.slice(2) : todayStr().slice(2);
+    const pagesTxt = r.pages ? `${r.pages}쪽` : '';
+    const prevEnd = parseInt(r.end, 10) || lastPageOf(r.pages);
+    const resumeTxt = prevEnd > 0 ? ` · 다음 ${prevEnd + 1}쪽` : '';
+    const metaTxt = `${author ? author + ' · ' : ''}시작 ${dateStr}${resumeTxt}`;
+    return `
+      <div class="reading-card-body" style="border-bottom:1px solid #d9edf7">
+        <button type="button" class="reading-book-info rb-tap"
+                onclick="openBookPick('${esc(r.bid)}', {resumeId:'${esc(r.id)}'})">
+          <span class="rb-title">
+            ${level ? `<span class="badge-level">${esc(level)}</span> ` : ''}<b>${esc(title)}</b>
+          </span>
+          <span class="rb-meta">${pagesTxt ? `<span class="rb-now">${esc(pagesTxt)} 읽는 중</span>` : ''}${esc(metaTxt)}</span>
+        </button>
+        <div class="rb-action" style="display:flex;gap:4px;flex-shrink:0">
+          <button class="btn-subtle danger" onclick="stopReadingBook('${esc(r.id)}')">중지</button>
+        </div>
       </div>
-      <div class="rb-meta">${esc(author)} | 시작날짜: ${dateStr}</div>
-    </div>
-    <div class="rb-action" style="display:flex;gap:4px">
-      <button class="btn-subtle" style="background:#28a745;color:#fff;border-color:#28a745;font-weight:600"
-              onclick="finishReadingBook('${latest.id}')">완독</button>
-      <button class="btn-subtle" onclick="editReadingPage('${latest.id}')">쪽수수정</button>
-      <button class="btn-subtle danger" onclick="stopReadingBook('${latest.id}')">중지</button>
-    </div>
-  `;
+    `;
+  }).join('');
 }
 
 function renderBugTodayBooks() {
@@ -5362,6 +5421,9 @@ function addReadingBook(bid, who, pages, extra) {
   Store.state.reading = Store.state.reading || [];
   const ex = extra || {};
   const date = ex.date || todayStr();
+  const b = bookOf(bid);
+  const ko = b ? isKoBook(b) : true;
+  const level = b ? (b.level || '') : '';
   // 기존 같은 책 읽는 중이 있으면 갱신, 없으면 추가
   const exist = Store.state.reading.find(r => r.bid === bid && r.who === who);
   if (exist) {
@@ -5369,6 +5431,8 @@ function addReadingBook(bid, who, pages, extra) {
     exist.start = ex.start !== undefined ? ex.start : (exist.start || '');
     exist.end = ex.end !== undefined ? ex.end : (exist.end || '');
     exist.date = date;
+    exist.ko = ko;
+    exist.level = level;
   } else {
     Store.state.reading.push({
       id: 'rb_' + Date.now(),
@@ -5377,7 +5441,9 @@ function addReadingBook(bid, who, pages, extra) {
       pages,
       start: ex.start || '',
       end: ex.end || '',
-      date
+      date,
+      ko,
+      level
     });
   }
   Store.save();
