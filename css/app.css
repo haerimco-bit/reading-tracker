@@ -2239,3 +2239,187 @@ body.view-scan .hist-edit-actions .btn.danger{background:#fdf5f3; color:#c0392b;
 @media (max-width:340px){
   body.view-scan .bug-tab{font-size:10.5px; letter-spacing:-.03em; padding:7px 0}
 }
+
+/* ============================================================
+   흘려듣기 개편 (v10) — 입력 · 흘려듣기목록 · My기록 · 오디오 흘려듣기
+   ============================================================ */
+body.view-scan .bug-subnav-bar .bug-sublink[hidden]{display:none !important}
+
+/* 헤더 오른쪽 '오디오 흘려듣기 입력' 버튼 */
+body.view-scan .stream-audio-btn{
+  background:var(--green-soft); border:1px solid #c7e6d2; color:#1f6b3f;
+  display:inline-flex; align-items:center; gap:5px; font-weight:900; white-space:nowrap;
+}
+body.view-scan .stream-audio-btn:active{background:#d6ecdf}
+body.view-scan .stream-audio-btn .sa-ico{font-size:13px; line-height:1}
+
+/* 오디오 흘려듣기 입력 패널 */
+body.view-scan .audio-panel{padding:14px; margin-bottom:12px}
+.ap-head{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.ap-title{display:flex; align-items:center; gap:7px; font-size:14px; font-weight:900; color:var(--ink)}
+.ap-dot{width:7px; height:7px; border-radius:50%; background:var(--green); display:inline-block}
+.ap-close{border:0; background:#f2f6f3; color:#6b7a71; width:26px; height:26px; border-radius:50%; font-size:11px; font-weight:900; line-height:1}
+.ap-close:active{background:#e6ece7}
+.ap-meta{font-size:12px; color:var(--muted); margin-top:3px}
+.ap-meta b{color:var(--green); font-weight:900}
+body.view-scan .audio-panel .min-field{border-color:#cfe3d5; background:#fff}
+body.view-scan .audio-panel .min-field input{color:#1f5e3a; font-weight:900}
+body.view-scan .audio-panel .min-preset{border:1px solid #d9ebdf; background:#fff; color:#1f5e3a; font-weight:800; border-radius:999px}
+body.view-scan .audio-panel .min-preset.on{background:var(--green); border-color:var(--green); color:#fff}
+.ap-fields{display:flex; flex-direction:column; gap:6px; margin-top:10px}
+.ap-fields .input.small{width:100%; font-size:12.5px; padding:9px 10px; border-radius:10px}
+.audio-panel .min-hint{margin-top:9px; font-size:11.5px; color:var(--muted)}
+.audio-panel .min-hint b{color:var(--green); font-weight:900}
+.ap-actions{display:flex; gap:8px; margin-top:10px}
+.ap-actions .btn{flex:1; padding:10px; font-size:13.5px; border-radius:10px}
+
+/* 검색 · JD 칩 · 새 영상 등록 한 줄 */
+.stream-tools{display:flex; align-items:center; gap:6px; margin-top:2px}
+.stream-tools .jd-chips-row{flex:1 1 auto; min-width:0; margin-bottom:0; padding-bottom:4px}
+.stream-newbtn{
+  flex:0 0 auto; border:1px solid #d9ebdf; background:#f4faf6; color:#1f6b3f;
+  border-radius:999px; padding:6px 10px; font-size:11px; font-weight:900; white-space:nowrap;
+}
+.stream-newbtn:active{background:var(--green-soft)}
+.video-pick-item .vp-chev{flex:0 0 auto; color:#9aa8a0; font-size:18px; font-weight:700; padding:0 2px}
+
+/* ※ 최근 흘려듣기 목록 — 표지 + 선택 표시 */
+.recent-videos-box{padding:12px 12px 10px}
+body.view-scan .recent-videos-box{padding:12px}
+.rv-strip{gap:8px; padding-bottom:2px}
+.rv-tile{position:relative; flex:0 0 auto}
+.rv-tile .rv-thumb{
+  display:block; position:relative; width:74px; height:98px; padding:0; border:0;
+  border-radius:9px; overflow:hidden; background:#eef2ee; box-shadow:0 1px 3px rgba(20,40,30,.10);
+}
+.rv-tile .rv-img{display:block; width:100%; height:100%}
+.rv-tile .rv-img img{width:100%; height:100%; object-fit:cover}
+.rv-tile .rv-img .cov-ph{display:flex; align-items:center; justify-content:center; width:100%; height:100%; font-size:22px; color:#b9c6bd}
+.rv-tile .rv-check{
+  position:absolute; right:4px; bottom:4px; width:17px; height:17px; border-radius:4px;
+  background:rgba(255,255,255,.92); border:1.5px solid #c9d8cd; color:transparent;
+  font-size:11px; font-weight:900; line-height:14px; text-align:center;
+}
+.rv-tile.sel .rv-thumb{outline:2px solid var(--green); outline-offset:1px}
+.rv-tile.sel .rv-check{background:var(--green); border-color:var(--green); color:#fff}
+.rv-tile .rv-x{
+  position:absolute; top:-5px; right:-5px; z-index:2; width:19px; height:19px; padding:0;
+  border:1px solid #f3d3cd; border-radius:50%; background:#fff; color:#c0392b;
+  font-size:10px; line-height:1; display:flex; align-items:center; justify-content:center;
+}
+.rv-tile .rv-x:active{background:#fdf5f3}
+
+/* 오늘 흘려듣기 (빠른 기록) */
+body.view-scan .stream-today-card{padding:12px 14px; margin-bottom:10px}
+.stream-today-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px}
+.stream-today-head span{font-size:12.5px; font-weight:800; color:#37453c}
+.stream-today-head b{font-size:15px; font-weight:900; color:var(--green)}
+.stream-today-quick{display:grid; grid-template-columns:repeat(4,1fr); gap:7px}
+body.view-scan .stream-today-quick .btn-time{padding:9px 0; font-size:12px; border-radius:10px}
+
+/* 영상 상세 입력 카드 */
+.sd-head{flex-wrap:wrap; align-items:flex-end}
+.sd-stats{font-size:11.5px; font-weight:800; color:#1f6b3f; line-height:1.45; text-align:right}
+.sd-stats b{font-weight:900}
+.sd-stats span{color:var(--muted); font-weight:700}
+body.view-scan .sd-card{padding:14px}
+.sd-video{display:flex; gap:12px; align-items:flex-start; padding-bottom:13px; border-bottom:1px solid #eef3ee}
+.sd-cover{flex:0 0 auto; width:88px; height:118px; border-radius:10px; overflow:hidden; background:#eef2ee; box-shadow:0 1px 4px rgba(20,40,30,.12)}
+.sd-cover img{width:100%; height:100%; object-fit:cover}
+.sd-cover .cov-ph{display:flex; align-items:center; justify-content:center; width:100%; height:100%; font-size:26px; color:#b9c6bd}
+.sd-info{min-width:0; display:flex; flex-direction:column; gap:5px; padding-top:2px}
+.sd-vtitle{font-size:13.5px; font-weight:800; line-height:1.4; color:var(--ink)}
+.sd-vtitle .badge-level{font-size:10.5px; margin-right:2px}
+.sd-meta{font-size:11.5px; color:var(--muted); line-height:1.35}
+
+.sd-sec{padding:13px 0; border-bottom:1px solid #f0f3f0}
+.sd-sec:last-of-type{border-bottom:0; padding-bottom:4px}
+.sd-label{font-size:12px; font-weight:900; color:#37453c; display:block; margin-bottom:8px}
+.sd-time-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.sd-time-row .sd-label{margin-bottom:0}
+.sd-time-row .sd-min{border:1px solid #cfe3d5; border-radius:12px; padding:4px 12px}
+.sd-time-row .sd-min input{width:64px; font-size:24px; color:#1f5e3a; font-weight:900; text-align:right}
+.sd-time-row .sd-min .unit{color:#4a7a5c; font-weight:800; font-size:13px}
+.sd-quick{display:grid; grid-template-columns:repeat(6,1fr); gap:5px; width:100%; margin-top:10px}
+.sd-quick button{
+  border:1px solid #dceae0; background:#f3f8f4; color:#1f5e3a; border-radius:9px;
+  padding:8px 0; font-size:11.5px; font-weight:800;
+}
+.sd-quick button:active{background:var(--green-soft)}
+.sd-quick .sd-fix{background:#f6f8f6; border-color:var(--line); color:#4a5a50}
+.sd-hint{font-size:11.5px; color:var(--muted); line-height:1.5; margin:0}
+.sd-hint b{color:var(--green); font-weight:900}
+
+.sd-rating{display:grid; grid-template-columns:repeat(5,1fr); gap:5px}
+.sd-rate{
+  position:relative; display:flex; flex-direction:column; align-items:center; gap:2px;
+  border:1px solid var(--line); background:#fff; border-radius:10px; padding:7px 2px 6px;
+}
+.sd-rate .rt-e{font-size:19px; line-height:1}
+.sd-rate .rt-b{
+  position:absolute; top:3px; right:4px; font-size:9px; font-weight:900; color:#fff;
+  background:#b9c6bd; border-radius:999px; min-width:12px; line-height:12px; text-align:center;
+}
+.sd-rate .rt-t{font-size:9px; font-weight:700; color:#6b7a71; line-height:1.15; text-align:center; letter-spacing:-.03em}
+.sd-rate.on{border-color:var(--green); background:var(--green-soft)}
+.sd-rate.on .rt-b{background:var(--green)}
+.sd-rate.on .rt-t{color:#1f6b3f; font-weight:900}
+
+.sd-date-sec{display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+.sd-date-sec .sd-label{margin-bottom:0}
+.sd-date-sec .sd-date{width:auto; flex:0 0 auto; font-size:12.5px; font-weight:800; padding:8px 10px; border-radius:10px}
+.sd-dow{font-size:12px; font-weight:800; color:#4a5a50}
+.sd-today{
+  margin-left:auto; border:1px solid #d9ebdf; background:#f4faf6; color:#1f6b3f;
+  border-radius:999px; padding:7px 12px; font-size:11.5px; font-weight:900;
+}
+.sd-today:active{background:var(--green-soft)}
+.sd-actions{display:flex; gap:9px; margin-top:14px}
+.sd-actions .btn{flex:1; padding:13px 0; font-size:14.5px; font-weight:900; border-radius:12px}
+
+/* 흘려듣기목록 — 삭제 버튼 · 오디오 줄 */
+body.view-scan .hist-row{position:relative}
+body.view-scan .hist-cov.audio{display:flex; align-items:center; justify-content:center; font-size:18px; background:#f1f6f3}
+body.view-scan .hist-del{
+  flex:0 0 auto; width:28px; height:28px; padding:0; border:1px solid #f3d3cd; background:#fdf5f3;
+  border-radius:8px; color:#c0392b; font-size:11px; font-weight:900; line-height:1;
+}
+body.view-scan .hist-del:active{background:#fbe9e5}
+
+/* 흘려듣기 My기록 */
+body.view-scan .mr-card{padding:6px 0 0; overflow:hidden}
+.mr-head,.mr-row,.mr-sum{display:grid; grid-template-columns:52px 1fr 1fr 56px; align-items:center; gap:4px; padding:9px 14px}
+.mr-head{font-size:11px; font-weight:900; color:var(--muted); border-bottom:1px solid #eef3ee; padding-bottom:7px}
+.mr-row{font-size:12.5px; font-weight:700; color:#9aa8a0; border-bottom:1px solid #f4f7f4}
+.mr-row.has{color:#37453c}
+.mr-row .mr-m{font-weight:900}
+.mr-row .mr-c{text-align:right}
+.mr-row span:nth-child(2),.mr-row span:nth-child(3){text-align:right}
+.mr-head span:nth-child(2),.mr-head span:nth-child(3){text-align:right}
+.mr-sum{
+  font-size:12.5px; font-weight:900; color:var(--green); background:var(--green-soft);
+  padding:11px 14px;
+}
+.mr-sum span:nth-child(2),.mr-sum span:nth-child(3){text-align:right}
+.mr-sum span:last-child{text-align:right}
+
+/* 설정 — 기록 지우기 접어 두기 */
+.settings-advanced{padding:0; overflow:hidden}
+.settings-advanced > summary{
+  list-style:none; cursor:pointer; padding:15px 16px; font-size:13px; font-weight:800; color:#6b7a71;
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.settings-advanced > summary::-webkit-details-marker{display:none}
+.settings-advanced > summary::after{content:'▾'; font-size:12px; color:#9aa8a0}
+.settings-advanced[open] > summary{border-bottom:1px solid var(--line); color:var(--ink)}
+.settings-advanced[open] > summary::after{content:'▴'}
+.settings-adv-body{padding:14px 16px 16px}
+.settings-adv-body .hint{margin-top:6px; margin-bottom:12px}
+
+/* 새 입력 화면의 입력칸 포커스 (기본 검은 테두리 대신) */
+body.view-scan .audio-panel .input:focus,
+body.view-scan .sd-card .sd-date:focus,
+body.view-scan .sd-card .sd-min:focus-within{
+  outline:none; border-color:#bcdcc8; box-shadow:0 0 0 3px rgba(47,125,79,.10);
+}
+body.view-scan .sd-card .min-field input:focus{outline:none}

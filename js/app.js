@@ -181,7 +181,7 @@ function syncChildSwitches() {
 function selectChild(who) {
   if (who !== 'eunwoo' && who !== 'jiu') return;
   if (ui.view === 'portfolio') { pfFlushDraft(); pfWorking = null; }
-  if (ui.view === 'scan') { ui.listenPick = null; ui.streamPick = null; ui.histEdit = null; ui.histPage = 1; }
+  if (ui.view === 'scan') { ui.listenPick = null; ui.streamDetail = null; ui.histEdit = null; ui.histPage = 1; }
   ui.who = who;
   ui.bugWho = who;
   ui.pfWho = who;
@@ -2196,12 +2196,27 @@ function renderBug() {
     b.classList.toggle('on', b.dataset.tab === ui.bugTab);
   });
 
-  // 3-2. 서브 메뉴 (입력 / 읽은책목록)
+  // 3-2. 서브 메뉴 (입력 / 읽은책목록 · 흘려듣기목록 / My기록)
   const histTab = ui.bugTab === 'korean' || ui.bugTab === 'english' || ui.bugTab === 'listen' || ui.bugTab === 'stream';
+  const isStream = ui.bugTab === 'stream';
+  const histLink = document.querySelector('.bug-subnav-bar .bug-sublink[data-subview="history"]');
+  if (histLink) {
+    histLink.textContent = isStream ? '흘려듣기목록'
+      : ui.bugTab === 'listen' ? '집중듣기목록' : '읽은책목록';
+  }
   $$('.bug-subnav-bar .bug-sublink').forEach(b => {
     const sv = b.dataset.subview;
-    if (sv === 'input' || sv === 'history') b.classList.toggle('on', histTab && sv === ui.bugSub);
-    else b.classList.remove('on');
+    if (sv === 'input' || sv === 'history') {
+      b.hidden = false;
+      b.classList.toggle('on', histTab && ui.bugSub === sv);
+    } else if (sv === 'myrecord') {
+      b.hidden = !isStream;
+      b.classList.toggle('on', isStream && ui.bugSub === 'myrecord');
+    } else {
+      // My보물 · 도전! 은 흘려듣기 탭에서 숨긴다
+      b.hidden = isStream;
+      b.classList.remove('on');
+    }
   });
 
   // 4. 서브링크 도전 텍스트
@@ -2216,17 +2231,22 @@ function renderBug() {
   const secStream = $('#bugStreamSection');
   const secShelf = $('#bugShelfSection');
   const secHist = $('#bugHistorySection');
+  const secMyRec = $('#bugMyRecordSection');
   const hist = ui.bugSub === 'history' &&
     (ui.bugTab === 'korean' || ui.bugTab === 'english' || ui.bugTab === 'listen' || ui.bugTab === 'stream');
+  const myrec = ui.bugSub === 'myrecord' && isStream;
 
-  if (secBook) secBook.hidden = hist || (ui.bugTab !== 'korean' && ui.bugTab !== 'english');
-  if (secListen) secListen.hidden = hist || (ui.bugTab !== 'listen');
-  if (secStream) secStream.hidden = hist || (ui.bugTab !== 'stream');
+  if (secBook) secBook.hidden = hist || myrec || (ui.bugTab !== 'korean' && ui.bugTab !== 'english');
+  if (secListen) secListen.hidden = hist || myrec || (ui.bugTab !== 'listen');
+  if (secStream) secStream.hidden = hist || myrec || (ui.bugTab !== 'stream');
   if (secShelf) secShelf.hidden = (ui.bugTab !== 'shelf');
   if (secHist) secHist.hidden = !hist;
+  if (secMyRec) secMyRec.hidden = !myrec;
 
   if (hist) {
     renderBugHistory();
+  } else if (myrec) {
+    renderBugMyRecord();
   } else if (ui.bugTab === 'korean' || ui.bugTab === 'english') {
     renderBugBookTab();
   } else if (ui.bugTab === 'listen') {
@@ -2284,6 +2304,7 @@ function bugHistEntries() {
   }
 
   const key = ui.bugTab === 'listen' ? 'listen' : 'stream';
+  if (ui.bugTab === 'stream') return streamHistoryEntries();
   const rows = [];
   for (const n of (Store.state.notes || [])) {
     if (n.who !== who) continue;
@@ -2296,6 +2317,186 @@ function bugHistEntries() {
   }
   rows.sort((a, b) => String(b.date).localeCompare(String(a.date)));
   return rows;
+}
+
+/* 흘려듣기목록 — 영상 기록(logs) + 오디오 흘려듣기 기록(records)을 날짜별로 한 줄씩 */
+function streamHistoryEntries() {
+  const who = ui.bugWho;
+  const rows = [];
+  for (const n of (Store.state.notes || [])) {
+    if (n.who !== who) continue;
+    const st = n.items && n.items.stream;
+    if (st) {
+      const logs = Array.isArray(st.logs) ? st.logs : [];
+      if (logs.length) {
+        for (const lg of logs) {
+          rows.push({
+            kind: 'video', rid: lg.rid || '', date: lg.date || n.date, noteDate: n.date,
+            min: +lg.min || 0, title: lg.title || '흘려듣기', stage: lg.stage || '',
+            cover: lg.cover || null, rate: +lg.rate || 0, id: lg.id || ''
+          });
+        }
+      } else if ((st.min || 0) > 0) {
+        // 로그가 없던 예전 기록은 영상별 합계(또는 하루 합계)로 보여 준다
+        const vids = st.videos || [];
+        if (vids.length) {
+          for (const v of vids) {
+            rows.push({
+              kind: 'video', legacy: true, date: n.date, noteDate: n.date,
+              min: +v.min || 0, title: v.title || '흘려듣기', stage: v.stage || '',
+              cover: v.cover || null, id: v.id || ''
+            });
+          }
+        } else {
+          rows.push({
+            kind: 'video', legacy: true, date: n.date, noteDate: n.date,
+            min: +st.min || 0, title: st.memo || '흘려듣기', stage: '', cover: null
+          });
+        }
+      }
+    }
+    const au = n.items && n.items.audio;
+    if (au) {
+      const recs = Array.isArray(au.records) ? au.records : [];
+      if (recs.length) {
+        for (const r of recs) {
+          rows.push({
+            kind: 'audio', rid: r.rid || '', date: r.date || n.date, noteDate: n.date,
+            min: +r.min || 0, title: r.title || '오디오 흘려듣기', memo: r.memo || ''
+          });
+        }
+      } else if ((au.min || 0) > 0) {
+        rows.push({
+          kind: 'audio', legacy: true, date: n.date, noteDate: n.date,
+          min: +au.min || 0, title: '오디오 흘려듣기', memo: au.memo || ''
+        });
+      }
+    }
+  }
+  rows.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  return rows;
+}
+
+/* 흘려듣기 기록 한 줄 지우기 (확인 후) */
+function deleteStreamEntry(info) {
+  const note = (Store.state.notes || []).find(n => n.who === ui.bugWho && n.date === info.noteDate);
+  if (!note) return false;
+  const items = note.items || {};
+
+  if (info.kind === 'audio') {
+    const it = items.audio;
+    if (!it) return false;
+    if (info.rid && Array.isArray(it.records)) {
+      const rec = it.records.find(r => r.rid === info.rid);
+      const m = rec ? (+rec.min || 0) : 0;
+      it.records = it.records.filter(r => r.rid !== info.rid);
+      it.min = Math.max(0, (it.min || 0) - m);
+      it.memo = it.records.map(r => r.title || '오디오 흘려듣기').join(', ');
+      if (!it.records.length) it.memo = '';
+    } else {
+      it.min = 0; it.records = []; it.memo = '';
+    }
+    Store.saveNote(ui.bugWho, note.date, items);
+    return true;
+  }
+
+  const it = items.stream;
+  if (!it) return false;
+  if (info.rid && Array.isArray(it.logs)) {
+    const lg = it.logs.find(l => l.rid === info.rid);
+    const m = lg ? (+lg.min || 0) : 0;
+    it.logs = it.logs.filter(l => l.rid !== info.rid);
+    it.min = Math.max(0, (it.min || 0) - m);
+    if (lg && Array.isArray(it.videos)) {
+      const v = it.videos.find(x => (lg.id && x.id === lg.id) || x.title === lg.title);
+      if (v) {
+        v.min = Math.max(0, (v.min || 0) - m);
+        if (!v.min) it.videos = it.videos.filter(x => x !== v);
+      }
+    }
+  } else if (info.id || info.title) {
+    const v = (it.videos || []).find(x => (info.id && x.id === info.id) || x.title === info.title);
+    if (v) {
+      it.min = Math.max(0, (it.min || 0) - (v.min || 0));
+      it.videos = it.videos.filter(x => x !== v);
+    } else {
+      it.min = 0;
+    }
+  } else {
+    it.min = 0;
+  }
+  if (!(it.min > 0)) it.memo = '';
+  Store.saveNote(ui.bugWho, note.date, items);
+  return true;
+}
+
+/* 흘려듣기 기록 줄의 삭제 버튼 (목록에 위임) */
+function wireStreamHistoryDelete(list) {
+  if (!list) return;
+  list.onclick = (e) => {
+    const del = e.target.closest('.hist-del');
+    if (!del) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const row = del.closest('.hist-row');
+    if (!row) return;
+    const info = {
+      kind: row.dataset.kind, rid: row.dataset.rid || '', id: row.dataset.vid || '',
+      title: row.dataset.title || '', noteDate: row.dataset.note || ''
+    };
+    const name = info.title || (info.kind === 'audio' ? '오디오 흘려듣기' : '흘려듣기');
+    if (!confirm(`'${name}' 흘려듣기 기록을 지울까요?\n지운 기록은 되돌릴 수 없습니다.`)) return;
+    if (deleteStreamEntry(info)) {
+      renderBug();
+      toast('흘려듣기 기록을 지웠어요');
+    }
+  };
+}
+
+/* 흘려듣기 My기록 — 이번 해 월별 합계 */
+function renderBugMyRecord() {
+  const box = $('#bugMyRecordSection');
+  if (!box) return;
+  const year = String(CUR_YEAR);
+  const rows = [];
+  for (let m = 1; m <= 12; m++) rows.push({ m, video: 0, audio: 0, count: 0 });
+  for (const n of (Store.state.notes || [])) {
+    if (n.who !== ui.bugWho) continue;
+    const ds = String(n.date || '');
+    if (ds.slice(0, 4) !== year) continue;
+    const mi = parseInt(ds.slice(5, 7), 10);
+    if (!(mi >= 1 && mi <= 12)) continue;
+    const row = rows[mi - 1];
+    const st = n.items && n.items.stream;
+    if (st) {
+      row.video += +st.min || 0;
+      row.count += (Array.isArray(st.logs) ? st.logs.length : ((st.min || 0) > 0 ? 1 : 0));
+    }
+    const au = n.items && n.items.audio;
+    if (au) row.audio += +au.min || 0;
+  }
+  const sumV = rows.reduce((a, r) => a + r.video, 0);
+  const sumA = rows.reduce((a, r) => a + r.audio, 0);
+  const sumC = rows.reduce((a, r) => a + r.count, 0);
+
+  const empty = !sumV && !sumA;
+  box.innerHTML = `
+    <div class="bug-title-row">
+      <div class="bug-title"><span class="teal-sq">■</span> <b>My기록 · 흘려듣기</b></div>
+      <div class="hist-total">${whoName(ui.bugWho)} · ${year}년</div>
+    </div>
+    ${empty ? '<p class="hist-empty">올해 흘려듣기 기록이 아직 없어요.</p>' : `<div class="card mr-card">
+      <div class="mr-head"><span>월</span><span>영상</span><span>오디오</span><span>횟수</span></div>
+      ${rows.map(r => `<div class="mr-row${r.video || r.audio ? ' has' : ''}">
+        <span class="mr-m">${r.m}월</span>
+        <span class="mr-v">${r.video ? fmtHM(r.video) : '-'}</span>
+        <span class="mr-v">${r.audio ? fmtHM(r.audio) : '-'}</span>
+        <span class="mr-c">${r.count ? r.count + '회' : '-'}</span>
+      </div>`).join('')}
+      <div class="mr-sum">
+        <span>합계</span><span>${fmtHM(sumV)}</span><span>${fmtHM(sumA)}</span><span>${sumC}회</span>
+      </div>
+    </div>`}`;
 }
 
 function histDateTxt(s) {
@@ -2315,10 +2516,11 @@ function renderBugHistory() {
   edit.innerHTML = '';
 
   const isTime = ui.bugTab === 'listen' || ui.bugTab === 'stream';
+  const isStream = ui.bugTab === 'stream';
   const title = $('#bugHistTitle');
   if (title) {
     title.textContent = ui.bugTab === 'listen' ? '집중듣기 기록'
-      : ui.bugTab === 'stream' ? '흘려듣기 기록'
+      : isStream ? '흘려듣기 기록'
       : `${ui.bugTab === 'english' ? '영어책' : '한글책'} 읽은책 목록`;
   }
 
@@ -2329,11 +2531,12 @@ function renderBugHistory() {
   const cur = ui.histPage;
   const slice = rows.slice((cur - 1) * HIST_PER_PAGE, cur * HIST_PER_PAGE);
 
+  const unit = isStream ? '회' : isTime ? '일' : '권';
   const totalEl = $('#bugHistTotal');
   if (totalEl) {
     totalEl.textContent = rows.length
-      ? `총 ${rows.length}${isTime ? '일' : '권'} · ${cur} / ${totalPages} 페이지`
-      : `총 0${isTime ? '일' : '권'}`;
+      ? `총 ${rows.length}${unit} · ${cur} / ${totalPages} 페이지`
+      : `총 0${unit}`;
   }
 
   const list = $('#bugHistList');
@@ -2346,6 +2549,34 @@ function renderBugHistory() {
   }
 
   for (const row of slice) {
+    if (row.kind === 'video' || row.kind === 'audio') {
+      const el = document.createElement('div');
+      el.className = 'hist-row';
+      el.dataset.kind = row.kind;
+      el.dataset.rid = row.rid || '';
+      el.dataset.vid = row.id || '';
+      el.dataset.title = row.title || '';
+      el.dataset.note = row.noteDate || '';
+      const cov = row.kind === 'audio'
+        ? '<div class="hist-cov audio">📻</div>'
+        : `<div class="hist-cov">${videoCoverImg(row)}</div>`;
+      const sub = row.kind === 'audio'
+        ? `오디오 흘려듣기${row.memo ? ' · ' + esc(row.memo) : ''}`
+        : `흘려듣기${row.rate ? ' · 평가 ' + '★'.repeat(row.rate) : ''}`;
+      el.innerHTML = `${cov}
+        <div class="hist-body">
+          <div class="hist-title">${row.stage ? `<span class="badge-level">${esc(row.stage)}</span> ` : ''}<b>${esc(row.title || '흘려듣기')}</b></div>
+          <div class="hist-sub">${sub}</div>
+        </div>
+        <div class="hist-right">
+          <div class="hist-date">${fmtHM(row.min || 0)}</div>
+          <div class="hist-times">${row.date ? fmtDot(row.date) : ''}</div>
+        </div>
+        <button class="hist-del" type="button" title="삭제" aria-label="삭제">✕</button>`;
+      list.appendChild(el);
+      continue;
+    }
+
     if (row.kind === 'time') {
       const el = document.createElement('div');
       el.className = 'hist-row';
@@ -2377,6 +2608,8 @@ function renderBugHistory() {
     el.onclick = () => { ui.histEdit = b.id; renderBugHistory(); window.scrollTo({ top: 0 }); };
     list.appendChild(el);
   }
+
+  if (isStream) wireStreamHistoryDelete(list);
 
   const pager = $('#bugHistPager');
   pager.innerHTML = histPagerHtml(cur, totalPages);
@@ -2799,14 +3032,22 @@ function getStarterVideos() {
 
 function renderBugStreamTab() {
   ui.bugDate = todayStr();
+  const main = $('#bugStreamMain'), detail = $('#bugStreamDetail');
+
+  // 영상을 고른 뒤에는 상세 입력 카드만 보여 준다
+  if (ui.streamDetail) {
+    if (main) main.hidden = true;
+    if (detail) { detail.hidden = false; renderStreamDetail(); }
+    return;
+  }
+  if (main) main.hidden = false;
+  if (detail) { detail.hidden = true; detail.innerHTML = ''; }
+
   const note = Store.getNote(ui.bugWho, ui.bugDate);
   const item = (note.items && note.items['stream']) || { min: 0, memo: '' };
 
   const disp = $('#bugStreamTotalDisp');
   if (disp) disp.textContent = fmtHM(item.min || 0);
-
-  // 선택한 영상 시간 입력 패널
-  renderStreamPickPanel();
 
   // ※ 최근 흘려듣기 목록 렌더링
   renderRecentVideosStrip();
@@ -2816,6 +3057,9 @@ function renderBugStreamTab() {
 
   // 내가 등록한 영상 관리 목록
   renderCustomVideoList();
+
+  // 오디오 흘려듣기 입력 패널 힌트·합계
+  renderAudioPanel();
 }
 
 function renderRecentVideosStrip() {
@@ -2826,13 +3070,15 @@ function renderRecentVideosStrip() {
   if (list.length === 0) {
     list = getStarterVideos().map(v => ({ id: v.id, title: v.title, stage: v.stage, cover: v.cover, minutes: v.minutes || 30 }));
   }
+  const selId = ui.streamDetail && ui.streamDetail.id;
 
   strip.innerHTML = list.map(v => `
-    <div class="rv-card">
-      ${isCustomVideo(v) ? `<button class="rv-del-btn" type="button" title="삭제" onclick="removeCustomVideo('${esc(v.id)}')">✕</button>` : ''}
-      <div class="rv-cov">${videoCoverImg(v)}</div>
-      <div class="rv-title">[${esc(v.stage || '영상')}] ${esc(v.title)}</div>
-      <button class="rv-select-btn" onclick="openStreamPick('${esc(v.id)}')">분 기록</button>
+    <div class="rv-tile${selId && selId === v.id ? ' sel' : ''}" data-vid="${esc(v.id)}">
+      ${isCustomVideo(v) ? `<button class="rv-x" type="button" title="삭제" aria-label="삭제" onclick="event.stopPropagation(); removeCustomVideo('${esc(v.id)}')">✕</button>` : ''}
+      <button class="rv-thumb" type="button" title="${esc(v.title)}" aria-label="${esc(v.title)}" onclick="openStreamPick('${esc(v.id)}')">
+        <span class="rv-img">${videoCoverImg(v)}</span>
+        <span class="rv-check" aria-hidden="true">✓</span>
+      </button>
     </div>
   `).join('');
 }
@@ -2876,7 +3122,7 @@ function removeCustomVideoData(id, title) {
     rv[who] = (rv[who] || []).filter(x => x.id !== id && !(t && x.title === t));
   }
   Store.state.recentVideos = rv;
-  if (ui.streamPick && (ui.streamPick.id === id || (t && ui.streamPick.title === t))) ui.streamPick = null;
+  if (ui.streamDetail && (ui.streamDetail.id === id || (t && ui.streamDetail.title === t))) ui.streamDetail = null;
   return t;
 }
 
@@ -2943,7 +3189,7 @@ function renderStreamSearchResults() {
   }
 
   res.innerHTML = hits.slice(0, 20).map(v => `
-    <div class="video-pick-item${ui.streamPick && ui.streamPick.id === v.id ? ' on' : ''}" data-vid="${esc(v.id)}" onclick="openStreamPick('${esc(v.id)}')">
+    <div class="video-pick-item${ui.streamDetail && ui.streamDetail.id === v.id ? ' on' : ''}" data-vid="${esc(v.id)}" onclick="openStreamPick('${esc(v.id)}')">
       <div style="width:36px;height:46px;border-radius:3px;overflow:hidden;background:#eee;flex-shrink:0">
         ${videoCoverImg(v)}
       </div>
@@ -2952,89 +3198,256 @@ function renderStreamSearchResults() {
         <div style="color:#6c757d;font-size:11px;margin-top:2px">${esc(v.rating || '')}${v.minutes ? ` · 추천 ${v.minutes}분` : ''}</div>
       </div>
       ${isCustomVideo(v) ? `<button class="vid-del-btn" type="button" title="삭제" onclick="event.stopPropagation(); removeCustomVideo('${esc(v.id)}')">✕</button>` : ''}
-      <button class="btn small primary" type="button">분 기록</button>
+      <span class="vp-chev" aria-hidden="true">›</span>
     </div>
   `).join('');
 }
 
-/* ---------- 흘려듣기: 고른 영상에 '몇 분' 바로 기록 ---------- */
-ui.streamPick = ui.streamPick || null;
+/* ---------- 흘려듣기: 고른 영상의 상세 입력 카드 ---------- */
+ui.streamDetail = ui.streamDetail || null;
 ui.lastStreamMin = ui.lastStreamMin || 30;
+
+const STREAM_RATINGS = [
+  { v: 5, emoji: '😍', label: '아주 재미있다' },
+  { v: 4, emoji: '😊', label: '재미있다' },
+  { v: 3, emoji: '🙂', label: '보통이다' },
+  { v: 2, emoji: '😕', label: '재미없다' },
+  { v: 1, emoji: '😞', label: '아주 재미없다' }
+];
+
+const DOW_KO = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+function dowTxt(dStr) {
+  if (!dStr) return '';
+  try { return DOW_KO[parseDate(dStr).getDay()]; } catch (e) { return ''; }
+}
+/* 2026. 12. 03 처럼 */
+function fmtDot(dStr) {
+  if (!dStr) return '';
+  const [y, m, d] = String(dStr).split('-');
+  return `${y}. ${m}. ${d}`;
+}
+
+/* 이 아이의 흘려듣기 기록 횟수 (영상 기록 + 오디오 기록) */
+function streamLogStats(who) {
+  let total = 0, thisYear = 0, recent = '';
+  const y = String(CUR_YEAR);
+  const addRec = (d) => {
+    const ds = d || '';
+    total++;
+    if (ds.slice(0, 4) === y) thisYear++;
+    if (ds && ds > recent) recent = ds;
+  };
+  for (const n of (Store.state.notes || [])) {
+    if (n.who !== who) continue;
+    const st = n.items && n.items.stream;
+    if (st) {
+      const logs = Array.isArray(st.logs) ? st.logs : [];
+      if (logs.length) logs.forEach(l => addRec(l.date || n.date));
+      else if ((st.min || 0) > 0) addRec(n.date);
+    }
+    const au = n.items && n.items.audio;
+    if (au) {
+      const recs = Array.isArray(au.records) ? au.records : [];
+      if (recs.length) recs.forEach(r => addRec(r.date || n.date));
+      else if ((au.min || 0) > 0) addRec(n.date);
+    }
+  }
+  return { total, year: thisYear, recent };
+}
 
 window.openStreamPick = function(id) {
   const v = findVideo(id);
   if (!v) return;
-  ui.streamPick = {
-    id: v.id, title: v.title, stage: v.stage || '',
-    cover: v.cover || '', rating: v.rating || '', minutes: v.minutes || 30
+  ui.streamDetail = {
+    id: v.id || '', title: v.title || '', stage: v.stage || '',
+    cover: v.cover || '', rating: v.rating || '',
+    minutes: v.minutes || 0, category: (v.categories && v.categories[0]) || '',
+    year: v.year || '',
+    date: todayStr(), rate: 0,
+    min: (v.minutes || ui.lastStreamMin || 30)
   };
-  const panel = $('#bugStreamPickPanel');
-  if (!panel) return;
-  const cov = $('#bugStreamPickCover');
-  if (cov) cov.innerHTML = videoCoverImg(v);
-  const t = $('#bugStreamPickTitle');
-  if (t) t.innerHTML = `<b>${esc(v.title)}</b>`;
-  const meta = $('#bugStreamPickMeta');
-  if (meta) meta.textContent = [v.stage, v.rating].filter(Boolean).join(' · ');
-  const input = $('#bugStreamMinInput');
-  if (input) input.value = String(v.minutes || ui.lastStreamMin || 30);
-  panel.hidden = false;
-  updateStreamPickHint();
-  $$('#bugStreamVideoResults .video-pick-item').forEach(el => {
-    el.classList.toggle('on', el.dataset.vid === id);
-  });
-  try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+  renderBugStreamTab();
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
 };
 
-function updateStreamPickHint() {
-  const hint = $('#bugStreamPickHint');
-  const input = $('#bugStreamMinInput');
-  if (!hint || !input) return;
-  const note = Store.getNote(ui.bugWho, todayStr());
-  const cur = (note.items && note.items.stream && note.items.stream.min) || 0;
-  const val = parseInt(input.value, 10);
-  const add = isNaN(val) || val < 0 ? 0 : val;
-  hint.innerHTML = `오늘 <b>${fmtHM(cur)}</b> → 기록하면 <b>${fmtHM(cur + add)}</b>`;
-  $$('#bugStreamPresets .min-preset').forEach(x => x.classList.toggle('on', parseInt(x.dataset.min, 10) === add));
+function streamDayTotal(dateStr) {
+  const note = Store.getNote(ui.bugWho, dateStr);
+  return (note.items && note.items.stream && note.items.stream.min) || 0;
 }
 
-function renderStreamPickPanel() {
-  const panel = $('#bugStreamPickPanel');
-  if (!panel) return;
-  if (!ui.streamPick) {
-    panel.hidden = true;
-    return;
+function renderStreamDetail() {
+  const box = $('#bugStreamDetail');
+  if (!box) return;
+  const d = ui.streamDetail;
+  if (!d) { box.hidden = true; box.innerHTML = ''; return; }
+
+  const stats = streamLogStats(ui.bugWho);
+  const dayTotal = streamDayTotal(d.date);
+  const meta1 = [d.category, d.minutes ? `추천 ${d.minutes}분` : ''].filter(Boolean).join(' | ') || '잠수네 영어영상';
+  const meta2 = [d.rating ? `등급 ${d.rating}` : '', d.year ? `${d.year}년` : ''].filter(Boolean).join(' · ');
+
+  box.hidden = false;
+  box.innerHTML = `
+    <div class="bug-title-row sd-head">
+      <div class="bug-title"><span class="teal-sq">■</span> <b>흘려듣기 입력</b></div>
+      <div class="sd-stats">흘듣기록 총 <b>${stats.total}회</b> <span>(올해 ${stats.year}회${stats.recent ? `, 최근 ${fmtDot(stats.recent)}` : ''})</span></div>
+    </div>
+
+    <div class="card sd-card">
+      <div class="sd-video">
+        <div class="sd-cover">${videoCoverImg(d)}</div>
+        <div class="sd-info">
+          <div class="sd-vtitle">${d.stage ? `<span class="badge-level">${esc(d.stage)}</span> ` : ''}<b>${esc(d.title)}</b></div>
+          <div class="sd-meta">${esc(meta1)}</div>
+          ${meta2 ? `<div class="sd-meta">${esc(meta2)}</div>` : ''}
+        </div>
+      </div>
+
+      <div class="sd-sec">
+        <div class="sd-time-row">
+          <span class="sd-label">시간</span>
+          <div class="min-field sd-min"><input type="number" id="bugStreamDetailMin" inputmode="numeric" min="0" max="600" step="1" value="${d.min || 0}"><span class="unit">분</span></div>
+        </div>
+        <div class="sd-quick" id="bugStreamDetailQuick">
+          <button type="button" data-add="1">1분</button>
+          <button type="button" data-add="5">5분</button>
+          <button type="button" data-add="15">15분</button>
+          <button type="button" data-add="30">30분</button>
+          <button type="button" data-add="60">1시간</button>
+          <button type="button" class="sd-fix" id="btnStreamDetailFix">정정</button>
+        </div>
+        <p class="sd-hint">2편(회) 이상 본 경우 총 시간을 입력해 주세요.</p>
+      </div>
+
+      <div class="sd-sec">
+        <div class="sd-label">평가</div>
+        <div class="sd-rating" id="bugStreamDetailRating">
+          ${STREAM_RATINGS.map(r => `<button type="button" class="sd-rate${d.rate === r.v ? ' on' : ''}" data-rate="${r.v}">
+            <span class="rt-e">${r.emoji}</span><span class="rt-b">${r.v}</span><span class="rt-t">${r.label}</span>
+          </button>`).join('')}
+        </div>
+      </div>
+
+      <div class="sd-sec sd-date-sec">
+        <span class="sd-label">흘려듣기한 날짜</span>
+        <input type="date" id="bugStreamDetailDate" class="input small sd-date" value="${d.date}" max="2099-12-31">
+        <span class="sd-dow" id="bugStreamDetailDow">${dowTxt(d.date)}</span>
+        <button type="button" class="sd-today" id="btnStreamDetailToday">오늘</button>
+      </div>
+      <p class="sd-hint" id="bugStreamDetailHint"></p>
+
+      <div class="sd-actions">
+        <button class="btn" id="btnStreamDetailCancel">취소</button>
+        <button class="btn primary" id="btnStreamDetailSave">입력하기</button>
+      </div>
+    </div>`;
+
+  wireStreamDetail();
+  updateStreamDetailHint();
+}
+
+function updateStreamDetailHint() {
+  const d = ui.streamDetail;
+  const hint = $('#bugStreamDetailHint');
+  const input = $('#bugStreamDetailMin');
+  if (!d || !hint) return;
+  const val = parseInt(input ? input.value : '', 10);
+  const add = isNaN(val) || val < 0 ? 0 : val;
+  d.min = add;
+  const dayTotal = streamDayTotal(d.date);
+  const dayTxt = d.date === todayStr() ? '오늘' : fmtKDate(d.date);
+  hint.innerHTML = `${dayTxt} <b>${fmtHM(dayTotal)}</b> → 입력하면 <b>${fmtHM(dayTotal + add)}</b>`;
+}
+
+function wireStreamDetail() {
+  const input = $('#bugStreamDetailMin');
+  if (input) {
+    input.oninput = () => updateStreamDetailHint();
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); saveStreamDetail(); }
+    });
   }
-  panel.hidden = false;
-  updateStreamPickHint();
+  const quick = $('#bugStreamDetailQuick');
+  if (quick) {
+    quick.onclick = (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.id === 'btnStreamDetailFix') {
+        if (input) input.value = '0';
+        updateStreamDetailHint();
+        return;
+      }
+      const add = parseInt(btn.dataset.add, 10) || 0;
+      const cur = parseInt(input ? input.value : '0', 10) || 0;
+      if (input) input.value = String(cur + add);
+      updateStreamDetailHint();
+    };
+  }
+  const rating = $('#bugStreamDetailRating');
+  if (rating) {
+    rating.onclick = (e) => {
+      const btn = e.target.closest('.sd-rate');
+      if (!btn) return;
+      const rate = parseInt(btn.dataset.rate, 10) || 0;
+      ui.streamDetail.rate = ui.streamDetail.rate === rate ? 0 : rate;
+      $$('#bugStreamDetailRating .sd-rate').forEach(x => {
+        x.classList.toggle('on', parseInt(x.dataset.rate, 10) === ui.streamDetail.rate);
+      });
+    };
+  }
+  const dateEl = $('#bugStreamDetailDate');
+  if (dateEl) {
+    dateEl.onchange = () => {
+      if (!dateEl.value) return;
+      ui.streamDetail.date = dateEl.value;
+      const dow = $('#bugStreamDetailDow');
+      if (dow) dow.textContent = dowTxt(dateEl.value);
+      updateStreamDetailHint();
+    };
+  }
+  $('#btnStreamDetailToday') && ($('#btnStreamDetailToday').onclick = () => {
+    ui.streamDetail.date = todayStr();
+    const dEl = $('#bugStreamDetailDate');
+    if (dEl) dEl.value = ui.streamDetail.date;
+    const dow = $('#bugStreamDetailDow');
+    if (dow) dow.textContent = dowTxt(ui.streamDetail.date);
+    updateStreamDetailHint();
+  });
+  $('#btnStreamDetailCancel') && ($('#btnStreamDetailCancel').onclick = () => closeStreamPick());
+  $('#btnStreamDetailSave') && ($('#btnStreamDetailSave').onclick = () => saveStreamDetail());
 }
 
 window.closeStreamPick = function() {
-  ui.streamPick = null;
-  renderStreamPickPanel();
-  $$('#bugStreamVideoResults .video-pick-item').forEach(el => el.classList.remove('on'));
+  ui.streamDetail = null;
+  renderBugStreamTab();
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
 };
 
-window.saveStreamPick = function() {
-  const v = ui.streamPick;
-  if (!v) return toast('영상을 먼저 선택해 주세요');
-  const input = $('#bugStreamMinInput');
-  const addMin = parseInt(input ? input.value : '', 10);
-  if (!(addMin > 0)) {
+window.saveStreamDetail = function() {
+  const d = ui.streamDetail;
+  if (!d) return;
+  const input = $('#bugStreamDetailMin');
+  const min = parseInt(input ? input.value : '', 10);
+  if (!(min > 0)) {
     toast('몇 분 봤는지 적어 주세요');
     if (input) { try { input.focus(); input.select(); } catch (e) {} }
     return;
   }
-  const res = addStreamMinutes(v, addMin);
-  ui.lastStreamMin = addMin;
-  ui.streamPick = null;
+  const rate = d.rate || 0;
+  const dateStr = d.date || todayStr();
+  const total = addStreamLog(d, min, dateStr, rate);
+  ui.lastStreamMin = min;
+  ui.streamDetail = null;
   renderBugStreamTab();
-  toast(`📺 ${addMin}분 기록 · 오늘 ${fmtHM(res.total)}`);
+  const dateTxt = dateStr === todayStr() ? '오늘' : fmtKDate(dateStr);
+  toast(`📺 ${d.title} ${min}분 기록 · ${dateTxt}${rate ? ` · 평가 ${rate}` : ''}`, 3400);
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
 };
 
-function addStreamMinutes(v, addMin) {
-  const today = todayStr();
-  const note = Store.getNote(ui.bugWho, today);
+/* 영상 흘려듣기 기록 한 건 — 날짜별 note.items.stream 에 쌓는다 */
+function addStreamLog(v, addMin, dateStr, rate) {
+  const date = dateStr || todayStr();
+  const note = Store.getNote(ui.bugWho, date);
   note.items = note.items || {};
   note.items['stream'] = note.items['stream'] || { min: 0, memo: '', videos: [] };
   const it = note.items['stream'];
@@ -3048,10 +3461,17 @@ function addStreamMinutes(v, addMin) {
     prev.lastMin = addMin;
     prev.cover = prev.cover || v.cover || null;
     prev.stage = prev.stage || v.stage || '';
+    if (rate) prev.rate = rate;
   } else {
-    it.videos.push({ id: v.id, title: v.title, stage: v.stage || '', cover: v.cover || '', min: addMin, lastMin: addMin });
+    it.videos.push({ id: v.id, title: v.title, stage: v.stage || '', cover: v.cover || '', min: addMin, lastMin: addMin, rate: rate || 0 });
   }
-  Store.saveNote(ui.bugWho, today, note.items);
+  it.logs = Array.isArray(it.logs) ? it.logs : [];
+  it.logs.unshift({
+    rid: 'sl_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    date, id: v.id || '', title: v.title, stage: v.stage || '', cover: v.cover || '',
+    min: addMin, rate: rate || 0, ts: Date.now()
+  });
+  Store.saveNote(ui.bugWho, date, note.items);
 
   // 최근 흘려듣기 목록 맨 앞으로 (커버도 함께 저장)
   Store.state.recentVideos = Store.state.recentVideos || { eunwoo: [], jiu: [] };
@@ -3060,7 +3480,80 @@ function addStreamMinutes(v, addMin) {
   rv.unshift({ id: v.id, title: v.title, stage: v.stage || '', cover: v.cover || '', minutes: addMin });
   Store.state.recentVideos[ui.bugWho] = rv.slice(0, 12);
   Store.save();
-  return { total: it.min };
+  return it.min;
+}
+
+/* ---------- 오디오 흘려듣기 (영상 없이 분만 기록) ---------- */
+function audioDayTotal(dateStr) {
+  const note = Store.getNote(ui.bugWho, dateStr);
+  return (note.items && note.items.audio && note.items.audio.min) || 0;
+}
+
+function renderAudioPanel() {
+  const panel = $('#bugAudioPanel');
+  if (!panel) return;
+  const today = todayStr();
+  const cur = audioDayTotal(today);
+  const meta = $('#bugAudioPanelMeta');
+  if (meta) meta.innerHTML = `${whoName(ui.bugWho)} · 오늘 오디오 흘려듣기 <b>${fmtHM(cur)}</b>`;
+  const input = $('#bugAudioMinInput');
+  const val = parseInt(input ? input.value : '', 10);
+  const add = isNaN(val) || val < 0 ? 0 : val;
+  const hint = $('#bugAudioHint');
+  if (hint) hint.innerHTML = `오늘 <b>${fmtHM(cur)}</b> → 기록하면 <b>${fmtHM(cur + add)}</b>`;
+  $$('#bugAudioPresets .min-preset').forEach(x => x.classList.toggle('on', parseInt(x.dataset.min, 10) === add));
+}
+
+window.openAudioPanel = function() {
+  const panel = $('#bugAudioPanel');
+  if (!panel) return;
+  panel.hidden = false;
+  renderAudioPanel();
+  const input = $('#bugAudioMinInput');
+  if (input) { try { input.focus({ preventScroll: true }); } catch (e) {} }
+  try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+};
+
+window.closeAudioPanel = function() {
+  const panel = $('#bugAudioPanel');
+  if (panel) panel.hidden = true;
+};
+
+window.saveAudioStream = function() {
+  const input = $('#bugAudioMinInput');
+  const min = parseInt(input ? input.value : '', 10);
+  if (!(min > 0)) {
+    toast('몇 분 들었는지 적어 주세요');
+    if (input) { try { input.focus(); input.select(); } catch (e) {} }
+    return;
+  }
+  const titleEl = $('#bugAudioTitle');
+  const memoEl = $('#bugAudioMemo');
+  const title = titleEl ? titleEl.value.trim() : '';
+  const memo = memoEl ? memoEl.value.trim() : '';
+  const total = addAudioLog(min, title, memo, todayStr());
+  if (titleEl) titleEl.value = '';
+  if (memoEl) memoEl.value = '';
+  renderBugStreamTab();
+  toast(`📻 오디오 흘려듣기 ${min}분 기록 · 오늘 ${fmtHM(total)}`, 3200);
+};
+
+/* 오디오 흘려듣기 기록 한 건 — 학습노트의 '오디오 흘려듣기'와 같은 저장소(items.audio) */
+function addAudioLog(min, title, memo, dateStr) {
+  const date = dateStr || todayStr();
+  const note = Store.getNote(ui.bugWho, date);
+  note.items = note.items || {};
+  note.items['audio'] = note.items['audio'] || { min: 0, memo: '' };
+  const it = note.items['audio'];
+  it.min = (it.min || 0) + min;
+  it.memo = appendMemoOnce(it.memo, title || '오디오 흘려듣기');
+  it.records = Array.isArray(it.records) ? it.records : [];
+  it.records.unshift({
+    rid: 'al_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    date, title: title || '', memo: memo || '', min, ts: Date.now()
+  });
+  Store.saveNote(ui.bugWho, date, note.items);
+  return it.min;
 }
 
 window.pickStreamVideoObj = function(id) { openStreamPick(id); };
@@ -3670,18 +4163,27 @@ window.selectPfDate = pfSelectDate;
 function wire() {
   // 책벌레 서브 탭
   $$('#bugTabs .bug-tab').forEach(btn => {
-    btn.onclick = () => { ui.bugTab = btn.dataset.tab; ui.histEdit = null; ui.histPage = 1; renderBug(); };
+    btn.onclick = () => {
+      ui.bugTab = btn.dataset.tab;
+      ui.histEdit = null;
+      ui.histPage = 1;
+      ui.streamDetail = null;
+      if (ui.bugTab !== 'stream' && ui.bugSub === 'myrecord') ui.bugSub = 'input';
+      renderBug();
+    };
   });
 
-  // 책벌레 서브 메뉴 (입력 / 읽은책목록)
+  // 책벌레 서브 메뉴 (입력 / 읽은책목록·흘려듣기목록 / My기록)
   $$('.bug-subnav-bar .bug-sublink').forEach(btn => {
     const sv = btn.dataset.subview;
-    if (sv !== 'input' && sv !== 'history') return;
+    if (sv !== 'input' && sv !== 'history' && sv !== 'myrecord') return;
     btn.onclick = () => {
       ui.bugSub = sv;
       ui.histEdit = null;
       ui.histPage = 1;
-      if (sv === 'history' && ui.bugTab === 'shelf') ui.bugTab = 'korean';
+      ui.streamDetail = null;
+      if ((sv === 'history' || sv === 'myrecord') && ui.bugTab === 'shelf') ui.bugTab = 'korean';
+      if (sv === 'myrecord' && ui.bugTab !== 'stream') ui.bugSub = 'input';
       renderBug();
       window.scrollTo({ top: 0 });
     };
@@ -3888,18 +4390,6 @@ function wire() {
       renderStreamSearchResults();
     };
   });
-  $('#btnCustomStream') && ($('#btnCustomStream').onclick = () => {
-    const mStr = prompt('흘려듣기 몇 분 입력할까요? (예: 45)');
-    if (mStr === null) return;
-    const m = parseInt(mStr, 10) || 0;
-    const note = Store.getNote(ui.bugWho, todayStr());
-    note.items = note.items || {};
-    note.items['stream'] = note.items['stream'] || { min: 0, memo: '' };
-    note.items['stream'].min = m;
-    Store.saveNote(ui.bugWho, todayStr(), note.items);
-    renderBugStreamTab();
-    toast(`흘려듣기 ${fmtHM(m)}으로 저장되었어요`);
-  });
   $('#btnNewCustomVideo') && ($('#btnNewCustomVideo').onclick = () => {
     const box = $('#bugStreamNewVideoBox');
     if (box) { box.open = true; try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
@@ -3907,20 +4397,24 @@ function wire() {
     if (t) { try { t.focus({ preventScroll: true }); } catch (e) {} }
   });
 
-  // 흘려듣기: 고른 영상 '몇 분' 입력 패널
-  const streamMinInput = $('#bugStreamMinInput');
-  if (streamMinInput) streamMinInput.oninput = () => updateStreamPickHint();
-  if (streamMinInput) streamMinInput.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); saveStreamPick(); }
-  });
-  $$('#bugStreamPresets .min-preset').forEach(b => {
+  // 흘려듣기: 오디오 흘려듣기 입력 패널
+  $('#btnOpenAudioStream') && ($('#btnOpenAudioStream').onclick = () => openAudioPanel());
+  $('#btnCloseAudioPanel') && ($('#btnCloseAudioPanel').onclick = () => closeAudioPanel());
+  $('#btnCancelAudioStream') && ($('#btnCancelAudioStream').onclick = () => closeAudioPanel());
+  const audioMinInput = $('#bugAudioMinInput');
+  if (audioMinInput) {
+    audioMinInput.oninput = () => renderAudioPanel();
+    audioMinInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); saveAudioStream(); }
+    });
+  }
+  $$('#bugAudioPresets .min-preset').forEach(b => {
     b.onclick = () => {
-      if (streamMinInput) streamMinInput.value = b.dataset.min;
-      updateStreamPickHint();
+      if (audioMinInput) audioMinInput.value = b.dataset.min;
+      renderAudioPanel();
     };
   });
-  $('#btnSaveStreamPick') && ($('#btnSaveStreamPick').onclick = () => saveStreamPick());
-  $('#btnCloseStreamPick') && ($('#btnCloseStreamPick').onclick = () => closeStreamPick());
+  $('#btnSaveAudioStream') && ($('#btnSaveAudioStream').onclick = () => saveAudioStream());
   $('#btnAddCustomVideo') && ($('#btnAddCustomVideo').onclick = () => addCustomVideo());
 
   // 우리집책장 필터

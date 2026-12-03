@@ -67,6 +67,9 @@
         <div id="bugHistEdit" hidden></div>
       </div>
 
+      <!-- ===== A-2) 흘려듣기 My기록 ===== -->
+      <div id="bugMyRecordSection" class="bug-tab-content" hidden></div>
+
       <!-- ===== A) 한글책 / 영어책 입력 화면 ===== -->
       <div id="bugBookSection" class="bug-tab-content">
         <div class="bug-title-row">
@@ -257,113 +260,125 @@
 
       <!-- ===== C) 흘려듣기 입력 화면 ===== -->
       <div id="bugStreamSection" class="bug-tab-content" hidden>
-        <div class="bug-title-row">
-          <div class="bug-title"><span class="teal-sq">■</span> <b>흘려듣기 입력</b></div>
-          <div class="bug-actions">
-            <button class="bug-action-btn" id="btnNewCustomVideo">+ 새 영상 등록</button>
-          </div>
-        </div>
 
-        <!-- ① 영상 검색 & JD1~JD9 단계 필터 (탭 맨 위) -->
-        <div class="stream-filter-card card" id="bugStreamSearchCard">
-          <div class="bug-search-box" style="margin-bottom:8px;padding:6px 8px">
-            <div class="bug-search-inner">
-              <input type="search" id="bugStreamQ" class="bug-search-input"
-                     placeholder="영상 제목 검색 (예: 토이스토리, 페파피그, 블루이...)" autocomplete="off">
-              <button class="search-ico-btn" id="btnStreamSearch">🔍</button>
+        <!-- C-1) 흘려듣기 입력 (기본 화면) -->
+        <div id="bugStreamMain">
+          <div class="bug-title-row">
+            <div class="bug-title"><span class="teal-sq">■</span> <b>흘려듣기 입력</b></div>
+            <div class="bug-actions">
+              <button class="bug-action-btn stream-audio-btn" id="btnOpenAudioStream">
+                <span class="sa-ico">📻</span> 오디오 흘려듣기 입력
+              </button>
             </div>
           </div>
 
-          <div class="jd-chips-row" id="bugStreamJdChips">
-            <button class="chip on" data-jd="">전체</button>
-            <button class="chip" data-jd="JD1">JD1</button>
-            <button class="chip" data-jd="JD2">JD2</button>
-            <button class="chip" data-jd="JD3">JD3</button>
-            <button class="chip" data-jd="JD4">JD4</button>
-            <button class="chip" data-jd="JD5">JD5</button>
-            <button class="chip" data-jd="JD6">JD6</button>
-            <button class="chip" data-jd="JD7">JD7</button>
-            <button class="chip" data-jd="JD8">JD8</button>
-            <button class="chip" data-jd="JD9">JD9</button>
-          </div>
-
-          <!-- 영상을 고르면 바로 뜨는 '몇 분 봤나요' 입력 패널 -->
-          <div id="bugStreamPickPanel" class="pick-panel" hidden>
-            <div class="pick-head">
-              <div class="pick-cover" id="bugStreamPickCover"></div>
-              <div class="pick-info">
-                <div class="pick-kicker">📺 흘려듣기 시간 입력</div>
-                <div class="pick-title" id="bugStreamPickTitle">영상을 선택하세요</div>
-                <div class="pick-meta" id="bugStreamPickMeta"></div>
-              </div>
-              <button class="pick-close" id="btnCloseStreamPick" title="닫기">✕</button>
+          <!-- 오디오 흘려듣기 입력 패널 (버튼을 누르면 펼쳐짐) -->
+          <div class="card audio-panel" id="bugAudioPanel" hidden>
+            <div class="ap-head">
+              <div class="ap-title"><span class="ap-dot"></span> 오디오 흘려듣기</div>
+              <button class="ap-close" id="btnCloseAudioPanel" title="닫기" aria-label="닫기">✕</button>
             </div>
+            <div class="ap-meta" id="bugAudioPanelMeta">오늘 오디오 흘려듣기 시간을 적어 주세요.</div>
             <div class="min-entry-row">
               <div class="min-field">
-                <input type="number" id="bugStreamMinInput" inputmode="numeric" min="0" max="600" step="5" value="30">
+                <input type="number" id="bugAudioMinInput" inputmode="numeric" min="0" max="600" step="5" value="20">
                 <span class="unit">분</span>
               </div>
-              <div class="min-presets" id="bugStreamPresets">
-                <button class="min-preset" data-min="10">10</button>
+              <div class="min-presets" id="bugAudioPresets">
                 <button class="min-preset" data-min="15">15</button>
-                <button class="min-preset" data-min="20">20</button>
-                <button class="min-preset on" data-min="30">30</button>
+                <button class="min-preset on" data-min="20">20</button>
+                <button class="min-preset" data-min="30">30</button>
                 <button class="min-preset" data-min="45">45</button>
+                <button class="min-preset" data-min="60">60</button>
               </div>
             </div>
-            <div class="min-save-row">
-              <div class="min-hint" id="bugStreamPickHint"></div>
-              <button class="btn primary" id="btnSaveStreamPick">기록</button>
+            <div class="ap-fields">
+              <input type="text" id="bugAudioTitle" class="input small" placeholder="오디오 제목 (선택, 예: Peppa Pig 음원)">
+              <input type="text" id="bugAudioMemo" class="input small" placeholder="메모 (선택)">
+            </div>
+            <div class="min-hint" id="bugAudioHint"></div>
+            <div class="ap-actions">
+              <button class="btn" id="btnCancelAudioStream">취소</button>
+              <button class="btn primary" id="btnSaveAudioStream">오디오 흘려듣기 기록</button>
             </div>
           </div>
 
-          <div id="bugStreamVideoResults" class="video-results-list"></div>
-
-          <!-- 목록에 없는 영상 즉시 등록 -->
-          <details class="new-item-details" id="bugStreamNewVideoBox">
-            <summary>＋ 목록에 없는 영상 새로 등록</summary>
-            <div class="new-item-body">
-              <input type="text" id="bugNewVideoTitle" class="input small" placeholder="영상·유튜브 채널 이름">
-              <select id="bugNewVideoStage" class="select small">
-                <option value="">단계 없음</option>
-                <option value="JD1">JD1</option>
-                <option value="JD2">JD2</option>
-                <option value="JD3">JD3</option>
-                <option value="JD4">JD4</option>
-                <option value="JD5">JD5</option>
-                <option value="JD6">JD6</option>
-                <option value="JD7">JD7</option>
-                <option value="JD8">JD8</option>
-                <option value="JD9">JD9</option>
-              </select>
-              <button class="btn small primary" id="btnAddCustomVideo">등록</button>
+          <!-- 검색 · JD1~JD9 필터 · 새 영상 등록 -->
+          <div class="stream-filter-card card" id="bugStreamSearchCard">
+            <div class="bug-search-box">
+              <div class="bug-search-inner">
+                <input type="search" id="bugStreamQ" class="bug-search-input"
+                       placeholder="영상 제목 또는 키워드 검색" autocomplete="off">
+                <button class="search-ico-btn" id="btnStreamSearch" title="검색">🔍</button>
+              </div>
             </div>
-            <div id="bugCustomVideoList" class="custom-video-list"></div>
-          </details>
+
+            <div class="stream-tools">
+              <div class="jd-chips-row" id="bugStreamJdChips">
+                <button class="chip on" data-jd="">전체</button>
+                <button class="chip" data-jd="JD1">JD1</button>
+                <button class="chip" data-jd="JD2">JD2</button>
+                <button class="chip" data-jd="JD3">JD3</button>
+                <button class="chip" data-jd="JD4">JD4</button>
+                <button class="chip" data-jd="JD5">JD5</button>
+                <button class="chip" data-jd="JD6">JD6</button>
+                <button class="chip" data-jd="JD7">JD7</button>
+                <button class="chip" data-jd="JD8">JD8</button>
+                <button class="chip" data-jd="JD9">JD9</button>
+              </div>
+              <button class="stream-newbtn" id="btnNewCustomVideo">＋ 새 영상 등록</button>
+            </div>
+
+            <div id="bugStreamVideoResults" class="video-results-list"></div>
+
+            <!-- 목록에 없는 영상 즉시 등록 -->
+            <details class="new-item-details" id="bugStreamNewVideoBox">
+              <summary>＋ 목록에 없는 영상 새로 등록</summary>
+              <div class="new-item-body">
+                <input type="text" id="bugNewVideoTitle" class="input small" placeholder="영상·유튜브 채널 이름">
+                <select id="bugNewVideoStage" class="select small">
+                  <option value="">단계 없음</option>
+                  <option value="JD1">JD1</option>
+                  <option value="JD2">JD2</option>
+                  <option value="JD3">JD3</option>
+                  <option value="JD4">JD4</option>
+                  <option value="JD5">JD5</option>
+                  <option value="JD6">JD6</option>
+                  <option value="JD7">JD7</option>
+                  <option value="JD8">JD8</option>
+                  <option value="JD9">JD9</option>
+                </select>
+                <button class="btn small primary" id="btnAddCustomVideo">등록</button>
+              </div>
+              <div id="bugCustomVideoList" class="custom-video-list"></div>
+            </details>
+          </div>
+
+          <!-- ※ 최근 흘려듣기 목록 (표지 + 선택 표시) -->
+          <div class="recent-videos-box" id="bugStreamRecentBox">
+            <div class="rv-header">※ 최근 흘려듣기 목록</div>
+            <div class="rv-strip" id="bugStreamRecentStrip">
+              <!-- JS 동적 주입 -->
+            </div>
+          </div>
+
+          <!-- 오늘 흘려듣기 시간 (빠른 기록) -->
+          <div class="card stream-today-card">
+            <div class="stream-today-head">
+              <span>오늘 흘려듣기</span>
+              <b id="bugStreamTotalDisp">0분</b>
+            </div>
+            <div class="stream-today-quick">
+              <button class="btn-time" data-min="15">+15분</button>
+              <button class="btn-time" data-min="30">+30분</button>
+              <button class="btn-time" data-min="60">+1시간</button>
+              <button class="btn-time time-zero" data-min="0">안함</button>
+            </div>
+          </div>
         </div>
 
-        <!-- ② 오늘 기록 시간 & 빠른 시간 버튼 -->
-        <div class="card bug-time-card" id="bugStreamTimeCard" style="margin-bottom:12px">
-          <div class="time-header">
-            <span>오늘 흘려듣기 기록 시간</span>
-            <b class="time-num" id="bugStreamTotalDisp">0분</b>
-          </div>
-          <div class="quick-time-grid" style="margin-bottom:0">
-            <button class="btn-time" data-min="15">+15분</button>
-            <button class="btn-time" data-min="30">+30분</button>
-            <button class="btn-time" data-min="60">+1시간</button>
-            <button class="btn-time time-zero" data-min="0">안함</button>
-            <button class="btn-time time-custom" id="btnCustomStream">직접입력</button>
-          </div>
-        </div>
-
-        <!-- ③ ※ 최근 흘려듣기 목록 (표지+선택 버튼) -->
-        <div class="recent-videos-box" id="bugStreamRecentBox">
-          <div class="rv-header">※ 최근 흘려듣기 목록</div>
-          <div class="rv-strip" id="bugStreamRecentStrip">
-            <!-- JS 동적 주입 -->
-          </div>
-        </div>
+        <!-- C-2) 영상 상세 입력 카드 (검색 결과·최근 목록에서 영상을 누르면) -->
+        <div id="bugStreamDetail" hidden></div>
       </div>
 
       <!-- ===== D) 우리집책장 화면 ===== -->
@@ -617,11 +632,15 @@
       <p class="hint" id="dataInfo"></p>
     </div>
 
-    <div class="card danger">
-      <h2 class="card-title">기록 지우기</h2>
-      <p class="hint">이 기기의 읽은 기록을 모두 지웁니다. 되돌릴 수 없으니 먼저 백업해 주세요.</p>
-      <button class="btn danger" id="btnReset">모두 지우기</button>
-    </div>
+    <!-- 실수로 누르지 않도록 접어 둔다 -->
+    <details class="card settings-advanced" id="settingsAdvanced">
+      <summary>고급 설정 (데이터 초기화)</summary>
+      <div class="settings-adv-body">
+        <h2 class="card-title">기록 지우기</h2>
+        <p class="hint">이 기기의 읽은 기록을 모두 지웁니다. 되돌릴 수 없으니 먼저 백업해 주세요.</p>
+        <button class="btn danger" id="btnReset">모두 지우기</button>
+      </div>
+    </details>
   </section>
 
 </main>
