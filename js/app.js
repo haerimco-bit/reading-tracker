@@ -170,6 +170,35 @@ const ui = {
 
 function whoName(w) { return w === 'eunwoo' ? '은우' : w === 'jiu' ? '지우' : '전체'; }
 
+/* 은우·지우 선택 — 모든 탭(포트폴리오·책벌레·책나무·통계)이 같은 상태를 공유한다. */
+function syncChildSwitches() {
+  $$('.kid-switch .child-btn').forEach(b => b.classList.toggle('on', b.dataset.who === ui.who));
+}
+
+function selectChild(who) {
+  if (who !== 'eunwoo' && who !== 'jiu') return;
+  if (ui.view === 'portfolio') { pfFlushDraft(); pfWorking = null; }
+  if (ui.view === 'scan') { ui.listenPick = null; ui.streamPick = null; }
+  ui.who = who;
+  ui.bugWho = who;
+  ui.pfWho = who;
+  ui.noteWho = who;
+  syncChildSwitches();
+  if (ui.view === 'library') {
+    ui.read = who;
+    const sel = $('#readSel');
+    if (sel) sel.value = ui.read;
+    renderLibrary(true);
+  } else if (ui.view === 'portfolio') {
+    renderPortfolio();
+  } else if (ui.view === 'scan') {
+    renderBug();
+  } else if (ui.view === 'stats') {
+    if (ui.statKind === 'time') renderTimeStats();
+    else renderStats();
+  }
+}
+
 function readToast(res, who, date) {
   if (res.converted) return `${whoName(who)} 기존 읽음 표시에 ${fmtDate(date)} 날짜를 넣었어요`;
   if (res.dup) return `${whoName(who)} ${fmtDate(date)} 기록이 이미 있어요`;
@@ -196,6 +225,9 @@ function showView(name) {
   const titleEl = $('#topbarTitle');
   if (titleEl && viewTitle) titleEl.textContent = viewTitle;
   if (viewTitle) document.title = `${viewTitle} · 책나무`;
+  /* 화면을 옮겨도 선택한 아이가 그대로 유지되도록 맞춰 준다 */
+  ui.bugWho = ui.who; ui.pfWho = ui.who; ui.noteWho = ui.who;
+  syncChildSwitches();
   $$('.view').forEach(v => { v.hidden = v.id !== 'view-' + name; });
   $$('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.view === name));
   if (name === 'scan' || name === 'bug') renderBug();
@@ -3038,10 +3070,6 @@ window.pfCancelEdits = function() {
 window.selectPfDate = pfSelectDate;
 
 function wire() {
-  // 책벌레 상단 아이 스위치
-  $('#btnBugEunwoo') && ($('#btnBugEunwoo').onclick = () => { ui.who = 'eunwoo'; ui.bugWho = 'eunwoo'; ui.pfWho = 'eunwoo'; ui.listenPick = null; ui.streamPick = null; renderBug(); });
-  $('#btnBugJiu') && ($('#btnBugJiu').onclick = () => { ui.who = 'jiu'; ui.bugWho = 'jiu'; ui.pfWho = 'jiu'; ui.listenPick = null; ui.streamPick = null; renderBug(); });
-
   // 책벌레 서브 탭
   $$('#bugTabs .bug-tab').forEach(btn => {
     btn.onclick = () => { ui.bugTab = btn.dataset.tab; renderBug(); };
@@ -3293,19 +3321,7 @@ function wire() {
   });
   $('#bugShelfQ') && ($('#bugShelfQ').oninput = () => renderBugShelfTab());
 
-  // 포트폴리오 — 아이 선택 · 달력 · 학습노트 쓰기/보기
-  $('#btnPfEunwoo') && ($('#btnPfEunwoo').onclick = () => {
-    pfFlushDraft();
-    ui.who = 'eunwoo'; ui.bugWho = 'eunwoo'; ui.pfWho = 'eunwoo';
-    pfWorking = null;
-    renderPortfolio();
-  });
-  $('#btnPfJiu') && ($('#btnPfJiu').onclick = () => {
-    pfFlushDraft();
-    ui.who = 'jiu'; ui.bugWho = 'jiu'; ui.pfWho = 'jiu';
-    pfWorking = null;
-    renderPortfolio();
-  });
+  // 포트폴리오 — 달력 · 학습노트 쓰기/보기 (아이 선택은 공통 아이 스위치가 처리)
   $('#btnPfWrite') && ($('#btnPfWrite').onclick = () => pfSetMode('write'));
   $('#btnPfView') && ($('#btnPfView').onclick = () => pfSetMode('view'));
   $('#btnPfCalPrevYear') && ($('#btnPfCalPrevYear').onclick = () => pfShiftMonth(-12));
@@ -3381,24 +3397,10 @@ function wire() {
 
   $$('.tabbar button').forEach(b => b.onclick = () => showView(b.dataset.view));
 
-  $('#whoSwitch').onclick = (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    ui.who = b.dataset.who;
-    $$('#whoSwitch button').forEach(x => x.classList.toggle('on', x === b));
-    if (ui.view === 'library') {
-      ui.read = ui.who === 'all' ? '' : ui.who;
-      $('#readSel').value = ui.read;
-      renderLibrary(true);
-    }
-    if (ui.view === 'note') {
-      if (ui.who !== 'all') ui.noteWho = ui.who;
-      renderNote();
-    }
-    if (ui.view === 'stats') {
-      if (ui.statKind === 'time') renderTimeStats();
-      else renderStats();
-    }
-  };
+  // 은우·지우 아이 선택 — 네 탭 공통 전체폭 스위치
+  $$('.kid-switch .child-btn').forEach(b => {
+    b.onclick = () => selectChild(b.dataset.who);
+  });
 
   // 책벌레 입장하기 원터치 버튼 (한글책 / 영어책 / 집중듣기 / 흘려듣기)
   $$('.bug-btn').forEach(btn => {

@@ -19,10 +19,6 @@
 
 <header class="topbar">
   <h1 class="topbar-title" id="topbarTitle">포트폴리오</h1>
-  <div class="who-switch" id="whoSwitch">
-    <button data-who="eunwoo" class="on">은우</button>
-    <button data-who="jiu">지우</button>
-  </div>
 </header>
 
 <main>
@@ -32,7 +28,7 @@
     <!-- 잠수네 책벌레 모바일 UI (사진 완벽 재현) -->
     <div class="bug-app-container">
       <!-- 1. 최상단 아이 선택 바 -->
-      <div class="bug-kid-row" id="bugChildSwitch">
+      <div class="bug-kid-row kid-switch" id="bugChildSwitch">
         <button class="child-btn" data-who="eunwoo" id="btnBugEunwoo">은우</button>
         <button class="child-btn on" data-who="jiu" id="btnBugJiu">지우</button>
       </div>
@@ -409,10 +405,10 @@
   <!-- ================= 포트폴리오 (학습노트) ================= -->
   <section class="view" id="view-portfolio" hidden>
     <div class="pf-wrap">
-      <!-- 아이 선택 -->
-      <div class="pf-child-row">
-        <button data-who="eunwoo" class="pf-child-tab on" id="btnPfEunwoo">은우</button>
-        <button data-who="jiu" class="pf-child-tab" id="btnPfJiu">지우</button>
+      <!-- 아이 선택 (책벌레와 같은 전체폭 스위치) -->
+      <div class="kid-switch" id="pfChildSwitch">
+        <button data-who="eunwoo" class="child-btn on" id="btnPfEunwoo">은우</button>
+        <button data-who="jiu" class="child-btn" id="btnPfJiu">지우</button>
       </div>
 
       <!-- 선택한 아이 + 학습노트 쓰기/보기 -->
@@ -468,6 +464,11 @@
 
   <!-- ================= 통계 ================= -->
   <section class="view" id="view-stats" hidden>
+    <div class="kid-switch" id="statWhoSwitch">
+      <button class="child-btn on" data-who="eunwoo">은우</button>
+      <button class="child-btn" data-who="jiu">지우</button>
+    </div>
+
     <div class="stat-type-switch" id="statTypeSwitch">
       <button class="on" data-stat="books">📚 책 권수 통계</button>
       <button data-stat="time">⏱️ 학습 시간 통계</button>

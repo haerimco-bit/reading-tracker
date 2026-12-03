@@ -28,18 +28,21 @@ img{display:block}
   background:var(--green); color:#fff; font-size:17px; font-weight:900; letter-spacing:-.02em;
   padding:6px 14px; border-radius:10px; box-shadow:0 2px 6px rgba(47,125,79,.18);
 }
-.topbar .who-switch{display:none}
-body.view-library .topbar .who-switch{display:flex}
 .brand{display:flex; align-items:center; gap:10px}
 .logo{font-size:24px; line-height:1}
 .brand h1{font-size:17px; font-weight:800; letter-spacing:-.02em}
 .brand .sub{font-size:11px; color:var(--muted); margin-top:1px}
-.who-switch{display:flex; background:#fff; border:1px solid var(--line); border-radius:999px; padding:3px}
-.who-switch button{
-  border:0; background:transparent; padding:6px 12px; border-radius:999px;
-  font-size:13px; font-weight:700; color:var(--muted);
+/* ---------- 은우·지우 아이 선택 (모든 탭 공통 · 책벌레 스타일 전체폭 세그먼트) ---------- */
+.kid-switch{
+  display:flex; gap:0; background:#eef2ee; border-radius:12px; padding:4px;
+  margin:0 0 10px; width:100%;
 }
-.who-switch button.on{background:var(--green); color:#fff}
+.kid-switch .child-btn{
+  flex:1 1 0; border:0; background:transparent; border-radius:9px; padding:9px 6px;
+  font-size:14px; font-weight:800; color:var(--muted); box-shadow:none;
+  -webkit-appearance:none; appearance:none; text-align:center; line-height:1.2;
+}
+.kid-switch .child-btn.on{background:#fff; color:var(--green); box-shadow:0 2px 6px rgba(0,0,0,.06)}
 
 main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 
@@ -1119,32 +1122,6 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 /* ============================================================
    포트폴리오 화면 (사진 완벽 재현)
    ============================================================ */
-.pf-child-bar {
-  display: flex;
-  background: #eef2f5;
-  padding: 6px;
-  border-radius: 8px;
-  margin: 10px 14px;
-  gap: 6px;
-}
-
-.pf-child-tab {
-  flex: 1;
-  padding: 8px;
-  border: none;
-  background: transparent;
-  border-radius: 6px;
-  cursor: pointer;
-  text-align: center;
-  color: #495057;
-}
-
-.pf-child-tab.on {
-  background: #ffffff;
-  color: #d92431;
-  font-weight: 700;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-}
 
 .pf-date-card {
   margin: 0 14px 12px;
@@ -1591,17 +1568,6 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
    ============================================================ */
 .pf-wrap{max-width:660px; margin:0 auto}
 
-/* 아이 선택 */
-.pf-child-row{display:flex; gap:8px; margin:0 0 10px}
-.pf-child-tab{
-  flex:1; display:flex; align-items:center; justify-content:center;
-  background:#fff; border:1px solid #dfe3e6; border-radius:8px; padding:11px 6px;
-  font-size:15.5px; font-weight:800; color:#495057;
-}
-.pf-child-tab .nick{font-size:14px; font-weight:800}
-.pf-child-tab .name{font-size:11px; color:#868e96}
-.pf-child-tab.on{border-color:#d92431; background:#fff5f6; color:#d92431}
-.pf-child-tab.on .name{color:#d92431; opacity:.8}
 
 /* 선택한 아이 + 쓰기/보기 */
 .pf-main-bar{
@@ -1773,13 +1739,6 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   --pf-shadow:0 1px 2px rgba(20,40,30,.06), 0 8px 24px rgba(20,40,30,.05);
 }
 
-/* ---------- 포트폴리오 ---------- */
-.pf-child-row{display:inline-flex; justify-content:flex-start; gap:0; background:#eef2ee; border-radius:12px; padding:4px; margin:0 0 10px}
-.pf-child-tab{
-  flex:0 0 auto; border:0; background:transparent; border-radius:9px; padding:9px 20px;
-  font-size:14px; font-weight:800; color:var(--pf-muted);
-}
-.pf-child-tab.on{background:#fff; color:var(--pf-green); box-shadow:0 2px 6px rgba(0,0,0,.06)}
 
 .pf-main-bar{
   background:var(--pf-card); border:1px solid var(--pf-line); border-radius:14px;
@@ -1899,12 +1858,6 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 
 /* ---------- 책벌레 ---------- */
 body.view-scan .bug-app-container{padding-bottom:24px}
-body.view-scan .bug-kid-row{display:flex; gap:0; background:#eef2ee; border-radius:12px; padding:4px; margin:0 0 10px}
-body.view-scan .bug-kid-row .child-btn{
-  flex:1; border:0; background:transparent; border-radius:9px; padding:9px 6px;
-  font-size:14px; font-weight:800; color:var(--muted); box-shadow:none;
-}
-body.view-scan .bug-kid-row .child-btn.on{background:#fff; color:var(--green); box-shadow:0 2px 6px rgba(0,0,0,.06)}
 
 body.view-scan .bug-nav-bar{
   background:#fff; border:1px solid var(--line); border-radius:14px;
