@@ -185,11 +185,17 @@ function toast(msg, ms) {
 }
 
 /* ============================================================ 화면 전환 */
+const VIEW_TITLES = { portfolio: '포트폴리오', scan: '책벌레', library: '책나무', stats: '통계', settings: '설정' };
 function showView(name) {
   if (name === 'note') name = 'portfolio';
+  if (name === 'bug') name = 'scan';
   if (ui.view === 'portfolio' && name !== 'portfolio') pfFlushDraft();
   ui.view = name;
   document.body.className = 'view-' + name;
+  const viewTitle = VIEW_TITLES[name] || '';
+  const titleEl = $('#topbarTitle');
+  if (titleEl && viewTitle) titleEl.textContent = viewTitle;
+  if (viewTitle) document.title = `${viewTitle} · 책나무`;
   $$('.view').forEach(v => { v.hidden = v.id !== 'view-' + name; });
   $$('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.view === name));
   if (name === 'scan' || name === 'bug') renderBug();

@@ -18,13 +18,7 @@
 <body>
 
 <header class="topbar">
-  <div class="brand">
-    <span class="logo">🐛</span>
-    <div>
-      <h1>잠수네 책벌레</h1>
-      <p class="sub">독서 및 학습 기록</p>
-    </div>
-  </div>
+  <h1 class="topbar-title" id="topbarTitle">포트폴리오</h1>
   <div class="who-switch" id="whoSwitch">
     <button data-who="eunwoo" class="on">은우</button>
     <button data-who="jiu">지우</button>
@@ -38,9 +32,6 @@
     <!-- 잠수네 책벌레 모바일 UI (사진 완벽 재현) -->
     <div class="bug-app-container">
       <!-- 1. 최상단 아이 선택 바 -->
-      <div class="bug-title-header">
-        <div class="bug-brand-label">책벌레</div>
-      </div>
       <div class="bug-kid-row" id="bugChildSwitch">
         <button class="child-btn" data-who="eunwoo" id="btnBugEunwoo">은우</button>
         <button class="child-btn on" data-who="jiu" id="btnBugJiu">지우</button>
@@ -135,16 +126,7 @@
           </div>
         </div>
 
-        <!-- 접이식 도움말: 바코드 안내 -->
-        <details class="bug-collapse">
-          <summary>책에 바코드가 있는데 스마트폰으로 안 찍혀요~ <span class="arr">∨</span></summary>
-          <div class="collapse-content">
-            <p>1. UPC 표시가 있는 외국 원서는 바코드 인식이 안 될 수 있습니다. 표지 뒤의 <b>[ISBN] 10자리 또는 13자리 숫자</b>를 검색창에 직접 입력해 주세요.</p>
-            <p>2. 바코드가 손상된 경우 책 제목의 핵심 단어(예: 용선생, Dog Man)를 검색하시면 바로 등록됩니다.</p>
-          </div>
-        </details>
 
-        
       </div>
 
       <!-- ===== B) 집중듣기 입력 화면 ===== -->
@@ -426,7 +408,6 @@
 
   <!-- ================= 포트폴리오 (학습노트) ================= -->
   <section class="view" id="view-portfolio" hidden>
-    <div class="pf-title-bar">포트폴리오</div>
     <div class="pf-wrap">
       <!-- 아이 선택 -->
       <div class="pf-child-row">
@@ -620,7 +601,7 @@
 
 <nav class="tabbar">
   <button data-view="portfolio"><span>📂</span>포트폴리오</button>
-  <button data-view="scan"><span>🐛</span>책벌레</button>
+  <button data-view="scan"><span>📖</span>책벌레</button>
   <button data-view="library"><span>🌳</span>책나무</button>
   <button data-view="stats"><span>📊</span>통계</button>
   <button data-view="settings"><span>⚙️</span>설정</button>
