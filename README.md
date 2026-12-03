@@ -63,6 +63,22 @@ PDF의 제목 뒤 숫자(예: `(299)`)는 편수를 뜻하는 값이라 화면�
 
 > 카메라 스캔은 **https 주소**에서만 동작합니다(GitHub Pages는 https입니다). 파일을 직접 열면 ISBN 직접 입력만 됩니다.
 
+### 고칠 때마다: 캐시 번호 올리기 (중요)
+
+GitHub Pages는 파일을 10분 동안 브라우저에 저장해 두라고 알려 줍니다(`Cache-Control: max-age=600`).
+그래서 `app.js`·`app.css`만 고쳐서 올리면, 휴대폰(특히 홈 화면에 추가한 앱)은 **옛 파일을 계속 씁니다.**
+`index.html`이 `css/app.css?v=빌드번호` 처럼 번호를 붙여 불러오고 있으니, **배포 전에 번호를 새로 바꿔 주세요.**
+
+```bash
+cd reading-tracker
+python3 bump_cache.py          # 지금 시각으로 ?v= 값과 data/version.json, index.html의 BUILD를 한 번에 갱신
+git add -A && git commit -m "..." && git push
+```
+
+`index.html` 머리말에 든 짧은 스크립트는 `data/version.json`의 빌드 번호와 자기 번호를 비교해서,
+다르면 화면을 한 번 새로 불러옵니다. 덕분에 다음 배포부터는 휴대폰에서 앱을 다시 열기만 하면 새 화면으로 바뀝니다.
+(맨 처음 한 번은 휴대폰에 남아 있던 옛 `index.html` 때문에 최대 10분쯤 늦을 수 있습니다.)
+
 ## 클라우드 동기화 (선택)
 
 같은 기록을 휴대폰과 PC에서 함께 쓰려면 설정 화면에서 아래 중 하나를 넣습니다.
