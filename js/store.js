@@ -95,6 +95,7 @@ const Store = (() => {
     if (!Array.isArray(state.custom)) state.custom = [];
     if (!Array.isArray(state.notes)) state.notes = [];
     if (!Array.isArray(state.reading)) state.reading = [];
+    if (!Array.isArray(state.owned)) state.owned = [];
     if (!state.recentVideos || typeof state.recentVideos !== 'object') state.recentVideos = { eunwoo: [], jiu: [] };
     if (!Array.isArray(state.listening)) state.listening = [];
     if (!Array.isArray(state.customVideos)) state.customVideos = [];
@@ -163,6 +164,11 @@ const Store = (() => {
     });
     const customMap = new Map();
     [...(a.custom || []), ...(b.custom || [])].forEach(c => { if (!customMap.has(c.id)) customMap.set(c.id, c); });
+    const ownedMap = new Map();
+    [...(a.owned || []), ...(b.owned || [])].forEach(o => {
+      const k = o.bid + '|' + o.who;
+      if (!ownedMap.has(k) || (o.ts || 0) > (ownedMap.get(k).ts || 0)) ownedMap.set(k, o);
+    });
     const videoMap = new Map();
     [...(a.customVideos || []), ...(b.customVideos || [])].forEach(v => { if (!videoMap.has(v.id)) videoMap.set(v.id, v); });
     const noteMap = new Map();
@@ -177,6 +183,7 @@ const Store = (() => {
       seeded: a.seeded || b.seeded,
       reads: [...map.values()],
       custom: [...customMap.values()],
+      owned: [...ownedMap.values()],
       customVideos: [...videoMap.values()],
       notes: [...noteMap.values()]
     };

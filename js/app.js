@@ -181,7 +181,7 @@ function syncChildSwitches() {
 function selectChild(who) {
   if (who !== 'eunwoo' && who !== 'jiu') return;
   if (ui.view === 'portfolio') { pfFlushDraft(); pfWorking = null; }
-  if (ui.view === 'scan') { ui.listenPick = null; ui.streamDetail = null; ui.histEdit = null; ui.histPage = 1; }
+  if (ui.view === 'scan') { ui.listenPick = null; ui.streamDetail = null; ui.bookDetail = null; ui.histEdit = null; ui.histPage = 1; }
   ui.who = who;
   ui.bugWho = who;
   ui.pfWho = who;
@@ -1364,43 +1364,10 @@ function showResult(book, opt) {
     return;
   }
 
-  // 목록에서 찾은 책
-  const rs = readsOf(book.id);
-  const apps = (book.appearances || []).map(a => a.category).filter((v, i, a) => a.indexOf(v) === i);
-  box.innerHTML = `
-    <h2 class="card-title">잠수네에서 찾았어요</h2>
-    <div class="result-head" style="margin-top:10px">
-      ${coverImg(book)}
-      <div>
-        <div class="t">${esc(book.title)}</div>
-        <div class="a">${esc(book.author || '저자 미상')}</div>
-        <div class="badge">${esc(shortCat(book.category))}${book.level ? ' · ' + esc(formatLevel(book.level)) : ''}</div>
-        ${book.substage ? `<div class="stage-line">${esc(book.substage)}</div>` : ''}
-        ${apps.length > 1 ? `<div class="stage-line">${esc(apps.join(' · '))} 에도 있음</div>` : ''}
-        <div class="stage-line">은우 ${rs.filter(r => r.who === 'eunwoo').length}회 · 지우 ${rs.filter(r => r.who === 'jiu').length}회 읽음</div>
-      </div>
-    </div>
-    <div class="read-form">
-      <div class="who-row">
-        <button class="who-btn" data-who="eunwoo">은우 오늘 읽음</button>
-        <button class="who-btn" data-who="jiu">지우 오늘 읽음</button>
-      </div>
-      <div class="field"><label>읽은 날짜 (오늘 아니면 바꿔 주세요)</label>
-        <input type="date" class="input" id="rDate" value="${todayStr()}" max="${todayStr()}"></div>
-      <div class="row gap" style="margin-top:12px">
-        <button class="btn" id="rDetail" style="flex:1">자세히 보기</button>
-      </div>
-    </div>`;
-  $$('#bugSearchResults .who-btn').forEach(b => b.onclick = () => {
-    const who = b.dataset.who;
-    const date = $('#rDate').value || todayStr();
-    const res = addRead(book.id, who, date, {});
-    toast(readToast(res, who, date));
-    reindex();
-    showResult(book, opt);
-  });
-  $('#rDetail').onclick = () => openDetail(book.id);
-  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  // 목록에서 찾은 책 → '읽은책 입력' 카드 (검색 결과·바코드 모두)
+  box.hidden = true;
+  box.innerHTML = '';
+  openBookPick(book.id);
 }
 
 /* ---------- 수동 검색 ---------- */
@@ -2702,6 +2669,18 @@ function renderBugReadEdit() {
 
 function renderBugBookTab() {
   const isEng = ui.bugTab === 'english';
+  const main = $('#bugBookMain');
+  const detail = $('#bugBookDetail');
+
+  /* 책을 고른 뒤에는 '읽은책 입력' 카드만 보여 준다 (흘려듣기 상세 카드와 같은 방식) */
+  if (ui.bookDetail) {
+    if (main) main.hidden = true;
+    if (detail) { detail.hidden = false; renderBookDetail(); }
+    return;
+  }
+  if (main) main.hidden = false;
+  if (detail) { detail.hidden = true; detail.innerHTML = ''; }
+
   const title = $('#bugSectionTitle');
   if (title) title.textContent = isEng ? '영어 책벌레 입력' : '한글 책벌레 입력';
 
@@ -2715,6 +2694,324 @@ function renderBugBookTab() {
 
   renderBugReadingBox();
   renderBugTodayBooks();
+  renderBookSearchResults();
+}
+
+/* ---------- 한글책·영어책: 고른 책의 '읽은책 입력' 카드 ---------- */
+ui.bookDetail = ui.bookDetail || null;
+
+/* 이 아이가 이 책을 몇 번 기록했는지 */
+function bookReadStats(bid, who) {
+  const rs = readsOf(bid).filter(r => r.who === who);
+  const y = String(CUR_YEAR);
+  let thisYear = 0, recent = '';
+  for (const r of rs) {
+    if ((r.date || '').slice(0, 4) === y) thisYear++;
+    if (r.date && r.date > recent) recent = r.date;
+  }
+  return { total: rs.length, year: thisYear, recent };
+}
+
+window.openBookPick = function(bid) {
+  const b = bookOf(bid);
+  if (!b) return;
+  const rs = readsOf(bid).filter(r => r.who === ui.bugWho);
+  const last = rs[0] || null;
+  const box = $('#bugSearchResults');
+  if (box) { box.hidden = true; box.innerHTML = ''; }
+  const bookPages = b.pages || b.pageCount || 0;
+  ui.bookDetail = {
+    bid: b.id,
+    date: todayStr(),
+    rate: (last && last.rating) || 0,
+    start: 1,
+    end: bookPages ? String(bookPages) : ''
+  };
+  renderBugBookTab();
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+};
+
+function renderBookDetail() {
+  const box = $('#bugBookDetail');
+  if (!box) return;
+  const d = ui.bookDetail;
+  const b = d ? bookOf(d.bid) : null;
+  if (!d || !b) { box.hidden = true; box.innerHTML = ''; return; }
+
+  const stats = bookReadStats(b.id, ui.bugWho);
+  const statTxt = stats.recent ? `(올해 ${stats.year}회, 최근 ${fmtDot(stats.recent)})` : '';
+  const meta1 = [b.author || '저자 미상', shortCat(b.category)].filter(Boolean).join(' | ');
+  const meta2 = [b.field, (b.pages || b.pageCount) ? `${b.pages || b.pageCount}쪽` : ''].filter(Boolean).join(' · ');
+
+  box.hidden = false;
+  box.innerHTML = `
+    <div class="bug-title-row sd-head">
+      <div class="bug-title"><span class="teal-sq">■</span> <b>읽은책 입력</b></div>
+      <div class="sd-stats">책벌레기록 총 <b>${stats.total}회</b>${statTxt ? ` <span>${esc(statTxt)}</span>` : ''}</div>
+    </div>
+
+    <div class="card sd-card bd-card">
+      <div class="sd-video">
+        <div class="sd-cover">${coverImg(b)}</div>
+        <div class="sd-info">
+          <div class="sd-vtitle">${b.level ? `<span class="badge-level">${esc(b.level)}</span> ` : ''}<b>${esc(b.title)}</b></div>
+          <div class="sd-meta">${esc(meta1)}</div>
+          ${meta2 ? `<div class="sd-meta">${esc(meta2)}</div>` : ''}
+        </div>
+      </div>
+
+      <div class="sd-sec bd-page-sec">
+        <div class="bd-page-row">
+          <span class="sd-label">쪽수</span>
+          <div class="min-field bd-page"><input type="number" id="bdStartPage" inputmode="numeric" min="1" max="9999" step="1" value="${d.start === '' || d.start == null ? '' : d.start}" placeholder="1"><span class="unit">쪽</span></div>
+          <span class="bd-tilde">~</span>
+          <div class="min-field bd-page"><input type="number" id="bdEndPage" inputmode="numeric" min="1" max="9999" step="1" value="${d.end == null ? '' : d.end}" placeholder="끝"><span class="unit">쪽</span></div>
+        </div>
+        <p class="sd-hint">한번에 읽지 못한 책은 쪽수를 기입해주세요.</p>
+      </div>
+
+      <div class="sd-sec">
+        <div class="sd-label">평가</div>
+        <div class="sd-rating" id="bdRating">
+          ${STREAM_RATINGS.map(r => `<button type="button" class="sd-rate${d.rate === r.v ? ' on' : ''}" data-rate="${r.v}">
+            <span class="rt-e">${r.emoji}</span><span class="rt-b">${r.v}</span><span class="rt-t">${r.label}</span>
+          </button>`).join('')}
+        </div>
+      </div>
+
+      <div class="sd-sec sd-date-sec">
+        <span class="sd-label">읽은날짜</span>
+        <input type="date" id="bdDate" class="input small sd-date" value="${d.date}" max="2099-12-31">
+        <span class="sd-dow" id="bdDow">${dowTxt(d.date)}</span>
+        <button type="button" class="sd-today" id="btnBdToday" aria-pressed="false">오늘</button>
+      </div>
+
+      <div class="bd-actions">
+        <button type="button" class="btn bd-btn" id="btnBdCancel">취소</button>
+        <button type="button" class="btn bd-btn bd-read" id="btnBdRead">1권 다 읽음</button>
+        <button type="button" class="btn bd-btn bd-shelf" id="btnBdShelf">우리집책장 <span>+1권 다 읽음</span></button>
+        <button type="button" class="btn bd-btn bd-reading" id="btnBdReading">읽는 중</button>
+      </div>
+    </div>`;
+
+  wireBookDetail();
+  syncBookDetailDateUI();
+}
+
+/* 읽은날짜 — 오늘 ↔ 어제 토긇 버튼 상태 맞추기 (흘려듣기와 같은 빨간 표시) */
+function syncBookDetailDateUI() {
+  const d = ui.bookDetail;
+  if (!d) return;
+  const isYday = d.date === yesterdayStr();
+  const dateEl = $('#bdDate');
+  if (dateEl && dateEl.value !== d.date) dateEl.value = d.date;
+  const sec = $('#bugBookDetail .sd-date-sec');
+  if (sec) sec.classList.toggle('yday', isYday);
+  const dow = $('#bdDow');
+  if (dow) dow.textContent = dowTxt(d.date);
+  const btn = $('#btnBdToday');
+  if (btn) {
+    btn.textContent = isYday ? '어제' : '오늘';
+    btn.classList.toggle('yday', isYday);
+    btn.setAttribute('aria-pressed', isYday ? 'true' : 'false');
+    btn.title = isYday ? '누르면 오늘로 돌아갑니다' : '누르면 어제 날짜로 바뀝니다';
+  }
+}
+
+function wireBookDetail() {
+  const rating = $('#bdRating');
+  if (rating) {
+    rating.onclick = (e) => {
+      const btn = e.target.closest('.sd-rate');
+      if (!btn) return;
+      const rate = parseInt(btn.dataset.rate, 10) || 0;
+      ui.bookDetail.rate = ui.bookDetail.rate === rate ? 0 : rate;
+      $$('#bdRating .sd-rate').forEach(x => {
+        x.classList.toggle('on', parseInt(x.dataset.rate, 10) === ui.bookDetail.rate);
+      });
+    };
+  }
+  const dateEl = $('#bdDate');
+  if (dateEl) {
+    dateEl.onchange = () => {
+      if (!dateEl.value) return;
+      ui.bookDetail.date = dateEl.value;
+      syncBookDetailDateUI();
+    };
+  }
+  $('#btnBdToday') && ($('#btnBdToday').onclick = () => {
+    const d = ui.bookDetail;
+    if (!d) return;
+    d.date = d.date === todayStr() ? yesterdayStr() : todayStr();
+    syncBookDetailDateUI();
+  });
+  ['#bdStartPage', '#bdEndPage'].forEach(sel => {
+    const el = $(sel);
+    if (el) el.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); saveBookRead(false); }
+    });
+  });
+  $('#btnBdCancel') && ($('#btnBdCancel').onclick = () => closeBookPick());
+  $('#btnBdRead') && ($('#btnBdRead').onclick = () => saveBookRead(false));
+  $('#btnBdShelf') && ($('#btnBdShelf').onclick = () => saveBookRead(true));
+  $('#btnBdReading') && ($('#btnBdReading').onclick = () => saveBookReading());
+}
+
+function bdPageValues() {
+  const s = parseInt(($('#bdStartPage') || {}).value, 10);
+  const e = parseInt(($('#bdEndPage') || {}).value, 10);
+  return {
+    start: isNaN(s) || s < 1 ? 0 : s,
+    end: isNaN(e) || e < 1 ? 0 : e
+  };
+}
+function bdPagesTxt(start, end) {
+  if (!start && !end) return '';
+  if (start && end && end !== start) return `${start}~${end}`;
+  return String(end || start);
+}
+
+window.closeBookPick = function() {
+  ui.bookDetail = null;
+  renderBugBookTab();
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+};
+
+/* 1권 다 읽음 · 우리집책장 +1권 다 읽음 */
+window.saveBookRead = function(alsoShelf) {
+  const d = ui.bookDetail;
+  if (!d) return;
+  const b = bookOf(d.bid);
+  if (!b) return;
+  const { start, end } = bdPageValues();
+  if (start && end && end < start) {
+    toast('끝 쪽수가 시작 쪽수보다 작아요');
+    return;
+  }
+  const date = d.date || todayStr();
+  const pages = bdPagesTxt(start, end);
+  const res = addRead(d.bid, ui.bugWho, date, {
+    rating: d.rate || 0,
+    startPage: start || '',
+    endPage: end || '',
+    pages
+  });
+  if (alsoShelf) markShelfOwned(d.bid, ui.bugWho);
+  reindex();
+  ui.bookDetail = null;
+  renderBugBookTab();
+  updateBookshelfCounts();
+
+  const who = whoName(ui.bugWho);
+  const dateTxt = date === todayStr() ? '오늘' : (date === yesterdayStr() ? '어제' : fmtKDate(date));
+  const bits = [who, dateTxt];
+  if (d.rate) bits.push(`평가 ${d.rate}`);
+  if (pages) bits.push(`${pages}쪽`);
+  const head = res.dup ? '이미 기록이 있어요' : (res.converted ? '읽음 표시에 날짜를 넣었어요' : '1권 다 읽음');
+  toast(`📚 ${head} · ${bits.join(' · ')}${alsoShelf ? ' · 우리집책장 +1권' : ''}`, 3200);
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+};
+
+/* 읽는 중 — 쪽수를 넣어 <읽는 중> 상자에 올린다 */
+window.saveBookReading = function() {
+  const d = ui.bookDetail;
+  if (!d) return;
+  const b = bookOf(d.bid);
+  if (!b) return;
+  const { start, end } = bdPageValues();
+  if (start && end && end < start) {
+    toast('끝 쪽수가 시작 쪽수보다 작아요');
+    return;
+  }
+  if (!end) {
+    toast('몇 쪽까지 읽었는지 적어 주세요');
+    const el = $('#bdEndPage');
+    if (el) { try { el.focus(); el.select(); } catch (e) {} }
+    return;
+  }
+  const pages = bdPagesTxt(start, end);
+  const date = d.date || todayStr();
+  ui.bookDetail = null;
+  addReadingBook(d.bid, ui.bugWho, pages, { start: start || '', end: end || '', date });
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+};
+
+/* 우리집책장에 올린 책 (읽음 기록과 별도로 표시) */
+function markShelfOwned(bid, who) {
+  Store.state.owned = Store.state.owned || [];
+  const ex = Store.state.owned.find(x => x.bid === bid && x.who === who);
+  if (ex) ex.ts = Date.now();
+  else Store.state.owned.push({ bid, who, ts: Date.now() });
+  Store.save();
+}
+const isShelfOwned = (bid, who) => (Store.state.owned || []).some(x => x.bid === bid && x.who === who);
+
+/* ---------- 책벌레 검색 결과 목록 (책을 누르면 읽은책 입력 카드) ---------- */
+function renderBookSearchResults() {
+  const input = $('#bugSearchInput');
+  const resBox = $('#bugSearchResults');
+  if (!input || !resBox) return;
+  const rawQ = input.value.trim();
+  const q = rawQ.toLowerCase();
+  if (!q) { resBox.innerHTML = ''; resBox.hidden = true; return; }
+
+  const isEng = ui.bugTab === 'english';
+  const hits = BOOKS.filter(b => {
+    const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책')) ||
+                 (b.level && b.level.startsWith('JK'));
+    if (isEng ? isKo : !isKo) return false;
+    return (b.title && b.title.toLowerCase().includes(q)) ||
+           (b.author && b.author.toLowerCase().includes(q)) ||
+           (b.isbn && b.isbn.includes(q));
+  }).slice(0, 10);
+
+  const customBoxHtml = `
+    <div class="bug-custom-add-box" style="padding:10px;background:#f8fafc;border-top:1px solid #e2e8f0">
+      <div style="font-size:12px;color:#475569;margin-bottom:6px">
+        ${hits.length === 0 ? '목록에 없는 책이에요. 바로 새 책으로 등록할까요?' : '찾는 책이 목록에 없다면 바로 새 책으로 등록하세요:'}
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <select id="quickCustomLevel" class="select" style="flex:1;min-width:100px;font-size:12px;padding:6px">
+          <option value="">단계 없음</option>
+          ${isEng ? `
+            <option value="J1">J1 (유아)</option>
+            <option value="J2">J2 (취학전)</option>
+            <option value="J3">J3 (초1)</option>
+            <option value="J4">J4 (초2)</option>
+            <option value="J5">J5 (초3)</option>
+            <option value="J6">J6 (초4)</option>
+          ` : `
+            <option value="JK1">JK1 (유아)</option>
+            <option value="JK2">JK2 (취학전)</option>
+            <option value="JK3">JK3 (초1)</option>
+            <option value="JK4">JK4 (초2)</option>
+            <option value="JK5">JK5 (초3)</option>
+            <option value="JK6">JK6 (초4)</option>
+          `}
+        </select>
+        <div style="display:flex;gap:4px;flex-wrap:wrap">
+          <button class="btn small primary" id="btnQuickCreateBook" style="background:#28a745;border-color:#28a745">
+            + '${esc(rawQ)}' 새 책으로 등록
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  resBox.hidden = false;
+  resBox.innerHTML = hits.map(b => `
+    <button type="button" class="bug-res-item book-pick-item" data-bid="${esc(b.id)}" onclick="openBookPick('${esc(b.id)}')">
+      <span class="bug-res-cov">${coverImg(b)}</span>
+      <span class="bug-res-info">
+        <span class="bug-res-title">${b.level ? `<span class="badge-level">${esc(b.level)}</span> ` : ''}${esc(b.title)}</span>
+        <span class="bug-res-sub">${esc(b.author || '')} | ${esc(b.category || '')}</span>
+      </span>
+      <span class="vp-chev" aria-hidden="true">›</span>
+    </button>
+  `).join('') + customBoxHtml;
+
+  const btnCreate = document.getElementById('btnQuickCreateBook');
+  if (btnCreate) btnCreate.onclick = () => quickCreateAndRead(rawQ, isEng);
 }
 
 function renderBugReadingBox() {
@@ -3643,22 +3940,27 @@ window.addListenCustomBook = function() {
 function renderBugShelfTab() {
   const reads = Store.state.reads || [];
   const myReads = reads.filter(r => r.who === ui.bugWho);
-  
+
   const koBooks = [];
   const engBooks = [];
   const seenKo = new Set();
   const seenEng = new Set();
 
-  for (const r of myReads) {
-    const b = bookOf(r.bid);
-    if (!b) continue;
-    const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책')) ||
+  const isKoOf = (b) => (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책')) ||
                  (b.level && b.level.startsWith('JK'));
-    if (isKo) {
-      if (!seenKo.has(b.id)) { seenKo.add(b.id); koBooks.push({ book: b, read: r }); }
-    } else {
-      if (!seenEng.has(b.id)) { seenEng.add(b.id); engBooks.push({ book: b, read: r }); }
-    }
+  const pushBook = (b) => {
+    if (!b) return;
+    const row = { book: b, owned: isShelfOwned(b.id, ui.bugWho) };
+    if (isKoOf(b)) {
+      if (!seenKo.has(b.id)) { seenKo.add(b.id); koBooks.push(row); }
+    } else if (!seenEng.has(b.id)) { seenEng.add(b.id); engBooks.push(row); }
+  };
+
+  /* 읽은 책 + 우리집책장에 올린 책 */
+  for (const r of myReads) pushBook(bookOf(r.bid));
+  for (const o of (Store.state.owned || [])) {
+    if (o.who !== ui.bugWho) continue;
+    pushBook(bookOf(o.bid));
   }
 
   const shelfKo = $('#bugShelfKo');
@@ -3682,7 +3984,7 @@ function renderBugShelfTab() {
   if (!grid) return;
   grid.innerHTML = target.slice(0, 120).map(item => `
     <div class="shelf-book-card" onclick="openDetail('${item.book.id}')">
-      <div class="shelf-cov">${coverImg(item.book)}</div>
+      <div class="shelf-cov">${coverImg(item.book)}${item.owned ? '<span class="shelf-own" title="우리집책장에 올린 책">집</span>' : ''}</div>
       <div class="shelf-t">${esc(item.book.title)}</div>
     </div>
   `).join('');
@@ -4194,6 +4496,7 @@ function wire() {
       ui.histEdit = null;
       ui.histPage = 1;
       ui.streamDetail = null;
+      ui.bookDetail = null;
       if (ui.bugTab !== 'stream' && ui.bugSub === 'myrecord') ui.bugSub = 'input';
       renderBug();
     };
@@ -4208,6 +4511,7 @@ function wire() {
       ui.histEdit = null;
       ui.histPage = 1;
       ui.streamDetail = null;
+      ui.bookDetail = null;
       if ((sv === 'history' || sv === 'myrecord') && ui.bugTab === 'shelf') ui.bugTab = 'korean';
       if (sv === 'myrecord' && ui.bugTab !== 'stream') ui.bugSub = 'input';
       renderBug();
@@ -4252,81 +4556,14 @@ function wire() {
   const bugSearch = $('#bugSearchInput');
   if (bugSearch) {
     bugSearch.oninput = () => {
-      const q = bugSearch.value.trim().toLowerCase();
-      const resBox = $('#bugSearchResults');
-      if (!resBox) return;
-      if (!q) { resBox.innerHTML = ''; resBox.hidden = true; return; }
-
-      const isEng = ui.bugTab === 'english';
-      const hits = BOOKS.filter(b => {
-        const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책')) ||
-                     (b.level && b.level.startsWith('JK'));
-        if (isEng ? isKo : !isKo) return false;
-        return (b.title && b.title.toLowerCase().includes(q)) ||
-               (b.author && b.author.toLowerCase().includes(q)) ||
-               (b.isbn && b.isbn.includes(q));
-      }).slice(0, 10);
-
-      const rawQ = bugSearch.value.trim();
-      const customBoxHtml = `
-        <div class="bug-custom-add-box" style="padding:10px;background:#f8fafc;border-top:1px solid #e2e8f0">
-          <div style="font-size:12px;color:#475569;margin-bottom:6px">
-            ${hits.length === 0 ? '목록에 없는 책이에요. 바로 새 책으로 등록할까요?' : '찾는 책이 목록에 없다면 바로 새 책으로 등록하세요:'}
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-            <select id="quickCustomLevel" class="select" style="flex:1;min-width:100px;font-size:12px;padding:6px">
-              <option value="">단계 없음</option>
-              ${isEng ? `
-                <option value="J1">J1 (유아)</option>
-                <option value="J2">J2 (취학전)</option>
-                <option value="J3">J3 (초1)</option>
-                <option value="J4">J4 (초2)</option>
-                <option value="J5">J5 (초3)</option>
-                <option value="J6">J6 (초4)</option>
-              ` : `
-                <option value="JK1">JK1 (유아)</option>
-                <option value="JK2">JK2 (취학전)</option>
-                <option value="JK3">JK3 (초1)</option>
-                <option value="JK4">JK4 (초2)</option>
-                <option value="JK5">JK5 (초3)</option>
-                <option value="JK6">JK6 (초4)</option>
-              `}
-            </select>
-            <div style="display:flex;gap:4px;flex-wrap:wrap">
-              <button class="btn small primary" id="btnQuickCreateBook" style="background:#28a745;border-color:#28a745">
-                + '${esc(rawQ)}' 완독 등록
-              </button>
-              <button class="btn small" id="btnQuickCreateReading" style="background:#f1f5f9;border:1px solid #cbd5e1">
-                🔖 쪽수 입력 (읽는 중)
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-
-      resBox.hidden = false;
-      resBox.innerHTML = hits.map(b => `
-        <div class="bug-res-item">
-          <div class="bug-res-cov">${coverImg(b)}</div>
-          <div class="bug-res-info">
-            <div class="bug-res-title"><span class="badge-level">${esc(b.level || '')}</span> ${esc(b.title)}</div>
-            <div class="bug-res-sub">${esc(b.author || '')} | ${esc(b.category || '')}</div>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:4px">
-            <button class="bug-res-btn" onclick="quickRegisterRead('${b.id}')">완독 등록</button>
-            <button class="btn-subtle" style="font-size:11px;padding:3px 6px" onclick="promptReadingPage('${b.id}')">🔖 쪽수 (읽는 중)</button>
-          </div>
-        </div>
-      `).join('') + customBoxHtml;
-      const btnCreate = document.getElementById('btnQuickCreateBook');
-      if (btnCreate) {
-        btnCreate.onclick = () => quickCreateAndRead(rawQ, isEng);
+      /* 다시 검색을 시작하면 열려 있던 읽은책 입력 카드를 닫는다 */
+      if (ui.bookDetail) {
+        ui.bookDetail = null;
+        const main = $('#bugBookMain'), detail = $('#bugBookDetail');
+        if (main) main.hidden = false;
+        if (detail) { detail.hidden = true; detail.innerHTML = ''; }
       }
-      const btnReading = document.getElementById('btnQuickCreateReading');
-      if (btnReading) {
-        btnReading.onclick = () => promptCustomReadingPage(rawQ, isEng);
-      }
-
+      renderBookSearchResults();
     };
   }
 
@@ -4740,12 +4977,15 @@ window.quickRegisterRead = function(bid) {
 
 
 window.quickCreateAndRead = function(title, isEng) {
+  const t = (title || '').trim();
+  if (!t) return;
   const lvlEl = document.getElementById('quickCustomLevel');
   const level = lvlEl ? lvlEl.value : '';
   const id = 'c_' + Date.now();
+  Store.state.custom = Store.state.custom || [];
   Store.state.custom.push({
     id,
-    title: title.trim(),
+    title: t,
     author: '',
     isbn13: '',
     cover: null,
@@ -4755,15 +4995,13 @@ window.quickCreateAndRead = function(title, isEng) {
     level: level,
     initialRead: { eunwoo: false, jiu: false }
   });
-  addRead(id, ui.bugWho, todayStr(), {});
   reindex();
-  toast(`'${title}'을(를) 새 책으로 등록하고 읽음 처리했어요!`);
+  Store.save();
   const resBox = $('#bugSearchResults');
   if (resBox) { resBox.innerHTML = ''; resBox.hidden = true; }
-  const searchInput = $('#bugSearchInput');
-  if (searchInput) searchInput.value = '';
-  renderBug();
-  updateBookshelfCounts();
+  /* 새 책도 같은 '읽은책 입력' 카드로 들어간다 */
+  openBookPick(id);
+  toast(`'${t}' 새 책으로 등록했어요. 쪽수·평가를 적고 아래 버튼을 눌러 주세요.`, 3200);
 };
 
 
@@ -4775,55 +5013,31 @@ window.promptReadingPage = function(bid) {
   addReadingBook(bid, ui.bugWho, pages);
 };
 
-window.promptCustomReadingPage = function(rawTitle, isEng) {
-  const p = prompt(`'${rawTitle}' 몇 쪽까지 읽었나요? (예: 45)`);
-  if (p === null) return;
-  const pages = p.trim();
-  if (!pages) return;
-
-  const lvlEl = document.getElementById('quickCustomLevel');
-  const level = lvlEl ? lvlEl.value : '';
-  const id = 'c_' + Date.now();
-  Store.state.custom = Store.state.custom || [];
-  Store.state.custom.push({
-    id,
-    title: rawTitle.trim(),
-    author: '',
-    isbn13: '',
-    cover: null,
-    category: isEng ? '새 영어책' : '새 한글책',
-    stage: level || '직접 등록',
-    substage: '',
-    level: level,
-    initialRead: { eunwoo: false, jiu: false }
-  });
-  reindex();
-  addReadingBook(id, ui.bugWho, pages);
-  const resBox = $('#bugSearchResults');
-  if (resBox) { resBox.innerHTML = ''; resBox.hidden = true; }
-  const searchInput = $('#bugSearchInput');
-  if (searchInput) searchInput.value = '';
-};
-
-function addReadingBook(bid, who, pages) {
+function addReadingBook(bid, who, pages, extra) {
   Store.state.reading = Store.state.reading || [];
+  const ex = extra || {};
+  const date = ex.date || todayStr();
   // 기존 같은 책 읽는 중이 있으면 갱신, 없으면 추가
   const exist = Store.state.reading.find(r => r.bid === bid && r.who === who);
   if (exist) {
     exist.pages = pages;
-    exist.date = todayStr();
+    exist.start = ex.start !== undefined ? ex.start : (exist.start || '');
+    exist.end = ex.end !== undefined ? ex.end : (exist.end || '');
+    exist.date = date;
   } else {
     Store.state.reading.push({
       id: 'rb_' + Date.now(),
       bid,
       who,
       pages,
-      date: todayStr()
+      start: ex.start || '',
+      end: ex.end || '',
+      date
     });
   }
   Store.save();
   renderBug();
-  toast(`'${pages}쪽까지 읽는 중'으로 등록했어요!`);
+  toast(`🔖 '${pages}쪽까지 읽는 중'으로 등록했어요!`);
 }
 
 window.finishReadingBook = function(id) {
@@ -4831,8 +5045,13 @@ window.finishReadingBook = function(id) {
   const item = Store.state.reading.find(r => r.id === id);
   if (!item) return;
 
-  // 완독 처리: reads에 추가
-  addRead(item.bid, item.who, todayStr(), {});
+  // 완독 처리: reads에 추가 (읽던 쪽수도 함께 남긴다)
+  addRead(item.bid, item.who, todayStr(), {
+    startPage: item.start || '',
+    endPage: item.end || '',
+    pages: item.pages || ''
+  });
+  reindex();
   // reading에서 제거
   Store.state.reading = Store.state.reading.filter(r => r.id !== id);
   Store.save();

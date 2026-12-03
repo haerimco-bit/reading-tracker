@@ -2430,3 +2430,53 @@ body.view-scan .sd-card .sd-min:focus-within{
   outline:none; border-color:#bcdcc8; box-shadow:0 0 0 3px rgba(47,125,79,.10);
 }
 body.view-scan .sd-card .min-field input:focus{outline:none}
+
+/* ============================================================
+   한글책·영어책 '읽은책 입력' 카드 (v11)
+   ============================================================ */
+/* 검색 결과 한 줄 — 누르면 읽은책 입력 카드로 */
+body.view-scan .bug-res-item.book-pick-item{
+  width:100%; margin:0; border:0; border-bottom:1px solid #f1f3f5; border-radius:0;
+  background:#fff; text-align:left; font:inherit; cursor:pointer;
+}
+body.view-scan .bug-res-item.book-pick-item:first-child{border-top-left-radius:8px; border-top-right-radius:8px}
+body.view-scan .bug-res-item.book-pick-item:active{background:#f4faf6}
+body.view-scan .bug-res-item.book-pick-item .bug-res-info{display:flex; flex-direction:column; gap:2px; text-align:left}
+body.view-scan .bug-res-item.book-pick-item .bug-res-title,
+body.view-scan .bug-res-item.book-pick-item .bug-res-sub{display:block}
+body.view-scan .bug-results-box{border-color:#d9ebdf; border-radius:12px; padding:2px 6px}
+
+/* 쪽수 줄 */
+.bd-page-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.bd-page-row .sd-label{margin-bottom:0; flex:0 0 auto}
+.bd-page-row .bd-page{border:1px solid #cfe3d5; border-radius:12px; padding:3px 10px; background:#fff}
+.bd-page-row .bd-page input{width:56px; font-size:20px; color:#1f5e3a; font-weight:900; text-align:right}
+.bd-page-row .bd-page .unit{color:#4a7a5c; font-weight:800; font-size:12.5px}
+.bd-page-row .bd-page input::placeholder{color:#b9c6bd; font-weight:800; font-size:15px}
+.bd-tilde{font-size:14px; font-weight:900; color:#7d8f84}
+.bd-page-sec .sd-hint{margin-top:9px}
+
+/* 취소 · 1권 다 읽음 · 우리집책장 +1권 다 읽음 · 읽는 중 */
+.bd-actions{display:grid; grid-template-columns:0.78fr 1fr 1.3fr 0.82fr; gap:6px; margin-top:14px}
+.bd-btn{
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:1px; padding:9px 2px; min-height:48px; border-radius:12px;
+  font-size:11.5px; font-weight:900; line-height:1.2; text-align:center;
+  letter-spacing:-.04em; white-space:normal; word-break:keep-all; border-width:1px;
+}
+.bd-btn span{display:block; font-size:11px}
+.bd-read{background:var(--green); border-color:var(--green); color:#fff}
+.bd-read:active{background:#276b43; border-color:#276b43}
+.bd-shelf{background:#4b6472; border-color:#4b6472; color:#fff}
+.bd-shelf:active{background:#3e525d; border-color:#3e525d}
+.bd-reading{background:var(--green-soft); border-color:#bfe0c9; color:#1f6b3f}
+.bd-reading:active{background:#d6ecdf}
+body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#bcdcc8; box-shadow:0 0 0 3px rgba(47,125,79,.10)}
+
+/* 우리집책장 — 올린 책 표시 */
+.shelf-cov{position:relative}
+.shelf-own{
+  position:absolute; right:3px; bottom:3px; height:16px; padding:0 5px; border-radius:6px;
+  background:rgba(255,255,255,.94); color:#1f6b3f; font-size:10px; font-weight:900; line-height:16px;
+  box-shadow:0 1px 2px rgba(20,40,30,.15);
+}
