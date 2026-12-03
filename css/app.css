@@ -255,7 +255,7 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 }
 .wk-month-arrow:active{color:var(--green)}
 .wk-months{
-  display:flex; gap:0; overflow-x:auto; flex:1; scrollbar-width:none; scroll-behavior:smooth;
+  position:relative; display:flex; gap:0; overflow-x:auto; flex:1; scrollbar-width:none; scroll-behavior:smooth;
   -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
   mask-image:linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
 }
