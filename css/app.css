@@ -171,6 +171,8 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 /* ---------- result / detail ---------- */
 .result-head{display:flex; gap:14px}
 .result-head img{width:96px; height:132px; border-radius:10px; object-fit:cover; background:#eef2ee}
+.result-head .info-cov-ph{width:96px; height:132px; flex:none; border-radius:10px; background:#eef2ee;
+  display:flex; align-items:center; justify-content:center; font-size:26px; color:#b9c6bd}
 .result-head .t{font-size:17px; font-weight:800; line-height:1.35}
 .result-head .a{font-size:13px; color:var(--muted); margin-top:4px}
 .badge{
@@ -2609,6 +2611,21 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#bcdcc8
   background:#eef2ee; font-size:16px; color:#b9c6bd;
 }
 .bug-online-sec .bug-res-cov.cov-ph::after{content:'📕'}
+
+/* 책나무 탭 — 로컬 목록 아래 🌐 온라인 도서 검색 (조회 전용) */
+.lib-online-sec{
+  border:1px solid #e2ece6; border-top:1px solid #e2ece6; border-radius:12px;
+  background:#fff; margin-top:18px; padding:0 0 4px; overflow:hidden;
+  box-shadow:0 1px 3px rgba(20,40,30,.05);
+}
+.lib-online-sec .online-head{
+  padding:10px 12px 8px; border-bottom:1px solid #f1f5f2; margin:0;
+}
+.lib-online-sec .online-head .online-title{font-size:12.5px}
+.lib-online-sec .online-item{padding:9px 12px}
+.lib-online-sec .online-item .vp-chev{flex:0 0 auto; color:#9aa8a0; font-size:18px; font-weight:700; padding:0 2px}
+.lib-online-sec .online-loading, .lib-online-sec .online-empty{padding:11px 12px 13px}
+.lib-online-sec .online-note{margin:8px 10px 8px}
 
 /* ============================================================ 도서 정보 시트 (책나무·통계 — 조회 전용) */
 .bi-table{margin-top:14px; border:1px solid #e6ebe7; border-radius:12px; overflow:hidden; background:#fff}

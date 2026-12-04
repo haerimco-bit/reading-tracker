@@ -374,6 +374,9 @@ function renderLibrary(reset) {
   if (weeks) weeks.hidden = !(weekly || best);
   if (grid) grid.hidden = weekly || best;
   if (moreWrap) moreWrap.hidden = weekly;
+  /* 위클리·베스트 보기에서는 온라인 검색 칸을 내려 둔다 */
+  const libOnline = $('#libOnlineSec');
+  if (libOnline && (weekly || best)) { libOnline.hidden = true; libOnline.innerHTML = ''; }
   if (weekly) { renderWeeklyPlan(); return; }
   if (best) { renderBest(reset); return; }
   if (reset) { ui.shown = 0; currentList = filteredBooks(); grid.innerHTML = ''; }
@@ -384,6 +387,8 @@ function renderLibrary(reset) {
   ui.shown += slice.length;
   $('#btnMore').hidden = ui.shown >= currentList.length;
   $('#libCount').textContent = `${currentList.length.toLocaleString()}권 중 ${Math.min(ui.shown, currentList.length).toLocaleString()}권 표시`;
+  /* 목록에 없는 책은 책벌레처럼 온라인에서도 찾아본다 — 조회 전용(도서 정보 시트) */
+  scheduleOnlineSearch(ui.q || '', false, 'libOnlineSec', 'lib', currentList);
 }
 
 /* ============================================================ 책나무 · 위클리 Plan/월/주차 보기 */
@@ -760,10 +765,11 @@ function openDetail(id) {
   $('#dClose').onclick = closeDetail;
 }
 /* 책나무·통계용 도서 정보 시트 — 조회 전용(표지·제목·단계·저자·출판사·쪽수·코스/주차·읽은 여부) */
-function openBookInfo(id) {
-  const b = bookOf(id);
+function openBookInfo(idOrBook) {
+  const b = (idOrBook && typeof idOrBook === 'object') ? idOrBook : bookOf(idOrBook);
   if (!b) return;
-  const rs = readsOf(id);
+  const id = b.id || '';
+  const rs = id ? readsOf(id) : [];
   const pagesNum = bookPagesNum(b);
   const apps = b.appearances || [];
   const cats = [...new Set([b.category, ...apps.map(a => a.category)].filter(Boolean))];
@@ -779,15 +785,17 @@ function openBookInfo(id) {
     </div>`;
   }).join('');
 
-  const logHtml = rs.length
-    ? '<div class="log-items">' + rs.slice().sort(cmpReadDesc).map(r => `
+  // 날짜가 있는 기록만 아래 목록에 붙인다. 날짜 없는 '기존 읽음 표시'는 위 요약 줄이 이미 보여 주므로 중복 표시하지 않는다.
+  const dated = rs.filter(r => r.date).sort(cmpReadDesc);
+  const logHtml = dated.length
+    ? '<div class="log-items">' + dated.map(r => `
       <div class="log-item">
         <span class="w ${r.who === 'eunwoo' ? 'eon' : 'jiu'}">${whoName(r.who)}</span>
-        <span>${r.seed && !r.date ? '기존 읽음 표시' : fmtDate(r.date) + (r.date ? ` (${r.date.slice(0, 4)})` : '')}</span>
+        <span>${fmtDate(r.date)} (${r.date.slice(0, 4)})</span>
         <span>${r.rating ? '★'.repeat(r.rating) : ''}</span>
         <span style="color:#8b9a91">${esc(r.memo || '')}</span>
       </div>`).join('') + '</div>'
-    : '<p class="hint">아직 읽은 기록이 없어요.</p>';
+    : (rs.length ? '' : '<p class="hint">아직 읽은 기록이 없어요.</p>');
 
   const rows = [
     ['단계', b.level ? formatLevel(b.level) : ''],
@@ -801,11 +809,11 @@ function openBookInfo(id) {
 
   $('#sheet').innerHTML = `
     <div class="result-head">
-      ${coverImg(b, 'big')}
+      ${infoCover(b)}
       <div>
         <div class="t">${esc(b.title)}</div>
         <div class="a">${esc(b.author || '저자 미상')}${b.publisher ? ' · ' + esc(b.publisher) : ''}</div>
-        <div class="badge">${esc(shortCat(b.category))}</div>
+        <div class="badge">${b.onlineSource ? `🌐 ${esc(b.onlineSource)}` : esc(shortCat(b.category))}</div>
       </div>
     </div>
     ${rows.length ? `<div class="bi-table">${rows.map(([k, v]) =>
@@ -815,6 +823,7 @@ function openBookInfo(id) {
       ${statusHtml}
       ${logHtml}
     </div>
+    ${b.onlineSource ? `<p class="bi-note">🌐 ${esc(b.onlineSource)}에서 찾은 책이에요 — 아직 우리 목록에는 없어요. 책벌레 탭에서 같은 검색어로 찾으면 이 책을 등록하고 읽은 기록을 남길 수 있어요.</p>` : ''}
     <p class="bi-note">도서 정보 조회 화면이에요. 읽음 기록 입력은 <b>책벌레</b> 탭에서 할 수 있어요.</p>
     <div class="row gap" style="margin-top:16px">
       <button class="btn" id="dClose" style="flex:1">닫기</button>
@@ -822,6 +831,18 @@ function openBookInfo(id) {
 
   $('#modal').hidden = false;
   $('#dClose').onclick = closeDetail;
+}
+
+/* 도서 정보 시트 표지 — 못 불러오면 📕 자리 표시로 바꾼다(빈 칸이 남지 않게) */
+window.onInfoCoverError = function (img) {
+  const d = document.createElement('div');
+  d.className = 'info-cov-ph';
+  d.textContent = '📕';
+  if (img.parentNode) img.parentNode.replaceChild(d, img);
+};
+function infoCover(b) {
+  if (b.cover) return `<img loading="lazy" src="${esc(b.cover)}" alt="" onerror="onInfoCoverError(this)">`;
+  return '<div class="info-cov-ph">📕</div>';
 }
 
 function closeDetail() { $('#modal').hidden = true; }
@@ -3928,6 +3949,7 @@ function addOnlineBookToStore(it, isEng) {
 /* 온라인 결과 선택 — 책벌레(한글책/영어책) */
 window.pickOnlineResult = function (idx) {
   if (onlineSearch.mode === 'listen') return pickOnlineListenBook(idx);
+  if (onlineSearch.mode === 'lib') return pickOnlineInfo(idx);
   return pickOnlineBook(idx);
 };
 
@@ -3950,6 +3972,35 @@ function pickOnlineBook(idx) {
   /* openBookPick 이 쪽수·끝쪽을 채우고, 카카오처럼 쪽수가 없으면 ISBN으로 자동 조회한다 */
   openBookPick(id);
   toast(`🌐 ${it.source}에서 찾은 '${it.title}' 등록 — 쪽수·평가를 적고 아래 버튼을 눌러 주세요`, 3600);
+}
+
+/* 온라인 결과 선택 — 책나무(조회 전용). 목록에 있는 책이면 그 책의 정보 시트를,
+   없으면 등록하지 않고 외부 정보 그대로 도서 정보 시트를 연다. */
+function onlineBookView(it) {
+  return {
+    id: '',
+    title: it.title || '',
+    author: it.author || '',
+    publisher: it.publisher || '',
+    isbn13: isbn13Of(it.isbn13) || String(it.isbn13 || ''),
+    cover: it.cover || null,
+    pages: it.pages || '',
+    level: '',
+    category: '',
+    substage: '',
+    field: '',
+    appearances: [],
+    initialRead: { eunwoo: false, jiu: false },
+    onlineSource: it.source || '온라인'
+  };
+}
+
+function pickOnlineInfo(idx) {
+  const it = (onlineSearch.shown || onlineSearch.items)[idx];
+  if (!it) return;
+  onlineSearch.lastPick = { idx, it, at: Date.now() };
+  const hit = findExistingBookFor(it);
+  openBookInfo(hit ? hit.id : onlineBookView(it));
 }
 
 /* 온라인 결과 선택 — 집중듣기 (영어책으로 등록한 뒤 분 입력 패널을 연다) */
