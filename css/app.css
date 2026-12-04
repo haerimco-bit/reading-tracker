@@ -2603,3 +2603,9 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#bcdcc8
   font-size:10px; font-weight:700; color:#fff; background:#6ba8b3;
   border-radius:8px; padding:1px 6px; line-height:1.5; white-space:nowrap;
 }
+/* 표지가 없거나 불러오지 못한 온라인 결과 */
+.bug-online-sec .bug-res-cov.cov-ph{
+  display:flex; align-items:center; justify-content:center;
+  background:#eef2ee; font-size:16px; color:#b9c6bd;
+}
+.bug-online-sec .bug-res-cov.cov-ph::after{content:'📕'}

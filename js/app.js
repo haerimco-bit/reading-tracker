@@ -3546,7 +3546,13 @@ async function searchGoogleFeed(q, signal) {
     return entries.map(e => {
       const ids = (e['dc$identifier'] || []).map(x => String((x && x.$t) || ''));
       const isbn13 = ids.filter(x => /^ISBN:/.test(x)).map(x => isbn13Of(x.replace(/^ISBN:/, ''))).find(Boolean) || '';
+      const volId = ids.find(x => !/^ISBN:/.test(x)) || '';
       const thumb = (e.link || []).find(l => /books\/2008\/thumbnail/.test(l.rel || ''));
+      /* Google 표지는 미리보기가 없는 책이면 회색 'image not available' 그림을 주므로,
+         ISBN이 있으면 Open Library 표지를 먼저 쓰고 안 될 때만 Google 표지로 넘어간다. */
+      const gcover = httpsCover(thumb && thumb.href)
+        || (volId ? `https://books.google.com/books/content?id=${volId}&printsec=frontcover&img=1&zoom=1` : null);
+      const cover = isbn13 ? null : gcover;
       return {
         source: 'Google Books',
         title: cleanApiText(((e['dc$title'] || [])[0] || {}).$t || ((e.title || {})[0] || {}).$t),
@@ -3554,7 +3560,7 @@ async function searchGoogleFeed(q, signal) {
         publisher: cleanApiText(((e['dc$publisher'] || [])[0] || {}).$t),
         pages: 0,
         isbn13,
-        cover: httpsCover(thumb && thumb.href),
+        cover,
         url: ''
       };
     }).filter(it => it.title);
@@ -3615,6 +3621,15 @@ function rankOnlineItems(list, q) {
     .map(x => x.it);
 }
 
+/* 표지가 없는 결과는 ISBN으로 Open Library 표지를 빌려 본다 (없으면 화면에서 숨김) */
+function withCoverFallback(it) {
+  if (!it.cover) {
+    const code = isbn13Of(it.isbn13);
+    if (code) it.cover = `https://covers.openlibrary.org/b/isbn/${code}-M.jpg?default=false`;
+  }
+  return it;
+}
+
 function mergeOnlineItems(out, list, seen, localKeys, q) {
   for (const it of rankOnlineItems(list || [], q)) {
     const code = isbn13Of(it.isbn13);
@@ -3626,7 +3641,7 @@ function mergeOnlineItems(out, list, seen, localKeys, q) {
     if (k && seen.has('t:' + k)) continue;
     seen.add(dupKey);
     if (k) seen.add('t:' + k);
-    out.push(it);
+    out.push(withCoverFallback(it));
     if (out.length >= ONLINE_MAX_ITEMS) return;
   }
 }
@@ -3742,10 +3757,16 @@ async function fetchOnlineInto(key, q, isEng) {
   renderOnlineSection();
 }
 
+/* 온라인 결과 표지가 없으면 회색 상자 대신 📕 로 바꾼다 */
+window.onOnlineCoverError = function (img) {
+  img.style.display = 'none';
+  if (img.parentNode) img.parentNode.classList.add('cov-ph');
+};
+
 function onlineItemHtml(it, idx) {
   const sub = [it.author, it.publisher, it.pages ? `${it.pages}쪽` : ''].filter(Boolean).map(esc).join(' · ');
   const cov = it.cover
-    ? `<img src="${esc(it.cover)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`
+    ? `<img src="${esc(it.cover)}" alt="" loading="lazy" onerror="onOnlineCoverError(this)">`
     : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:18px;color:#b9c6bd">📕</div>';
   return `<button type="button" class="bug-res-item online-item" data-idx="${idx}" onclick="pickOnlineResult(${idx})">
       <span class="bug-res-cov">${cov}</span>
