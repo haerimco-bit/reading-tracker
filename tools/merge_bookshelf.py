@@ -158,18 +158,27 @@ def main():
     skipped_dups = []
     diff_level = []
 
-    def find_match(rec):
+    def find_match(rec, ignore_series=False):
         k1 = norm_title(rec['title'])
         k2 = norm_title(strip_paren(rec['title']))
         hits = exact.get(k1) or paren.get(k2) or []
 
         def series_conflict(h):
+            if ignore_series:
+                return False
             a, b = norm_loose(rec.get('series', '')), norm_loose(h.get('series', ''))
             return bool(a and b and a != b)
 
         same = [h for h in hits
                 if ((not rec['level']) or (h.get('level') == rec['level'])) and not series_conflict(h)]
         return hits, same
+
+    def add_appearance(h, category):
+        apps = h.setdefault('appearances', [])
+        if not any(a.get('category') == category for a in apps):
+            apps.append({'category': category, 'stage': h.get('stage') or STAGE_BY_LEVEL.get(h.get('level'), ''), 'substage': ''})
+            return True
+        return False
 
     def make_book(rec, category):
         nonlocal next_id
@@ -196,9 +205,9 @@ def main():
         next_id += 1
         return b
 
-    def merge_list(recs, category, into, label):
+    def merge_list(recs, category, into, label, ignore_series=False):
         for rec in recs:
-            hits, same = find_match(rec)
+            hits, same = find_match(rec, ignore_series)
             if same:
                 h = same[0]
                 changed = []
@@ -210,6 +219,8 @@ def main():
                     h['isbn13'] = rec['isbn13']; changed.append('isbn13')
                 if not h.get('level') and rec.get('level'):
                     h['level'] = rec['level']; changed.append('level')
+                if add_appearance(h, category):
+                    changed.append(category + ' 표시')
                 rec['trackerStatus'] = ('기존 책 보강(' + ','.join(changed) + ')') if changed else '기존 책과 같음(추가 안 함)'
                 stats['dup_' + label] += 1
                 skipped_dups.append((label, rec['title'], rec['level'], h.get('title'), h.get('category')))
@@ -246,7 +257,7 @@ def main():
         'stage': STAGE_BY_LEVEL.get(b['level'], ''), 'sourceFile': 'j1-5_eng_best_books.json',
         'sourceRow': i, 'occurrences': b.get('occurrences', 1),
     } for i, b in enumerate(best, 1)]
-    merge_list(best_recs, CAT_EN_BEST, added_best, 'best')
+    merge_list(best_recs, CAT_EN_BEST, added_best, 'best', ignore_series=True)
     print('영책베스트 J1-5', len(best_recs))
 
     print('\n== 결과 ==')
