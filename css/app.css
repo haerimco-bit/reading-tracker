@@ -2609,3 +2609,33 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#bcdcc8
   background:#eef2ee; font-size:16px; color:#b9c6bd;
 }
 .bug-online-sec .bug-res-cov.cov-ph::after{content:'📕'}
+
+/* ============================================================ 도서 정보 시트 (책나무·통계 — 조회 전용) */
+.bi-table{margin-top:14px; border:1px solid #e6ebe7; border-radius:12px; overflow:hidden; background:#fff}
+.bi-row{display:flex; gap:10px; padding:8px 12px; font-size:13px; border-top:1px solid #eef2ee}
+.bi-row:first-child{border-top:0}
+.bi-k{width:60px; flex:none; color:#7b8b81; font-weight:700}
+.bi-v{color:#22302a; word-break:break-word}
+.bi-read{margin-top:14px}
+.bi-read-title{font-size:13px; font-weight:800; color:#2f4a3a; margin-bottom:7px}
+.bi-child{display:flex; align-items:center; gap:8px; padding:8px 12px; margin-bottom:6px;
+  border:1px solid #e6ebe7; border-radius:10px; font-size:13px; background:#fbfdfb}
+.bi-child.on{background:#f2f8f3; border-color:#cfe3d5}
+.bi-who{font-weight:800}
+.bi-who.eon{color:var(--red)}
+.bi-who.jiu{color:var(--green)}
+.bi-state{color:#3d4c44}
+.bi-last{margin-left:auto; color:#7b8b81; font-size:12px; white-space:nowrap}
+.bi-note{margin-top:12px; padding:9px 12px; border-radius:10px; background:#f6f8f6;
+  font-size:12.5px; color:#6d7d73; line-height:1.5}
+.bi-note b{color:var(--green)}
+
+/* ============================================================ 포트폴리오 — 책벌레 전용(입력 잠금) 과목 */
+.pf-locked{background:#fafbf9}
+.pf-lock-badge{font-size:10.5px; font-weight:700; color:#1c7d4d; background:#e9f5ee;
+  border-radius:6px; padding:2px 6px; white-space:nowrap}
+.pf-lock-row{display:flex; align-items:baseline; gap:8px; margin:4px 0 2px}
+.pf-lock-val{font-size:18px; font-weight:800; color:#22302a}
+.pf-lock-sub{font-size:12px; color:#6c757d}
+.pf-lock-memo{margin:2px 0 6px; font-size:12.5px; color:#4a5a50; white-space:pre-wrap; line-height:1.5}
+.pf-lock-hint{margin-top:8px; font-size:11.5px; color:#8a978f}

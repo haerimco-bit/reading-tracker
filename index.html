@@ -9,7 +9,7 @@
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202612041756';
+  var BUILD = '202612041824';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -29,12 +29,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/app.css?v=202612041756">
-<script src="data/books.js?v=202612041756"></script>
-<script src="data/videos.js?v=202612041756"></script>
-<script src="data/math.js?v=202612041756"></script>
-<script src="js/store.js?v=202612041756"></script>
-<script src="js/app.js?v=202612041756" defer></script>
+<link rel="stylesheet" href="css/app.css?v=202612041824">
+<script src="data/books.js?v=202612041824"></script>
+<script src="data/videos.js?v=202612041824"></script>
+<script src="data/math.js?v=202612041824"></script>
+<script src="js/store.js?v=202612041824"></script>
+<script src="js/app.js?v=202612041824" defer></script>
 </head>
 <body>
 

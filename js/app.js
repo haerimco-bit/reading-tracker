@@ -676,7 +676,10 @@ function esc(s) {
 }
 
 /* ============================================================ 상세 시트 */
+/* 책나무·통계처럼 책벌레 밖에서 책을 눌렀을 때는 도서 정보만 보여 준다.
+   읽음 기록(완독·읽는 중·횟수 추가) 입력은 책벌레 탭에서만 한다. */
 function openDetail(id) {
+  if (ui.view !== 'scan') { openBookInfo(id); return; }
   const b = bookOf(id);
   if (!b) return;
   const rs = readsOf(id);
@@ -756,6 +759,72 @@ function openDetail(id) {
   });
   $('#dClose').onclick = closeDetail;
 }
+/* 책나무·통계용 도서 정보 시트 — 조회 전용(표지·제목·단계·저자·출판사·쪽수·코스/주차·읽은 여부) */
+function openBookInfo(id) {
+  const b = bookOf(id);
+  if (!b) return;
+  const rs = readsOf(id);
+  const pagesNum = bookPagesNum(b);
+  const apps = b.appearances || [];
+  const cats = [...new Set([b.category, ...apps.map(a => a.category)].filter(Boolean))];
+  const subs = [...new Set([b.substage, ...apps.map(a => a.substage)].filter(Boolean))];
+
+  const statusHtml = ['eunwoo', 'jiu'].map(w => {
+    const list = rs.filter(r => r.who === w).sort(cmpReadDesc);
+    const last = list.find(r => r.date);
+    return `<div class="bi-child${list.length ? ' on' : ''}">
+      <span class="bi-who ${w === 'eunwoo' ? 'eon' : 'jiu'}">${whoName(w)}</span>
+      <span class="bi-state">${list.length ? `읽음 ${list.length}회` : '아직 안 읽음'}</span>
+      ${last ? `<span class="bi-last">최근 ${fmtDate(last.date)}</span>` : (list.length ? '<span class="bi-last">기존 읽음 표시</span>' : '')}
+    </div>`;
+  }).join('');
+
+  const logHtml = rs.length
+    ? '<div class="log-items">' + rs.slice().sort(cmpReadDesc).map(r => `
+      <div class="log-item">
+        <span class="w ${r.who === 'eunwoo' ? 'eon' : 'jiu'}">${whoName(r.who)}</span>
+        <span>${r.seed && !r.date ? '기존 읽음 표시' : fmtDate(r.date) + (r.date ? ` (${r.date.slice(0, 4)})` : '')}</span>
+        <span>${r.rating ? '★'.repeat(r.rating) : ''}</span>
+        <span style="color:#8b9a91">${esc(r.memo || '')}</span>
+      </div>`).join('') + '</div>'
+    : '<p class="hint">아직 읽은 기록이 없어요.</p>';
+
+  const rows = [
+    ['단계', b.level ? formatLevel(b.level) : ''],
+    ['코스', cats.map(shortCat).join(', ')],
+    ['주차', subs.join(' · ')],
+    ['분야', b.field || ''],
+    ['출판사', b.publisher || ''],
+    ['쪽수', pagesNum ? `${pagesNum.toLocaleString()}쪽` : ''],
+    ['ISBN', b.isbn13 || '']
+  ].filter(r => r[1]);
+
+  $('#sheet').innerHTML = `
+    <div class="result-head">
+      ${coverImg(b, 'big')}
+      <div>
+        <div class="t">${esc(b.title)}</div>
+        <div class="a">${esc(b.author || '저자 미상')}${b.publisher ? ' · ' + esc(b.publisher) : ''}</div>
+        <div class="badge">${esc(shortCat(b.category))}${b.level ? ' · ' + esc(formatLevel(b.level)) : ''}</div>
+        ${b.substage ? `<div class="stage-line">${esc(b.substage)}</div>` : ''}
+      </div>
+    </div>
+    ${rows.length ? `<div class="bi-table">${rows.map(([k, v]) =>
+      `<div class="bi-row"><span class="bi-k">${k}</span><span class="bi-v">${esc(v)}</span></div>`).join('')}</div>` : ''}
+    <div class="bi-read">
+      <div class="bi-read-title">읽은 기록</div>
+      ${statusHtml}
+      ${logHtml}
+    </div>
+    <p class="bi-note">도서 정보 조회 화면이에요. 읽음 기록 입력은 <b>책벌레</b> 탭에서 할 수 있어요.</p>
+    <div class="row gap" style="margin-top:16px">
+      <button class="btn" id="dClose" style="flex:1">닫기</button>
+    </div>`;
+
+  $('#modal').hidden = false;
+  $('#dClose').onclick = closeDetail;
+}
+
 function closeDetail() { $('#modal').hidden = true; }
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeDetail(); });
 
@@ -4924,6 +4993,9 @@ const PF_IMPORT_ROWS = [
   { id: 'koreanRead', label: '한글책' }
 ];
 
+/* 책·영상 입력은 책벌레 탭 전용 — 포트폴리오에서는 책벌레 기록을 보여 주기만 한다. */
+const PF_LOCKED_SUBS = new Set(['video', 'audio', 'engListen', 'engRead', 'koreanRead']);
+
 const PF_WHO = {
   eunwoo: { nick: '은우', grade: '초3', name: '천은우' },
   jiu: { nick: '지우', grade: '초1', name: '천지우' }
@@ -5016,6 +5088,49 @@ function pfBookStripFromBooks(books) {
       </div>`).join('')}</div>`;
 }
 
+/* 책벌레(note.items)에서 이 과목에 해당하는 기록 가져오기 */
+function pfBugItem(note, subId) {
+  const items = (note && note.items) || {};
+  const keys = subId === 'video' ? ['stream', 'video']
+    : subId === 'audio' ? ['audio', 'streamAudio']
+    : subId === 'engListen' ? ['listen', 'engListen']
+    : [subId];
+  for (const k of keys) {
+    const it = items[k];
+    if (it && (pfMinOf(it) > 0 || (it.books || []).length || (it.videos || []).length || String(it.memo || '').trim())) return it;
+  }
+  return null;
+}
+
+/* 포트폴리오 — 책·영상 과목은 입력 없이 책벌레 기록을 보여 주기만 한다 */
+function pfLockedBlock(s, it, note, nb) {
+  const bug = pfBugItem(note, s.id);
+  const bugMin = pfBugMinutes(note, s.id);
+  const min = bugMin > 0 ? bugMin : pfMinOf(it);
+  const books = s.books === 'eng' ? nb.eng : s.books === 'ko' ? nb.ko : null;
+  let strip = '';
+  if (s.id === 'video') strip = pfVideoStrip((bug && bug.videos) || (it && it.videos));
+  else if (s.id === 'engListen') strip = pfBookStripFromBooks((bug && bug.books) || (it && it.books));
+  else if (books && books.length) strip = pfBookStripFromBooks(books);
+  const memo = String((bug && bug.memo) || it.memo || '').trim();
+  const cnt = books ? books.length : 0;
+  const valTxt = min > 0 ? fmtHM(min) : (cnt > 0 ? `${cnt}권` : '기록 없음');
+  return `
+    <div class="pf-wblock pf-locked" data-sub="${s.id}">
+      <div class="pf-whead">
+        <span class="pf-wtitle">${esc(s.name)}</span>
+        <span class="pf-lock-badge">🔒 책벌레 전용</span>
+      </div>
+      <div class="pf-lock-row">
+        <span class="pf-lock-val">${valTxt}</span>
+        ${min > 0 && cnt > 0 ? `<span class="pf-lock-sub">${cnt}권</span>` : ''}
+      </div>
+      ${memo ? `<div class="pf-lock-memo">${esc(memo)}</div>` : ''}
+      ${strip}
+      <p class="pf-lock-hint">책벌레 탭에서 기록하면 여기에 그대로 보여요. 여기서는 입력할 수 없어요.</p>
+    </div>`;
+}
+
 function pfVideoStrip(videos) {
   if (!videos || !videos.length) return '';
   return `<div class="read-books-strip pf-strip">${videos.map(v => `
@@ -5102,6 +5217,7 @@ function renderPfWrite(note, working) {
     const h = Math.floor(min / 60), mm = min % 60;
     const bugMin = pfBugMinutes(note, s.id);
     const books = s.books === 'eng' ? nb.eng : s.books === 'ko' ? nb.ko : null;
+    if (PF_LOCKED_SUBS.has(s.id)) return pfLockedBlock(s, it, note, nb);
     let srcTxt = '';
     if (bugMin > 0) srcTxt = `책벌레 ${fmtHM(bugMin)}`;
     else if (books) srcTxt = `총 ${books.length}권`;
@@ -5164,7 +5280,8 @@ function renderPfView(note) {
   const nb = getNoteBooks(ui.pfWho, ui.pfDate);
   let engTotal = 0, otherTotal = 0;
   const rows = PF_SUBJECTS.map(s => {
-    const min = pfMinOf(pf[s.id]);
+    const bugMin = PF_LOCKED_SUBS.has(s.id) ? pfBugMinutes(note, s.id) : 0;
+    const min = Math.max(pfMinOf(pf[s.id]), bugMin);
     if (s.group === 'english') engTotal += min;
     else otherTotal += min;
     const books = s.books === 'eng' ? nb.eng : s.books === 'ko' ? nb.ko : null;
