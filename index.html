@@ -9,7 +9,7 @@
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202612040004';
+  var BUILD = '202612041324';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -29,12 +29,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/app.css?v=202612040004">
-<script src="data/books.js?v=202612040004"></script>
-<script src="data/videos.js?v=202612040004"></script>
-<script src="data/math.js?v=202612040004"></script>
-<script src="js/store.js?v=202612040004"></script>
-<script src="js/app.js?v=202612040004" defer></script>
+<link rel="stylesheet" href="css/app.css?v=202612041324">
+<script src="data/books.js?v=202612041324"></script>
+<script src="data/videos.js?v=202612041324"></script>
+<script src="data/math.js?v=202612041324"></script>
+<script src="js/store.js?v=202612041324"></script>
+<script src="js/app.js?v=202612041324" defer></script>
 </head>
 <body>
 
@@ -704,6 +704,24 @@
         <button class="btn" id="btnSyncNow">지금 동기화</button>
       </div>
       <p class="hint" id="syncInfo"></p>
+    </div>
+
+    <div class="card" id="kakaoCard">
+      <h2 class="card-title">카카오 책 검색 API 키</h2>
+      <p class="hint">키를 넣으면 <b>책벌레</b>의 한글책·영어책 검색에 카카오 책 검색 결과가 <b>맨 위</b>에 함께 나옵니다.
+        키가 없으면 Google Books · Open Library로만 찾습니다.<br>
+        <a href="https://developers.kakao.com/console/app" target="_blank" rel="noopener">카카오 Developers</a> → 내 애플리케이션 → <b>REST API 키</b>를 복사해 붙여넣으세요.
+        (키는 이 기기 브라우저에만 저장되고 GitHub에는 올라가지 않습니다.)</p>
+      <div class="field"><label>카카오 REST API 키</label>
+        <input class="input" id="kakaoKey" type="password" autocomplete="off" spellcheck="false"
+               placeholder="예: 1a2b3c4d5e6f7g8h9i0j... (REST API 키를 그대로)">
+      </div>
+      <div class="row gap wrap">
+        <button class="btn primary" id="btnKakaoKeySave">저장</button>
+        <button class="btn" id="btnKakaoKeyTest">연결 확인</button>
+        <button class="btn" id="btnKakaoKeyDelete">삭제</button>
+      </div>
+      <p class="hint" id="kakaoKeyInfo"></p>
     </div>
 
     <div class="card">

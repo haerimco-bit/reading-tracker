@@ -1215,6 +1215,32 @@ function renderSettings() {
   $('#storeInfo').textContent = '현재 저장 위치: ' + (s.syncKind === 'local' ? '이 기기 브라우저 (localStorage)' :
     s.syncKind === 'gist' ? 'GitHub Gist' : 'Supabase');
   $('#syncInfo').textContent = Store.getSyncNote() || '';
+  renderKakaoKeySettings(s);
+}
+
+/* 설정 탭 — 카카오 책 검색 API 키 */
+function renderKakaoKeySettings(s) {
+  const input = $('#kakaoKey');
+  const info = $('#kakaoKeyInfo');
+  if (!input) return;
+  const key = (s || Store.getSettings()).kakaoKey || '';
+  if (document.activeElement !== input) input.value = key;
+  if (info) {
+    info.textContent = key
+      ? '✅ 카카오 책 검색을 함께 사용합니다. (이 기기에만 저장됨)'
+      : '아직 등록하지 않았어요. 지금은 Google Books · Open Library로만 검색합니다.';
+  }
+}
+
+/* 카카오 책 검색 연결 확인 — 키로 한 권만 조회해 본다 */
+async function testKakaoKey(key) {
+  const r = await fetch(`https://dapi.kakao.com/v3/search/book?query=${encodeURIComponent('아몬드')}&size=1`,
+    { headers: { Authorization: 'KakaoAK ' + key }, signal: AbortSignal.timeout(10000) });
+  if (r.status === 401 || r.status === 403) throw new Error('키가 올바르지 않거나 사용할 수 없습니다 (HTTP ' + r.status + ')');
+  if (!r.ok) throw new Error('카카오 응답 오류 (HTTP ' + r.status + ')');
+  const j = await r.json();
+  const n = (j.documents || []).length;
+  return j.documents || [];
 }
 
 function exportJSON() {
@@ -3321,14 +3347,16 @@ function renderBookSearchResults() {
   if (!q) { resBox.innerHTML = ''; resBox.hidden = true; return; }
 
   const isEng = ui.bugTab === 'english';
-  const hits = BOOKS.filter(b => {
+  const localMatch = allBooks().filter(b => {
     const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책')) ||
                  (b.level && b.level.startsWith('JK'));
     if (isEng ? isKo : !isKo) return false;
     return (b.title && b.title.toLowerCase().includes(q)) ||
            (b.author && b.author.toLowerCase().includes(q)) ||
-           (b.isbn && b.isbn.includes(q));
-  }).slice(0, 10);
+           (b.isbn && b.isbn.includes(q)) ||
+           (b.isbn13 && String(b.isbn13).includes(q));
+  });
+  const hits = localMatch.slice(0, 10);
 
   const customBoxHtml = `
     <div class="bug-custom-add-box" style="padding:10px;background:#f8fafc;border-top:1px solid #e2e8f0">
@@ -3373,10 +3401,476 @@ function renderBookSearchResults() {
       </span>
       <span class="vp-chev" aria-hidden="true">›</span>
     </button>
-  `).join('') + customBoxHtml;
+  `).join('')
+    + '<div class="bug-online-sec" id="bugOnlineSec" hidden></div>'
+    + customBoxHtml;
 
   const btnCreate = document.getElementById('btnQuickCreateBook');
   if (btnCreate) btnCreate.onclick = () => quickCreateAndRead(rawQ, isEng);
+
+  /* 잠수네 목록에 없는 책은 온라인(카카오 · Google Books · Open Library)에서도 찾아본다 */
+  scheduleOnlineSearch(rawQ, isEng, 'bugOnlineSec', 'book', localMatch);
+}
+
+/* ============================================================
+   🌐 온라인 도서 검색 — 카카오 책 검색 · Google Books · Open Library
+   ------------------------------------------------------------
+   · 검색어가 2글자 이상이면 350ms 디바운스로 외부 API를 함께 부른다.
+   · 새 검색이 시작되면 진행 중이던 요청은 AbortController로 취소한다.
+   · 카카오 REST API 키는 설정 탭에서 넣고 이 기기(localStorage)에만 저장한다.
+   ============================================================ */
+const ONLINE_DEBOUNCE_MS = 350;
+const ONLINE_CACHE_MS = 5 * 60 * 1000;
+const ONLINE_MAX_ITEMS = 12;
+
+const onlineSearch = {
+  timer: null,
+  ctrl: null,
+  seq: 0,
+  key: '',
+  items: [],
+  notes: [],
+  loading: false,
+  targetId: 'bugOnlineSec',
+  mode: 'book',
+  localKeys: { isbn: new Set(), title: new Set() },
+  cache: new Map(),          // key → { items, notes, at }
+  lastPick: null
+};
+
+const kakaoKeyOf = () => String((Store.getSettings() || {}).kakaoKey || '').trim();
+const hasKakaoKey = () => !!kakaoKeyOf();
+
+/* ISBN-10 → 13자리로 바꾸고, 13자리는 검증해 돌려준다 (아니면 '') */
+function isbn13Of(v) {
+  const s = String(v == null ? '' : v).replace(/[^0-9Xx]/g, '').toUpperCase();
+  if (s.length === 13) return /^(978|979)\d{10}$/.test(s) ? s : '';
+  if (s.length === 10) {
+    const core = '978' + s.slice(0, 9);
+    let sum = 0;
+    for (let i = 0; i < 12; i++) sum += parseInt(core[i], 10) * (i % 2 ? 3 : 1);
+    return core + String((10 - (sum % 10)) % 10);
+  }
+  return '';
+}
+
+/* API가 준 제목에서 <b> 강조 태그·HTML 엔티티를 걷어낸다 */
+function decodeEntities(s) {
+  const t = String(s == null ? '' : s);
+  if (!/[&<]/.test(t)) return t;
+  const el = document.createElement('textarea');
+  el.innerHTML = t;
+  return el.value;
+}
+function cleanApiText(s) {
+  return decodeEntities(String(s == null ? '' : s).replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
+}
+function httpsCover(u) {
+  if (!u) return null;
+  return String(u).replace(/^http:\/\//i, 'https://');
+}
+
+/* ---------- 카카오 책 검색 ---------- */
+async function searchKakaoBooks(q, signal) {
+  const key = kakaoKeyOf();
+  if (!key) return [];
+  const r = await fetch(`https://dapi.kakao.com/v3/search/book?query=${encodeURIComponent(q)}&size=8`,
+    { headers: { Authorization: 'KakaoAK ' + key }, signal });
+  if (!r.ok) { const e = new Error('카카오 HTTP ' + r.status); e.status = r.status; throw e; }
+  const j = await r.json();
+  return (j.documents || []).map(d => {
+    /* kakao 의 isbn 은 'ISBN-10 ISBN-13' 처럼 공백으로 구분되어 온다 → 13자리 우선 */
+    const isbn13 = String(d.isbn || '').split(/\s+/).map(isbn13Of).find(Boolean) || '';
+    return {
+      source: '카카오',
+      title: cleanApiText(d.title),
+      author: (d.authors || []).map(cleanApiText).filter(Boolean).join(', '),
+      publisher: cleanApiText(d.publisher),
+      pages: 0,                     // 카카오는 쪽수를 주지 않는다 → 고를 때 ISBN으로 보강
+      isbn13,
+      cover: httpsCover(d.thumbnail),
+      url: d.url || ''
+    };
+  }).filter(it => it.title);
+}
+
+/* ---------- Google Books ---------- */
+function googleVolumeToItem(v) {
+  const ids = (v.industryIdentifiers || []).map(x => ({
+    type: x.type, id: String(x.identifier || '').replace(/[^0-9Xx]/g, '')
+  }));
+  let isbn13 = (ids.find(x => x.type === 'ISBN_13') || {}).id || '';
+  if (!isbn13) {
+    const ten = (ids.find(x => x.type === 'ISBN_10') || {}).id;
+    if (ten) isbn13 = isbn13Of(ten);
+  }
+  const title = cleanApiText(v.title);
+  const sub = cleanApiText(v.subtitle);
+  const links = v.imageLinks || {};
+  return {
+    source: 'Google Books',
+    title: sub && !title.includes(sub) ? `${title} - ${sub}` : title,
+    author: (v.authors || []).map(cleanApiText).filter(Boolean).join(', '),
+    publisher: cleanApiText(v.publisher),
+    pages: parseInt(v.pageCount, 10) || 0,
+    isbn13,
+    cover: httpsCover(links.thumbnail || links.smallThumbnail),
+    url: (v.infoLink || '')
+  };
+}
+
+async function searchGoogleBooks(q, lang, signal) {
+  const url = new URL('https://www.googleapis.com/books/v1/volumes');
+  url.searchParams.set('q', q);
+  url.searchParams.set('maxResults', '8');
+  if (lang) url.searchParams.set('langRestrict', lang);
+  const r = await fetch(url.toString(), { signal });
+  if (!r.ok) {
+    const e = new Error('Google Books HTTP ' + r.status);
+    e.status = r.status;
+    throw e;
+  }
+  const j = await r.json();
+  return (j.items || []).map(x => googleVolumeToItem(x.volumeInfo || {})).filter(it => it.title);
+}
+
+/* 일일 쿼터(429)로 막혔을 때 쓰는 예비 경로 — 책 정보는 같고 쪽수는 없다.
+   제목(intitle:)으로 물어야 한글 검색어에서 엉뚱한 책이 섞이지 않는다. */
+async function searchGoogleFeed(q, signal) {
+  const run = async (query) => {
+    const url = `https://books.google.com/books/feeds/volumes?q=${encodeURIComponent(query)}&alt=json&max-results=8`;
+    const r = await fetch(url, { signal });
+    if (!r.ok) throw new Error('Google feed HTTP ' + r.status);
+    const j = await r.json();
+    const entries = (j && j.feed && j.feed.entry) || [];
+    return entries.map(e => {
+      const ids = (e['dc$identifier'] || []).map(x => String((x && x.$t) || ''));
+      const isbn13 = ids.filter(x => /^ISBN:/.test(x)).map(x => isbn13Of(x.replace(/^ISBN:/, ''))).find(Boolean) || '';
+      const thumb = (e.link || []).find(l => /books\/2008\/thumbnail/.test(l.rel || ''));
+      return {
+        source: 'Google Books',
+        title: cleanApiText(((e['dc$title'] || [])[0] || {}).$t || ((e.title || {})[0] || {}).$t),
+        author: (e['dc$creator'] || []).map(x => cleanApiText(x && x.$t)).filter(Boolean).join(', '),
+        publisher: cleanApiText(((e['dc$publisher'] || [])[0] || {}).$t),
+        pages: 0,
+        isbn13,
+        cover: httpsCover(thumb && thumb.href),
+        url: ''
+      };
+    }).filter(it => it.title);
+  };
+  let list = await run('intitle:' + q);
+  if (!list.length) list = await run(q);
+  return list;
+}
+
+/* ---------- Open Library ---------- */
+async function searchOpenLibraryBooks(q, signal) {
+  const url = 'https://openlibrary.org/search.json?q=' + encodeURIComponent(q)
+    + '&limit=6&fields=title,author_name,publisher,number_of_pages_median,isbn,cover_i';
+  const r = await fetch(url, { signal });
+  if (!r.ok) throw new Error('Open Library HTTP ' + r.status);
+  const j = await r.json();
+  return (j.docs || []).map(d => {
+    const isbn13 = (d.isbn || []).map(isbn13Of).find(Boolean) || '';
+    return {
+      source: 'Open Library',
+      title: cleanApiText(d.title),
+      author: (d.author_name || []).slice(0, 3).map(cleanApiText).filter(Boolean).join(', '),
+      publisher: cleanApiText((d.publisher || [])[0]),
+      pages: parseInt(d.number_of_pages_median, 10) || 0,
+      isbn13,
+      cover: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : null,
+      url: ''
+    };
+  }).filter(it => it.title);
+}
+
+/* 로컬 목록에 이미 있는 책은 온라인 결과에서 뺀다 (ISBN·제목 기준) */
+function localKeysOf(books) {
+  const isbn = new Set(), title = new Set();
+  for (const b of books || []) {
+    const code = isbn13Of(b.isbn13 || b.isbn);
+    if (code) isbn.add(code);
+    const k = normTitle(b.title);
+    if (k) title.add(k);
+  }
+  return { isbn, title };
+}
+
+/* 제목이 검색어와 가까운 책을 각 출처 안에서 먼저 보여 준다 */
+function rankOnlineItems(list, q) {
+  const nq = normTitle(q);
+  if (!nq) return list;
+  const scoreOf = it => {
+    const t = normTitle(it.title);
+    if (!t) return 0;
+    if (t === nq) return 100;
+    if (t.startsWith(nq)) return 70;
+    if (t.includes(nq)) return 50;
+    return bigram(t, nq) * 40;
+  };
+  return list.map((it, i) => ({ it, i, s: scoreOf(it) }))
+    .sort((a, b) => (b.s - a.s) || (a.i - b.i))
+    .map(x => x.it);
+}
+
+function mergeOnlineItems(out, list, seen, localKeys, q) {
+  for (const it of rankOnlineItems(list || [], q)) {
+    const code = isbn13Of(it.isbn13);
+    if (code && localKeys.isbn.has(code)) continue;
+    const k = normTitle(it.title);
+    if (k && localKeys.title.has(k)) continue;
+    const dupKey = code ? 'i:' + code : 't:' + (k || it.title.toLowerCase());
+    if (seen.has(dupKey)) continue;
+    if (k && seen.has('t:' + k)) continue;
+    seen.add(dupKey);
+    if (k) seen.add('t:' + k);
+    out.push(it);
+    if (out.length >= ONLINE_MAX_ITEMS) return;
+  }
+}
+
+/* 검색 예약 — 같은 검색어면 다시 부르지 않고 캐시/진행 상태를 그대로 그린다 */
+function scheduleOnlineSearch(qRaw, isEng, targetId, mode, localBooks) {
+  const st = onlineSearch;
+  const q = String(qRaw == null ? '' : qRaw).trim();
+  const key = [mode || 'book', q.toLowerCase(), isEng ? 'en' : 'ko'].join('|');
+  st.targetId = targetId || 'bugOnlineSec';
+  st.mode = mode || 'book';
+  if (st.key === key) { renderOnlineSection(); return; }
+
+  clearTimeout(st.timer);
+  if (st.ctrl) { try { st.ctrl.abort(); } catch (e) {} st.ctrl = null; }
+  st.key = key;
+  st.seq++;
+  st.items = [];
+  st.notes = [];
+  st.localKeys = localKeysOf(localBooks);
+  if (q.length < 2) { st.loading = false; renderOnlineSection(); return; }
+
+  const cached = st.cache.get(key);
+  if (cached && Date.now() - cached.at < ONLINE_CACHE_MS) {
+    st.items = cached.items;
+    st.notes = cached.notes.slice();
+    st.loading = false;
+    renderOnlineSection();
+    return;
+  }
+
+  st.loading = true;
+  renderOnlineSection();
+  st.timer = setTimeout(() => { fetchOnlineInto(key, q, isEng); }, ONLINE_DEBOUNCE_MS);
+}
+
+async function fetchOnlineInto(key, q, isEng) {
+  const st = onlineSearch;
+  if (st.key !== key) return;
+  if (st.ctrl) { try { st.ctrl.abort(); } catch (e) {} }
+  const ctrl = new AbortController();
+  st.ctrl = ctrl;
+  const seq = st.seq;
+  const sig = ctrl.signal;
+
+  const kakaoTask = (async () => {
+    if (!hasKakaoKey()) return { name: 'kakao', ok: false, off: true };
+    try { return { name: 'kakao', ok: true, items: await searchKakaoBooks(q, sig) }; }
+    catch (e) { if (e.name === 'AbortError') throw e; return { name: 'kakao', ok: false, err: e }; }
+  })();
+
+  const googleTask = (async () => {
+    try {
+      let items = await searchGoogleBooks(q, isEng ? 'en' : 'ko', sig);
+      /* 한글책 탭에서 한국어 제한 결과가 너무 적으면 제한 없이 한 번 더 */
+      if (!isEng && items.length < 3) {
+        try {
+          const more = await searchGoogleBooks(q, '', sig);
+          items = items.concat(more);
+        } catch (e) { if (e.name === 'AbortError') throw e; }
+      }
+      return { name: 'google', ok: true, items };
+    } catch (e) {
+      if (e.name === 'AbortError') throw e;
+      try { return { name: 'google', ok: true, items: await searchGoogleFeed(q, sig), fallback: true }; }
+      catch (e2) { if (e2.name === 'AbortError') throw e2; return { name: 'google', ok: false, err: e }; }
+    }
+  })();
+
+  const olTask = (async () => {
+    try { return { name: 'ol', ok: true, items: await searchOpenLibraryBooks(q, sig) }; }
+    catch (e) { if (e.name === 'AbortError') throw e; return { name: 'ol', ok: false, err: e }; }
+  })();
+
+  let results;
+  try {
+    results = await Promise.all([kakaoTask, googleTask, olTask]);
+  } catch (e) {
+    return; /* 취소됨 */
+  }
+  if (seq !== st.seq || st.key !== key) return; /* 그 사이 새 검색이 시작됨 */
+
+  const byName = {};
+  for (const r of results) byName[r.name] = r;
+
+  const items = [];
+  const seen = new Set();
+  const localKeys = st.localKeys;
+  /* 카카오 키가 있으면 카카오 결과를 맨 위에 */
+  if (byName.kakao && byName.kakao.ok) mergeOnlineItems(items, byName.kakao.items, seen, localKeys, q);
+  if (byName.google && byName.google.ok) mergeOnlineItems(items, byName.google.items, seen, localKeys, q);
+  if (byName.ol && byName.ol.ok) mergeOnlineItems(items, byName.ol.items, seen, localKeys, q);
+
+  const notes = [];
+  if (byName.kakao && byName.kakao.err) {
+    const s = byName.kakao.err.status;
+    notes.push(s === 401 || s === 403
+      ? '카카오 키가 올바르지 않은 것 같아요. 설정 → 카카오 책 검색 API 키에서 확인해 주세요.'
+      : '카카오 책 검색에 연결하지 못했어요. (' + (byName.kakao.err.message || '오류') + ')');
+  }
+  if (!hasKakaoKey()) {
+    notes.push('한국 책을 더 많이 찾으려면 설정 → 카카오 책 검색 API 키를 등록하세요.');
+  }
+  if (byName.google && !byName.google.ok) {
+    notes.push('Google Books가 잠시 응답하지 않아 Open Library 결과만 보여요. 잠시 뒤 다시 검색해 보세요.');
+  }
+
+  st.items = items;
+  st.notes = notes;
+  st.loading = false;
+  st.ctrl = null;
+  if (items.length) st.cache.set(key, { items: items.slice(), notes: notes.slice(), at: Date.now() });
+  renderOnlineSection();
+}
+
+function onlineItemHtml(it, idx) {
+  const sub = [it.author, it.publisher, it.pages ? `${it.pages}쪽` : ''].filter(Boolean).map(esc).join(' · ');
+  const cov = it.cover
+    ? `<img src="${esc(it.cover)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`
+    : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:18px;color:#b9c6bd">📕</div>';
+  return `<button type="button" class="bug-res-item online-item" data-idx="${idx}" onclick="pickOnlineResult(${idx})">
+      <span class="bug-res-cov">${cov}</span>
+      <span class="bug-res-info">
+        <span class="bug-res-title">${esc(it.title)}</span>
+        <span class="bug-res-sub">${sub || '정보 없음'}</span>
+        <span class="bug-res-src">${esc(it.source)}</span>
+      </span>
+      <span class="vp-chev" aria-hidden="true">›</span>
+    </button>`;
+}
+
+function renderOnlineSection() {
+  const st = onlineSearch;
+  const box = document.getElementById(st.targetId || 'bugOnlineSec');
+  if (!box) return;
+  const q = (st.key || '').split('|')[1] || '';
+  if (!st.key || q.length < 2) {
+    box.hidden = true;
+    box.innerHTML = '';
+    return;
+  }
+  const srcTags = ['카카오', 'Google Books', 'Open Library'].filter(s => s !== '카카오' || hasKakaoKey()).join(' · ');
+  let html = `<div class="online-head"><span class="online-title">🌐 온라인 도서 검색</span><span class="online-src">${srcTags}</span></div>`;
+  if (st.loading) {
+    html += '<div class="online-loading"><span class="online-spin"></span>온라인에서 책 정보 찾는 중…</div>';
+  } else if (!st.items.length) {
+    html += '<div class="online-empty">온라인에서 찾은 책이 없어요. 아래 <b>새 책으로 등록</b>으로 직접 넣을 수 있어요.</div>';
+  } else {
+    html += st.items.map((it, i) => onlineItemHtml(it, i)).join('');
+  }
+  for (const n of st.notes || []) html += `<div class="online-note">${esc(n)}</div>`;
+  box.innerHTML = html;
+  box.hidden = false;
+}
+
+/* 외부 결과가 가리키는 책이 이미 목록(기본·직접 등록)에 있는지 */
+function findExistingBookFor(it) {
+  const code = isbn13Of(it.isbn13);
+  if (code) {
+    const b = byIsbn.get(code);
+    if (b) return b;
+    const c = (Store.state.custom || []).find(x => isbn13Of(x.isbn13) === code);
+    if (c) return c;
+  }
+  const k = normTitle(it.title);
+  if (!k) return null;
+  const same = (byNorm.get(k) || [])[0];
+  if (same) return same;
+  return (Store.state.custom || []).find(x => normTitle(x.title) === k) || null;
+}
+
+/* 외부에서 찾은 책을 '직접 등록' 목록에 넣고 id를 돌려준다 */
+function addOnlineBookToStore(it, isEng) {
+  const id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  Store.state.custom = Store.state.custom || [];
+  Store.state.custom.push({
+    id,
+    title: it.title,
+    author: it.author || '',
+    publisher: it.publisher || '',
+    isbn13: isbn13Of(it.isbn13) || '',
+    cover: it.cover || null,
+    pages: it.pages || '',
+    category: isEng ? '새 영어책' : '새 한글책',
+    stage: '직접 등록',
+    substage: '',
+    level: '',
+    onlineSource: it.source || '',
+    initialRead: { eunwoo: false, jiu: false }
+  });
+  reindex();
+  Store.save();
+  return id;
+}
+
+/* 온라인 결과 선택 — 책벌레(한글책/영어책) */
+window.pickOnlineResult = function (idx) {
+  if (onlineSearch.mode === 'listen') return pickOnlineListenBook(idx);
+  return pickOnlineBook(idx);
+};
+
+function pickOnlineBook(idx) {
+  const it = onlineSearch.items[idx];
+  if (!it) return;
+  const isEng = ui.bugTab === 'english';
+  onlineSearch.lastPick = { idx, it, at: Date.now() };
+
+  const hit = findExistingBookFor(it);
+  if (hit) {
+    /* 이미 있는 책 — 쪽수가 비어 있었으면 외부에서 찾은 쪽수를 보강한다 */
+    if (it.pages && !bookPagesNum(hit)) rememberBookPages(hit.id, it.pages);
+    toast(`이미 목록에 있는 책이에요 · ${hit.title}`, 2600);
+    openBookPick(hit.id);
+    return;
+  }
+
+  const id = addOnlineBookToStore(it, isEng);
+  /* openBookPick 이 쪽수·끝쪽을 채우고, 카카오처럼 쪽수가 없으면 ISBN으로 자동 조회한다 */
+  openBookPick(id);
+  toast(`🌐 ${it.source}에서 찾은 '${it.title}' 등록 — 쪽수·평가를 적고 아래 버튼을 눌러 주세요`, 3600);
+}
+
+/* 온라인 결과 선택 — 집중듣기 (영어책으로 등록한 뒤 분 입력 패널을 연다) */
+function pickOnlineListenBook(idx) {
+  const it = onlineSearch.items[idx];
+  if (!it) return;
+  onlineSearch.lastPick = { idx, it, at: Date.now() };
+  const hit = findExistingBookFor(it);
+  const bid = hit ? hit.id : addOnlineBookToStore(it, true);
+  if (hit && it.pages && !bookPagesNum(hit)) rememberBookPages(hit.id, it.pages);
+  const res = document.getElementById(onlineSearch.targetId);
+  if (res) { res.hidden = true; res.innerHTML = ''; }
+  openListenPick(bid);
+  toast(`🌐 ${it.source}에서 찾은 '${it.title}' — 몇 분 들었는지 적어 주세요`, 3200);
+}
+
+/* 설정에서 카카오 키를 바꾸면 다음 검색부터 새 키로 — 캐시를 비운다 */
+function refreshOnlineSectionForKeyChange() {
+  onlineSearch.cache.clear();
+  onlineSearch.key = '';
+  onlineSearch.items = [];
+  onlineSearch.notes = [];
+  onlineSearch.loading = false;
+  if (onlineSearch.ctrl) { try { onlineSearch.ctrl.abort(); } catch (e) {} onlineSearch.ctrl = null; }
 }
 
 /* <읽는 중> 책이 한글책인지 영어책인지 — 책 목록에서 사라졌으면 저장해 둔 값으로 판단 */
@@ -3546,7 +4040,8 @@ window.stopListeningBook = function(id) {
 function renderListenSearchResults() {
   const res = $('#bugListenBookResults');
   if (!res) return;
-  const q = ($('#bugListenQ') ? $('#bugListenQ').value.trim().toLowerCase() : '');
+  const rawQ = ($('#bugListenQ') ? $('#bugListenQ').value.trim() : '');
+  const q = rawQ.toLowerCase();
   const jFilter = ui.listenJ || '';
 
   if (!q && !jFilter) {
@@ -3566,12 +4061,9 @@ function renderListenSearchResults() {
     return true;
   }).slice(0, 20);
 
-  if (hits.length === 0) {
-    res.innerHTML = '<div style="padding:12px;text-align:center;font-size:12px;color:#888">일치하는 영어책이 없습니다.<br>아래 <b>＋ 목록에 없는 책 새로 등록</b>에서 바로 추가할 수 있어요.</div>';
-    return;
-  }
-
-  res.innerHTML = hits.map(b => `
+  const hitHtml = hits.length === 0
+    ? '<div style="padding:12px;text-align:center;font-size:12px;color:#888">일치하는 영어책이 없습니다.<br>아래 <b>＋ 목록에 없는 책 새로 등록</b>에서 바로 추가할 수 있어요.</div>'
+    : hits.map(b => `
     <div class="video-pick-item${ui.listenPick === b.id ? ' on' : ''}" data-bid="${b.id}" onclick="openListenPick('${b.id}')">
       <div style="width:32px;height:44px;border-radius:3px;overflow:hidden;background:#eee;flex-shrink:0">
         ${coverImg(b)}
@@ -3583,6 +4075,11 @@ function renderListenSearchResults() {
       <button class="btn small primary" type="button">분 기록</button>
     </div>
   `).join('');
+
+  res.innerHTML = hitHtml + '<div class="bug-online-sec" id="listenOnlineSec" hidden></div>';
+
+  /* 목록에 없는 영어책은 온라인에서도 찾아본다 (고르면 새 영어책으로 등록 후 분 입력) */
+  scheduleOnlineSearch(rawQ, true, 'listenOnlineSec', 'listen', hits);
 }
 
 /* ---------- 집중듣기: 고른 책에 '몇 분' 바로 기록 ---------- */
@@ -5335,6 +5832,35 @@ function wire() {
     Store.save(); reindex(); renderSettings(); renderLibrary(true);
     toast('기록을 지웠어요');
   };
+  // 카카오 책 검색 API 키 (설정 탭)
+  if ($('#btnKakaoKeySave')) $('#btnKakaoKeySave').onclick = () => {
+    const v = ($('#kakaoKey').value || '').trim();
+    Store.saveSettings({ kakaoKey: v });
+    refreshOnlineSectionForKeyChange();
+    renderSettings();
+    toast(v ? '카카오 책 검색 키를 저장했어요' : '카카오 키를 비웠어요 — Google Books · Open Library로만 검색합니다');
+  };
+  if ($('#btnKakaoKeyDelete')) $('#btnKakaoKeyDelete').onclick = () => {
+    Store.saveSettings({ kakaoKey: '' });
+    const el = $('#kakaoKey');
+    if (el) el.value = '';
+    refreshOnlineSectionForKeyChange();
+    renderSettings();
+    toast('카카오 키를 삭제했어요');
+  };
+  if ($('#btnKakaoKeyTest')) $('#btnKakaoKeyTest').onclick = async () => {
+    const v = ($('#kakaoKey').value || '').trim();
+    const info = $('#kakaoKeyInfo');
+    if (!v) { if (info) info.textContent = '키를 먼저 넣어 주세요.'; return; }
+    if (info) info.textContent = '카카오에 확인하는 중…';
+    try {
+      const docs = await testKakaoKey(v);
+      if (info) info.textContent = `✅ 연결됨 — 테스트 검색 '아몬드' 결과 ${docs.length}건` + (docs[0] ? ` (${docs[0].title.replace(/<[^>]*>/g, '')})` : '');
+    } catch (e) {
+      if (info) info.textContent = '❌ ' + (e.message || '연결 실패') + ' — 키를 다시 확인해 주세요.';
+    }
+  };
+
   $('#syncKind').onchange = (e) => { Store.saveSettings({ syncKind: e.target.value }); renderSettings(); };
   $('#syncTarget').onchange = (e) => { Store.saveSettings({ syncTarget: e.target.value.trim() }); renderSettings(); };
   $('#syncToken').onchange = (e) => { Store.saveSettings({ syncToken: e.target.value.trim() }); renderSettings(); };

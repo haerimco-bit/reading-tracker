@@ -10,7 +10,9 @@ const Store = (() => {
   const empty = () => ({ v: 1, seeded: false, reads: [], custom: [], notes: [], bookPages: {} });
 
   let state = empty();
-  let settings = { syncKind: 'local', syncTarget: '', syncToken: '' };
+  /* kakaoKey — 설정 탭에서 넣는 카카오 책 검색 REST API 키.
+     이 기기 브라우저에만 저장되고 저장소(GitHub)에는 올라가지 않는다. */
+  let settings = { syncKind: 'local', syncTarget: '', syncToken: '', kakaoKey: '' };
   let pushTimer = null;
   let onChange = () => {};
 
@@ -89,8 +91,9 @@ const Store = (() => {
   /* ---------- public ---------- */
   function load() {
     state = readLS(LS_STATE, null) || empty();
-    settings = Object.assign({ syncKind: 'local', syncTarget: '', syncToken: '' },
+    settings = Object.assign({ syncKind: 'local', syncTarget: '', syncToken: '', kakaoKey: '' },
       readLS(LS_SET, {}));
+    if (typeof settings.kakaoKey !== 'string') settings.kakaoKey = '';
     if (!Array.isArray(state.reads)) state.reads = [];
     if (!Array.isArray(state.custom)) state.custom = [];
     if (!Array.isArray(state.notes)) state.notes = [];
