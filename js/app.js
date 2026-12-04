@@ -805,8 +805,7 @@ function openBookInfo(id) {
       <div>
         <div class="t">${esc(b.title)}</div>
         <div class="a">${esc(b.author || '저자 미상')}${b.publisher ? ' · ' + esc(b.publisher) : ''}</div>
-        <div class="badge">${esc(shortCat(b.category))}${b.level ? ' · ' + esc(formatLevel(b.level)) : ''}</div>
-        ${b.substage ? `<div class="stage-line">${esc(b.substage)}</div>` : ''}
+        <div class="badge">${esc(shortCat(b.category))}</div>
       </div>
     </div>
     ${rows.length ? `<div class="bi-table">${rows.map(([k, v]) =>
