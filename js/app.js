@@ -3435,6 +3435,7 @@ const onlineSearch = {
   mode: 'book',
   localKeys: { isbn: new Set(), title: new Set() },
   cache: new Map(),          // key → { items, notes, at }
+  shown: [],
   lastPick: null
 };
 
@@ -3653,6 +3654,7 @@ function scheduleOnlineSearch(qRaw, isEng, targetId, mode, localBooks) {
   const key = [mode || 'book', q.toLowerCase(), isEng ? 'en' : 'ko'].join('|');
   st.targetId = targetId || 'bugOnlineSec';
   st.mode = mode || 'book';
+  st.localKeys = localKeysOf(localBooks);
   if (st.key === key) { renderOnlineSection(); return; }
 
   clearTimeout(st.timer);
@@ -3661,7 +3663,6 @@ function scheduleOnlineSearch(qRaw, isEng, targetId, mode, localBooks) {
   st.seq++;
   st.items = [];
   st.notes = [];
-  st.localKeys = localKeysOf(localBooks);
   if (q.length < 2) { st.loading = false; renderOnlineSection(); return; }
 
   const cached = st.cache.get(key);
@@ -3779,11 +3780,24 @@ function onlineItemHtml(it, idx) {
     </button>`;
 }
 
+/* 지금 목록에 이미 있는 책(방금 외부에서 등록한 책 포함)은 온라인 목록에서 뺀다 */
+function filterOnlineForLocal(items, localKeys) {
+  const lk = localKeys || { isbn: new Set(), title: new Set() };
+  return (items || []).filter(it => {
+    const code = isbn13Of(it.isbn13);
+    if (code && lk.isbn.has(code)) return false;
+    const k = normTitle(it.title);
+    if (k && lk.title.has(k)) return false;
+    return true;
+  });
+}
+
 function renderOnlineSection() {
   const st = onlineSearch;
   const box = document.getElementById(st.targetId || 'bugOnlineSec');
   if (!box) return;
   const q = (st.key || '').split('|')[1] || '';
+  st.shown = filterOnlineForLocal(st.items, st.localKeys);
   if (!st.key || q.length < 2) {
     box.hidden = true;
     box.innerHTML = '';
@@ -3793,10 +3807,10 @@ function renderOnlineSection() {
   let html = `<div class="online-head"><span class="online-title">🌐 온라인 도서 검색</span><span class="online-src">${srcTags}</span></div>`;
   if (st.loading) {
     html += '<div class="online-loading"><span class="online-spin"></span>온라인에서 책 정보 찾는 중…</div>';
-  } else if (!st.items.length) {
+  } else if (!st.shown.length) {
     html += '<div class="online-empty">온라인에서 찾은 책이 없어요. 아래 <b>새 책으로 등록</b>으로 직접 넣을 수 있어요.</div>';
   } else {
-    html += st.items.map((it, i) => onlineItemHtml(it, i)).join('');
+    html += st.shown.map((it, i) => onlineItemHtml(it, i)).join('');
   }
   for (const n of st.notes || []) html += `<div class="online-note">${esc(n)}</div>`;
   box.innerHTML = html;
@@ -3850,7 +3864,7 @@ window.pickOnlineResult = function (idx) {
 };
 
 function pickOnlineBook(idx) {
-  const it = onlineSearch.items[idx];
+  const it = (onlineSearch.shown || onlineSearch.items)[idx];
   if (!it) return;
   const isEng = ui.bugTab === 'english';
   onlineSearch.lastPick = { idx, it, at: Date.now() };
@@ -3872,7 +3886,7 @@ function pickOnlineBook(idx) {
 
 /* 온라인 결과 선택 — 집중듣기 (영어책으로 등록한 뒤 분 입력 패널을 연다) */
 function pickOnlineListenBook(idx) {
-  const it = onlineSearch.items[idx];
+  const it = (onlineSearch.shown || onlineSearch.items)[idx];
   if (!it) return;
   onlineSearch.lastPick = { idx, it, at: Date.now() };
   const hit = findExistingBookFor(it);
