@@ -3884,6 +3884,9 @@ function filterOnlineForLocal(items, localKeys) {
 function renderOnlineSection() {
   const st = onlineSearch;
   const box = document.getElementById(st.targetId || 'bugOnlineSec');
+  /* 다른 탭의 온라인 칸은 비운다 — 화면에 남은 예전 결과를 눌러 엉뚱한 책이 열리지 않게 */
+  const other = document.getElementById(st.targetId === 'libOnlineSec' ? 'bugOnlineSec' : 'libOnlineSec');
+  if (other) { other.hidden = true; other.innerHTML = ''; }
   if (!box) return;
   const q = (st.key || '').split('|')[1] || '';
   st.shown = filterOnlineForLocal(st.items, st.localKeys);
