@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f7d4f">
-<title>책나무 · 잠수네 독서기록</title>
+<title>책벌레 · 책나무</title>
 <script>
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202612041842';
+  var BUILD = '202612091925';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -29,17 +29,17 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/app.css?v=202612041842">
-<script src="data/books.js?v=202612041842"></script>
-<script src="data/videos.js?v=202612041842"></script>
-<script src="data/math.js?v=202612041842"></script>
-<script src="js/store.js?v=202612041842"></script>
-<script src="js/app.js?v=202612041842" defer></script>
+<link rel="stylesheet" href="css/app.css?v=202612091925">
+<script src="data/books.js?v=202612091925"></script>
+<script src="data/videos.js?v=202612091925"></script>
+<script src="data/math.js?v=202612091925"></script>
+<script src="js/store.js?v=202612091925"></script>
+<script src="js/app.js?v=202612091925" defer></script>
 </head>
-<body>
+<body class="view-scan">
 
 <header class="topbar">
-  <h1 class="topbar-title" id="topbarTitle">포트폴리오</h1>
+  <h1 class="topbar-title" id="topbarTitle">책벌레</h1>
   <!-- 통계 화면 전용: 오른쪽 위 권수 | 쪽수 단위 탭 -->
   <div class="topbar-units" id="statUnitSwitch" role="tablist" aria-label="통계 단위" hidden>
     <button class="on" data-unit="books" role="tab" aria-selected="true">권수</button>
@@ -55,13 +55,13 @@
     <div class="bug-app-container">
       <!-- 1. 최상단 아이 선택 바 -->
       <div class="bug-kid-row kid-switch" id="bugChildSwitch">
-        <button class="child-btn" data-who="eunwoo" id="btnBugEunwoo">은우</button>
-        <button class="child-btn on" data-who="jiu" id="btnBugJiu">지우</button>
+        <button class="child-btn on" data-who="eunwoo" id="btnBugEunwoo">은우</button>
+        <button class="child-btn" data-who="jiu" id="btnBugJiu">지우</button>
       </div>
 
       <!-- 2. 민트 서브 탭바 -->
       <div class="bug-nav-bar">
-        <span class="bug-grade-badge" id="bugGradeBadge">초1</span>
+        <span class="bug-grade-badge" id="bugGradeBadge">초3</span>
         <div class="bug-tabs" id="bugTabs">
           <button class="bug-tab on" data-tab="korean">한글책</button>
           <button class="bug-tab" data-tab="english">영어책</button>
@@ -746,7 +746,7 @@
 
 <nav class="tabbar">
   <button data-view="portfolio"><span>📂</span>포트폴리오</button>
-  <button data-view="scan"><span>📖</span>책벌레</button>
+  <button data-view="scan" class="on"><span>📖</span>책벌레</button>
   <button data-view="library"><span>🌳</span>책나무</button>
   <button data-view="stats"><span>📊</span>통계</button>
   <button data-view="settings"><span>⚙️</span>설정</button>
