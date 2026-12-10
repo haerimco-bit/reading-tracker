@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#4a5d4e">
+<meta name="theme-color" content="#52525b">
 <title>책벌레 · 책나무</title>
 <script>
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202612102009';
+  var BUILD = '202612102031';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -31,12 +31,12 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="css/app.css?v=202612102009">
-<script src="data/books.js?v=202612102009"></script>
-<script src="data/videos.js?v=202612102009"></script>
-<script src="data/math.js?v=202612102009"></script>
-<script src="js/store.js?v=202612102009"></script>
-<script src="js/app.js?v=202612102009" defer></script>
+<link rel="stylesheet" href="css/app.css?v=202612102031">
+<script src="data/books.js?v=202612102031"></script>
+<script src="data/videos.js?v=202612102031"></script>
+<script src="data/math.js?v=202612102031"></script>
+<script src="js/store.js?v=202612102031"></script>
+<script src="js/app.js?v=202612102031" defer></script>
 </head>
 <body class="view-scan">
 
@@ -265,7 +265,6 @@
             <button class="btn-time" data-min="15">+15분</button>
             <button class="btn-time" data-min="30">+30분</button>
             <button class="btn-time" data-min="60">+1시간</button>
-            <button class="btn-time time-zero" data-min="0">안함</button>
             <button class="btn-time time-custom" id="btnCustomListen">직접입력</button>
           </div>
           <div class="memo-field-wrap" style="margin-top:6px">
@@ -385,7 +384,6 @@
               <button class="btn-time" data-min="15">+15분</button>
               <button class="btn-time" data-min="30">+30분</button>
               <button class="btn-time" data-min="60">+1시간</button>
-              <button class="btn-time time-zero" data-min="0">안함</button>
             </div>
           </div>
         </div>
@@ -753,6 +751,18 @@
         <button class="btn" id="btnKakaoKeyDelete">삭제</button>
       </div>
       <p class="hint" id="kakaoKeyInfo"></p>
+    </div>
+
+    <div class="card" id="pfSubjectCard">
+      <h2 class="card-title">포트폴리오 과목</h2>
+      <p class="hint">학습노트에 <b>직접 입력하는 과목</b> 목록입니다. 추가·이름 수정·순서 변경·삭제할 수 있어요.<br>
+        <span class="pf-subj-locked">🔒 책벌레 전용(자동 연동): 흘려듣기 · 오디오흘려듣기 · 집중듣기 · 영어책읽기 · 한글책읽기</span></p>
+      <div class="pf-subj-list" id="pfSubjList"></div>
+      <div class="pf-subj-add">
+        <input class="input small" id="pfSubjNew" placeholder="새 과목 이름 (예: 태권도)" maxlength="24" autocomplete="off">
+        <button class="btn small primary" id="btnPfSubjAdd" type="button">+ 추가</button>
+      </div>
+      <p class="hint" id="pfSubjInfo"></p>
     </div>
 
     <div class="card">

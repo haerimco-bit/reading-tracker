@@ -191,6 +191,7 @@ function selectChild(who) {
   ui.pfWho = who;
   ui.noteWho = who;
   syncChildSwitches();
+  saveUiMemory();
   if (ui.view === 'library') {
     ui.read = who;
     const sel = $('#readSel');
@@ -222,12 +223,38 @@ function toast(msg, ms) {
 
 /* ============================================================ 화면 전환 */
 const VIEW_TITLES = { portfolio: '포트폴리오', scan: '책벌레', library: '책나무', stats: '통계', settings: '설정' };
+const VALID_VIEWS = ['portfolio', 'scan', 'library', 'stats', 'settings'];
+const LAST_VIEW_KEY = 'rt_last_view';
+
+/* 새로고침·다시 열기 때 직전에 보던 화면과 탭 상태를 그대로 되살리기 위한 기억 */
+function saveUiMemory() {
+  try {
+    localStorage.setItem(LAST_VIEW_KEY, JSON.stringify({
+      view: ui.view, who: ui.who || 'eunwoo',
+      bugTab: ui.bugTab || 'korean', statCat: ui.statCat || 'english',
+      statKind: ui.statKind || 'books', statUnit: ui.statUnit || 'books',
+      pfMode: ui.pfMode || 'write'
+    }));
+  } catch (e) {}
+}
+
+function loadUiMemory() {
+  try {
+    const raw = localStorage.getItem(LAST_VIEW_KEY);
+    if (!raw) return null;
+    const mem = JSON.parse(raw);
+    if (!mem || typeof mem !== 'object') return null;
+    return mem;
+  } catch (e) { return null; }
+}
+
 function showView(name) {
   if (name === 'note') name = 'portfolio';
   if (name === 'bug') name = 'scan';
   if (ui.view === 'portfolio' && name !== 'portfolio') pfFlushDraft();
   ui.view = name;
   document.body.className = 'view-' + name;
+  saveUiMemory();
   const viewTitle = VIEW_TITLES[name] || '';
   const titleEl = $('#topbarTitle');
   if (titleEl && viewTitle) titleEl.textContent = viewTitle;
@@ -238,6 +265,7 @@ function showView(name) {
   $$('.view').forEach(v => { v.hidden = v.id !== 'view-' + name; });
   $$('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.view === name));
   syncStatUnits();
+  if (name === 'stats') syncStatTypeSwitch();
   if (name === 'scan' || name === 'bug') renderBug();
   if (name === 'portfolio') renderPortfolio();
   if (name === 'stats') renderStats();
@@ -248,6 +276,17 @@ function showView(name) {
 }
 
 /* 통계 상단 오른쪽 권수 | 쪽수 탭 — 통계 화면의 책 통계(전체·영어책·한글책)일 때만 보인다 */
+function syncStatTypeSwitch() {
+  $$('#statTypeSwitch button').forEach(b => {
+    const on = b.dataset.stat === (ui.statKind === 'time' ? 'time' : 'books');
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const booksSec = $('#statBooksSection'), timeSec = $('#statTimeSection');
+  if (booksSec) booksSec.hidden = ui.statKind === 'time';
+  if (timeSec) timeSec.hidden = ui.statKind !== 'time';
+}
+
 function syncStatUnits() {
   const sw = $('#statUnitSwitch');
   if (!sw) return;
@@ -793,7 +832,7 @@ function shortCat(c) {
 }
 function coverImg(b, cls) {
   if (b.cover) return `<img loading="lazy" src="${b.cover}" alt="" onerror="this.style.visibility='hidden'">`;
-  return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#dad1c0">📕</div>`;
+  return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#c8c8c8">📕</div>`;
 }
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -812,7 +851,7 @@ function openDetail(id) {
       <span class="w ${r.who === 'eunwoo' ? 'eon' : 'jiu'}">${whoName(r.who)}</span>
       <span>${r.seed && !r.date ? '기존 읽음 표시' : fmtDate(r.date) + (r.date ? ` (${r.date.slice(0, 4)})` : '')}</span>
       <span>${r.rating ? '★'.repeat(r.rating) : ''}</span>
-      <span style="color:#948a7d">${esc(r.memo || '')}</span>
+      <span style="color:#8a8a8a">${esc(r.memo || '')}</span>
       <button class="rm" data-rid="${r.rid}" title="삭제">×</button>
     </div>`;
   const apps = (b.appearances || []).length > 1
@@ -826,7 +865,7 @@ function openDetail(id) {
         <div class="a">${esc(b.author || '저자 미상')}</div>
         <div class="badge">${esc(shortCat(b.category))}${b.level ? ' · ' + esc(formatLevel(b.level)) : ''}</div>
         ${b.substage ? `<div class="stage-line">${esc(b.substage)}</div>` : ''}
-        ${b.isbn13 ? `<div class="stage-line" style="color:#948a7d">ISBN ${esc(b.isbn13)}</div>` : ''}
+        ${b.isbn13 ? `<div class="stage-line" style="color:#8a8a8a">ISBN ${esc(b.isbn13)}</div>` : ''}
       </div>
     </div>
     ${apps}
@@ -921,7 +960,7 @@ function openBookInfo(idOrBook) {
         <span class="w ${r.who === 'eunwoo' ? 'eon' : 'jiu'}">${whoName(r.who)}</span>
         <span>${fmtDate(r.date)} (${r.date.slice(0, 4)})</span>
         <span>${r.rating ? '★'.repeat(r.rating) : ''}</span>
-        <span style="color:#948a7d">${esc(r.memo || '')}</span>
+        <span style="color:#8a8a8a">${esc(r.memo || '')}</span>
       </div>`).join('') + '</div>'
     : (rs.length ? '' : '<p class="hint">아직 읽은 기록이 없어요.</p>');
 
@@ -1721,6 +1760,83 @@ function renderSettings() {
     s.syncKind === 'gist' ? 'GitHub Gist' : 'Supabase');
   $('#syncInfo').textContent = Store.getSyncNote() || '';
   renderKakaoKeySettings(s);
+  renderPfSubjectSettings();
+}
+
+/* 설정 탭 — 포트폴리오 직접 입력 과목 관리 */
+function renderPfSubjectSettings() {
+  const box = $('#pfSubjList');
+  if (!box) return;
+  const list = pfDirectSubjects();
+  box.innerHTML = list.length ? list.map((s, i) => `
+    <div class="pf-subj-row" data-id="${esc(s.id)}">
+      <input class="pf-subj-name" value="${esc(s.name)}" maxlength="24" aria-label="과목 이름">
+      <button type="button" class="ps-move" data-move="-1" title="위로" ${i === 0 ? 'disabled' : ''}>↑</button>
+      <button type="button" class="ps-move" data-move="1" title="아래로" ${i === list.length - 1 ? 'disabled' : ''}>↓</button>
+      <button type="button" class="ps-del" title="삭제">✕</button>
+    </div>`).join('') : '<p class="hint">직접 입력 과목이 없어요. 아래에서 추가해 주세요.</p>';
+  const info = $('#pfSubjInfo');
+  if (info) info.textContent = `직접 입력 과목 ${list.length}개 · 추가·수정하면 포트폴리오 학습노트에 바로 반영돼요.`;
+}
+
+function pfAddSubjectFromSettings() {
+  const input = $('#pfSubjNew');
+  if (!input) return;
+  const name = input.value.trim();
+  if (!name) { toast('과목 이름을 입력해 주세요'); input.focus(); return; }
+  const list = pfDirectSubjects();
+  if (list.some(s => String(s.name || '').replace(/\s/g, '') === name.replace(/\s/g, ''))) {
+    toast('이미 있는 과목이에요');
+    return;
+  }
+  list.push({ id: 'x_' + Date.now().toString(36), name, short: pfShortName(name), group: 'other' });
+  pfSaveDirectSubjects(list);
+  input.value = '';
+  toast(`'${name}' 과목을 추가했어요`);
+}
+
+function wirePfSubjectSettings() {
+  const box = $('#pfSubjList');
+  if (!box) return;
+  box.addEventListener('change', e => {
+    const input = e.target.closest('.pf-subj-name');
+    if (!input) return;
+    const row = input.closest('.pf-subj-row');
+    const list = pfDirectSubjects();
+    const it = list.find(s => s.id === row.dataset.id);
+    if (!it) return;
+    const name = input.value.trim();
+    if (!name) { input.value = it.name; toast('이름을 비울 수 없어요'); return; }
+    it.name = name;
+    it.short = pfShortName(name);
+    pfSaveDirectSubjects(list);
+    toast('과목 이름을 바꿨어요');
+  });
+  box.addEventListener('click', e => {
+    const row = e.target.closest('.pf-subj-row');
+    if (!row) return;
+    const list = pfDirectSubjects();
+    const i = list.findIndex(s => s.id === row.dataset.id);
+    if (i < 0) return;
+    const move = e.target.closest('.ps-move');
+    if (move) {
+      const j = i + parseInt(move.dataset.move, 10);
+      if (j < 0 || j >= list.length) return;
+      const tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+      pfSaveDirectSubjects(list);
+      return;
+    }
+    if (e.target.closest('.ps-del')) {
+      const name = list[i].name;
+      list.splice(i, 1);
+      pfSaveDirectSubjects(list);
+      toast(`'${name}' 과목을 목록에서 뺐어요 (지난 기록은 그대로 남아 있어요)`);
+    }
+  });
+  const add = $('#btnPfSubjAdd');
+  if (add) add.onclick = pfAddSubjectFromSettings;
+  const input = $('#pfSubjNew');
+  if (input) input.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); pfAddSubjectFromSettings(); } };
 }
 
 /* 설정 탭 — 카카오 책 검색 API 키 */
@@ -2468,7 +2584,6 @@ function buildSubjectCard(s, note, nb) {
       <button class="time-btn" data-add="15">+15분</button>
       <button class="time-btn" data-add="30">+30분</button>
       <button class="time-btn" data-add="60">+1시간</button>
-      <button class="time-btn clear" data-set="0">안함</button>
       <button class="time-btn clear" data-set="0">정정</button>
     </div>
     <textarea class="note-memo" data-sub="${s.id}" placeholder="${esc(s.ph || '메모')}">${esc(item.memo || '')}</textarea>
@@ -2959,7 +3074,7 @@ function showTimePeriodDetail(title, data) {
 
   const content = $('#timeDetailContent');
   content.innerHTML = `
-    <div class="td-row" style="background:#f4efe6;border:1px solid #e8e1d4">
+    <div class="td-row" style="background:#f4f4f5;border:1px solid #e8e1d4">
       <span class="tname">🔤 영어 총시간</span>
       <span class="tval">${fmtHM(data.eng)}</span>
     </div>
@@ -4146,7 +4261,7 @@ function renderBookSearchResults() {
 
   const customBoxHtml = `
     <div class="bug-custom-add-box" style="padding:10px;background:#faf7f1;border-top:1px solid #f2ede3">
-      <div style="font-size:12px;color:#4a5d4e;margin-bottom:6px">
+      <div style="font-size:12px;color:#52525b;margin-bottom:6px">
         ${hits.length === 0 ? '목록에 없는 책이에요. 바로 새 책으로 등록할까요?' : '찾는 책이 목록에 없다면 바로 새 책으로 등록하세요:'}
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
@@ -4169,7 +4284,7 @@ function renderBookSearchResults() {
           `}
         </select>
         <div style="display:flex;gap:4px;flex-wrap:wrap">
-          <button class="btn small primary" id="btnQuickCreateBook" style="background:#4a5d4e;border-color:#4a5d4e">
+          <button class="btn small primary" id="btnQuickCreateBook" style="background:#52525b;border-color:#52525b">
             + '${esc(rawQ)}' 새 책으로 등록
           </button>
         </div>
@@ -4554,7 +4669,7 @@ function onlineItemHtml(it, idx) {
   const sub = [it.author, it.publisher, it.pages ? `${it.pages}쪽` : ''].filter(Boolean).map(esc).join(' · ');
   const cov = it.cover
     ? `<img src="${esc(it.cover)}" alt="" loading="lazy" onerror="onOnlineCoverError(this)">`
-    : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:18px;color:#dad1c0">📕</div>';
+    : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:18px;color:#c8c8c8">📕</div>';
   return `<button type="button" class="bug-res-item online-item" data-idx="${idx}" onclick="pickOnlineResult(${idx})">
       <span class="bug-res-cov">${cov}</span>
       <span class="bug-res-info">
@@ -4875,7 +4990,7 @@ function renderBugListeningBox() {
           <div class="rb-meta">${esc(author)} | 시작: ${dateStr}${minTxt}</div>
         </div>
         <div class="rb-action" style="display:flex;gap:4px">
-          <button class="btn-subtle" style="background:#4a5d4e;color:#fff;border-color:#4a5d4e" onclick="openListenPick('${l.bid}')">+시간</button>
+          <button class="btn-subtle" style="background:#52525b;color:#fff;border-color:#52525b" onclick="openListenPick('${l.bid}')">+시간</button>
           <button class="btn-subtle danger" onclick="stopListeningBook('${l.id}')">중지</button>
         </div>
       </div>
@@ -4921,7 +5036,7 @@ function renderListenSearchResults() {
       </div>
       <div style="flex:1;min-width:0;font-size:12px">
         ${b.level ? `<span class="badge-level">${esc(b.level)}</span> ` : ''}<b>${esc(b.title)}</b>
-        <div style="color:#7d7266;font-size:11px;margin-top:2px">${esc(b.author || '')}</div>
+        <div style="color:#595550;font-size:11px;margin-top:2px">${esc(b.author || '')}</div>
       </div>
       <button class="btn small primary" type="button">분 기록</button>
     </div>
@@ -5121,7 +5236,7 @@ function renderCustomVideoList() {
   box.innerHTML = `<div class="cv-head">내가 등록한 영상 <b>${list.length}</b>개</div>` +
     list.map(v => `
       <div class="cv-row">
-        <div class="cv-name">${v.stage ? `<span class="badge" style="background:#4a5d4e;color:#fff">${esc(v.stage)}</span> ` : ''}${esc(v.title)}</div>
+        <div class="cv-name">${v.stage ? `<span class="badge" style="background:#52525b;color:#fff">${esc(v.stage)}</span> ` : ''}${esc(v.title)}</div>
         <button class="cv-del-btn" type="button" onclick="removeCustomVideo('${esc(v.id)}')">삭제</button>
       </div>
     `).join('');
@@ -5215,8 +5330,8 @@ function renderStreamSearchResults() {
         ${videoCoverImg(v)}
       </div>
       <div style="flex:1;min-width:0;font-size:12px">
-        <span class="badge" style="background:#4a5d4e;color:#fff">${esc(v.stage || '')}</span> <b>${esc(v.title)}</b>
-        <div style="color:#7d7266;font-size:11px;margin-top:2px">${esc(v.rating || '')}${v.minutes ? ` · 추천 ${v.minutes}분` : ''}</div>
+        <span class="badge" style="background:#52525b;color:#fff">${esc(v.stage || '')}</span> <b>${esc(v.title)}</b>
+        <div style="color:#595550;font-size:11px;margin-top:2px">${esc(v.rating || '')}${v.minutes ? ` · 추천 ${v.minutes}분` : ''}</div>
       </div>
       ${isCustomVideo(v) ? `<button class="vid-del-btn" type="button" title="삭제" onclick="event.stopPropagation(); removeCustomVideo('${esc(v.id)}')">✕</button>` : ''}
       <span class="vp-chev" aria-hidden="true">›</span>
@@ -5641,17 +5756,59 @@ window.addListenCustomBook = function() {
 };
 
 /* ============================================================ 포트폴리오 학습노트 (달력 · 책벌레 불러오기) */
-const PF_SUBJECTS = [
-  { id: 'video',       name: '영어 > 흘려듣기',       short: '흘려듣기',      group: 'english' },
-  { id: 'audio',       name: '영어 > 오디오흘려듣기', short: '오디오흘려듣기', group: 'english' },
-  { id: 'engListen',   name: '영어 > 집중듣기',       short: '집중듣기',      group: 'english' },
-  { id: 'engRead',     name: '영어 > 영어책읽기',     short: '영어책',        group: 'english', books: 'eng' },
-  { id: 'engWorkbook', name: '영어 > 영어워크북',     short: '영어워크북',    group: 'english' },
-  { id: 'koreanRead',  name: '한글책읽기',            short: '한글책',        group: 'other', books: 'ko' },
-  { id: 'math',        name: '수학',                  short: '수학',          group: 'other' },
-  { id: 'exercise',    name: '운동',                  short: '운동',          group: 'other' },
-  { id: 'piano',       name: '피아노',                short: '피아노',        group: 'other' }
+/* 책벌레 기록과 자동으로 연동되는 과목 — 설정에서 수정할 수 없다 */
+const PF_FIXED_SUBJECTS = [
+  { id: 'video',      name: '영어 > 흘려듣기',       short: '흘려듣기',      group: 'english' },
+  { id: 'audio',      name: '영어 > 오디오흘려듣기', short: '오디오흘려듣기', group: 'english' },
+  { id: 'engListen',  name: '영어 > 집중듣기',       short: '집중듣기',      group: 'english' },
+  { id: 'engRead',    name: '영어 > 영어책읽기',     short: '영어책',        group: 'english', books: 'eng' },
+  { id: 'koreanRead', name: '한글책읽기',            short: '한글책',        group: 'other', books: 'ko' }
 ];
+
+/* 직접 입력 과목 기본 목록 — 설정에서 추가·이름 수정·순서 변경·삭제 (Store.state.pfSubjects) */
+const PF_DEFAULT_SUBJECTS = [
+  { id: 'engWorkbook', name: '영어 > 영어워크북', short: '영어워크북', group: 'english' },
+  { id: 'math',        name: '수학',              short: '수학',       group: 'other' },
+  { id: 'exercise',    name: '운동',              short: '운동',       group: 'other' },
+  { id: 'piano',       name: '피아노',            short: '피아노',     group: 'other' }
+];
+
+function pfShortName(name) {
+  return String(name || '').replace(/^영어\s*>\s*/, '').trim() || String(name || '').trim();
+}
+
+/* 설정에 저장된 직접 입력 과목 (저장값이 없으면 기본 목록) */
+function pfDirectSubjects() {
+  const saved = Store.state && Store.state.pfSubjects;
+  if (Array.isArray(saved)) return saved;
+  return PF_DEFAULT_SUBJECTS.map(s => ({ ...s }));
+}
+
+/* 화면에 그리는 순서: 영어 자동 과목 → 영어 직접 과목 → 한글책 → 나머지 직접 과목 */
+function pfSubjects() {
+  const extra = pfDirectSubjects();
+  const eng = extra.filter(s => s.group === 'english');
+  const other = extra.filter(s => s.group !== 'english');
+  return [
+    ...PF_FIXED_SUBJECTS.filter(s => s.id !== 'koreanRead'),
+    ...eng,
+    ...PF_FIXED_SUBJECTS.filter(s => s.id === 'koreanRead'),
+    ...other
+  ];
+}
+
+function pfSaveDirectSubjects(list) {
+  Store.state.pfSubjects = list.map(s => ({
+    id: s.id,
+    name: String(s.name || '').trim() || '이름 없음',
+    short: pfShortName(s.name),
+    group: s.group === 'english' ? 'english' : 'other'
+  }));
+  Store.save();
+  renderPfSubjectSettings();
+  if (ui.view === 'portfolio') renderPortfolio();
+  if (ui.view === 'settings') renderSettings();
+}
 
 const PF_IMPORT_ROWS = [
   { id: 'video', label: '흘려듣기' },
@@ -5782,6 +5939,7 @@ function pfLockedBlock(s, it, note, nb) {
   else if (books && books.length) strip = pfBookStripFromBooks(books);
   const memo = String((bug && bug.memo) || it.memo || '').trim();
   const cnt = books ? books.length : 0;
+  const noRecord = !(min > 0) && !(cnt > 0);
   const valTxt = min > 0 ? fmtHM(min) : (cnt > 0 ? `${cnt}권` : '기록 없음');
   return `
     <div class="pf-wblock pf-locked" data-sub="${s.id}">
@@ -5790,7 +5948,7 @@ function pfLockedBlock(s, it, note, nb) {
         <span class="pf-lock-badge">🔒 책벌레 전용</span>
       </div>
       <div class="pf-lock-row">
-        <span class="pf-lock-val">${valTxt}</span>
+        <span class="pf-lock-val${noRecord ? ' empty' : ''}">${valTxt}</span>
         ${min > 0 && cnt > 0 ? `<span class="pf-lock-sub">${cnt}권</span>` : ''}
       </div>
       ${memo ? `<div class="pf-lock-memo">${esc(memo)}</div>` : ''}
@@ -5879,7 +6037,7 @@ function renderPfWrite(note, working) {
   const box = $('#pfWriteBody');
   if (!box) return;
   const nb = getNoteBooks(ui.pfWho, ui.pfDate);
-  box.innerHTML = PF_SUBJECTS.map(s => {
+  box.innerHTML = pfSubjects().map(s => {
     const it = working[s.id] || {};
     const min = pfMinOf(it);
     const h = Math.floor(min / 60), mm = min % 60;
@@ -5911,7 +6069,6 @@ function renderPfWrite(note, working) {
           <button type="button" data-quick="15" data-sub="${s.id}">15m</button>
           <button type="button" data-quick="30" data-sub="${s.id}">30m</button>
           <button type="button" data-quick="60" data-sub="${s.id}">1h</button>
-          <button type="button" data-zero="1" data-sub="${s.id}" class="zero">안함</button>
           <button type="button" data-fix="1" data-sub="${s.id}" class="fix">정정</button>
         </span>
       </div>
@@ -5947,7 +6104,7 @@ function renderPfView(note) {
   const pf = note.pfItems || {};
   const nb = getNoteBooks(ui.pfWho, ui.pfDate);
   let engTotal = 0, otherTotal = 0;
-  const rows = PF_SUBJECTS.map(s => {
+  const rows = pfSubjects().map(s => {
     const bugMin = PF_LOCKED_SUBS.has(s.id) ? pfBugMinutes(note, s.id) : 0;
     const min = Math.max(pfMinOf(pf[s.id]), bugMin);
     if (s.group === 'english') engTotal += min;
@@ -6031,7 +6188,7 @@ function renderPortfolio() {
     totalEl.hidden = write;
     let t = 0;
     const pf = note.pfItems || {};
-    PF_SUBJECTS.forEach(s => { t += pfMinOf(pf[s.id]); });
+    pfSubjects().forEach(s => { t += pfMinOf(pf[s.id]); });
     totalEl.textContent = '총 ' + fmtHM(t);
   }
 
@@ -6073,6 +6230,7 @@ function pfSetMode(mode) {
   pfFlushDraft();
   ui.pfMode = mode;
   renderPortfolio();
+  saveUiMemory();
 }
 
 window.pfEditSubject = function(subId) {
@@ -6187,6 +6345,8 @@ window.pfCancelEdits = function() {
 window.selectPfDate = pfSelectDate;
 
 function wire() {
+  wirePfSubjectSettings();
+
   // 책벌레 서브 탭
   $$('#bugTabs .bug-tab').forEach(btn => {
     btn.onclick = () => {
@@ -6199,6 +6359,7 @@ function wire() {
       if (ui.bugTab !== 'stream' && ui.bugSub === 'myrecord') ui.bugSub = 'input';
       if (ui.bugTab !== 'korean' && ui.bugTab !== 'english' && ui.bugSub === 'challenge') ui.bugSub = 'input';
       renderBug();
+      saveUiMemory();
     };
   });
 
@@ -6554,12 +6715,11 @@ function wire() {
   $$('#statTypeSwitch button').forEach(b => {
     b.onclick = () => {
       ui.statKind = b.dataset.stat;
-      $$('#statTypeSwitch button').forEach(x => x.classList.toggle('on', x === b));
-      $('#statBooksSection').hidden = ui.statKind !== 'books';
-      $('#statTimeSection').hidden = ui.statKind !== 'time';
+      syncStatTypeSwitch();
       syncStatUnits();
       if (ui.statKind === 'time') renderTimeStats();
       else renderStats();
+      saveUiMemory();
     };
   });
 
@@ -6573,6 +6733,7 @@ function wire() {
       syncStatCatSwitch();
       syncStatUnits();
       renderStats();
+      saveUiMemory();
     };
   });
 
@@ -6589,6 +6750,7 @@ function wire() {
       ui.statUnit = b.dataset.unit === 'pages' ? 'pages' : 'books';
       syncStatUnits();
       renderStats();
+      saveUiMemory();
     };
   });
   if ($('#pageYearSel')) $('#pageYearSel').onchange = (e) => {
@@ -6732,7 +6894,25 @@ function init() {
   updateBookshelfCounts();
   $('#readSel').value = '';
   renderLibrary(true);
-  showView('scan');
+
+  /* 직전에 보던 화면·탭 상태 되살리기 (저장값이 없는 첫 방문이면 책벌레 · 은우) */
+  const mem = loadUiMemory();
+  let startView = 'scan';
+  const hashView = (location.hash || '').replace(/^#/, '').trim();
+  if (VALID_VIEWS.indexOf(hashView) >= 0) startView = hashView;
+  else if (mem && VALID_VIEWS.indexOf(mem.view) >= 0) startView = mem.view;
+  if (mem) {
+    if (mem.who === 'eunwoo' || mem.who === 'jiu') {
+      ui.who = mem.who; ui.bugWho = mem.who; ui.pfWho = mem.who; ui.noteWho = mem.who;
+    }
+    if (['korean', 'english', 'listen', 'stream'].indexOf(mem.bugTab) >= 0) ui.bugTab = mem.bugTab;
+    if (['english', 'korean', 'listen', 'stream'].indexOf(mem.statCat) >= 0) ui.statCat = mem.statCat;
+    if (mem.statKind === 'books' || mem.statKind === 'time') ui.statKind = mem.statKind;
+    if (mem.statUnit === 'books' || mem.statUnit === 'pages') ui.statUnit = mem.statUnit;
+    if (mem.pfMode === 'write' || mem.pfMode === 'view') ui.pfMode = mem.pfMode;
+  }
+  syncChildSwitches();
+  showView(startView);
   $('#dataInfo') && (null);
   const s = Store.getSettings();
   if (s.syncKind !== 'local' && s.syncTarget) {
