@@ -130,6 +130,9 @@ with sync_playwright() as p:
 
     page.click('.tabbar button[data-view="library"]')
     page.wait_for_timeout(1000)
+    # 책나무는 이제 그 아이의 학년 위클리로 열린다 — 그리드(전체 목록)는 '전체' 칩을 눌러 확인
+    page.locator('#catChips .chip', has_text='전체').first.click()
+    page.wait_for_timeout(1200)
     cols = page.eval_on_selector('#bookGrid', 'el => getComputedStyle(el).gridTemplateColumns')
     check('책나무 그리드 4열 (390px)', len(cols.split()) == 4, cols)
     tops = page.eval_on_selector_all('#bookGrid .book', 'els => els.slice(0,8).map(e => Math.round(e.getBoundingClientRect().top))')
