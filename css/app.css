@@ -2941,5 +2941,7 @@ body.view-scan .bug-res-item.book-pick-item .bug-res-title .rt-ttl{
 .tabbar button .nav-ico svg.ni-tree{opacity:.72; transition:opacity .15s}
 .tabbar button.on .nav-ico svg.ni-tree{opacity:1}
 .tabbar button.on[data-view="library"] .nav-ico{background:rgba(47,125,79,.10)}
-/* 책벌레 — 책 몸통이 연노랑이므로 활성 알약도 따뜻한 톤으로 (2026-12-10) */
-.tabbar button.on[data-view="scan"] .nav-ico{background:rgba(253,230,138,.38)}
+/* 포트폴리오 — 폴더 몸통 연한 레드 · 탭 진한 레드 (2026-12-11)
+   활성 알약은 옆 탭(통계·설정)과 같은 기본 회색을 그대로 쓴다. */
+.tabbar button .nav-ico svg.ni-portfolio{opacity:.82; transition:opacity .15s}
+.tabbar button.on .nav-ico svg.ni-portfolio{opacity:1}
