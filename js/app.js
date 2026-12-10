@@ -5299,6 +5299,7 @@ function renderRecentVideosStrip() {
         <span class="rv-img">${videoCoverImg(v)}</span>
         <span class="rv-check" aria-hidden="true">✓</span>
       </button>
+      <div class="rv-title" onclick="openStreamPick('${esc(v.id)}')">${v.stage ? `<span class="rv-stage">${esc(v.stage)}</span>` : ''}${esc(v.title)}</div>
     </div>
   `).join('');
 }

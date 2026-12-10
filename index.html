@@ -9,7 +9,7 @@
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202612102108';
+  var BUILD = '202612102114';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -30,25 +30,23 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="css/app.css?v=202612102108">
-<script src="data/books.js?v=202612102108"></script>
-<script src="data/videos.js?v=202612102108"></script>
-<script src="data/math.js?v=202612102108"></script>
-<script src="js/store.js?v=202612102108"></script>
-<script src="js/app.js?v=202612102108" defer></script>
+<link rel="stylesheet" href="css/app.css?v=202612102114">
+<script src="data/books.js?v=202612102114"></script>
+<script src="data/videos.js?v=202612102114"></script>
+<script src="data/math.js?v=202612102114"></script>
+<script src="js/store.js?v=202612102114"></script>
+<script src="js/app.js?v=202612102114" defer></script>
 </head>
 <body class="view-scan">
 
 <header class="topbar">
   <!-- 왼쪽 상단 고정 브랜드 -->
   <div class="brand-fixed">
-    <span class="brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-        <path d="m17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7H17Z"/>
-        <path d="M12 19v3"/>
-      </svg>
-    </span>
+    <img class="brand-mark" src="icons/icon-192.png" alt="" width="26" height="26" aria-hidden="true">
     <span class="brand-text">
       <b class="brand-name">누쥬네도서관</b>
     </span>

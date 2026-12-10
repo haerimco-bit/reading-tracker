@@ -34,10 +34,13 @@ img{display:block}
 }
 /* 상단 고정 브랜드 — 누쥬네도서관 */
 .brand-fixed{display:flex; align-items:center; gap:8px; min-width:0}
-.brand-mark{flex:0 0 auto; width:22px; height:22px; display:grid; place-items:center; color:#52525b}
-.brand-mark svg{display:block; width:22px; height:22px}
+.brand-mark{flex:0 0 auto; width:26px; height:26px; border-radius:7px; box-shadow:0 1px 2px rgba(0,0,0,.14); display:block}
 .brand-text{display:flex; flex-direction:column; line-height:1.12; min-width:0}
-.brand-name{font-size:17px; font-weight:500; color:#111111; letter-spacing:-.03em; white-space:nowrap}
+/* 간판 느낌의 명조 서체 — 로딩 실패하면 Pretendard 로 깔끔하게 대체 */
+.brand-name{
+  font-family:"Noto Serif KR","Gowun Batang","Pretendard Variable",Pretendard,-apple-system,"Segoe UI","Apple SD Gothic Neo",sans-serif;
+  font-size:18px; font-weight:600; color:#111111; letter-spacing:.04em; white-space:nowrap;
+}
 .brand-sub{font-size:10.5px; font-weight:700; color:var(--muted); white-space:nowrap; letter-spacing:-.01em}
 /* 오른쪽 상단 은우 · 지우 알약 */
 .top-kids{display:flex; align-items:center; gap:6px; flex:0 0 auto}
@@ -2918,3 +2921,19 @@ body.view-scan .bug-res-item.book-pick-item .bug-res-title .rt-ttl{
 }
 .wk-leaf{flex:0 0 auto; display:inline-flex; align-items:center; color:#2f7d4f; vertical-align:-2px}
 .wk-leaf svg{display:block; width:13px; height:13px}
+
+/* ============================================================
+   ※ 최근 흘려듣기 목록 — 표지 아래 제목 두 줄 (2026-12-10)
+   ============================================================ */
+.rv-tile{width:92px}
+.rv-tile .rv-thumb{width:92px; height:122px; cursor:pointer}
+.rv-tile .rv-title{
+  margin-top:5px; font-size:11px; font-weight:700; line-height:1.34; color:#111111;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  word-break:keep-all; overflow-wrap:anywhere; cursor:pointer;
+}
+.rv-tile .rv-title .rv-stage{
+  display:inline-block; margin-right:3px; padding:0 4px; border-radius:5px;
+  background:#f4f4f5; color:#3f3f46; font-size:9.5px; font-weight:900; vertical-align:1px;
+}
+.rv-tile.sel .rv-title{color:var(--green)}
