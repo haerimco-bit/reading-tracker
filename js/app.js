@@ -886,9 +886,9 @@ function openBookInfo(idOrBook) {
 
   const rows = [
     ['단계', b.level ? formatLevel(b.level) : ''],
-    ['코스', cats.map(shortCat).join(', ')],
+    ['종류', b.kind || cats.map(shortCat).join(', ')],
     ['주차', subs.join(' · ')],
-    ['분야', b.field || ''],
+    ['영역', b.field || ''],
     ['출판사', b.publisher || ''],
     ['쪽수', pagesNum ? `${pagesNum.toLocaleString()}쪽` : ''],
     ['ISBN', b.isbn13 || '']
