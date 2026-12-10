@@ -18,7 +18,7 @@
 
 ## 글꼴 · 색 (Readning 팔레트)
 
-글꼴은 **Pretendard Variable**(jsDelivr dynamic subset CDN, `index.html` `<head>`)이고 `body`는 `"Pretendard Variable", Pretendard, -apple-system, …` + `-webkit-font-smoothing:antialiased`입니다. 폰에서 기본 글꼴로 보이지 않게 하려고 웹폰트를 직접 불러옵니다.
+본문 글꼴은 기기 기본 시스템 고딕(`system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif`)이고 `-webkit-font-smoothing:antialiased`를 씁니다. 상단 `누쥬네도서관` 간판만 **Noto Serif KR 600 + 자간 .04em**(Google Fonts, 실패하면 Pretendard → 시스템 고딕으로 대체)으로 명조 느낌을 냅니다. 하단 탭 아이콘 5개는 둥근 두톤 채움 세트이고, `책나무`는 상단·앱 아이콘과 같은 초록 나무(#7fd08f)입니다.
 
 색은 따뜻한 한지·아이보리·에스프레소·보태니컬 세이지 톤입니다(`readning.vercel.app`과 같은 계열).
 

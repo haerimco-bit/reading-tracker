@@ -71,7 +71,7 @@ with sync_playwright() as p:
     check('하단 탭 SVG 5개', svg_n == 5, svg_n)
     sizes = page.eval_on_selector_all('.tabbar button .nav-ico svg',
         'els => els.map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })')
-    check('하단 탭 SVG 24×24 (단순 기호)', all(s == [24, 24] for s in sizes), sizes)
+    check('하단 탭 아이콘 25×25', all(s == [25, 25] for s in sizes), sizes)
     op = page.eval_on_selector_all('.tabbar button .nav-ico', 'els => els.map(e => getComputedStyle(e).opacity)')
     check('아이콘 5개 모두 불투명', all(o == '1' for o in op), op)
     pill = page.eval_on_selector('.tabbar button.on .nav-ico', 'el => getComputedStyle(el).backgroundColor')
@@ -84,15 +84,15 @@ with sync_playwright() as p:
     check('활성 아이콘 #111111', icos[1] == 'rgb(17, 17, 17)', icos[1])
     weights = page.eval_on_selector_all('.tabbar button', 'els => els.map(e => getComputedStyle(e).fontWeight)')
     check('활성 라벨 굵게(900)', weights[1] == '900' and all(w != '900' for i, w in enumerate(weights) if i != 1), weights)
-    # 단순 기호 아이콘 — 단색(currentColor) 라인
-    st = page.eval_on_selector_all('.tabbar button svg', 'els => els.map(e => ({fill: e.getAttribute("fill"), stroke: e.getAttribute("stroke"), sw: e.getAttribute("stroke-width")}))')
-    check('아이콘 5개 모두 fill=none · stroke=currentColor', all(x['fill'] == 'none' and x['stroke'] == 'currentColor' for x in st), st)
-    check('아이콘 선 굵기 1.9', all(x['sw'] == '1.9' for x in st), [x['sw'] for x in st])
+    # 두톤 채움 아이콘 5개 — 가는 선(wireframe) 대신 둥근 실루엣
+    strokes = page.eval_on_selector_all('.tabbar button svg', 'els => els.map(e => e.getAttribute("stroke"))')
+    check('선(wireframe) 대신 채움 아이콘', all(x is None for x in strokes), strokes)
+    shapes = page.eval_on_selector_all('.tabbar button svg', 'els => els.map(e => e.querySelectorAll("path,circle,rect").length)')
+    check('아이콘마다 도형 2개 이상(두톤)', all(n >= 2 for n in shapes), shapes)
     hard = page.eval_on_selector_all('.tabbar button svg *',
-        'els => els.filter(e => e.getAttribute("fill") && !["none","currentColor"].includes(e.getAttribute("fill"))).length')
-    check('아이콘에 하드코딩 색 없음(단색 기호)', hard == 0, hard)
-    paths = page.eval_on_selector_all('.tabbar button svg', 'els => els.map(e => e.querySelectorAll("path,circle,rect").length)')
-    check('아이콘마다 기호 요소 1개 이상', all(n >= 1 for n in paths), paths)
+        'els => els.filter(e => e.getAttribute("fill") && !["none","currentColor"].includes(e.getAttribute("fill"))).map(e => e.getAttribute("fill"))')
+    check('책나무만 앱 아이콘 초록·나무줄기 갈색', hard and set(hard) <= {'#7fd08f', '#8a5a2b'}, hard)
+    check('책나무 아이콘 초록(#7fd08f)', '#7fd08f' in hard, hard)
     page.screenshot(path=f'{SHOT}/{TAG}-00-nav.png', clip={'x': 0, 'y': 844 - 90, 'width': 390, 'height': 90})
 
     # ---------- 집중듣기 ----------
