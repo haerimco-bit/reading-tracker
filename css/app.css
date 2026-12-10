@@ -24,13 +24,42 @@ img{display:block}
 /* ---------- top bar ---------- */
 .topbar{
   position:sticky; top:0; z-index:30; display:flex; align-items:center; justify-content:space-between;
-  gap:12px; padding:12px 16px; background:rgba(246,246,243,.92); backdrop-filter:blur(8px);
+  gap:10px; padding:9px 14px; background:rgba(246,246,243,.92); backdrop-filter:blur(8px);
   border-bottom:1px solid var(--line);
 }
 .topbar-title{
   display:inline-flex; align-items:center; width:fit-content; margin:0;
   background:#52525b; color:#fff; font-size:17px; font-weight:900; letter-spacing:-.02em;
   padding:6px 14px; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,.12);
+}
+/* 상단 고정 브랜드 — 누쥬네도서관 */
+.brand-fixed{display:flex; align-items:center; gap:8px; min-width:0}
+.brand-sprout{flex:0 0 auto; width:26px; height:26px; display:grid; place-items:center; color:#52525b}
+.brand-sprout svg{display:block; width:24px; height:24px}
+.brand-text{display:flex; flex-direction:column; line-height:1.12; min-width:0}
+.brand-name{font-size:17px; font-weight:900; color:#111111; letter-spacing:-.03em; white-space:nowrap}
+.brand-sub{font-size:10.5px; font-weight:700; color:var(--muted); white-space:nowrap; letter-spacing:-.01em}
+/* 오른쪽 상단 은우 · 지우 알약 */
+.top-kids{display:flex; align-items:center; gap:6px; flex:0 0 auto}
+.top-kid{
+  display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:7px 11px;
+  font-family:inherit; font-size:12.5px; font-weight:800; letter-spacing:-.02em; cursor:pointer;
+  background:#f8f7f3; border:1px solid #ece7de; color:#111111; white-space:nowrap;
+  transition:background .15s, color .15s, border-color .15s;
+}
+.top-kid .dot{width:8px; height:8px; border-radius:50%; flex:0 0 auto}
+.top-kid .dot.eon{background:var(--red)}
+.top-kid .dot.jiu{background:var(--jiu)}
+.top-kid.on{background:#1f2428; border-color:#1f2428; color:#ffffff}
+.top-kid.on .dot{box-shadow:0 0 0 2px rgba(255,255,255,.28)}
+/* 통계 — 책 통계 | 학습 시간 통계 줄과 권수|쪽수 단위 탭 */
+.stat-top-row{display:flex; flex-direction:column; gap:8px; margin-bottom:14px}
+.stat-top-row .stat-type-switch{margin-bottom:0}
+.stat-top-row .topbar-units{align-self:flex-end}
+@media (min-width:480px){
+  .stat-top-row{flex-direction:row; align-items:center; justify-content:space-between}
+  .stat-top-row .stat-type-switch{flex:1 1 auto}
+  .stat-top-row .topbar-units{align-self:auto}
 }
 .brand{display:flex; align-items:center; gap:10px}
 .logo{font-size:24px; line-height:1}

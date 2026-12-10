@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#52525b">
-<title>책벌레 · 책나무</title>
+<title>누쥬네도서관 · 우리집 독서기록장</title>
 <script>
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202612102031';
+  var BUILD = '202612102042';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -31,21 +31,34 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="css/app.css?v=202612102031">
-<script src="data/books.js?v=202612102031"></script>
-<script src="data/videos.js?v=202612102031"></script>
-<script src="data/math.js?v=202612102031"></script>
-<script src="js/store.js?v=202612102031"></script>
-<script src="js/app.js?v=202612102031" defer></script>
+<link rel="stylesheet" href="css/app.css?v=202612102042">
+<script src="data/books.js?v=202612102042"></script>
+<script src="data/videos.js?v=202612102042"></script>
+<script src="data/math.js?v=202612102042"></script>
+<script src="js/store.js?v=202612102042"></script>
+<script src="js/app.js?v=202612102042" defer></script>
 </head>
 <body class="view-scan">
 
 <header class="topbar">
-  <h1 class="topbar-title" id="topbarTitle">책벌레</h1>
-  <!-- 통계 화면 전용: 오른쪽 위 권수 | 쪽수 단위 탭 -->
-  <div class="topbar-units" id="statUnitSwitch" role="tablist" aria-label="통계 단위" hidden>
-    <button class="on" data-unit="books" role="tab" aria-selected="true">권수</button>
-    <button data-unit="pages" role="tab" aria-selected="false">쪽수</button>
+  <!-- 왼쪽 상단 고정 브랜드 -->
+  <div class="brand-fixed">
+    <span class="brand-sprout" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 21v-7"/>
+        <path d="M12 14c0-3.3-2.7-6-6-6 0 3.3 2.7 6 6 6Z"/>
+        <path d="M12 14c0-2.8 2.2-5 5-5 0 2.8-2.2 5-5 5Z"/>
+      </svg>
+    </span>
+    <span class="brand-text">
+      <b class="brand-name">누쥬네도서관</b>
+      <span class="brand-sub">우리집 독서기록장</span>
+    </span>
+  </div>
+  <!-- 오른쪽 상단 은우 · 지우 알약 스위치 -->
+  <div class="top-kids" id="topKidsSwitch" role="group" aria-label="아이 선택">
+    <button class="top-kid on" data-who="eunwoo" id="btnTopEunwoo" aria-pressed="true"><span class="dot eon" aria-hidden="true"></span>은우</button>
+    <button class="top-kid" data-who="jiu" id="btnTopJiu" aria-pressed="false"><span class="dot jiu" aria-hidden="true"></span>지우</button>
   </div>
 </header>
 
@@ -56,7 +69,7 @@
     <!-- 잠수네 책벌레 모바일 UI (사진 완벽 재현) -->
     <div class="bug-app-container">
       <!-- 1. 최상단 아이 선택 바 -->
-      <div class="bug-kid-row kid-switch" id="bugChildSwitch">
+      <div hidden class="bug-kid-row kid-switch" id="bugChildSwitch">
         <button class="child-btn on" data-who="eunwoo" id="btnBugEunwoo">은우</button>
         <button class="child-btn" data-who="jiu" id="btnBugJiu">지우</button>
       </div>
@@ -457,7 +470,7 @@
   <section class="view" id="view-portfolio" hidden>
     <div class="pf-wrap">
       <!-- 아이 선택 (책벌레와 같은 전체폭 스위치) -->
-      <div class="kid-switch" id="pfChildSwitch">
+      <div hidden class="kid-switch" id="pfChildSwitch">
         <button data-who="eunwoo" class="child-btn on" id="btnPfEunwoo">은우</button>
         <button data-who="jiu" class="child-btn" id="btnPfJiu">지우</button>
       </div>
@@ -514,14 +527,20 @@
 
   <!-- ================= 통계 ================= -->
   <section class="view" id="view-stats" hidden>
-    <div class="kid-switch" id="statWhoSwitch">
+    <div hidden class="kid-switch" id="statWhoSwitch">
       <button class="child-btn on" data-who="eunwoo">은우</button>
       <button class="child-btn" data-who="jiu">지우</button>
     </div>
 
-    <div class="stat-type-switch" id="statTypeSwitch">
-      <button class="on" data-stat="books">📚 책 통계</button>
-      <button data-stat="time">⏱️ 학습 시간 통계</button>
+    <div class="stat-top-row">
+      <div class="stat-type-switch" id="statTypeSwitch">
+        <button class="on" data-stat="books">📚 책 통계</button>
+        <button data-stat="time">⏱️ 학습 시간 통계</button>
+      </div>
+      <div class="topbar-units" id="statUnitSwitch" role="tablist" aria-label="통계 단위" hidden>
+        <button class="on" data-unit="books" role="tab" aria-selected="true">권수</button>
+        <button data-unit="pages" role="tab" aria-selected="false">쪽수</button>
+      </div>
     </div>
 
     <div id="statBooksSection">

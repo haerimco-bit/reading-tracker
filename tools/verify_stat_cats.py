@@ -190,7 +190,7 @@ with sync_playwright() as p:
     check('흘려듣기 월별 막대 12개', months == 12, months)
 
     # ---- 지우로 바꾸면 수치가 바뀐다
-    page.click('#statWhoSwitch button[data-who="jiu"]')
+    page.click('.top-kid[data-who="jiu"]')
     page.wait_for_timeout(400)
     jk = kpis(page, '#listenKpis')
     check('지우 흘려듣기 0분', '0분' in jk[0], jk)
@@ -201,7 +201,7 @@ with sync_playwright() as p:
     shot(page, '09-jiu-listen')
 
     # ---- 학습 시간 통계는 그대로
-    page.click('#statWhoSwitch button[data-who="eunwoo"]')
+    page.click('.top-kid[data-who="eunwoo"]')
     page.wait_for_timeout(300)
     page.click('#statTypeSwitch button[data-stat="time"]')
     page.wait_for_timeout(400)

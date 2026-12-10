@@ -35,7 +35,8 @@ with sync_playwright() as p:
     info['smooth'] = page.evaluate("getComputedStyle(document.body).webkitFontSmoothing")
     info['bg'] = page.evaluate("getComputedStyle(document.body).backgroundColor")
     info['card'] = page.evaluate("getComputedStyle(document.querySelector('.card')).backgroundColor")
-    info['topbarTitle'] = page.evaluate("getComputedStyle(document.querySelector('.topbar-title')).backgroundColor")
+    info['brand'] = page.evaluate("(document.querySelector('.brand-name')||{}).textContent || ''")
+    info['topKidOn'] = page.evaluate("getComputedStyle(document.querySelector('.top-kid.on')).backgroundColor")
     info['build'] = page.evaluate("document.querySelector('meta[name=\"theme-color\"]').content")
 
     def vp(name):

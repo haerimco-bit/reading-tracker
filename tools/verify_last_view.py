@@ -35,8 +35,9 @@ def check(name, ok, detail=''):
 def state(page):
     return page.evaluate("""() => ({
         body: document.body.className,
-        title: (document.querySelector('#topbarTitle') || {}).textContent || '',
-        who: (() => { const el = document.querySelector('.kid-switch .child-btn.on'); return el ? el.textContent.trim() : ''; })(),
+        title: (() => { const el = document.querySelector('.tabbar button.on'); return el ? el.textContent.trim() : ''; })(),
+        brand: (document.querySelector('.brand-name') || {}).textContent || '',
+        who: (() => { const el = document.querySelector('.top-kid.on'); return el ? el.textContent.trim() : ''; })(),
         bugTab: (() => { const el = document.querySelector('#bugTabs .bug-tab.on'); return el ? el.textContent.trim() : ''; })(),
         statCat: (() => { const el = document.querySelector('#statCatSwitch button.on'); return el ? el.textContent.trim() : ''; })(),
         statKind: (() => { const el = document.querySelector('#statTypeSwitch button.on'); return el ? el.textContent.trim() : ''; })(),
@@ -56,6 +57,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(1300)
     st = state(page)
     check('첫 방문 — 책벌레(scan)로 시작', st['body'] == 'view-scan' and st['title'] == '책벌레', (st['body'], st['title']))
+    check('상단 브랜드 고정', st['brand'] == '누쥬네도서관', st['brand'])
     check('첫 방문 — 은우 선택', st['who'] == '은우', st['who'])
     check('첫 방문 — 한글책 탭', st['bugTab'] == '한글책', st['bugTab'])
 
@@ -70,7 +72,7 @@ with sync_playwright() as p:
     page.screenshot(path=os.path.join(SHOT, f'{TAG}-reload-portfolio.png'))
 
     # 3) 지우로 바꾸고 새로고침 → 지우 유지
-    page.click('#pfChildSwitch .child-btn[data-who="jiu"]')
+    page.click('.top-kid[data-who="jiu"]')
     page.wait_for_timeout(700)
     page.reload(wait_until='networkidle')
     page.wait_for_timeout(1200)

@@ -89,10 +89,17 @@ with sync_playwright() as p:
     check('하단 아이콘 비활성 #666666', all(c == 'rgb(102, 102, 102)' for i, c in enumerate(icos) if i != 1), icos)
     check('하단 아이콘 활성 #111111', icos[1] == INK, icos[1])
 
-    # ---------- 책벌레: 아이 스위치 · 카테고리 탭 · 밑줄 서브탭 ----------
-    kids = page.eval_on_selector_all('#bugChildSwitch .child-btn', 'els => els.map(e => [e.textContent.trim(), getComputedStyle(e).color])')
-    check('책벌레 은우|지우 비활성 #333333', len(kids) == 2 and kids[1][1] == DARK, kids)
-    check('책벌레 은우|지우 활성 #111111', kids[0][1] == INK, kids[0])
+    # ---------- 상단 고정 헤더: 브랜드 · 은우|지우 알약 ----------
+    brand = page.eval_on_selector('.brand-name', 'el => [el.textContent.trim(), getComputedStyle(el).color]')
+    check('상단 브랜드 누쥬네도서관 · 검정 글씨', brand[0] == '누쥬네도서관' and brand[1] == INK, brand)
+    check('상단 새싹 아이콘 있음', page.locator('.brand-sprout svg').count() == 1)
+    kids = page.eval_on_selector_all('.top-kid', 'els => els.map(e => [e.textContent.trim(), getComputedStyle(e).color, getComputedStyle(e).backgroundColor])')
+    check('상단 은우·지우 알약 2개', [k[0] for k in kids] == ['은우', '지우'], kids)
+    check('상단 알약 비활성 흰색 바탕 + 검정 글씨', kids[1][1] == INK and kids[1][2] == 'rgb(248, 247, 243)', kids[1])
+    check('상단 알약 활성 차콜 바탕 + 흰 글씨', kids[0][1] == 'rgb(255, 255, 255)' and kids[0][2] == 'rgb(31, 36, 40)', kids[0])
+    dots = page.eval_on_selector_all('.top-kid .dot', 'els => els.map(e => getComputedStyle(e).backgroundColor)')
+    check('은우 빨강 점 · 지우 초록 점', dots == ['rgb(214, 51, 108)', 'rgb(22, 163, 74)'], dots)
+    check('본문 큰 아이 스위치는 숨김', page.eval_on_selector('#bugChildSwitch', 'el => el.hidden || getComputedStyle(el).display === "none"'))
     btabs = page.eval_on_selector_all('#bugTabs .bug-tab', 'els => els.map(e => [e.textContent.trim(), getComputedStyle(e).color, e.classList.contains("on")])')
     check('책벌레 카테고리 탭 4개', [t[0] for t in btabs] == ['한글책', '영어책', '집중듣기', '흘려듣기'], [t[0] for t in btabs])
     check('카테고리 탭 비활성 #333333', all(t[1] == DARK for t in btabs if not t[2]), [t for t in btabs if not t[2]])
@@ -108,19 +115,19 @@ with sync_playwright() as p:
     # ---------- 포트폴리오 ----------
     page.click('.tabbar button[data-view="portfolio"]')
     page.wait_for_timeout(900)
-    pfkids = page.eval_on_selector_all('#pfChildSwitch .child-btn', 'els => els.map(e => [e.textContent.trim(), getComputedStyle(e).color])')
-    check('포트폴리오 은우|지우 비활성 #333333', pfkids[1][1] == DARK, pfkids)
-    check('포트폴리오 은우|지우 활성 #111111', pfkids[0][1] == INK, pfkids[0])
+    pfkids = page.eval_on_selector_all('.top-kid', 'els => els.map(e => [e.textContent.trim(), getComputedStyle(e).color, getComputedStyle(e).backgroundColor])')
+    check('포트폴리오에서도 상단 알약 그대로', pfkids[0][0] == '은우' and pfkids[1][0] == '지우', pfkids)
+    check('포트폴리오 큰 아이 스위치 숨김', page.eval_on_selector('#pfChildSwitch', 'el => el.hidden || getComputedStyle(el).display === "none"'))
     modes = page.eval_on_selector_all('.pf-mode-btn', 'els => els.map(e => [e.textContent.trim(), getComputedStyle(e).color])')
     check('학습노트 쓰기|보기 비활성 #333333', modes[1][1] == DARK, modes)
     check('학습노트 쓰기|보기 활성 #111111', modes[0][1] == INK, modes[0])
     tracks = page.evaluate("""() => {
-        const g = (sel) => { const el = document.querySelector(sel); return el ? [getComputedStyle(el).backgroundColor, getComputedStyle(el).boxShadow] : null; };
-        return {kid: g('#pfChildSwitch'), mode: g('.pf-mode-btn.on')};
+        const g = (sel) => { const el = document.querySelector(sel); return el ? [getComputedStyle(el).backgroundColor, getComputedStyle(el).boxShadow, getComputedStyle(el).borderColor] : null; };
+        return {kid: g('.top-kid:not(.on)'), mode: g('.pf-mode-btn.on')};
     }""")
     check('탭 트랙 밝은 아이보리 #f8f7f3', tracks['kid'] and tracks['kid'][0] == 'rgb(248, 247, 243)', tracks['kid'])
     check('활성 알약 깨끗한 흰색 #ffffff', tracks['mode'] and tracks['mode'][0] == 'rgb(255, 255, 255)', tracks['mode'])
-    check('탭 트랙 연한 테두리(inset)', tracks['kid'] and '236, 231, 222' in tracks['kid'][1], tracks['kid'][1] if tracks['kid'] else None)
+    check('비활성 알약 연한 테두리 #ece7de', tracks['kid'] and tracks['kid'][2] == 'rgb(236, 231, 222)', tracks['kid'])
     page.screenshot(path=os.path.join(SHOT, f'{TAG}-portfolio.png'))
 
     # ---------- 책나무 ----------
@@ -164,6 +171,8 @@ with sync_playwright() as p:
     stat_on = page.eval_on_selector('#statCatSwitch button.on', 'el => [el.textContent.trim(), getComputedStyle(el).color]')
     check('통계 구분 활성 #111111', stat_on[1] == INK, stat_on)
     check('통계 구분 비활성 #333333', all(c[1] == DARK for c in cats if c[0] != stat_on[0]), cats)
+    in_stats = page.evaluate("() => !!document.querySelector('#view-stats #statUnitSwitch')")
+    check('권수|쪽수 탭이 통계 화면 안으로 이동', in_stats)
     page.screenshot(path=os.path.join(SHOT, f'{TAG}-stats.png'))
 
     # ---------- 의미 색 유지 (은우 빨강 · 지우 초록) ----------

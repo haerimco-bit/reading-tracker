@@ -177,9 +177,45 @@ const ui = {
 
 function whoName(w) { return w === 'eunwoo' ? '은우' : w === 'jiu' ? '지우' : '전체'; }
 
+/* ── 학년 계산 — 한국 학년도는 매년 3월에 시작한다 ──
+   2026학년도(2026.03~2027.02): 은우 3학년 · 지우 1학년
+   2027학년도(2027.03~2028.02): 은우 4학년 · 지우 2학년 … 3월마다 한 학년씩 올라간다. */
+const BASE_SCHOOL_YEAR = 2026;
+const CHILD_BASE_GRADE = { eunwoo: 3, jiu: 1 };
+
+function schoolYearOf(date) {
+  const d = date || new Date();
+  const y = d.getFullYear(), m = d.getMonth() + 1;
+  return m >= 3 ? y : y - 1;
+}
+
+function getChildGrade(who, date) {
+  const base = CHILD_BASE_GRADE[who] || CHILD_BASE_GRADE.eunwoo;
+  return Math.max(1, base + (schoolYearOf(date) - BASE_SCHOOL_YEAR));
+}
+
+function gradeText(who, date) {
+  const g = getChildGrade(who, date);
+  if (g <= 6) return `초${g}`;
+  if (g <= 9) return `중${g - 6}`;
+  return `고${g - 9}`;
+}
+
+/* 책나무 기본 분류 칩 — 그 학년의 위클리 (7학년 이상은 중등 위클리) */
+function weeklyCatFor(who, date) {
+  const g = getChildGrade(who, date);
+  return g <= 6 ? `위클리 ${g}학년` : '중등 위클리';
+}
+
+/* 검증·디버그용 */
+window.getChildGrade = getChildGrade;
+window.weeklyCatFor = weeklyCatFor;
+window.gradeText = gradeText;
+
 /* 은우·지우 선택 — 모든 탭(포트폴리오·책벌레·책나무·통계)이 같은 상태를 공유한다. */
 function syncChildSwitches() {
-  $$('.kid-switch .child-btn').forEach(b => b.classList.toggle('on', b.dataset.who === ui.who));
+  $$('.kid-switch .child-btn, .top-kid').forEach(b => b.classList.toggle('on', b.dataset.who === ui.who));
+  $$('.top-kid').forEach(b => b.setAttribute('aria-pressed', b.dataset.who === ui.who ? 'true' : 'false'));
 }
 
 function selectChild(who) {
@@ -192,10 +228,11 @@ function selectChild(who) {
   ui.noteWho = who;
   syncChildSwitches();
   saveUiMemory();
+  /* 책나무 분류 칩을 그 아이의 학년 위클리로 맞춘다 (직접 고른 칩은 그대로 두고, 아이를 누를 때만) */
+  ui.cat = weeklyCatFor(who);
+  buildCatChips();
   if (ui.view === 'library') {
-    ui.read = who;
-    const sel = $('#readSel');
-    if (sel) sel.value = ui.read;
+    /* 읽음 필터(ui.read)는 사용자가 고른 값을 그대로 둔다 — 아이 선택은 학년 위클리만 바꾼다 */
     renderLibrary(true);
   } else if (ui.view === 'portfolio') {
     renderPortfolio();
@@ -258,7 +295,7 @@ function showView(name) {
   const viewTitle = VIEW_TITLES[name] || '';
   const titleEl = $('#topbarTitle');
   if (titleEl && viewTitle) titleEl.textContent = viewTitle;
-  if (viewTitle) document.title = `${viewTitle} · 책나무`;
+  if (viewTitle) document.title = `${viewTitle} · 누쥬네도서관`;
   /* 화면을 옮겨도 선택한 아이가 그대로 유지되도록 맞춰 준다 */
   ui.bugWho = ui.who; ui.pfWho = ui.who; ui.noteWho = ui.who;
   syncChildSwitches();
@@ -3328,7 +3365,7 @@ function renderBug() {
   // 2. 학년 배지
   const gradeBadge = $('#bugGradeBadge');
   if (gradeBadge) {
-    gradeBadge.textContent = ui.bugWho === 'eunwoo' ? '초3' : '초1';
+    gradeBadge.textContent = gradeText(ui.bugWho);
   }
 
   // 3. 서브 탭바
@@ -6604,8 +6641,8 @@ function wire() {
 
   $$('.tabbar button').forEach(b => b.onclick = () => showView(b.dataset.view));
 
-  // 은우·지우 아이 선택 — 네 탭 공통 전체폭 스위치
-  $$('.kid-switch .child-btn').forEach(b => {
+  // 은우·지우 아이 선택 — 상단 알약 + (숨긴) 본문 스위치
+  $$('.kid-switch .child-btn, .top-kid').forEach(b => {
     b.onclick = () => selectChild(b.dataset.who);
   });
 
@@ -6911,6 +6948,8 @@ function init() {
     if (mem.statUnit === 'books' || mem.statUnit === 'pages') ui.statUnit = mem.statUnit;
     if (mem.pfMode === 'write' || mem.pfMode === 'view') ui.pfMode = mem.pfMode;
   }
+  if (!ui.cat) ui.cat = weeklyCatFor(ui.who);
+  buildCatChips();
   syncChildSwitches();
   showView(startView);
   $('#dataInfo') && (null);

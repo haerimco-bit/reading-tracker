@@ -185,8 +185,10 @@ with sync_playwright() as p:
     check('포트폴리오 — 쓰기 모드로 돌아오면 책벌레 불러오기 다시 보임', imp_back)
 
     # 앱 전체 포인트 컬러
-    topbg = page.eval_on_selector('.topbar-title', 'el => getComputedStyle(el).backgroundColor')
-    check('상단 제목 뱃지도 차콜 #52525b', topbg == 'rgb(82, 82, 91)', topbg)
+    brand = page.eval_on_selector('.brand-name', 'el => [el.textContent.trim(), getComputedStyle(el).color]')
+    check('상단 고정 브랜드 누쥬네도서관(검정)', brand[0] == '누쥬네도서관' and brand[1] == 'rgb(17, 17, 17)', brand)
+    kid = page.eval_on_selector('.top-kid.on', 'el => [el.textContent.trim(), getComputedStyle(el).backgroundColor]')
+    check('상단 은우 알약 활성 차콜', kid[0] == '은우' and kid[1] == 'rgb(31, 36, 40)', kid)
     theme = page.eval_on_selector('meta[name="theme-color"]', 'el => el.content')
     check('meta theme-color #52525b', theme.lower() == '#52525b', theme)
     check('manifest theme_color #52525b', json.load(open('/workspace/reading-tracker/manifest.webmanifest'))['theme_color'].lower() == '#52525b')
