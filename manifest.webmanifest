@@ -4,8 +4,8 @@
   "description": "잠수네 위클리·베스트 도서를 바코드로 찾아 읽은 날짜를 기록하는 독서 관리 앱",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f5f6f8",
-  "theme_color": "#475569",
+  "background_color": "#f6f6f3",
+  "theme_color": "#4a5d4e",
   "lang": "ko",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },

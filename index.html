@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#475569">
+<meta name="theme-color" content="#4a5d4e">
 <title>책벌레 · 책나무</title>
 <script>
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202612101949';
+  var BUILD = '202612102009';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -29,12 +29,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/app.css?v=202612101949">
-<script src="data/books.js?v=202612101949"></script>
-<script src="data/videos.js?v=202612101949"></script>
-<script src="data/math.js?v=202612101949"></script>
-<script src="js/store.js?v=202612101949"></script>
-<script src="js/app.js?v=202612101949" defer></script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="css/app.css?v=202612102009">
+<script src="data/books.js?v=202612102009"></script>
+<script src="data/videos.js?v=202612102009"></script>
+<script src="data/math.js?v=202612102009"></script>
+<script src="js/store.js?v=202612102009"></script>
+<script src="js/app.js?v=202612102009" defer></script>
 </head>
 <body class="view-scan">
 

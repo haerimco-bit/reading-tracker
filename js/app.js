@@ -793,7 +793,7 @@ function shortCat(c) {
 }
 function coverImg(b, cls) {
   if (b.cover) return `<img loading="lazy" src="${b.cover}" alt="" onerror="this.style.visibility='hidden'">`;
-  return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#b9c0ca">📕</div>`;
+  return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#dad1c0">📕</div>`;
 }
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -812,7 +812,7 @@ function openDetail(id) {
       <span class="w ${r.who === 'eunwoo' ? 'eon' : 'jiu'}">${whoName(r.who)}</span>
       <span>${r.seed && !r.date ? '기존 읽음 표시' : fmtDate(r.date) + (r.date ? ` (${r.date.slice(0, 4)})` : '')}</span>
       <span>${r.rating ? '★'.repeat(r.rating) : ''}</span>
-      <span style="color:#8b93a0">${esc(r.memo || '')}</span>
+      <span style="color:#948a7d">${esc(r.memo || '')}</span>
       <button class="rm" data-rid="${r.rid}" title="삭제">×</button>
     </div>`;
   const apps = (b.appearances || []).length > 1
@@ -826,7 +826,7 @@ function openDetail(id) {
         <div class="a">${esc(b.author || '저자 미상')}</div>
         <div class="badge">${esc(shortCat(b.category))}${b.level ? ' · ' + esc(formatLevel(b.level)) : ''}</div>
         ${b.substage ? `<div class="stage-line">${esc(b.substage)}</div>` : ''}
-        ${b.isbn13 ? `<div class="stage-line" style="color:#8b93a0">ISBN ${esc(b.isbn13)}</div>` : ''}
+        ${b.isbn13 ? `<div class="stage-line" style="color:#948a7d">ISBN ${esc(b.isbn13)}</div>` : ''}
       </div>
     </div>
     ${apps}
@@ -921,7 +921,7 @@ function openBookInfo(idOrBook) {
         <span class="w ${r.who === 'eunwoo' ? 'eon' : 'jiu'}">${whoName(r.who)}</span>
         <span>${fmtDate(r.date)} (${r.date.slice(0, 4)})</span>
         <span>${r.rating ? '★'.repeat(r.rating) : ''}</span>
-        <span style="color:#8b93a0">${esc(r.memo || '')}</span>
+        <span style="color:#948a7d">${esc(r.memo || '')}</span>
       </div>`).join('') + '</div>'
     : (rs.length ? '' : '<p class="hint">아직 읽은 기록이 없어요.</p>');
 
@@ -2078,7 +2078,7 @@ function showResult(book, opt) {
     box.innerHTML = `
       <h2 class="card-title">${api ? '잠수네 목록에 없는 책' : '정보를 찾지 못했어요'}</h2>
       <div class="result-head" style="margin-top:10px">
-        ${api && api.cover ? `<img src="${esc(api.cover)}" alt="">` : `<div style="width:96px;height:132px;border-radius:10px;background:#eef1f5;display:flex;align-items:center;justify-content:center;font-size:26px">📕</div>`}
+        ${api && api.cover ? `<img src="${esc(api.cover)}" alt="">` : `<div style="width:96px;height:132px;border-radius:10px;background:#f6f1e9;display:flex;align-items:center;justify-content:center;font-size:26px">📕</div>`}
         <div>
           <div class="t">${esc(api ? api.title : 'ISBN ' + opt.isbn)}</div>
           <div class="a">${esc(api ? (api.author || '저자 미상') + ' · ' + api.source : '')}</div>
@@ -2266,7 +2266,7 @@ async function lookupByTitle(q) {
 function apiItem(it) {
   const el = document.createElement('button');
   el.className = 'mini-item';
-  el.innerHTML = `${it.cover ? `<img src="${esc(it.cover)}" alt="">` : '<div style="width:40px;height:56px;border-radius:6px;background:#eef1f5"></div>'}
+  el.innerHTML = `${it.cover ? `<img src="${esc(it.cover)}" alt="">` : '<div style="width:40px;height:56px;border-radius:6px;background:#f6f1e9"></div>'}
     <div><div class="t">${esc(it.title)}</div><div class="s">${esc(it.author || '')} · ${esc(it.source || '')}</div></div>`;
   el.onclick = () => { if (it.isbn13) handleIsbn(it.isbn13); else showResult(null, { notFound: true, isbn: '', api: it }); };
   return el;
@@ -2959,7 +2959,7 @@ function showTimePeriodDetail(title, data) {
 
   const content = $('#timeDetailContent');
   content.innerHTML = `
-    <div class="td-row" style="background:#eef2f6;border:1px solid #ced6e0">
+    <div class="td-row" style="background:#f4efe6;border:1px solid #e8e1d4">
       <span class="tname">🔤 영어 총시간</span>
       <span class="tval">${fmtHM(data.eng)}</span>
     </div>
@@ -4145,8 +4145,8 @@ function renderBookSearchResults() {
   const hits = localMatch.slice(0, 10);
 
   const customBoxHtml = `
-    <div class="bug-custom-add-box" style="padding:10px;background:#f8fafc;border-top:1px solid #e2e8f0">
-      <div style="font-size:12px;color:#475569;margin-bottom:6px">
+    <div class="bug-custom-add-box" style="padding:10px;background:#faf7f1;border-top:1px solid #f2ede3">
+      <div style="font-size:12px;color:#4a5d4e;margin-bottom:6px">
         ${hits.length === 0 ? '목록에 없는 책이에요. 바로 새 책으로 등록할까요?' : '찾는 책이 목록에 없다면 바로 새 책으로 등록하세요:'}
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
@@ -4169,7 +4169,7 @@ function renderBookSearchResults() {
           `}
         </select>
         <div style="display:flex;gap:4px;flex-wrap:wrap">
-          <button class="btn small primary" id="btnQuickCreateBook" style="background:#475569;border-color:#475569">
+          <button class="btn small primary" id="btnQuickCreateBook" style="background:#4a5d4e;border-color:#4a5d4e">
             + '${esc(rawQ)}' 새 책으로 등록
           </button>
         </div>
@@ -4554,7 +4554,7 @@ function onlineItemHtml(it, idx) {
   const sub = [it.author, it.publisher, it.pages ? `${it.pages}쪽` : ''].filter(Boolean).map(esc).join(' · ');
   const cov = it.cover
     ? `<img src="${esc(it.cover)}" alt="" loading="lazy" onerror="onOnlineCoverError(this)">`
-    : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:18px;color:#b9c0ca">📕</div>';
+    : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:18px;color:#dad1c0">📕</div>';
   return `<button type="button" class="bug-res-item online-item" data-idx="${idx}" onclick="pickOnlineResult(${idx})">
       <span class="bug-res-cov">${cov}</span>
       <span class="bug-res-info">
@@ -4869,13 +4869,13 @@ function renderBugListeningBox() {
     const dateStr = l.date ? l.date.slice(2) : todayStr().slice(2);
     const minTxt = l.min ? ` · 오늘 ${fmtHM(l.min)}` : '';
     return `
-      <div class="reading-card-body" style="border-bottom:1px solid #e4e9f0">
+      <div class="reading-card-body" style="border-bottom:1px solid #f3ede4">
         <div class="reading-book-info">
           <div class="rb-title">${level ? `<span class="badge-level">${esc(level)}</span> ` : ''}<b>${esc(title)}</b></div>
           <div class="rb-meta">${esc(author)} | 시작: ${dateStr}${minTxt}</div>
         </div>
         <div class="rb-action" style="display:flex;gap:4px">
-          <button class="btn-subtle" style="background:#475569;color:#fff;border-color:#475569" onclick="openListenPick('${l.bid}')">+시간</button>
+          <button class="btn-subtle" style="background:#4a5d4e;color:#fff;border-color:#4a5d4e" onclick="openListenPick('${l.bid}')">+시간</button>
           <button class="btn-subtle danger" onclick="stopListeningBook('${l.id}')">중지</button>
         </div>
       </div>
@@ -4921,7 +4921,7 @@ function renderListenSearchResults() {
       </div>
       <div style="flex:1;min-width:0;font-size:12px">
         ${b.level ? `<span class="badge-level">${esc(b.level)}</span> ` : ''}<b>${esc(b.title)}</b>
-        <div style="color:#6c757d;font-size:11px;margin-top:2px">${esc(b.author || '')}</div>
+        <div style="color:#7d7266;font-size:11px;margin-top:2px">${esc(b.author || '')}</div>
       </div>
       <button class="btn small primary" type="button">분 기록</button>
     </div>
@@ -5121,7 +5121,7 @@ function renderCustomVideoList() {
   box.innerHTML = `<div class="cv-head">내가 등록한 영상 <b>${list.length}</b>개</div>` +
     list.map(v => `
       <div class="cv-row">
-        <div class="cv-name">${v.stage ? `<span class="badge" style="background:#475569;color:#fff">${esc(v.stage)}</span> ` : ''}${esc(v.title)}</div>
+        <div class="cv-name">${v.stage ? `<span class="badge" style="background:#4a5d4e;color:#fff">${esc(v.stage)}</span> ` : ''}${esc(v.title)}</div>
         <button class="cv-del-btn" type="button" onclick="removeCustomVideo('${esc(v.id)}')">삭제</button>
       </div>
     `).join('');
@@ -5215,8 +5215,8 @@ function renderStreamSearchResults() {
         ${videoCoverImg(v)}
       </div>
       <div style="flex:1;min-width:0;font-size:12px">
-        <span class="badge" style="background:#475569;color:#fff">${esc(v.stage || '')}</span> <b>${esc(v.title)}</b>
-        <div style="color:#6c757d;font-size:11px;margin-top:2px">${esc(v.rating || '')}${v.minutes ? ` · 추천 ${v.minutes}분` : ''}</div>
+        <span class="badge" style="background:#4a5d4e;color:#fff">${esc(v.stage || '')}</span> <b>${esc(v.title)}</b>
+        <div style="color:#7d7266;font-size:11px;margin-top:2px">${esc(v.rating || '')}${v.minutes ? ` · 추천 ${v.minutes}분` : ''}</div>
       </div>
       ${isCustomVideo(v) ? `<button class="vid-del-btn" type="button" title="삭제" onclick="event.stopPropagation(); removeCustomVideo('${esc(v.id)}')">✕</button>` : ''}
       <span class="vp-chev" aria-hidden="true">›</span>

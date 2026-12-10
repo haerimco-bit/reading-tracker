@@ -75,10 +75,10 @@ with sync_playwright() as p:
     op = page.eval_on_selector_all('.tabbar button .nav-ico', 'els => els.map(e => getComputedStyle(e).opacity)')
     check('아이콘 5개 모두 불투명', all(o == '1' for o in op), op)
     pill = page.eval_on_selector('.tabbar button.on .nav-ico', 'el => getComputedStyle(el).backgroundColor')
-    check('활성 탭 아이콘에 슬레이트 배경 필', pill.startswith('rgba(71, 85, 105'), pill)
+    check('활성 탭 아이콘에 세이지 배경 필', pill.startswith('rgba(74, 93, 78'), pill)
     labs = page.eval_on_selector_all('.tabbar button', 'els => els.map(e => getComputedStyle(e).color)')
-    check('비활성 라벨 중성 회색 #8b95a1', all(c == 'rgb(139, 149, 161)' for i, c in enumerate(labs) if i != 1), labs)
-    check('활성 라벨 슬레이트 #475569', labs[1] == 'rgb(71, 85, 105)', labs[1])
+    check('비활성 라벨 따뜻한 토프 #8b7f72', all(c == 'rgb(139, 127, 114)' for i, c in enumerate(labs) if i != 1), labs)
+    check('활성 라벨 세이지 포레스트 #4a5d4e', labs[1] == 'rgb(74, 93, 78)', labs[1])
     weights = page.eval_on_selector_all('.tabbar button', 'els => els.map(e => getComputedStyle(e).fontWeight)')
     check('활성 라벨 굵게(900)', weights[1] == '900' and all(w != '900' for i, w in enumerate(weights) if i != 1), weights)
     # 단순 기호 아이콘 — 단색(currentColor) 라인
@@ -157,7 +157,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(800)
     bar = page.eval_on_selector('.pf-editor-bar', 'el => ({bg: getComputedStyle(el).backgroundColor, vis: !!(el.offsetWidth || el.offsetHeight)})')
     check('포트폴리오 — 학습노트 상단 바 보임', bar['vis'], bar)
-    check('포트폴리오 — 상단 바 배경 #475569', bar['bg'] == 'rgb(71, 85, 105)', bar['bg'])
+    check('포트폴리오 — 상단 바 배경 #4a5d4e', bar['bg'] == 'rgb(74, 93, 78)', bar['bg'])
     # 상단 불러오기 버튼·달력 선택칸도 같은 색인지
     impbg = page.eval_on_selector('#btnPfImport', 'el => getComputedStyle(el).backgroundColor')
     check('포트폴리오 — 불러오기 버튼과 같은 색', impbg == bar['bg'], (impbg, bar['bg']))
@@ -166,12 +166,12 @@ with sync_playwright() as p:
     page.eval_on_selector('#pfBarDraft', 'el => el.hidden = false')
     page.wait_for_timeout(200)
     draft = page.eval_on_selector('#pfBarDraft', 'el => getComputedStyle(el).color')
-    check('포트폴리오 — 임시 배지 글자도 #475569', draft == 'rgb(71, 85, 105)', draft)
+    check('포트폴리오 — 임시 배지 글자도 #4a5d4e', draft == 'rgb(74, 93, 78)', draft)
     shot(page, '05b-portfolio-write')
     page.click('#btnPfView')
     page.wait_for_timeout(500)
     bar2 = page.eval_on_selector('.pf-editor-bar', 'el => getComputedStyle(el).backgroundColor')
-    check('포트폴리오 — 보기 모드에서도 같은 색', bar2 == 'rgb(71, 85, 105)', bar2)
+    check('포트폴리오 — 보기 모드에서도 같은 색', bar2 == 'rgb(74, 93, 78)', bar2)
     imp_hidden = page.eval_on_selector('#pfImportCard', 'el => el.hidden || !el.offsetParent')
     btn_hidden = page.eval_on_selector('#btnPfImport', 'el => !el.offsetParent')
     check('포트폴리오 — 보기 모드에서 책벌레 불러오기 숨김', imp_hidden and btn_hidden, (imp_hidden, btn_hidden))
@@ -183,10 +183,10 @@ with sync_playwright() as p:
 
     # 앱 전체 포인트 컬러
     topbg = page.eval_on_selector('.topbar-title', 'el => getComputedStyle(el).backgroundColor')
-    check('상단 제목 뱃지도 #475569', topbg == 'rgb(71, 85, 105)', topbg)
+    check('상단 제목 뱃지도 #4a5d4e', topbg == 'rgb(74, 93, 78)', topbg)
     theme = page.eval_on_selector('meta[name="theme-color"]', 'el => el.content')
-    check('meta theme-color #475569', theme.lower() == '#475569', theme)
-    check('manifest theme_color #475569', json.load(open('/workspace/reading-tracker/manifest.webmanifest'))['theme_color'].lower() == '#475569')
+    check('meta theme-color #4a5d4e', theme.lower() == '#4a5d4e', theme)
+    check('manifest theme_color #4a5d4e', json.load(open('/workspace/reading-tracker/manifest.webmanifest'))['theme_color'].lower() == '#4a5d4e')
 
     # ---------- 통계: 4구분 탭 ----------
     page.click('.tabbar button[data-view="stats"]')
