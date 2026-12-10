@@ -163,7 +163,7 @@ const ui = {
   period: null,
   statKind: 'books',       // books | time
   statUnit: 'books',       // books(권수) | pages(쪽수) — 통계 오른쪽 위 탭
-  statCat: 'all',          // all | english | korean | listen | stream — 통계 구분 탭
+  statCat: 'english',      // english | korean | listen | stream — 통계 구분 탭
   listenYear: String(CUR_YEAR),
   pageStatYear: String(CUR_YEAR),
   timeStatYear: String(CUR_YEAR),
@@ -1015,33 +1015,29 @@ function updateBookshelfCounts() {
    집중듣기·흘려듣기는 읽은 기록이 아니라 학습노트에서 따로 모은다. */
 function statsReads() {
   const rs = Store.state.reads.filter(r => ui.who === 'all' || r.who === ui.who);
-  if (ui.statCat === 'korean' || ui.statCat === 'english') {
-    const wantKo = ui.statCat === 'korean';
-    return rs.filter(r => { const b = bookOf(r.bid); return b && isKoBook(b) === wantKo; });
-  }
-  return rs;
+  const wantKo = ui.statCat === 'korean';
+  return rs.filter(r => { const b = bookOf(r.bid); return b && isKoBook(b) === wantKo; });
 }
 
 /* 단계별 '보유 권수' 분모 — 선택한 구분(영어책·한글책)의 도서만 센다 */
 function statBooksPool() {
   if (ui.statCat === 'korean') return BOOKS.filter(b => isKoBook(b));
-  if (ui.statCat === 'english') return BOOKS.filter(b => !isKoBook(b));
-  return BOOKS;
+  return BOOKS.filter(b => !isKoBook(b));
 }
 
 function isListenCat() { return ui.statCat === 'listen' || ui.statCat === 'stream'; }
 
-/* 통계 구분 탭(전체·영어책·한글책·집중듣기·흘려듣기) 버튼 상태 */
+/* 통계 구분 탭(영어책·한글책·집중듣기·흘려듣기) 버튼 상태 */
 function syncStatCatSwitch() {
   $$('#statCatSwitch button').forEach(b => {
-    const on = (b.dataset.cat || 'all') === (ui.statCat || 'all');
+    const on = (b.dataset.cat || '') === ui.statCat;
     b.classList.toggle('on', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
 }
 
 function renderStats() {
-  if (!ui.statCat) ui.statCat = 'all';
+  if (!ui.statCat) ui.statCat = 'english';
   const listen = isListenCat();
   const pagesMode = !listen && ui.statUnit === 'pages';
   syncStatCatSwitch();
@@ -1185,7 +1181,7 @@ function renderStageChart() {
   if (note) {
     const readAll = new Set(rs.map(r => r.bid)).size;
     const pct = (readAll / (pool.length || 1) * 100).toFixed(1);
-    note.textContent = `${ui.statCat === 'korean' ? '한글책' : ui.statCat === 'english' ? '영어책' : '잠수네 목록'} ${pool.length.toLocaleString()}권 중 ${readAll.toLocaleString()}권(${pct}%)을 읽었어요 · 막대는 읽은 권수 / 보유 권수`;
+    note.textContent = `${ui.statCat === 'korean' ? '한글책' : '영어책'} ${pool.length.toLocaleString()}권 중 ${readAll.toLocaleString()}권(${pct}%)을 읽었어요 · 막대는 읽은 권수 / 보유 권수`;
   }
   if (!keys.length) { box.innerHTML = '<p class="hint">아직 기록이 없어요.</p>'; return; }
   for (const k of keys) {
@@ -1416,7 +1412,7 @@ function renderPageStageChart() {
   if (note) {
     const readAll = new Set(rs.map(r => r.bid)).size;
     const pool = statBooksPool();
-    note.textContent = `${ui.statCat === 'korean' ? '한글책' : ui.statCat === 'english' ? '영어책' : '잠수네 목록'} ${pool.length.toLocaleString()}권 중 ${readAll.toLocaleString()}권을 읽었어요 · 막대는 단계별 읽은 쪽수`;
+    note.textContent = `${ui.statCat === 'korean' ? '한글책' : '영어책'} ${pool.length.toLocaleString()}권 중 ${readAll.toLocaleString()}권을 읽었어요 · 막대는 단계별 읽은 쪽수`;
   }
   if (!keys.length) { box.innerHTML = '<p class="hint">쪽수가 기록된 책이 아직 없어요.</p>'; return; }
   for (const k of keys) {
@@ -4899,7 +4895,6 @@ function renderListenSearchResults() {
   if (!res) return;
   const rawQ = ($('#bugListenQ') ? $('#bugListenQ').value.trim() : '');
   const q = rawQ.toLowerCase();
-  const jFilter = ui.listenJ || '';
 
   /* 검색어를 넣기 전에는 책 목록을 펼치지 않는다 — 찾는 책만 골라 기록한다 */
   if (!q) {
@@ -4913,12 +4908,8 @@ function renderListenSearchResults() {
     const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책')) ||
                  (b.level && b.level.startsWith('JK'));
     if (isKo) return false;
-    if (jFilter && b.level !== jFilter) return false;
-    if (q) {
-      return (b.title && b.title.toLowerCase().includes(q)) ||
-             (b.author && b.author.toLowerCase().includes(q));
-    }
-    return true;
+    return (b.title && b.title.toLowerCase().includes(q)) ||
+           (b.author && b.author.toLowerCase().includes(q));
   }).slice(0, 20);
 
   const hitHtml = hits.length === 0
@@ -5199,23 +5190,18 @@ function renderStreamSearchResults() {
   const res = $('#bugStreamVideoResults');
   if (!res) return;
   const q = ($('#bugStreamQ') ? $('#bugStreamQ').value.trim() : '');
-  const jd = ui.streamJd || '';
 
-  if (!q && !jd) {
-    res.innerHTML = '<div style="padding:12px;text-align:center;font-size:12px;color:#888">영상 제목을 입력하거나 JD1~JD9 단계를 누르면 영상이 나와요.<br>영상을 고르면 <b>몇 분 봤는지</b> 바로 적을 수 있어요.</div>';
+  if (!q) {
+    res.innerHTML = '<div style="padding:12px;text-align:center;font-size:12px;color:#888">영상 제목을 입력하면 영상이 나와요.<br>영상을 고르면 <b>몇 분 봤는지</b> 바로 적을 수 있어요.</div>';
     return;
   }
 
-  let hits = [];
-  if (q) {
-    hits = searchVideos(q, 40);
+  let hits = searchVideos(q, 40);
+  {
     const ql = q.toLowerCase();
     for (const v of customVideos()) {
       if ((v.title || '').toLowerCase().includes(ql) && !hits.some(x => x.id === v.id)) hits.unshift(v);
     }
-    if (jd) hits = hits.filter(v => v.stage === jd);
-  } else {
-    hits = VIDEOS.concat(customVideos()).filter(v => v.stage === jd).slice(0, 30);
   }
 
   if (hits.length === 0) {
@@ -6313,16 +6299,9 @@ function wire() {
   });
 
 
-  // 집중듣기 검색 & J1~J10 칩 & 직접입력
+  // 집중듣기 검색 & 직접입력
   $('#bugListenQ') && ($('#bugListenQ').oninput = () => renderListenSearchResults());
   $('#btnListenSearch') && ($('#btnListenSearch').onclick = () => renderListenSearchResults());
-  $$('#bugListenJChips .chip').forEach(b => {
-    b.onclick = () => {
-      $$('#bugListenJChips .chip').forEach(x => x.classList.toggle('on', x === b));
-      ui.listenJ = b.dataset.j;
-      renderListenSearchResults();
-    };
-  });
   $('#btnCustomListen') && ($('#btnCustomListen').onclick = () => {
     const mStr = prompt('집중듣기 몇 분 입력할까요? (예: 25)');
     if (mStr === null) return;
@@ -6358,16 +6337,9 @@ function wire() {
     if (t) { try { t.focus({ preventScroll: true }); } catch (e) {} }
   });
 
-  // 흘려듣기 검색 & JD1~JD9 칩 & 직접입력 & 새 영상 등록
+  // 흘려듣기 검색 & 직접입력 & 새 영상 등록
   $('#bugStreamQ') && ($('#bugStreamQ').oninput = () => renderStreamSearchResults());
   $('#btnStreamSearch') && ($('#btnStreamSearch').onclick = () => renderStreamSearchResults());
-  $$('#bugStreamJdChips .chip').forEach(b => {
-    b.onclick = () => {
-      $$('#bugStreamJdChips .chip').forEach(x => x.classList.toggle('on', x === b));
-      ui.streamJd = b.dataset.jd;
-      renderStreamSearchResults();
-    };
-  });
   $('#btnNewCustomVideo') && ($('#btnNewCustomVideo').onclick = () => {
     const box = $('#bugStreamNewVideoBox');
     if (box) { box.open = true; try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
@@ -6591,10 +6563,10 @@ function wire() {
     };
   });
 
-  // 통계 구분 탭 (전체 · 영어책 · 한글책 · 집중듣기 · 흘려듣기)
+  // 통계 구분 탭 (영어책 · 한글책 · 집중듣기 · 흘려듣기)
   $$('#statCatSwitch button').forEach(b => {
     b.onclick = () => {
-      const cat = b.dataset.cat || 'all';
+      const cat = b.dataset.cat || 'english';
       if (cat === ui.statCat) return;
       ui.statCat = cat;
       ui.period = null;          // 기간 선택은 구분마다 뜻이 달라서 초기화

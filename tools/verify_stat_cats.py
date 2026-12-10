@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""검증 — 통계 화면의 구분 탭(전체 · 영어책 · 한글책 · 집중듣기 · 흘려듣기)
+"""검증 — 통계 화면의 구분 탭(영어책 · 한글책 · 집중듣기 · 흘려듣기)
 
 사용:
     python3 tools/verify_stat_cats.py [URL] [스크린샷폴더] [TAG]
@@ -100,20 +100,19 @@ with sync_playwright() as p:
     page.wait_for_timeout(500)
 
     cats = page.eval_on_selector_all('#statCatSwitch button', 'els => els.map(e => e.textContent.trim())')
-    check('구분 탭 5개', cats == ['전체', '영어책', '한글책', '집중듣기', '흘려듣기'], cats)
-    check('기본 구분 = 전체', page.eval_on_selector('#statCatSwitch button.on', 'el => el.dataset.cat') == 'all')
-    check('전체: 책 통계 보임', page.eval_on_selector('#statBooksUnit', 'el => !el.hidden'))
+    check('구분 탭 4개 (전체 없음)', cats == ['영어책', '한글책', '집중듣기', '흘려듣기'], cats)
+    check('기본 구분 = 영어책', page.eval_on_selector('#statCatSwitch button.on', 'el => el.dataset.cat') == 'english')
+    check('영어책: 책 통계 보임', page.eval_on_selector('#statBooksUnit', 'el => !el.hidden'))
 
-    all_kpi = kpis(page, '#kpis')
-    check('전체 읽은 횟수 4 (은우)', '4' in all_kpi[0], all_kpi)
-    shot(page, '01-all')
+    en_kpi = kpis(page, '#kpis')
+    check('영어책 읽은 횟수 2 (은우)', en_kpi[0].startswith('2'), en_kpi)
+    check('영어책 읽은 책 수 2', en_kpi[1].startswith('2'), en_kpi)
+    shot(page, '01-english')
 
-    # ---- 영어책
+    # ---- 영어책 (이미 기본 선택 — 눌러도 그대로)
     page.click('#statCatSwitch button[data-cat="english"]')
     page.wait_for_timeout(350)
-    en_kpi = kpis(page, '#kpis')
-    check('영어책 읽은 횟수 2', en_kpi[0].startswith('2'), en_kpi)
-    check('영어책 읽은 책 수 2', en_kpi[1].startswith('2'), en_kpi)
+    check('영어책 재선택 후에도 영어책', page.eval_on_selector('#statCatSwitch button.on', 'el => el.dataset.cat') == 'english')
     check('영어책 단계 막대에 J 단계만', page.eval_on_selector_all('#chartStage .hbar .lb', 'els => els.map(e => e.textContent.trim())'))
     check('영어책 권수 탭 보임', page.eval_on_selector('#statUnitSwitch', 'el => !el.hidden'))
     shot(page, '02-english')
@@ -214,7 +213,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(400)
     check('책 통계로 돌아오면 집중듣기 유지', page.eval_on_selector('#statListenUnit', 'el => !el.hidden'))
 
-    # ---- 가로 스크롤 없이 5개가 한 줄에
+    # ---- 가로 스크롤 없이 4개가 한 줄에
     w = page.eval_on_selector('#statCatSwitch', 'el => ({sw: el.scrollWidth, cw: el.clientWidth})')
     check('390px에서 구분 탭 한 줄', w['sw'] <= w['cw'] + 1, w)
 
