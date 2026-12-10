@@ -5846,7 +5846,7 @@ window.addCustomVideo = function() {
   Store.save();
   if (titleEl) titleEl.value = '';
   const box = $('#bugStreamNewVideoBox');
-  if (box) box.open = false;
+  if (box) { box.open = false; box.hidden = true; }
   renderBugStreamTab();
   openStreamPick(rec.id);
   toast(`'${title}' 새 영상으로 등록했어요. 몇 분 봤는지 적어 주세요.`);
@@ -6615,7 +6615,7 @@ function wire() {
   $('#btnStreamSearch') && ($('#btnStreamSearch').onclick = () => renderStreamSearchResults());
   $('#btnNewCustomVideo') && ($('#btnNewCustomVideo').onclick = () => {
     const box = $('#bugStreamNewVideoBox');
-    if (box) { box.open = true; try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
+    if (box) { box.hidden = false; box.open = true; try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
     const t = $('#bugNewVideoTitle');
     if (t) { try { t.focus({ preventScroll: true }); } catch (e) {} }
   });

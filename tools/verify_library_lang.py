@@ -183,7 +183,35 @@ with sync_playwright() as p:
     check('#btnOpenAudioStream 없음', not st['btn'])
     check('#bugAudioPanel 없음', not st['panel'])
     check('흘려듣기 제목 유지', '흘려듣기 입력' in st['title'], st['title'])
+    nv = page.evaluate("""() => {
+        const box = document.querySelector('#bugStreamNewVideoBox');
+        const sec = document.querySelector('#bugStreamSection');
+        const txt = sec ? sec.innerText : '';
+        return {
+            boxHidden: !!box && box.hidden === true && box.offsetHeight === 0,
+            boxOpen: !!box && box.open,
+            listless: (txt.match(/목록에 없는/g) || []).length,
+            newVideoBtn: !!document.querySelector('#btnNewCustomVideo')
+        };
+    }""")
+    check('기본 흘려듣기 화면에 "목록에 없는" 문구 0건', nv['listless'] == 0, nv['listless'])
+    check('#bugStreamNewVideoBox 기본 숨김·접힘', nv['boxHidden'] and not nv['boxOpen'], nv)
+    check('＋ 새 영상 등록 버튼은 그대로 있음', nv['newVideoBtn'])
     page.screenshot(path=f'{SHOT}/bug-{TAG}-stream.png')
+
+    # ＋ 새 영상 등록 → 그때만 펼쳐짐
+    page.click('#btnNewCustomVideo')
+    page.wait_for_timeout(600)
+    nv2 = page.evaluate("""() => {
+        const box = document.querySelector('#bugStreamNewVideoBox');
+        return {hidden: box.hidden, open: box.open, shown: box.offsetHeight > 0,
+                summary: (box.querySelector('summary') || {}).textContent || '',
+                listless: (document.querySelector('#bugStreamSection').innerText.match(/목록에 없는/g) || []).length};
+    }""")
+    check('새 영상 등록 버튼 → 박스 펼쳐짐', nv2['open'] and nv2['shown'] and not nv2['hidden'], nv2)
+    check('펼쳤을 때도 "목록에 없는" 문구 없음(제목 "새 영상 등록")',
+          nv2['listless'] == 0 and '새 영상 등록' in nv2['summary'], nv2)
+    page.screenshot(path=f'{SHOT}/bug-{TAG}-stream-newvideo.png')
 
     # ── 바코드 아이콘(책벌레·책나무) = 촘촘한 세로줄 SVG
     page.click('#bugTabs .bug-tab[data-tab="korean"]')

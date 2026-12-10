@@ -9,7 +9,7 @@
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202612110812';
+  var BUILD = '202612110816';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -34,12 +34,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="css/app.css?v=202612110812">
-<script src="data/books.js?v=202612110812"></script>
-<script src="data/videos.js?v=202612110812"></script>
-<script src="data/math.js?v=202612110812"></script>
-<script src="js/store.js?v=202612110812"></script>
-<script src="js/app.js?v=202612110812" defer></script>
+<link rel="stylesheet" href="css/app.css?v=202612110816">
+<script src="data/books.js?v=202612110816"></script>
+<script src="data/videos.js?v=202612110816"></script>
+<script src="data/math.js?v=202612110816"></script>
+<script src="js/store.js?v=202612110816"></script>
+<script src="js/app.js?v=202612110816" defer></script>
 </head>
 <body class="view-scan">
 
@@ -316,9 +316,9 @@
 
             <div id="bugStreamVideoResults" class="video-results-list"></div>
 
-            <!-- 목록에 없는 영상 즉시 등록 -->
-            <details class="new-item-details" id="bugStreamNewVideoBox">
-              <summary>＋ 목록에 없는 영상 새로 등록</summary>
+            <!-- 새 영상 즉시 등록 — 위쪽 '＋ 새 영상 등록' 버튼을 눌렀을 때만 펼쳐진다 -->
+            <details class="new-item-details" id="bugStreamNewVideoBox" hidden>
+              <summary>＋ 새 영상 등록</summary>
               <div class="new-item-body">
                 <input type="text" id="bugNewVideoTitle" class="input small" placeholder="영상·유튜브 채널 이름">
                 <select id="bugNewVideoStage" class="select small">
