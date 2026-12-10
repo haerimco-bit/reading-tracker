@@ -163,6 +163,8 @@ const ui = {
   period: null,
   statKind: 'books',       // books | time
   statUnit: 'books',       // books(권수) | pages(쪽수) — 통계 오른쪽 위 탭
+  statCat: 'all',          // all | english | korean | listen | stream — 통계 구분 탭
+  listenYear: String(CUR_YEAR),
   pageStatYear: String(CUR_YEAR),
   timeStatYear: String(CUR_YEAR),
   wkPlan: 1,
@@ -245,11 +247,11 @@ function showView(name) {
   window.scrollTo({ top: 0 });
 }
 
-/* 통계 상단 오른쪽 권수 | 쪽수 탭 — 통계 화면의 책 통계일 때만 보인다 */
+/* 통계 상단 오른쪽 권수 | 쪽수 탭 — 통계 화면의 책 통계(전체·영어책·한글책)일 때만 보인다 */
 function syncStatUnits() {
   const sw = $('#statUnitSwitch');
   if (!sw) return;
-  sw.hidden = !(ui.view === 'stats' && ui.statKind === 'books');
+  sw.hidden = !(ui.view === 'stats' && ui.statKind === 'books' && !isListenCat());
   $$('#statUnitSwitch button').forEach(b => {
     const on = (b.dataset.unit === 'pages') === (ui.statUnit === 'pages');
     b.classList.toggle('on', on);
@@ -1009,15 +1011,45 @@ function updateBookshelfCounts() {
 }
 
 /* ============================================================ 통계 */
+/* 통계 구분(전체·영어책·한글책)에 맞춰 읽은 기록을 고른다.
+   집중듣기·흘려듣기는 읽은 기록이 아니라 학습노트에서 따로 모은다. */
 function statsReads() {
   const rs = Store.state.reads.filter(r => ui.who === 'all' || r.who === ui.who);
+  if (ui.statCat === 'korean' || ui.statCat === 'english') {
+    const wantKo = ui.statCat === 'korean';
+    return rs.filter(r => { const b = bookOf(r.bid); return b && isKoBook(b) === wantKo; });
+  }
   return rs;
 }
+
+/* 단계별 '보유 권수' 분모 — 선택한 구분(영어책·한글책)의 도서만 센다 */
+function statBooksPool() {
+  if (ui.statCat === 'korean') return BOOKS.filter(b => isKoBook(b));
+  if (ui.statCat === 'english') return BOOKS.filter(b => !isKoBook(b));
+  return BOOKS;
+}
+
+function isListenCat() { return ui.statCat === 'listen' || ui.statCat === 'stream'; }
+
+/* 통계 구분 탭(전체·영어책·한글책·집중듣기·흘려듣기) 버튼 상태 */
+function syncStatCatSwitch() {
+  $$('#statCatSwitch button').forEach(b => {
+    const on = (b.dataset.cat || 'all') === (ui.statCat || 'all');
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+}
+
 function renderStats() {
-  const pagesMode = ui.statUnit === 'pages';
-  const bu = $('#statBooksUnit'), pu = $('#statPagesUnit');
-  if (bu) bu.hidden = pagesMode;
-  if (pu) pu.hidden = !pagesMode;
+  if (!ui.statCat) ui.statCat = 'all';
+  const listen = isListenCat();
+  const pagesMode = !listen && ui.statUnit === 'pages';
+  syncStatCatSwitch();
+  const bu = $('#statBooksUnit'), pu = $('#statPagesUnit'), lu = $('#statListenUnit');
+  if (lu) lu.hidden = !listen;
+  if (bu) bu.hidden = listen || pagesMode;
+  if (pu) pu.hidden = listen || !pagesMode;
+  if (listen) { renderListenStats(); return; }
   if (pagesMode) { renderPageStats(); return; }
 
   const rs = statsReads();
@@ -1034,7 +1066,14 @@ function renderStats() {
   renderMonthChart(dated);
   renderWeekChart(dated);
   renderStageChart();
-  if (ui.period) renderPeriodBooks(ui.period);
+  if (ui.period) {
+    renderPeriodBooks(ui.period);
+  } else {
+    const t = $('#periodTitle');
+    if (t) t.textContent = '선택한 기간의 책';
+    const box = $('#periodBooks');
+    if (box) box.innerHTML = '<p class="muted">막대를 누르면 그 기간에 읽은 책이 나옵니다.</p>';
+  }
 }
 
 function barEl(label, value, max, on, cls, fmt) {
@@ -1133,7 +1172,8 @@ function renderStageChart() {
     groups.get(key).add(r.bid);
   }
   const total = new Map();
-  for (const b of BOOKS) {
+  const pool = statBooksPool();
+  for (const b of pool) {
     const key = mode === 'level' ? (b.level || '단계 없음') : (b.category || '기타');
     total.set(key, (total.get(key) || 0) + 1);
   }
@@ -1144,8 +1184,8 @@ function renderStageChart() {
   const note = $('#stageNote');
   if (note) {
     const readAll = new Set(rs.map(r => r.bid)).size;
-    const pct = (readAll / BOOKS.length * 100).toFixed(1);
-    note.textContent = `잠수네 목록 ${BOOKS.length.toLocaleString()}권 중 ${readAll.toLocaleString()}권(${pct}%)을 읽었어요 · 막대는 읽은 권수 / 보유 권수`;
+    const pct = (readAll / (pool.length || 1) * 100).toFixed(1);
+    note.textContent = `${ui.statCat === 'korean' ? '한글책' : ui.statCat === 'english' ? '영어책' : '잠수네 목록'} ${pool.length.toLocaleString()}권 중 ${readAll.toLocaleString()}권(${pct}%)을 읽었어요 · 막대는 읽은 권수 / 보유 권수`;
   }
   if (!keys.length) { box.innerHTML = '<p class="hint">아직 기록이 없어요.</p>'; return; }
   for (const k of keys) {
@@ -1255,8 +1295,8 @@ function renderPageStats() {
     <div class="kpi"><div class="v">${todayP.toLocaleString()}</div><div class="k">오늘 쪽수</div></div>`;
   const chips = $('#pageSummary');
   if (chips) chips.innerHTML =
-    `<span class="ps-chip">한글책 <b>${koP.toLocaleString()}</b>쪽</span>` +
-    `<span class="ps-chip">영어책 <b>${enP.toLocaleString()}</b>쪽</span>`;
+    (ui.statCat === 'english' ? '' : `<span class="ps-chip">한글책 <b>${koP.toLocaleString()}</b>쪽</span>`) +
+    (ui.statCat === 'korean' ? '' : `<span class="ps-chip">영어책 <b>${enP.toLocaleString()}</b>쪽</span>`);
   const note = $('#pageNote');
   if (note) {
     note.textContent = allBooks.size
@@ -1375,7 +1415,8 @@ function renderPageStageChart() {
   const note = $('#pageStageNote');
   if (note) {
     const readAll = new Set(rs.map(r => r.bid)).size;
-    note.textContent = `잠수네 목록 ${BOOKS.length.toLocaleString()}권 중 ${readAll.toLocaleString()}권을 읽었어요 · 막대는 단계별 읽은 쪽수`;
+    const pool = statBooksPool();
+    note.textContent = `${ui.statCat === 'korean' ? '한글책' : ui.statCat === 'english' ? '영어책' : '잠수네 목록'} ${pool.length.toLocaleString()}권 중 ${readAll.toLocaleString()}권을 읽었어요 · 막대는 단계별 읽은 쪽수`;
   }
   if (!keys.length) { box.innerHTML = '<p class="hint">쪽수가 기록된 책이 아직 없어요.</p>'; return; }
   for (const k of keys) {
@@ -1420,6 +1461,250 @@ function renderPagePeriodBooks(p) {
     wrap.appendChild(el);
   }
   box.appendChild(wrap);
+}
+
+/* ============================================================ 집중듣기 · 흘려듣기 통계 */
+/* 집중듣기 기록 — 학습노트 items.listen ({ min, memo, books: [{ id, title, level, min }] }) */
+function listenEntriesFor(who) {
+  const rows = [];
+  for (const n of (Store.state.notes || [])) {
+    if (n.who !== who) continue;
+    const it = n.items && n.items.listen;
+    if (!it) continue;
+    const min = +it.min || 0;
+    const memo = (it.memo || '').trim();
+    if (!min && !memo) continue;
+    rows.push({ date: n.date, min, memo, books: Array.isArray(it.books) ? it.books : [] });
+  }
+  rows.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  return rows;
+}
+
+/* 통계 한 줄 항목 — 날짜 · 시간 · 제목 · 분류(집중듣기는 책 단계, 흘려듣기는 단계/유형) */
+function listenStatRows(who) {
+  const rows = [];
+  if (ui.statCat === 'stream') {
+    for (const r of streamHistoryEntriesFor(who)) {
+      const min = +r.min || 0;
+      if (!(min > 0)) continue;
+      rows.push({
+        date: r.date || r.noteDate || '', min,
+        title: r.title || '흘려듣기',
+        key: r.stage || (r.kind === 'audio' ? '오디오 흘려듣기' : '영상'),
+        kind: r.kind || 'video', memo: r.memo || ''
+      });
+    }
+  } else {
+    for (const e of listenEntriesFor(who)) {
+      const books = e.books || [];
+      let rest = e.min;
+      for (const bk of books) {
+        const m = +bk.min || 0;
+        if (!(m > 0)) continue;
+        rest -= m;
+        rows.push({
+          date: e.date, min: m, title: bk.title || e.memo || '집중듣기',
+          key: bk.level || '일반/직접입력', kind: 'listen', memo: e.memo || ''
+        });
+      }
+      /* 책을 고르지 않고 시간만 적은 기록 */
+      if (rest > 0) {
+        rows.push({
+          date: e.date, min: rest, title: e.memo || '집중듣기',
+          key: '일반/직접입력', kind: 'listen', memo: e.memo || ''
+        });
+      }
+    }
+  }
+  rows.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  return rows;
+}
+
+function statCatLabel() {
+  return ui.statCat === 'stream' ? '흘려듣기' : '집중듣기';
+}
+
+/* 막대 숫자 — 시간(1시간 = 1, 소수 첫째 자리까지) */
+function hrsBar(v) {
+  if (!v) return '';
+  const h = v / 60;
+  return String(h >= 10 ? Math.round(h) : Math.round(h * 10) / 10);
+}
+
+/* 오른쪽 값 — 40분 / 2시간 30분 */
+function minShort(min) {
+  const m = Math.round(min || 0);
+  if (m < 60) return `${m}분`;
+  const h = Math.floor(m / 60), r = m % 60;
+  return r ? `${h}시간 ${r}분` : `${h}시간`;
+}
+
+function renderListenStats() {
+  const label = statCatLabel();
+  const isStream = ui.statCat === 'stream';
+  const rows = listenStatRows(ui.who);
+  const dated = rows.filter(r => r.date);
+  const total = rows.reduce((s, r) => s + r.min, 0);
+  const today = todayStr();
+  const monthMin = dated.filter(r => r.date.slice(0, 7) === today.slice(0, 7)).reduce((s, r) => s + r.min, 0);
+  const days = new Set(dated.map(r => r.date)).size;
+
+  const kpis = $('#listenKpis');
+  if (kpis) kpis.innerHTML = `
+    <div class="kpi"><div class="v">${fmtHM(total)}</div><div class="k">총 ${label} 시간</div></div>
+    <div class="kpi"><div class="v">${fmtHM(monthMin)}</div><div class="k">이번 달</div></div>
+    <div class="kpi"><div class="v">${isStream ? rows.length.toLocaleString() + '편' : days.toLocaleString() + '일'}</div><div class="k">${isStream ? '기록한 편수' : '기록한 날'}</div></div>`;
+
+  const note = $('#listenNote');
+  if (note) note.textContent = rows.length
+    ? `막대 숫자는 시간이에요 (2.5 = 2시간 30분) · ${whoName(ui.who)} ${label} 기록 ${rows.length.toLocaleString()}건`
+    : `아직 ${label} 기록이 없어요. 책벌레 > ${label}에서 시간을 남기면 여기에 쌓여요.`;
+
+  const ty = $('#listenYearTitle'); if (ty) ty.innerHTML = `연도별 ${label} 시간 <span class="muted">(시간)</span>`;
+  const tm = $('#listenMonthTitle'); if (tm) tm.textContent = `월별 ${label} 시간 (시간)`;
+  const tw = $('#listenWeekTitle'); if (tw) tw.innerHTML = `주별 ${label} 시간 <span class="muted">(최근 12주)</span>`;
+  const td = $('#listenDistTitle'); if (td) td.textContent = isStream ? '단계·유형별 흘려듣기 시간' : '단계별 집중듣기 시간';
+
+  renderListenYearChart(rows);
+  renderListenMonthChart(rows);
+  renderListenWeekChart(rows);
+  renderListenDist(rows);
+  renderListenPeriodList(ui.period);
+}
+
+function listenBar(label, v, max, key, kind, periodLabel) {
+  const el = barEl(label, v, max, ui.period && ui.period.kind === kind && ui.period.key === key, 'hrs', hrsBar);
+  el.onclick = () => { ui.period = { kind, key, label: periodLabel }; renderStats(); };
+  return el;
+}
+
+function renderListenYearChart(rows) {
+  const sums = new Map();
+  for (const r of rows) {
+    if (!r.date) continue;
+    const y = r.date.slice(0, 4);
+    sums.set(y, (sums.get(y) || 0) + r.min);
+  }
+  const years = [...sums.keys()].sort();
+  const max = Math.max(1, ...sums.values());
+  const box = $('#chartListenYear');
+  if (!box) return;
+  box.innerHTML = '';
+  if (!years.length) { box.innerHTML = '<p class="hint">아직 기록이 없어요.</p>'; return; }
+  for (const y of years) {
+    box.appendChild(listenBar(y + '년', sums.get(y), max, y, 'year', y + '년'));
+  }
+}
+
+function renderListenMonthChart(rows) {
+  const sel = $('#listenYearSel');
+  const box = $('#chartListenMonth');
+  if (!sel || !box) return;
+  const years = [...new Set(rows.filter(r => r.date).map(r => r.date.slice(0, 4)))].sort().reverse();
+  if (!years.includes(ui.listenYear)) ui.listenYear = years[0] || String(CUR_YEAR);
+  sel.innerHTML = (years.length ? years : [String(CUR_YEAR)])
+    .map(y => `<option value="${y}"${y === ui.listenYear ? ' selected' : ''}>${y}년</option>`).join('');
+  const sums = Array(12).fill(0);
+  for (const r of rows) {
+    if (r.date && r.date.slice(0, 4) === ui.listenYear) sums[+r.date.slice(5, 7) - 1] += r.min;
+  }
+  const max = Math.max(1, ...sums);
+  box.innerHTML = '';
+  sums.forEach((v, i) => {
+    const key = `${ui.listenYear}-${String(i + 1).padStart(2, '0')}`;
+    box.appendChild(listenBar((i + 1) + '월', v, max, key, 'month', `${ui.listenYear}년 ${i + 1}월`));
+  });
+}
+
+function renderListenWeekChart(rows) {
+  const box = $('#chartListenWeek');
+  if (!box) return;
+  const byWeek = new Map();
+  for (const r of rows) {
+    if (!r.date) continue;
+    const w = weekStartOf(r.date);
+    byWeek.set(w, (byWeek.get(w) || 0) + r.min);
+  }
+  const weeks = [];
+  let cur = weekStartOf(todayStr());
+  for (let i = 0; i < 12; i++) {
+    const d = parseDate(cur); weeks.unshift(cur); d.setDate(d.getDate() - 7); cur = todayStr(d);
+  }
+  const vals = weeks.map(w => byWeek.get(w) || 0);
+  const max = Math.max(1, ...vals);
+  box.innerHTML = '';
+  weeks.forEach((w, i) => {
+    const d = parseDate(w);
+    const label = `${d.getMonth() + 1}/${d.getDate()}`;
+    box.appendChild(listenBar(label, vals[i], max, w, 'week', `${label} 주 (${w} 시작)`));
+  });
+}
+
+function renderListenDist(rows) {
+  const label = statCatLabel();
+  const isStream = ui.statCat === 'stream';
+  const groups = new Map();
+  for (const r of rows) {
+    const k = r.key || (isStream ? '구분 없음' : '일반/직접입력');
+    groups.set(k, (groups.get(k) || 0) + r.min);
+  }
+  const keys = [...groups.keys()].filter(k => groups.get(k) > 0)
+    .sort((a, b) => isStream ? groups.get(b) - groups.get(a) : cmpLevel(a, b));
+  const max = Math.max(1, ...groups.values());
+  const box = $('#chartListenDist');
+  if (!box) return;
+  box.innerHTML = '';
+  const note = $('#listenDistNote');
+  if (note) {
+    note.textContent = isStream
+      ? '영상은 잠수네 단계(JD), 오디오 흘려듣기는 유형으로 묶었어요 · 막대는 시간'
+      : '책 단계(J)별로 묶었고, 책을 고르지 않은 기록은 일반/직접입력이에요 · 막대는 시간';
+  }
+  if (!keys.length) { box.innerHTML = `<p class="hint">아직 ${label} 기록이 없어요.</p>`; return; }
+  for (const k of keys) {
+    const n = groups.get(k);
+    const el = document.createElement('div');
+    el.className = 'hbar' + (ui.period && ui.period.kind === 'stage' && ui.period.key === k ? ' on' : '');
+    el.innerHTML = `<div class="lb">${esc(k)}</div>
+      <div class="tr"><div class="fl" style="width:${Math.round(n / max * 100)}%"></div></div>
+      <div class="nm">${minShort(n)}</div>`;
+    el.onclick = () => { ui.period = { kind: 'stage', key: k, label: k }; renderStats(); };
+    box.appendChild(el);
+  }
+}
+
+function renderListenPeriodList(p) {
+  const label = statCatLabel();
+  const title = $('#listenPeriodTitle');
+  const box = $('#listenPeriodList');
+  if (!box) return;
+  if (!p) {
+    if (title) title.textContent = '선택한 기간의 기록';
+    box.innerHTML = '<p class="muted">막대를 누르면 그 기간의 기록이 나옵니다.</p>';
+    return;
+  }
+  const rows = listenStatRows(ui.who).filter(r => {
+    if (p.kind === 'year') return !!r.date && r.date.slice(0, 4) === p.key;
+    if (p.kind === 'month') return !!r.date && r.date.slice(0, 7) === p.key;
+    if (p.kind === 'week') return !!r.date && weekStartOf(r.date) === p.key;
+    if (p.kind === 'stage') return (r.key || '') === p.key;
+    return false;
+  });
+  const total = rows.reduce((s, r) => s + r.min, 0);
+  if (title) title.textContent = `${p.label} · ${rows.length.toLocaleString()}건 · ${fmtHM(total)}`;
+  if (!rows.length) {
+    box.innerHTML = `<p class="hint">이 기간에 ${label} 기록이 없어요.</p>`;
+    return;
+  }
+  box.innerHTML = '';
+  for (const r of rows) {
+    const el = document.createElement('div');
+    el.className = 'td-row';
+    const sub = r.kind === 'audio' ? '오디오' : r.kind === 'video' ? '영상' : (r.key || '');
+    el.innerHTML = `<span class="tname">${esc(fmtDate(r.date) || '날짜 없음')} · ${esc(r.title)}${sub ? ` <span class="muted" style="font-weight:600">(${esc(sub)})</span>` : ''}</span>
+      <span class="tval">${minShort(r.min)}</span>`;
+    box.appendChild(el);
+  }
 }
 
 /* ============================================================ 설정 */
@@ -3065,8 +3350,9 @@ function bugHistEntries() {
 }
 
 /* 흘려듣기목록 — 영상 기록(logs) + 오디오 흘려듣기 기록(records)을 날짜별로 한 줄씩 */
-function streamHistoryEntries() {
-  const who = ui.bugWho;
+function streamHistoryEntries() { return streamHistoryEntriesFor(ui.bugWho); }
+
+function streamHistoryEntriesFor(who) {
   const rows = [];
   for (const n of (Store.state.notes || [])) {
     if (n.who !== who) continue;
@@ -6304,6 +6590,26 @@ function wire() {
       else renderStats();
     };
   });
+
+  // 통계 구분 탭 (전체 · 영어책 · 한글책 · 집중듣기 · 흘려듣기)
+  $$('#statCatSwitch button').forEach(b => {
+    b.onclick = () => {
+      const cat = b.dataset.cat || 'all';
+      if (cat === ui.statCat) return;
+      ui.statCat = cat;
+      ui.period = null;          // 기간 선택은 구분마다 뜻이 달라서 초기화
+      syncStatCatSwitch();
+      syncStatUnits();
+      renderStats();
+    };
+  });
+
+  // 집중듣기 · 흘려듣기 통계의 연도 선택
+  if ($('#listenYearSel')) $('#listenYearSel').onchange = (e) => {
+    ui.listenYear = e.target.value;
+    ui.period = null;
+    renderStats();
+  };
 
   // 통계 오른쪽 위 권수 | 쪽수 단위 탭
   $$('#statUnitSwitch button').forEach(b => {

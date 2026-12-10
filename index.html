@@ -9,7 +9,7 @@
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202612101651';
+  var BUILD = '202612101850';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -29,12 +29,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/app.css?v=202612101651">
-<script src="data/books.js?v=202612101651"></script>
-<script src="data/videos.js?v=202612101651"></script>
-<script src="data/math.js?v=202612101651"></script>
-<script src="js/store.js?v=202612101651"></script>
-<script src="js/app.js?v=202612101651" defer></script>
+<link rel="stylesheet" href="css/app.css?v=202612101850">
+<script src="data/books.js?v=202612101850"></script>
+<script src="data/videos.js?v=202612101850"></script>
+<script src="data/math.js?v=202612101850"></script>
+<script src="js/store.js?v=202612101850"></script>
+<script src="js/app.js?v=202612101850" defer></script>
 </head>
 <body class="view-scan">
 
@@ -552,6 +552,15 @@
     </div>
 
     <div id="statBooksSection">
+    <!-- 통계 구분: 전체 · 영어책 · 한글책 · 집중듣기 · 흘려듣기 -->
+    <div class="stat-cat-switch" id="statCatSwitch" role="tablist" aria-label="통계 구분">
+      <button class="on" data-cat="all" role="tab" aria-selected="true">전체</button>
+      <button data-cat="english" role="tab" aria-selected="false">영어책</button>
+      <button data-cat="korean" role="tab" aria-selected="false">한글책</button>
+      <button data-cat="listen" role="tab" aria-selected="false">집중듣기</button>
+      <button data-cat="stream" role="tab" aria-selected="false">흘려듣기</button>
+    </div>
+
     <!-- 권수 통계 (기본) -->
     <div id="statBooksUnit">
       <div class="kpis" id="kpis"></div>
@@ -641,6 +650,47 @@
       <div class="card">
         <h2 class="card-title" id="pagePeriodTitle">선택한 기간의 책</h2>
         <div class="mini-list" id="pagePeriodBooks"><p class="muted">막대를 누르면 그 기간에 읽은 책이 나옵니다.</p></div>
+      </div>
+    </div>
+
+    <!-- 집중듣기 · 흘려듣기 통계 -->
+    <div id="statListenUnit" hidden>
+      <div class="kpis" id="listenKpis"></div>
+      <p class="hint" id="listenNote"></p>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title" id="listenYearTitle">연도별 집중듣기 시간 <span class="muted">(시간)</span></h2>
+        </div>
+        <div class="bars hrs" id="chartListenYear"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title" id="listenMonthTitle">월별 집중듣기 시간</h2>
+          <select id="listenYearSel" class="select small"></select>
+        </div>
+        <div class="bars hrs" id="chartListenMonth"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title" id="listenWeekTitle">주별 집중듣기 시간 <span class="muted">(최근 12주)</span></h2>
+        </div>
+        <div class="bars hrs" id="chartListenWeek"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title" id="listenDistTitle">단계별 집중듣기 시간</h2>
+        </div>
+        <div class="hbars" id="chartListenDist"></div>
+        <p class="hint" id="listenDistNote"></p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title" id="listenPeriodTitle">선택한 기간의 기록</h2>
+        <div class="mini-list time-detail-list" id="listenPeriodList"><p class="muted">막대를 누르면 그 기간의 기록이 나옵니다.</p></div>
       </div>
     </div>
     </div>

@@ -520,6 +520,22 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   background:#fff; color:var(--green); box-shadow:0 2px 6px rgba(0,0,0,.06);
 }
 
+/* ---------- 통계: 구분 탭 (전체·영어책·한글책·집중듣기·흘려듣기) ---------- */
+.stat-cat-switch{
+  display:flex; gap:4px; background:#eef2ee; padding:4px; border-radius:12px; margin:0 0 12px;
+  overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch;
+}
+.stat-cat-switch::-webkit-scrollbar{display:none}
+.stat-cat-switch button{
+  flex:1 0 auto; border:0; padding:8px 6px; border-radius:9px; font-family:inherit;
+  font-weight:800; font-size:12.5px; letter-spacing:-.03em; color:var(--muted);
+  background:transparent; cursor:pointer; white-space:nowrap; -webkit-appearance:none; appearance:none;
+}
+.stat-cat-switch button.on{
+  background:#fff; color:var(--green); box-shadow:0 2px 6px rgba(0,0,0,.08);
+}
+.stat-cat-switch button:active{transform:translateY(1px)}
+
 /* ---------- 통계: 오른쪽 위 권수 | 쪽수 단위 탭 ---------- */
 .topbar-units{
   display:inline-flex; align-items:center; gap:2px; flex:0 0 auto;
@@ -546,6 +562,7 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 }
 .ps-chip b{font-weight:900}
 .bars.pgs .bar .n{font-size:10px; letter-spacing:-.02em; white-space:nowrap}
+.bars.hrs .bar .n{font-size:10px; letter-spacing:-.02em; white-space:nowrap}
 
 .time-detail-list{display:flex; flex-direction:column; gap:6px; margin-top:8px}
 .td-row{
@@ -554,6 +571,11 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 }
 .td-row .tname{font-weight:700}
 .td-row .tval{font-weight:900; color:var(--green)}
+/* 집중듣기·흘려듣기 통계: 오른쪽 시간 값이 길어도 잘리지 않게 */
+.hbars.hrs .hbar{grid-template-columns:92px 1fr 82px}
+.hbars.hrs .hbar .nm span{font-size:11px; color:#8a998f; font-weight:700}
+.td-row .tname{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-right:8px}
+.td-row .tval{white-space:nowrap; flex:0 0 auto}
 
 /* ---------- 책벌레 썸네일 스트립 & 소계 배너 ---------- */
 .read-books-strip{
