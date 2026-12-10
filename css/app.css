@@ -208,6 +208,32 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 
 /* ---------- filters ---------- */
 .filters{display:flex; flex-direction:column; gap:9px; margin-bottom:12px}
+/* 책나무 검색줄 — 입력 + 바코드 스캔 버튼 */
+.search-row{
+  display:flex; align-items:center; gap:4px;
+  border:1px solid var(--line); background:#fff; border-radius:12px; padding-right:2px;
+}
+.search-row .input{border:0; box-shadow:none; background:transparent; flex:1; min-width:0}
+.search-row .barcode-ico-btn{
+  flex:0 0 auto; margin:0; padding:8px 10px; font-size:14px;
+  border-left:1px solid var(--line); color:var(--green);
+}
+.lib-cam{margin-bottom:0}
+.lib-scan-msg{
+  display:flex; align-items:center; gap:7px; flex-wrap:wrap;
+  font-size:12.5px; font-weight:700; line-height:1.4; color:#3c4a42;
+  background:#f3f8f4; border:1px solid var(--line); border-radius:12px; padding:9px 12px;
+}
+.lib-scan-msg.ok{background:#eaf6ee; border-color:#bfe3c8; color:#1f6b3f}
+.lib-scan-msg.warn{background:#fff6e8; border-color:#f3dcb0; color:#a56a00}
+/* 🏠 우리집 책장 보유 배지 */
+.shelf-badge{
+  display:inline-flex; align-items:center; gap:5px;
+  font-size:11.5px; font-weight:800; padding:4px 9px; border-radius:999px;
+  background:#fff3d6; border:1px solid #f0dcae; color:#8a5a00; letter-spacing:-.02em;
+}
+.bi-shelf{margin-top:6px}
+.sd-shelf{margin-top:1px}
 .chips{display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{
@@ -223,14 +249,15 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 .legend .dot + .dot{margin-left:8px}
 
 /* ---------- grid ---------- */
-.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:12px 10px}
+.grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px 8px}
 .book{background:transparent; border:0; padding:0; text-align:left}
 .book .cov{position:relative; border-radius:10px; overflow:hidden; background:#e9efea;
   aspect-ratio:132/180; box-shadow:0 1px 3px rgba(20,40,30,.12)}
 .book .cov img{width:100%; height:100%; object-fit:cover}
-.book .tt{font-size:12px; font-weight:700; line-height:1.35; margin-top:6px;
-  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
-.book .lv{font-size:10.5px; color:var(--muted); margin-top:2px}
+.book .tt{font-size:11.5px; font-weight:700; line-height:1.32; margin-top:5px;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  letter-spacing:-.02em; word-break:keep-all}
+.book .lv{font-size:10px; color:var(--muted); margin-top:2px; letter-spacing:-.02em}
 .dots{position:absolute; top:6px; right:6px; display:flex; gap:3px}
 .dot{width:9px; height:9px; border-radius:50%; box-shadow:0 0 0 1.5px #fff}
 .dot.eon{background:var(--red)}
@@ -2201,6 +2228,21 @@ body.view-scan .badge-level{
 body.view-scan .btn-subtle{border-radius:8px; border-color:var(--line); font-weight:700}
 body.view-scan .btn-subtle.danger{color:#c0392b; border-color:#f3d3cd; background:#fdf5f3}
 
+/* <읽는 중> 상자 — 입력칸 바로 아래, 책 한 권씩 테두리 상자 (잠수네 화면 참고) */
+body.view-scan .bug-reading-card{margin-top:10px}
+body.view-scan .rb-row{
+  background:#fff; border:1px solid #e3eee7; border-radius:10px;
+  margin:8px 10px; padding:10px 12px; align-items:flex-start; gap:8px;
+}
+body.view-scan .rb-row:last-child{margin-bottom:10px}
+body.view-scan .rb-row .rb-title{font-size:12.5px; font-weight:800; line-height:1.38}
+body.view-scan .rb-row .rb-meta{font-size:11px; color:#77877c; margin-top:3px}
+body.view-scan .rb-row .rb-stop{
+  color:#3c4a41; border:1px solid #d6e1d9; background:#fff;
+  padding:5px 13px; font-size:12.5px; font-weight:800; border-radius:8px;
+}
+body.view-scan .rb-row .rb-stop:active{background:#f2f6f3}
+
 body.view-scan .bug-collapse{border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow)}
 body.view-scan .bug-collapse summary{background:#fff; font-weight:700; color:#37453c}
 
@@ -2536,8 +2578,8 @@ body.view-scan .bug-results-box{border-color:#d9ebdf; border-radius:12px; paddin
 .bd-tilde{font-size:14px; font-weight:900; color:#7d8f84}
 .bd-page-sec .sd-hint{margin-top:9px}
 
-/* 취소 · 1권 다 읽음 · 우리집책장 +1권 다 읽음 · 읽는 중 */
-.bd-actions{display:grid; grid-template-columns:0.78fr 1fr 1.3fr 0.82fr; gap:6px; margin-top:14px}
+/* 취소 · 1권 다 읽음 · 읽는 중 */
+.bd-actions{display:grid; grid-template-columns:0.85fr 1.25fr 0.95fr; gap:6px; margin-top:14px}
 .bd-btn{
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   gap:1px; padding:9px 2px; min-height:48px; border-radius:12px;

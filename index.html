@@ -9,7 +9,7 @@
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202612101527';
+  var BUILD = '202612101651';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -29,12 +29,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/app.css?v=202612101527">
-<script src="data/books.js?v=202612101527"></script>
-<script src="data/videos.js?v=202612101527"></script>
-<script src="data/math.js?v=202612101527"></script>
-<script src="js/store.js?v=202612101527"></script>
-<script src="js/app.js?v=202612101527" defer></script>
+<link rel="stylesheet" href="css/app.css?v=202612101651">
+<script src="data/books.js?v=202612101651"></script>
+<script src="data/videos.js?v=202612101651"></script>
+<script src="data/math.js?v=202612101651"></script>
+<script src="js/store.js?v=202612101651"></script>
+<script src="js/app.js?v=202612101651" defer></script>
 </head>
 <body class="view-scan">
 
@@ -67,7 +67,6 @@
           <button class="bug-tab" data-tab="english">영어책</button>
           <button class="bug-tab" data-tab="listen">집중듣기</button>
           <button class="bug-tab" data-tab="stream">흘려듣기</button>
-          <button class="bug-tab" data-tab="shelf">우리집책장</button>
         </div>
       </div>
 
@@ -134,7 +133,24 @@
           </div>
           <div class="cam-controls">
             <button class="btn small" id="btnStopCam">카메라 닫기</button>
-            <button class="btn small" id="btnTorch" hidden>손전등</button>
+            <button class="btn small cam-torch" id="btnTorch" hidden>손전등</button>
+          </div>
+        </div>
+
+        <!-- <읽는 중> 상자 — 검색·바코드 입력칸 바로 아래 -->
+        <div class="bug-reading-card" id="bugReadingCard" hidden>
+          <div class="reading-card-head">
+            <span class="badge-blue">읽는 중</span>
+            <span class="reading-hint">&lt;읽는 중&gt; 인 책은 다 읽어야 쪽수/권수에 집계됩니다. 책을 누르면 이어 읽기 입력.</span>
+          </div>
+          <div class="reading-card-body" id="bugReadingBody">
+            <div class="reading-book-info">
+              <div class="rb-title"><span class="badge-level">JK6</span> <b>용선생 교과서 한국사 1: 선사 시대부터 조선 전기까지</b></div>
+              <div class="rb-meta">사회평론 역사연구소 | 사회평론 | 읽은날짜: 26-12-02</div>
+            </div>
+            <div class="rb-action">
+              <button class="btn-subtle danger" id="btnStopReading">중지</button>
+            </div>
           </div>
         </div>
 
@@ -156,22 +172,6 @@
           </div>
         </div>
 
-        <!-- <읽는 중> 상자 (사진 그대로 재현) -->
-        <div class="bug-reading-card" id="bugReadingCard" hidden>
-          <div class="reading-card-head">
-            <span class="badge-blue">읽는 중</span>
-            <span class="reading-hint">&lt;읽는 중&gt; 인 책은 다 읽어야 쪽수/권수에 집계됩니다. 책을 누르면 이어 읽기 입력.</span>
-          </div>
-          <div class="reading-card-body" id="bugReadingBody">
-            <div class="reading-book-info">
-              <div class="rb-title"><span class="badge-level">JK6</span> <b>용선생 교과서 한국사 1: 선사 시대부터 조선 전기까지</b></div>
-              <div class="rb-meta">사회평론 역사연구소 | 사회평론 | 읽은날짜: 26-12-02</div>
-            </div>
-            <div class="rb-action">
-              <button class="btn-subtle danger" id="btnStopReading">중지</button>
-            </div>
-          </div>
-        </div>
         </div><!-- /bugBookMain -->
 
         <!-- 책을 고르면 열리는 '읽은책 입력' 카드 (JS가 채운다) -->
@@ -418,31 +418,28 @@
         <div id="bugStreamDetail" hidden></div>
       </div>
 
-      <!-- ===== D) 우리집책장 화면 ===== -->
-      <div id="bugShelfSection" class="bug-tab-content" hidden>
-        <div class="bug-title-row">
-          <div class="bug-title"><span class="teal-sq">■</span> <b id="bugShelfTitle">우리집책장</b></div>
-          <div class="shelf-stats-pill">
-            <span>한글책 <b id="bugShelfKo">0</b>권</span> | <span>영어책 <b id="bugShelfEng">0</b>권</span>
-          </div>
-        </div>
-        <div class="shelf-filter-row">
-          <div class="shelf-chips" id="bugShelfChips">
-            <button class="chip on" data-kind="all">전체</button>
-            <button class="chip" data-kind="ko">한글책</button>
-            <button class="chip" data-kind="eng">영어책</button>
-          </div>
-          <input type="search" id="bugShelfQ" class="input small" placeholder="책장 내 검색">
-        </div>
-        <div id="bugShelfGrid" class="shelf-book-grid"></div>
-      </div>
     </div>
   </section>
 
   <!-- ================= 서재 ================= -->
   <section class="view" id="view-library" hidden>
     <div class="filters">
-      <input id="q" class="input" type="search" placeholder="제목·저자 검색" autocomplete="off">
+      <div class="search-row">
+        <input id="q" class="input" type="search" placeholder="제목·저자·ISBN 검색" autocomplete="off">
+        <button class="barcode-ico-btn" id="btnLibBarcode" type="button" title="바코드 스캔" aria-label="바코드 스캔">▌║▌║</button>
+      </div>
+      <!-- 바코드 스캔 (책나무 = 정보 조회용) -->
+      <div class="bug-cam-container lib-cam" id="libCamWrap" hidden>
+        <div class="cam-viewport">
+          <video id="libCam" playsinline muted></video>
+          <div class="cam-scan-line"></div>
+          <div class="cam-hint-overlay">ISBN 바코드를 사각형 안에 비춰 주세요</div>
+        </div>
+        <div class="cam-controls">
+          <button class="btn small" id="btnLibStopCam" type="button">카메라 닫기</button>
+        </div>
+      </div>
+      <div class="lib-scan-msg" id="libScanMsg" hidden></div>
       <div class="chips" id="catChips"></div>
       <div class="filter-row">
         <select id="levelSel" class="select"><option value="">단계 전체</option></select>
