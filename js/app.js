@@ -435,7 +435,14 @@ function wkReadOk(b) {
  *  - 개별 권수가 없으면 읽은 시리즈만 일부(28%)로 보여 주고, 다 읽은 것처럼 꽉 채우지 않는다.
  */
 const SERIES_TAIL_RE = /\s*시리즈\s*$/;
-function isSeriesEntry(b) { return !!(b && b.title && SERIES_TAIL_RE.test(String(b.title).trim())); }
+/* '난 책읽기가 좋아 시리즈: 1단계', 'Branches 시리즈: Dragon Masters' 처럼
+   제목 가운데에 '시리즈:' 로 단계·이름을 붙인 항목도 같은 시리즈 막대표로 본다. */
+function isSeriesEntry(b) {
+  if (!(b && b.title)) return false;
+  const t = String(b.title).trim();
+  if (SERIES_TAIL_RE.test(t)) return true;
+  return /시리즈\s*:/.test(t.replace(/\s*[\(（].*$/, ''));
+}
 
 let SERIES_MEMBERS = null;   // 시리즈 책 id -> 개별 권 id 배열
 function seriesMembers(b) {
