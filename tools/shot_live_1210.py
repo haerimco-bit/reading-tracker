@@ -62,6 +62,19 @@ with sync_playwright() as p:
     page.fill('#bugSearchInput', '')
     page.wait_for_timeout(400)
 
+    # 흘려듣기 탭 — ※ 최근 흘려듣기 목록 제목 확인
+    page.click('#bugTabs .bug-tab:nth-child(4)')
+    page.wait_for_timeout(900)
+    try:
+        page.locator('#bugStreamRecentBox').scroll_into_view_if_needed()
+        page.wait_for_timeout(300)
+        page.locator('#bugStreamRecentBox').screenshot(path=f'{SHOT}/live-stream-recent.png')
+        page.screenshot(path=f'{SHOT}/live-stream.png', full_page=True)
+    except Exception as e:
+        print('stream shot failed:', e)
+    titles = page.evaluate("() => [...document.querySelectorAll('#bugStreamRecentStrip .rv-title')].slice(0,3).map(e => [e.textContent.trim().slice(0,40), Math.round(e.getBoundingClientRect().height)])")
+    print('recent titles:', titles)
+
     page.click('.tabbar button[data-view="portfolio"]'); page.wait_for_timeout(900)
     page.screenshot(path=f'{SHOT}/live-portfolio.png', full_page=True)
 
