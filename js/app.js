@@ -5494,7 +5494,7 @@ function streamExtFindHTML(q, compact) {
     `<span class="ef-ico" aria-hidden="true">${o.icon}</span><span class="ef-label">${esc(o.label)}</span></a>`).join('');
   return `
     <div class="stream-ext${compact ? ' compact' : ''}" id="streamExtBox">
-      <div class="se-head"><span class="se-title">목록에 없으면 여기서 찾아보세요</span></div>
+      <div class="se-head"><span class="se-title">유튜브·OTT에서 찾기</span></div>
       <div class="ext-find-row">${btns}</div>
       <div class="ext-act-row">
         <button class="ext-add-btn" type="button" id="btnStreamQuickAdd" onclick="streamRegisterQuick()">＋ “${esc(q)}” 바로 등록</button>
