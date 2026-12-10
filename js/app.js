@@ -183,7 +183,7 @@ function syncChildSwitches() {
 function selectChild(who) {
   if (who !== 'eunwoo' && who !== 'jiu') return;
   if (ui.view === 'portfolio') { pfFlushDraft(); pfWorking = null; }
-  if (ui.view === 'scan') { ui.listenPick = null; ui.streamDetail = null; ui.bookDetail = null; ui.histEdit = null; ui.histPage = 1; }
+  if (ui.view === 'scan') { ui.listenPick = null; ui.streamDetail = null; ui.bookDetail = null; ui.histEdit = null; ui.histPage = 1; ui.chalEdit = false; }
   ui.who = who;
   ui.bugWho = who;
   ui.pfWho = who;
@@ -429,7 +429,80 @@ function wkReadOk(b) {
   return true;
 }
 
-function wkDots(b) {
+/* ============================================================ ~ 시리즈 진행 막대
+ * 제목이 `~ 시리즈` 로 끝나는 책은 잠수네처럼 은우(빨강)·지우(초록) 세로 막대 두 개로 보여 준다.
+ *  - 개별 권수가 목록에 있으면(Zack Files 처럼) 읽은 권수 / 전체 권수 비율로 채운다.
+ *  - 개별 권수가 없으면 읽은 시리즈만 일부(28%)로 보여 주고, 다 읽은 것처럼 꽉 채우지 않는다.
+ */
+const SERIES_TAIL_RE = /\s*시리즈\s*$/;
+function isSeriesEntry(b) { return !!(b && b.title && SERIES_TAIL_RE.test(String(b.title).trim())); }
+
+let SERIES_MEMBERS = null;   // 시리즈 책 id -> 개별 권 id 배열
+function seriesMembers(b) {
+  if (!SERIES_MEMBERS) {
+    SERIES_MEMBERS = new Map();
+    const list = allBooks();
+    const entries = list.filter(isSeriesEntry).map(s => ({
+      id: s.id,
+      base: normLoose(String(s.title).replace(SERIES_TAIL_RE, ''))
+    })).filter(e => e.base && e.base.length >= 2);
+    for (const e of entries) SERIES_MEMBERS.set(e.id, []);
+    /* 같은 앞 두 글자를 가진 시리즈만 비교해서 빠르게 찾는다 */
+    const byHead = new Map();
+    for (const e of entries) {
+      const h = e.base.slice(0, 2);
+      if (!byHead.has(h)) byHead.set(h, []);
+      byHead.get(h).push(e);
+    }
+    for (const x of list) {
+      if (isSeriesEntry(x)) continue;
+      const t = normLoose(x.title);
+      if (t.length < 2) continue;
+      const cands = byHead.get(t.slice(0, 2));
+      if (!cands) continue;
+      let best = null;
+      for (const e of cands) {
+        if (e.base.length > t.length || !t.startsWith(e.base)) continue;
+        if (!best || e.base.length > best.base.length) best = e;
+      }
+      if (best && best.id !== x.id) SERIES_MEMBERS.get(best.id).push(x.id);
+    }
+    /* books.json 의 series 필드로 직접 연결한 개별 권 (예: Zack Files 31권) */
+    for (const x of list) {
+      if (!x.series || !SERIES_MEMBERS.has(x.series)) continue;
+      const arr = SERIES_MEMBERS.get(x.series);
+      if (arr.indexOf(x.id) === -1) arr.push(x.id);
+    }
+  }
+  return SERIES_MEMBERS.get(b.id) || [];
+}
+
+/* 한 아이의 시리즈 진행률 { members, read, total, pct } */
+function seriesProgress(b, who) {
+  const members = seriesMembers(b);
+  if (members.length) {
+    let read = members.filter(id => hasRead(id, who)).length;
+    /* 시리즈 항목 자체에만 읽음 표시가 있으면 1권으로 친다 */
+    if (!read && hasRead(b.id, who)) read = 1;
+    const total = members.length;
+    const pct = read === 0 ? 0 : Math.max(12, Math.min(100, Math.round(read / total * 100)));
+    return { members: true, read, total, pct };
+  }
+  const read = hasRead(b.id, who) ? 1 : 0;
+  return { members: false, read, total: 0, pct: read ? 28 : 0 };
+}
+
+function seriesBars(b, inline) {
+  const e = seriesProgress(b, 'eunwoo'), j = seriesProgress(b, 'jiu');
+  const label = w => (w.members ? `${w.read}/${w.total}권` : (w.read ? '일부 읽음' : '아직 안 읽음'));
+  const tip = `은우 ${label(e)} · 지우 ${label(j)} (시리즈)`;
+  const track = (pct, cls) => `<span class="sb-track ${cls}"><i style="height:${pct}%"></i></span>`;
+  return `<span class="sbars${inline ? ' inline' : ''}" role="img" title="${esc(tip)}" aria-label="${esc(tip)}">` +
+    track(e.pct, 'eon') + track(j.pct, 'jiu') + '</span>';
+}
+
+function wkDots(b, inline) {
+  if (isSeriesEntry(b)) return seriesBars(b, inline);
   const e = hasRead(b.id, 'eunwoo'), j = hasRead(b.id, 'jiu');
   if (!e && !j) return '';
   return `<span class="dots">${e ? '<span class="dot eon"></span>' : ''}${j ? '<span class="dot jiu"></span>' : ''}</span>`;
@@ -539,7 +612,7 @@ function renderWeeklyPlan() {
       row.className = 'wk-row';
       const meta = [b.level || '', b.field || ''].filter(Boolean).join(' ');
       row.innerHTML = `<span class="wk-meta">${esc(meta || '단계 미정')}</span>` +
-        `<span class="wk-title">${esc(b.title)}${wkDots(b)}</span>`;
+        `<span class="wk-title">${esc(b.title)}${wkDots(b, true)}</span>`;
       row.onclick = () => openDetail(b.id);
       rows.appendChild(row);
     }
@@ -613,7 +686,7 @@ function bestCard(items, g, idx) {
     const row = document.createElement('button');
     row.className = 'wk-row bst-row';
     row.innerHTML = `<span class="wk-meta">${esc(meta || '단계 미정')}</span>` +
-      `<span class="wk-title">${esc(b.title)}${score}</span>` + wkDots(b);
+      `<span class="wk-title">${esc(b.title)}${score}</span>` + wkDots(b, true);
     row.onclick = () => openDetail(b.id);
     rows.appendChild(row);
   }
@@ -659,10 +732,8 @@ function bookCard(b) {
   const el = document.createElement('button');
   el.className = 'book';
   el.onclick = () => openDetail(b.id);
-  const e = hasRead(b.id, 'eunwoo'), j = hasRead(b.id, 'jiu');
-  const dots = (e || j) ? `<div class="dots">${e ? '<span class="dot eon"></span>' : ''}${j ? '<span class="dot jiu"></span>' : ''}</div>` : '';
   el.innerHTML = `
-    <div class="cov">${coverImg(b)}${dots}</div>
+    <div class="cov">${coverImg(b)}${wkDots(b)}</div>
     <div class="tt">${esc(b.title)}</div>
     <div class="lv">${esc(formatLevel(b.level) || '')}${b.level && b.category ? ' · ' : ''}${esc(shortCat(b.category))}</div>`;
   return el;
@@ -774,13 +845,22 @@ function openBookInfo(idOrBook) {
   const apps = b.appearances || [];
   const cats = [...new Set([b.category, ...apps.map(a => a.category)].filter(Boolean))];
   const subs = [...new Set([b.substage, ...apps.map(a => a.substage)].filter(Boolean))];
+  const sBars = isSeriesEntry(b) ? { e: seriesProgress(b, 'eunwoo'), j: seriesProgress(b, 'jiu') } : null;
 
   const statusHtml = ['eunwoo', 'jiu'].map(w => {
     const list = rs.filter(r => r.who === w).sort(cmpReadDesc);
     const last = list.find(r => r.date);
-    return `<div class="bi-child${list.length ? ' on' : ''}">
+    let state;
+    if (sBars) {
+      const s = w === 'eunwoo' ? sBars.e : sBars.j;
+      state = s.members ? `읽음 ${s.read}/${s.total}권`
+        : (s.read ? '일부 읽음 (시리즈)' : '아직 안 읽음');
+    } else {
+      state = list.length ? `읽음 ${list.length}회` : '아직 안 읽음';
+    }
+    return `<div class="bi-child${(list.length || (sBars && (w === 'eunwoo' ? sBars.e : sBars.j).read)) ? ' on' : ''}">
       <span class="bi-who ${w === 'eunwoo' ? 'eon' : 'jiu'}">${whoName(w)}</span>
-      <span class="bi-state">${list.length ? `읽음 ${list.length}회` : '아직 안 읽음'}</span>
+      <span class="bi-state">${state}</span>
       ${last ? `<span class="bi-last">최근 ${fmtDate(last.date)}</span>` : (list.length ? '<span class="bi-last">기존 읽음 표시</span>' : '')}
     </div>`;
   }).join('');
@@ -796,6 +876,13 @@ function openBookInfo(idOrBook) {
         <span style="color:#8b9a91">${esc(r.memo || '')}</span>
       </div>`).join('') + '</div>'
     : (rs.length ? '' : '<p class="hint">아직 읽은 기록이 없어요.</p>');
+
+  /* ~ 시리즈 — 개별 권수가 있으면 몇 권 중 몇 권인지, 없으면 일부 읽음으로만 안내 */
+  const seriesNote = sBars
+    ? (sBars.e.members
+      ? `<div class="bi-series">${seriesBars(b, true)}<span>이 시리즈는 모두 <b>${sBars.e.total}권</b> — 은우 <b>${sBars.e.read}권</b> · 지우 <b>${sBars.j.read}권</b> 읽음</span></div>`
+      : `<div class="bi-series">${seriesBars(b, true)}<span>개별 권수가 목록에 없어 읽은 비율은 알 수 없어요 — 읽은 시리즈는 <b>일부 읽음</b>으로만 표시합니다.</span></div>`)
+    : '';
 
   const rows = [
     ['단계', b.level ? formatLevel(b.level) : ''],
@@ -821,6 +908,7 @@ function openBookInfo(idOrBook) {
     <div class="bi-read">
       <div class="bi-read-title">읽은 기록</div>
       ${statusHtml}
+      ${seriesNote}
       ${logHtml}
     </div>
     ${b.onlineSource ? `<p class="bi-note">🌐 ${esc(b.onlineSource)}에서 찾은 책이에요 — 아직 우리 목록에는 없어요. 책벌레 탭에서 같은 검색어로 찾으면 이 책을 등록하고 읽은 기록을 남길 수 있어요.</p>` : ''}
@@ -2503,6 +2591,212 @@ ui.bugTab = ui.bugTab || 'korean';
 ui.bugSub = ui.bugSub || 'input';      // input | history
 ui.histPage = ui.histPage || 1;
 ui.histEdit = ui.histEdit || null;
+ui.chalEdit = false;                 // 도전! 화면이 수정 폼인지
+
+/* ============================================================ 책벌레 · 도전! 한글책 / 도전! 영어책 */
+const CHAL_TARGETS = [1000, 900, 800, 700, 600, 500, 400, 300, 200, 100, 50, 30];
+const CHAL_DAYS = [30, 60, 90, 100];
+
+const chalLang = () => (ui.bugTab === 'english' ? 'english' : 'korean');
+const chalLangName = lang => (lang === 'english' ? '영어책' : '한글책');
+
+function chalOf(who, lang) {
+  const c = (Store.state.challenges || {})[who];
+  const v = c && c[lang];
+  if (!v || !v.target) return null;
+  return v;
+}
+function chalSave(who, lang, data) {
+  if (!Store.state.challenges || typeof Store.state.challenges !== 'object') Store.state.challenges = {};
+  Store.state.challenges[who] = Store.state.challenges[who] || {};
+  Store.state.challenges[who][lang] = data;
+  Store.save();
+}
+function chalClear(who, lang) {
+  const c = (Store.state.challenges || {})[who];
+  if (!c || !c[lang]) return;
+  delete c[lang];
+  Store.save();
+}
+function chalAddDays(s, days) {
+  const d = parseDate(s);
+  d.setDate(d.getDate() + days);
+  return todayStr(d);
+}
+const chalDaysBetween = (a, b) => Math.round((parseDate(b) - parseDate(a)) / 86400000);
+
+/* 기간 안에 읽은 그 아이 · 그 언어 책 (책 단위로 한 번만) */
+function chalReadList(who, lang, start, end) {
+  const seen = new Map();
+  for (const r of (Store.state.reads || [])) {
+    if (r.who !== who || !r.date) continue;
+    if (start && r.date < start) continue;
+    if (end && r.date > end) continue;
+    const b = bookOf(r.bid);
+    if (!b) continue;
+    const ko = isKoBook(b);
+    if (lang === 'korean' ? !ko : ko) continue;
+    const cur = seen.get(r.bid);
+    if (!cur || r.date > cur.date) seen.set(r.bid, { bid: r.bid, date: r.date, book: b });
+  }
+  return [...seen.values()].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+function chalFormHtml(ch, who, lang) {
+  const start = (ch && ch.start) || todayStr();
+  const end = (ch && ch.end) || chalAddDays(start, 99);
+  const target = (ch && ch.target) || 100;
+  const goal = (ch && ch.goal) || '';
+  const days = chalDaysBetween(start, end) + 1;
+  const ph = lang === 'english' ? '예 : J4~J6 챕터북 100권 읽기' : '예 : J1~J3단계 그림책 300권읽기';
+  return `
+  <div class="chal-form">
+    <div class="chal-field">
+      <div class="chal-label"><span class="chal-bul">■</span> 목표권수</div>
+      <div class="chal-goal-grid" id="chalGoalGrid">
+        ${CHAL_TARGETS.map(n => `<button type="button" class="chal-goal${n === target ? ' on' : ''}" data-goal="${n}">${n}권</button>`).join('')}
+      </div>
+      <div class="chal-goal-custom">직접 입력
+        <input type="number" id="chalTarget" inputmode="numeric" min="1" max="9999" step="1" value="${target}"> 권
+      </div>
+    </div>
+    <div class="chal-field">
+      <div class="chal-label"><span class="chal-bul">■</span> 기간</div>
+      <div class="chal-period">
+        <input type="date" id="chalStart" value="${start}">
+        <span class="chal-tilde">~</span>
+        <input type="date" id="chalEnd" value="${end}">
+      </div>
+      <div class="chal-quick" id="chalQuick">
+        ${CHAL_DAYS.map(n => `<button type="button" data-days="${n}"${n === days ? ' class="on"' : ''}>${n}일</button>`).join('')}
+      </div>
+    </div>
+    <div class="chal-field">
+      <div class="chal-label"><span class="chal-bul">■</span> 세부목표<span class="chal-opt">* 필요한 경우 입력</span></div>
+      <input type="text" class="chal-memo" id="chalGoal" value="${esc(goal)}" placeholder="${ph}">
+    </div>
+    <div class="chal-save-row">
+      <button type="button" class="btn primary" id="btnChalSave">${ch ? '수정 저장' : '도전 시작'}</button>
+    </div>
+  </div>`;
+}
+
+function wireChalForm(ch, who, lang) {
+  const targetI = $('#chalTarget');
+  const startI = $('#chalStart'), endI = $('#chalEnd');
+  if (!targetI || !startI || !endI) return;
+
+  const syncGoalOn = () => {
+    const v = Number(targetI.value) || 0;
+    $$('#chalGoalGrid .chal-goal').forEach(b => b.classList.toggle('on', Number(b.dataset.goal) === v));
+  };
+  $$('#chalGoalGrid .chal-goal').forEach(b => {
+    b.onclick = () => { targetI.value = b.dataset.goal; syncGoalOn(); };
+  });
+  targetI.oninput = syncGoalOn;
+
+  const syncQuickOn = () => {
+    const n = startI.value && endI.value ? chalDaysBetween(startI.value, endI.value) + 1 : 0;
+    $$('#chalQuick button').forEach(b => b.classList.toggle('on', Number(b.dataset.days) === n));
+  };
+  $$('#chalQuick button').forEach(b => {
+    b.onclick = () => {
+      const s = startI.value || todayStr();
+      startI.value = s;
+      endI.value = chalAddDays(s, Number(b.dataset.days) - 1);
+      syncQuickOn();
+    };
+  });
+  startI.onchange = () => {
+    if (!startI.value) return;
+    if (!endI.value || endI.value < startI.value) endI.value = chalAddDays(startI.value, 99);
+    syncQuickOn();
+  };
+  endI.onchange = syncQuickOn;
+
+  $('#btnChalSave').onclick = () => {
+    const target = Math.round(Number(targetI.value));
+    const start = startI.value, end = endI.value;
+    if (!target || target < 1) { toast('목표권수를 넣어 주세요'); targetI.focus(); return; }
+    if (!start || !end) { toast('시작일과 종료일을 넣어 주세요'); return; }
+    if (end < start) { toast('종료일이 시작일보다 빠를 수 없어요'); return; }
+    chalSave(who, lang, {
+      target, start, end,
+      goal: ($('#chalGoal').value || '').trim(),
+      created: (ch && ch.created) || Date.now(),
+      updated: Date.now()
+    });
+    ui.chalEdit = false;
+    renderBugChallenge();
+    toast(ch ? '도전 목표를 수정했어요' : '도전을 시작했어요!');
+  };
+}
+
+function chalProgressHtml(ch, who, lang) {
+  const list = chalReadList(who, lang, ch.start, ch.end);
+  const read = list.length;
+  const pct = Math.max(0, Math.min(100, Math.round(read / ch.target * 100)));
+  const left = chalDaysBetween(todayStr(), ch.end);
+  const periodDays = chalDaysBetween(ch.start, ch.end) + 1;
+  const dday = left > 0 ? `D-${left}` : left === 0 ? 'D-day' : `D+${-left}`;
+  const remain = left > 0 ? `남은 일수 ${left}일`
+    : left === 0 ? '오늘이 마지막 날'
+      : `기간이 끝났어요 (${-left}일 지남)`;
+  const items = list.slice(0, 40).map(x =>
+    `<li><b>${esc(x.book.title)}</b><span>${fmtDate(x.date)}</span></li>`).join('');
+  const more = list.length > 40 ? `<li><b>외 ${list.length - 40}권</b><span></span></li>` : '';
+  return `
+  <div class="chal-card">
+    <div class="chal-card-head">
+      <span class="chal-badge">도전! ${chalLangName(lang)}</span>
+      <span class="chal-dday${left >= 0 ? '' : ' over'}">${dday}</span>
+    </div>
+    <div class="chal-nums"><b>${read.toLocaleString()}</b> / ${ch.target.toLocaleString()}권<span class="chal-pct">${pct}%</span></div>
+    <div class="chal-bar"><i style="width:${pct}%"></i></div>
+    <div class="chal-meta">
+      <b>${whoName(who)}</b> · ${ch.start.replace(/-/g, '.')} ~ ${ch.end.replace(/-/g, '.')} (${periodDays}일)<br>
+      ${remain} · 기간 안에 읽은 ${chalLangName(lang)} <b>${read}권</b>
+    </div>
+    ${ch.goal ? `<div class="chal-goal-line"><span>세부목표</span>${esc(ch.goal)}</div>` : ''}
+    <div class="chal-list">
+      <div class="chal-list-head">기간 안에 읽은 ${chalLangName(lang)} ${read}권</div>
+      ${list.length ? `<ul>${items}${more}</ul>`
+        : `<div class="chal-empty">아직 이 기간에 읽은 ${chalLangName(lang)}이 없어요. 책을 읽어 기록하면 바로 올라가요.</div>`}
+    </div>
+    <div class="chal-btns">
+      <button class="btn" id="btnChalEdit">수정</button>
+      <button class="btn danger" id="btnChalReset">초기화</button>
+    </div>
+  </div>`;
+}
+
+function renderBugChallenge() {
+  const who = ui.bugWho || 'eunwoo';
+  const lang = chalLang();
+  const tEl = $('#bugChalTitle');
+  if (tEl) tEl.textContent = `도전! ${chalLangName(lang)}`;
+  const whoEl = $('#bugChalWho');
+  if (whoEl) whoEl.textContent = whoName(who);
+  const body = $('#bugChalBody');
+  if (!body) return;
+
+  const ch = chalOf(who, lang);
+  if (ch && !ui.chalEdit) {
+    body.innerHTML = chalProgressHtml(ch, who, lang);
+    const edit = $('#btnChalEdit'), reset = $('#btnChalReset');
+    if (edit) edit.onclick = () => { ui.chalEdit = true; renderBugChallenge(); window.scrollTo({ top: 0 }); };
+    if (reset) reset.onclick = () => {
+      if (!window.confirm(`${whoName(who)}의 ${chalLangName(lang)} 도전 목표를 지울까요?`)) return;
+      chalClear(who, lang);
+      ui.chalEdit = false;
+      renderBugChallenge();
+      toast('도전 목표를 초기화했어요');
+    };
+  } else {
+    body.innerHTML = chalFormHtml(ch, who, lang);
+    wireChalForm(ch, who, lang);
+  }
+}
 
 function renderBug() {
   ui.bugWho = ui.bugWho || (ui.who === 'jiu' ? 'jiu' : 'eunwoo');
@@ -2544,9 +2838,9 @@ function renderBug() {
       b.hidden = !isStream;
       b.classList.toggle('on', isStream && ui.bugSub === 'myrecord');
     } else {
-      // 도전! 은 한글책·영어책 탭에서만 보인다 (집중듣기·흘려듣기는 숨김)
-      b.hidden = (ui.bugTab === 'stream' || ui.bugTab === 'listen');
-      b.classList.remove('on');
+      // 도전! 은 한글책·영어책 탭에서만 보인다 (집중듣기·흘려듣기·우리집책장은 숨김)
+      b.hidden = (ui.bugTab !== 'korean' && ui.bugTab !== 'english');
+      b.classList.toggle('on', ui.bugSub === 'challenge' && !b.hidden);
     }
   });
 
@@ -2563,18 +2857,23 @@ function renderBug() {
   const secShelf = $('#bugShelfSection');
   const secHist = $('#bugHistorySection');
   const secMyRec = $('#bugMyRecordSection');
+  const secChal = $('#bugChallengeSection');
   const hist = ui.bugSub === 'history' &&
     (ui.bugTab === 'korean' || ui.bugTab === 'english' || ui.bugTab === 'listen' || ui.bugTab === 'stream');
   const myrec = ui.bugSub === 'myrecord' && isStream;
+  const chal = ui.bugSub === 'challenge' && (ui.bugTab === 'korean' || ui.bugTab === 'english');
 
-  if (secBook) secBook.hidden = hist || myrec || (ui.bugTab !== 'korean' && ui.bugTab !== 'english');
-  if (secListen) secListen.hidden = hist || myrec || (ui.bugTab !== 'listen');
-  if (secStream) secStream.hidden = hist || myrec || (ui.bugTab !== 'stream');
-  if (secShelf) secShelf.hidden = (ui.bugTab !== 'shelf');
+  if (secBook) secBook.hidden = hist || myrec || chal || (ui.bugTab !== 'korean' && ui.bugTab !== 'english');
+  if (secListen) secListen.hidden = hist || myrec || chal || (ui.bugTab !== 'listen');
+  if (secStream) secStream.hidden = hist || myrec || chal || (ui.bugTab !== 'stream');
+  if (secShelf) secShelf.hidden = chal || (ui.bugTab !== 'shelf');
   if (secHist) secHist.hidden = !hist;
   if (secMyRec) secMyRec.hidden = !myrec;
+  if (secChal) secChal.hidden = !chal;
 
-  if (hist) {
+  if (chal) {
+    renderBugChallenge();
+  } else if (hist) {
     renderBugHistory();
   } else if (myrec) {
     renderBugMyRecord();
@@ -5580,21 +5879,25 @@ function wire() {
       ui.histPage = 1;
       ui.streamDetail = null;
       ui.bookDetail = null;
+      ui.chalEdit = false;
       if (ui.bugTab !== 'stream' && ui.bugSub === 'myrecord') ui.bugSub = 'input';
+      if (ui.bugTab !== 'korean' && ui.bugTab !== 'english' && ui.bugSub === 'challenge') ui.bugSub = 'input';
       renderBug();
     };
   });
 
-  // 책벌레 서브 메뉴 (입력 / 읽은책목록·흘려듣기목록 / My기록)
+  // 책벌레 서브 메뉴 (입력 / 읽은책목록·흘려듣기목록 / My기록 / 도전!)
   $$('.bug-subnav-bar .bug-sublink').forEach(btn => {
     const sv = btn.dataset.subview;
-    if (sv !== 'input' && sv !== 'history' && sv !== 'myrecord') return;
+    if (sv !== 'input' && sv !== 'history' && sv !== 'myrecord' && sv !== 'challenge') return;
     btn.onclick = () => {
+      if (sv === 'challenge' && (ui.bugTab !== 'korean' && ui.bugTab !== 'english')) return;
       ui.bugSub = sv;
       ui.histEdit = null;
       ui.histPage = 1;
       ui.streamDetail = null;
       ui.bookDetail = null;
+      ui.chalEdit = false;
       if ((sv === 'history' || sv === 'myrecord') && ui.bugTab === 'shelf') ui.bugTab = 'korean';
       if (sv === 'myrecord' && ui.bugTab !== 'stream') ui.bugSub = 'input';
       renderBug();

@@ -7,7 +7,7 @@ const Store = (() => {
   const LS_STATE = 'chaeknamu.state.v1';
   const LS_SET = 'chaeknamu.settings.v1';
 
-  const empty = () => ({ v: 1, seeded: false, reads: [], custom: [], notes: [], bookPages: {} });
+  const empty = () => ({ v: 1, seeded: false, reads: [], custom: [], notes: [], bookPages: {}, challenges: {} });
 
   let state = empty();
   /* kakaoKey — 설정 탭에서 넣는 카카오 책 검색 REST API 키.
@@ -103,6 +103,8 @@ const Store = (() => {
     if (!Array.isArray(state.listening)) state.listening = [];
     if (!Array.isArray(state.customVideos)) state.customVideos = [];
     if (!state.bookPages || typeof state.bookPages !== 'object') state.bookPages = {};
+    /* 도전! 한글책·영어책 목표 — { [who]: { korean: {...}, english: {...} } } */
+    if (!state.challenges || typeof state.challenges !== 'object' || Array.isArray(state.challenges)) state.challenges = {};
     if (normalizeNotes()) writeLS(LS_STATE, state);
     return state;
   }
@@ -183,6 +185,18 @@ const Store = (() => {
       }
     });
     const bookPages = Object.assign({}, b.bookPages || {}, a.bookPages || {});
+    /* 도전 목표는 아이·언어별로 최근에 고친 쪽을 남긴다 */
+    const challenges = {};
+    for (const who of ['eunwoo', 'jiu']) {
+      const ca = (a.challenges || {})[who] || {}, cb = (b.challenges || {})[who] || {};
+      const one = {};
+      for (const lang of ['korean', 'english']) {
+        const x = ca[lang], y = cb[lang];
+        if (x && y) one[lang] = ((y.updated || 0) > (x.updated || 0) ? y : x);
+        else if (x || y) one[lang] = x || y;
+      }
+      if (Object.keys(one).length) challenges[who] = one;
+    }
     return {
       v: 1,
       seeded: a.seeded || b.seeded,
@@ -191,7 +205,8 @@ const Store = (() => {
       owned: [...ownedMap.values()],
       customVideos: [...videoMap.values()],
       notes: [...noteMap.values()],
-      bookPages
+      bookPages,
+      challenges
     };
   }
 

@@ -2656,3 +2656,92 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#bcdcc8
 .pf-lock-sub{font-size:12px; color:#6c757d}
 .pf-lock-memo{margin:2px 0 6px; font-size:12.5px; color:#4a5a50; white-space:pre-wrap; line-height:1.5}
 .pf-lock-hint{margin-top:8px; font-size:11.5px; color:#8a978f}
+
+/* ============================================================ ~ 시리즈 진행 막대 (은우 빨강 · 지우 초록) */
+.sbars{position:absolute; top:5px; right:5px; display:flex; gap:2px; align-items:flex-end;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.45)); pointer-events:none}
+.sbars .sb-track{position:relative; display:block; width:5px; height:20px; border:1px solid #fff;
+  border-radius:1.5px; background:rgba(255,255,255,.82); overflow:hidden}
+.sbars .sb-track i{position:absolute; left:0; right:0; bottom:0; display:block; background:#dc2626}
+.sbars .sb-track.jiu i{background:#16a34a}
+.sbars.inline{position:static; display:inline-flex; flex:0 0 auto; margin-left:7px; vertical-align:middle;
+  gap:2px; filter:none}
+.sbars.inline .sb-track{width:6px; height:16px; border-color:#cdd8d0; background:#f4f7f4}
+.wk-cover .sbars{top:3px; right:3px; gap:1.5px}
+.wk-cover .sbars .sb-track{width:4px; height:15px; background:rgba(255,255,255,.55)}
+.legend-series{margin-left:8px; color:#9aa8a0}
+.legend-series .lg-bar{display:inline-block; width:4px; height:9px; border:1px solid #cdd8d0; border-radius:1px;
+  vertical-align:-2px; margin:0 .5px; background:rgba(255,255,255,.5)}
+.legend-series .lg-bar.eon{background:#dc2626; border-color:#dc2626}
+.legend-series .lg-bar.jiu{background:#16a34a; border-color:#16a34a}
+.bst-row .sbars.inline{margin-left:8px; align-self:center}
+.bi-series{margin-top:8px; padding:8px 10px; border-radius:9px; background:#f4f8f4; font-size:12.5px;
+  color:#4a5a50; line-height:1.5; display:flex; align-items:center; gap:8px}
+.bi-series .sbars.inline{margin-left:0}
+.bi-series b{color:#2f4a3a}
+
+/* ============================================================ 도전! 한글책 · 도전! 영어책 */
+.chal-who{font-size:12px; font-weight:800; color:var(--green); background:var(--green-soft);
+  border-radius:999px; padding:4px 10px; white-space:nowrap}
+.chal-form{background:#fff; border:1px solid var(--line); border-radius:var(--r);
+  box-shadow:var(--shadow); padding:14px 14px 16px; margin-bottom:12px}
+.chal-field{margin-bottom:16px}
+.chal-field:last-of-type{margin-bottom:10px}
+.chal-label{display:flex; align-items:baseline; gap:6px; font-size:13.5px; font-weight:900;
+  color:#22302a; margin-bottom:9px}
+.chal-label .chal-bul{color:#2f7d4f; font-size:10px; line-height:1}
+.chal-opt{margin-left:auto; font-size:11px; font-weight:600; color:#9aa8a0}
+.chal-goal-grid{display:grid; grid-template-columns:repeat(6,1fr); border:1px solid #d8e2da;
+  border-radius:8px; overflow:hidden}
+.chal-goal{background:#fff; border:0; border-right:1px solid #e8eee8; border-bottom:1px solid #e8eee8;
+  padding:11px 2px; font-size:12.5px; font-weight:800; color:#33413a; white-space:nowrap}
+.chal-goal:nth-child(6n){border-right:0}
+.chal-goal:nth-child(n+7){border-bottom:0}
+.chal-goal.on{background:#a9dee6; color:#0b3f47}
+.chal-goal:active{background:#eef7f8}
+.chal-goal-custom{display:flex; align-items:center; gap:6px; margin-top:9px; font-size:12.5px; color:#6b7a71}
+.chal-goal-custom input{width:92px; border:1px solid #d8e2da; border-radius:9px; padding:8px 10px;
+  font-size:14px; font-weight:800; text-align:right; font-family:inherit; color:#22302a; background:#fff}
+.chal-period{display:flex; align-items:center; gap:6px}
+.chal-period input{flex:1 1 0; min-width:0; width:100%; border:1px solid #d8e2da; border-radius:8px;
+  padding:10px 8px; font-size:13px; font-weight:700; font-family:inherit; color:#22302a; background:#fff}
+.chal-tilde{flex:0 0 auto; color:#9aa8a0; font-weight:800}
+.chal-quick{display:grid; grid-template-columns:repeat(4,1fr); border:1px solid #d8e2da;
+  border-radius:8px; overflow:hidden; margin-top:8px}
+.chal-quick button{background:#fff; border:0; border-right:1px solid #e8eee8; padding:10px 2px;
+  font-size:13px; font-weight:800; color:#33413a}
+.chal-quick button:last-child{border-right:0}
+.chal-quick button.on{background:#a9dee6; color:#0b3f47}
+.chal-memo{width:100%; border:1px solid #d8e2da; border-radius:8px; padding:11px 12px;
+  font-size:13.5px; font-family:inherit; color:#22302a; background:#fff}
+.chal-save-row{margin-top:4px}
+.chal-save-row .btn{width:100%; padding:13px; font-size:15px; font-weight:900}
+.chal-card{background:#fff; border:1px solid var(--line); border-radius:var(--r);
+  box-shadow:var(--shadow); padding:15px 15px 12px; margin-bottom:12px}
+.chal-card-head{display:flex; align-items:center; gap:8px; margin-bottom:13px}
+.chal-badge{font-size:12px; font-weight:900; color:#0b3f47; background:#a9dee6; border-radius:7px; padding:5px 10px}
+.chal-dday{margin-left:auto; font-size:12.5px; font-weight:900; color:#c2410c; background:#fff1e6;
+  border-radius:999px; padding:4px 10px; white-space:nowrap}
+.chal-dday.over{color:#7b8b81; background:#f1f4f1}
+.chal-nums{display:flex; align-items:baseline; gap:4px; font-size:14px; font-weight:800; color:#4a5a50}
+.chal-nums b{font-size:30px; font-weight:900; color:#2f7d4f; letter-spacing:-.03em; line-height:1}
+.chal-pct{margin-left:auto; font-size:16px; font-weight:900; color:#2f7d4f}
+.chal-bar{height:12px; border-radius:999px; background:#eef2ee; overflow:hidden; margin:10px 0 9px}
+.chal-bar i{display:block; height:100%; background:linear-gradient(90deg,#3fa06b,#2f7d4f);
+  border-radius:999px; transition:width .3s}
+.chal-meta{font-size:12px; color:#6b7a71; line-height:1.6}
+.chal-meta b{color:#33413a}
+.chal-goal-line{margin-top:7px; padding:8px 10px; border-radius:9px; background:#f5f9f5;
+  font-size:12.5px; color:#33413a; line-height:1.5}
+.chal-goal-line span{font-weight:800; color:#2f7d4f; margin-right:5px}
+.chal-list{margin-top:12px; border-top:1px dashed #dfe8e1; padding-top:10px}
+.chal-list-head{font-size:12px; font-weight:800; color:#4a5a50; margin-bottom:6px}
+.chal-list ul{list-style:none; margin:0; padding:0; max-height:240px; overflow-y:auto}
+.chal-list li{display:flex; gap:8px; align-items:baseline; font-size:12.5px; padding:5px 0;
+  border-bottom:1px solid #f2f5f2}
+.chal-list li:last-child{border-bottom:0}
+.chal-list li b{flex:1; font-weight:700; color:#22302a; line-height:1.35; word-break:break-word}
+.chal-list li span{flex:0 0 auto; color:#9aa8a0; font-size:11.5px}
+.chal-empty{margin-top:10px; font-size:12.5px; color:#9aa8a0; line-height:1.5}
+.chal-btns{display:flex; gap:8px; margin-top:13px}
+.chal-btns .btn{flex:1}

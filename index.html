@@ -9,7 +9,7 @@
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202612101030';
+  var BUILD = '202612101050';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -29,12 +29,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/app.css?v=202612101030">
-<script src="data/books.js?v=202612101030"></script>
-<script src="data/videos.js?v=202612101030"></script>
-<script src="data/math.js?v=202612101030"></script>
-<script src="js/store.js?v=202612101030"></script>
-<script src="js/app.js?v=202612101030" defer></script>
+<link rel="stylesheet" href="css/app.css?v=202612101050">
+<script src="data/books.js?v=202612101050"></script>
+<script src="data/videos.js?v=202612101050"></script>
+<script src="data/math.js?v=202612101050"></script>
+<script src="js/store.js?v=202612101050"></script>
+<script src="js/app.js?v=202612101050" defer></script>
 </head>
 <body class="view-scan">
 
@@ -94,6 +94,15 @@
 
       <!-- ===== A-2) 흘려듣기 My기록 ===== -->
       <div id="bugMyRecordSection" class="bug-tab-content" hidden></div>
+
+      <!-- ===== A-3) 도전! 한글책 / 도전! 영어책 ===== -->
+      <div id="bugChallengeSection" class="bug-tab-content" hidden>
+        <div class="bug-title-row">
+          <div class="bug-title"><span class="teal-sq">■</span> <b id="bugChalTitle">도전! 한글책</b></div>
+          <div class="bug-actions"><span class="chal-who" id="bugChalWho">은우</span></div>
+        </div>
+        <div id="bugChalBody"></div>
+      </div>
 
       <!-- ===== A) 한글책 / 영어책 입력 화면 ===== -->
       <div id="bugBookSection" class="bug-tab-content">
@@ -453,7 +462,7 @@
         </select>
       </div>
       <p class="count" id="libCount"></p>
-      <p class="legend"><span class="dot eon"></span> 은우 읽음 <span class="dot jiu"></span> 지우 읽음</p>
+      <p class="legend"><span class="dot eon"></span> 은우 읽음 <span class="dot jiu"></span> 지우 읽음<span class="legend-series">· <b class="lg-bar eon"></b><b class="lg-bar jiu"></b> ~ 시리즈는 읽은 만큼만</span></p>
     </div>
 
     <!-- 위클리 코스: Plan · 월 · 주차 보기 -->
