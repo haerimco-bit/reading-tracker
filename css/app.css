@@ -270,6 +270,18 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 .bi-shelf{margin-top:6px}
 .sd-shelf{margin-top:1px}
 .chips{display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none}
+/* 책나무 — 한글책(위클리·베스트) | 영어책(나머지) 2분할 스위치 (2026-12-11) */
+.lib-lang-switch{
+  display:flex; gap:4px; background:#f8f7f3; box-shadow:inset 0 0 0 1px #ece7de;
+  padding:4px; border-radius:12px; margin:0 0 10px;
+}
+.lib-lang-switch button{
+  flex:1 1 0; border:0; padding:9px 6px; border-radius:9px; font-family:inherit;
+  font-weight:800; font-size:13px; letter-spacing:-.02em; color:#333333;
+  background:transparent; cursor:pointer; -webkit-appearance:none; appearance:none;
+}
+.lib-lang-switch button.on{background:#ffffff; color:#111111; box-shadow:0 2px 6px rgba(17,17,17,.07)}
+.lib-lang-switch button:active{transform:translateY(1px)}
 .chips::-webkit-scrollbar{display:none}
 .chip{
   flex:0 0 auto; border:1px solid var(--line); background:#ffffff; color:#111111;
@@ -906,6 +918,8 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   letter-spacing: -1px;
   color: #52525b;
 }
+/* 바코드 아이콘 — 텍스트 기호(▌║▌║) 대신 촘촘한 세로줄 SVG (2026-12-11) */
+.barcode-ico-btn svg.bar-svg{display:block; width:21px; height:auto}
 
 /* 카메라 뷰포트 */
 .bug-cam-container {
@@ -2945,3 +2959,6 @@ body.view-scan .bug-res-item.book-pick-item .bug-res-title .rt-ttl{
    활성 알약은 옆 탭(통계·설정)과 같은 기본 회색을 그대로 쓴다. */
 .tabbar button .nav-ico svg.ni-portfolio{opacity:.82; transition:opacity .15s}
 .tabbar button.on .nav-ico svg.ni-portfolio{opacity:1}
+/* 통계 — 가운데 막대만 연한 파랑, 양옆 막대는 글자색 (2026-12-11) */
+.tabbar button .nav-ico svg.ni-stats{opacity:.82; transition:opacity .15s}
+.tabbar button.on .nav-ico svg.ni-stats{opacity:1}

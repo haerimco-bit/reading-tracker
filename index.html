@@ -9,7 +9,7 @@
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202612110806';
+  var BUILD = '202612110812';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -34,12 +34,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="css/app.css?v=202612110806">
-<script src="data/books.js?v=202612110806"></script>
-<script src="data/videos.js?v=202612110806"></script>
-<script src="data/math.js?v=202612110806"></script>
-<script src="js/store.js?v=202612110806"></script>
-<script src="js/app.js?v=202612110806" defer></script>
+<link rel="stylesheet" href="css/app.css?v=202612110812">
+<script src="data/books.js?v=202612110812"></script>
+<script src="data/videos.js?v=202612110812"></script>
+<script src="data/math.js?v=202612110812"></script>
+<script src="js/store.js?v=202612110812"></script>
+<script src="js/app.js?v=202612110812" defer></script>
 </head>
 <body class="view-scan">
 
@@ -131,7 +131,7 @@
             <input type="search" id="bugSearchInput" class="bug-search-input"
                    placeholder="책제목 또는 ISBN 입력 (음성인식가능)" autocomplete="off">
             <button class="search-ico-btn" id="btnBugSearch" title="검색">🔍</button>
-            <button class="barcode-ico-btn" id="btnBugBarcode" title="바코드 스캔">▌║▌║</button>
+            <button class="barcode-ico-btn" id="btnBugBarcode" title="바코드 스캔" aria-label="바코드 스캔"><svg class="bar-svg" viewBox="0 0 24 18" aria-hidden="true" fill="currentColor"><rect x="1" y="1.5" width="2" height="15" rx=".35"/><rect x="3.9" y="1.5" width="1.1" height="15" rx=".35"/><rect x="5.9" y="1.5" width="1.9" height="15" rx=".35"/><rect x="8.7" y="1.5" width="1.2" height="15" rx=".35"/><rect x="10.8" y="1.5" width="2.2" height="15" rx=".35"/><rect x="13.9" y="1.5" width="1.1" height="15" rx=".35"/><rect x="15.9" y="1.5" width="1.9" height="15" rx=".35"/><rect x="18.7" y="1.5" width="1.2" height="15" rx=".35"/><rect x="20.8" y="1.5" width="2.2" height="15" rx=".35"/></svg></button>
           </div>
         </div>
 
@@ -298,42 +298,6 @@
         <div id="bugStreamMain">
           <div class="bug-title-row">
             <div class="bug-title"><span class="teal-sq">■</span> <b>흘려듣기 입력</b></div>
-            <div class="bug-actions">
-              <button class="bug-action-btn stream-audio-btn" id="btnOpenAudioStream">
-                <span class="sa-ico">📻</span> 오디오 흘려듣기 입력
-              </button>
-            </div>
-          </div>
-
-          <!-- 오디오 흘려듣기 입력 패널 (버튼을 누르면 펼쳐짐) -->
-          <div class="card audio-panel" id="bugAudioPanel" hidden>
-            <div class="ap-head">
-              <div class="ap-title"><span class="ap-dot"></span> 오디오 흘려듣기</div>
-              <button class="ap-close" id="btnCloseAudioPanel" title="닫기" aria-label="닫기">✕</button>
-            </div>
-            <div class="ap-meta" id="bugAudioPanelMeta">오늘 오디오 흘려듣기 시간을 적어 주세요.</div>
-            <div class="min-entry-row">
-              <div class="min-field">
-                <input type="number" id="bugAudioMinInput" inputmode="numeric" min="0" max="600" step="5" value="20">
-                <span class="unit">분</span>
-              </div>
-              <div class="min-presets" id="bugAudioPresets">
-                <button class="min-preset" data-min="15">15</button>
-                <button class="min-preset on" data-min="20">20</button>
-                <button class="min-preset" data-min="30">30</button>
-                <button class="min-preset" data-min="45">45</button>
-                <button class="min-preset" data-min="60">60</button>
-              </div>
-            </div>
-            <div class="ap-fields">
-              <input type="text" id="bugAudioTitle" class="input small" placeholder="오디오 제목 (선택, 예: Peppa Pig 음원)">
-              <input type="text" id="bugAudioMemo" class="input small" placeholder="메모 (선택)">
-            </div>
-            <div class="min-hint" id="bugAudioHint"></div>
-            <div class="ap-actions">
-              <button class="btn" id="btnCancelAudioStream">취소</button>
-              <button class="btn primary" id="btnSaveAudioStream">오디오 흘려듣기 기록</button>
-            </div>
           </div>
 
           <!-- 검색 · JD1~JD9 필터 · 새 영상 등록 -->
@@ -409,7 +373,7 @@
     <div class="filters">
       <div class="search-row">
         <input id="q" class="input" type="search" placeholder="제목·저자·ISBN 검색" autocomplete="off">
-        <button class="barcode-ico-btn" id="btnLibBarcode" type="button" title="바코드 스캔" aria-label="바코드 스캔">▌║▌║</button>
+        <button class="barcode-ico-btn" id="btnLibBarcode" type="button" title="바코드 스캔" aria-label="바코드 스캔"><svg class="bar-svg" viewBox="0 0 24 18" aria-hidden="true" fill="currentColor"><rect x="1" y="1.5" width="2" height="15" rx=".35"/><rect x="3.9" y="1.5" width="1.1" height="15" rx=".35"/><rect x="5.9" y="1.5" width="1.9" height="15" rx=".35"/><rect x="8.7" y="1.5" width="1.2" height="15" rx=".35"/><rect x="10.8" y="1.5" width="2.2" height="15" rx=".35"/><rect x="13.9" y="1.5" width="1.1" height="15" rx=".35"/><rect x="15.9" y="1.5" width="1.9" height="15" rx=".35"/><rect x="18.7" y="1.5" width="1.2" height="15" rx=".35"/><rect x="20.8" y="1.5" width="2.2" height="15" rx=".35"/></svg></button>
       </div>
       <!-- 바코드 스캔 (책나무 = 정보 조회용) -->
       <div class="bug-cam-container lib-cam" id="libCamWrap" hidden>
@@ -423,6 +387,11 @@
         </div>
       </div>
       <div class="lib-scan-msg" id="libScanMsg" hidden></div>
+      <!-- 책나무: 한글책(위클리·베스트) | 영어책(나머지) -->
+      <div class="lib-lang-switch" id="libLangSwitch" role="tablist" aria-label="책 언어">
+        <button type="button" data-lib-lang="ko" class="on" role="tab" aria-selected="true">한글책</button>
+        <button type="button" data-lib-lang="en" role="tab" aria-selected="false">영어책</button>
+      </div>
       <div class="chips" id="catChips"></div>
       <p class="count" id="libCount"></p>
       <p class="legend"><span class="dot eon"></span> 은우 읽음 <span class="dot jiu"></span> 지우 읽음<span class="legend-series">· <b class="lg-bar eon"></b><b class="lg-bar jiu"></b> ~ 시리즈는 읽은 만큼만</span></p>
@@ -782,7 +751,7 @@
   <button data-view="portfolio"><span class="nav-ico"><svg class="ni-portfolio" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="4.4" width="9.6" height="5.6" rx="2.6" fill="#f87171"/><rect x="2.8" y="7.6" width="18.4" height="12" rx="3.4" fill="#fca5a5"/></svg></span>포트폴리오</button>
   <button data-view="scan" class="on"><span class="nav-ico"><svg class="ni-book" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="3.8" width="17.6" height="16.4" rx="3.6" fill="#fde68a"/><rect x="3.2" y="3.8" width="3.8" height="16.4" rx="1.9" fill="currentColor"/><rect x="10.2" y="8.2" width="7.2" height="2.2" rx="1.1" fill="#8a5a2b" opacity=".5"/></svg></span>책벌레</button>
   <button data-view="library"><span class="nav-ico"><svg class="ni-tree" viewBox="0 0 24 24" aria-hidden="true"><rect x="10.4" y="13.4" width="3.2" height="7.4" rx="1.5" fill="#8a5a2b"/><circle cx="12" cy="8.4" r="4.6" fill="#7fd08f"/><circle cx="7.2" cy="12.4" r="4.2" fill="#7fd08f"/><circle cx="16.8" cy="12.4" r="4.2" fill="#7fd08f"/></svg></span>책나무</button>
-  <button data-view="stats"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="13.2" width="4.4" height="7.6" rx="2.2" fill="currentColor" opacity=".38"/><rect x="9.8" y="6" width="4.4" height="14.8" rx="2.2" fill="currentColor"/><rect x="16.4" y="9.8" width="4.4" height="11" rx="2.2" fill="currentColor" opacity=".38"/></svg></span>통계</button>
+  <button data-view="stats"><span class="nav-ico"><svg class="ni-stats" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="13.2" width="4.4" height="7.6" rx="2.2" fill="currentColor" opacity=".38"/><rect x="9.8" y="6" width="4.4" height="14.8" rx="2.2" fill="#93c5fd"/><rect x="16.4" y="9.8" width="4.4" height="11" rx="2.2" fill="currentColor" opacity=".38"/></svg></span>통계</button>
   <button data-view="settings"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.4" width="18" height="2.8" rx="1.4" fill="currentColor" opacity=".38"/><circle cx="8.2" cy="7.8" r="2.7" fill="currentColor"/><rect x="3" y="14.8" width="18" height="2.8" rx="1.4" fill="currentColor" opacity=".38"/><circle cx="15.8" cy="16.2" r="2.7" fill="currentColor"/></svg></span>설정</button>
 </nav>
 

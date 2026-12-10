@@ -151,6 +151,7 @@ const ui = {
   view: 'scan',
   who: 'eunwoo',           // eunwoo | jiu
   cat: '',
+  libLang: 'ko',           // ko(한글책: 위클리·베스트) | en(영어책: 나머지) — 책나무 상단 스위치
   level: '',
   read: '',
   q: '',
@@ -218,6 +219,16 @@ function syncChildSwitches() {
   $$('.top-kid').forEach(b => b.setAttribute('aria-pressed', b.dataset.who === ui.who ? 'true' : 'false'));
 }
 
+/* 책나무 한글책 | 영어책 스위치 상태 */
+function syncLibLangSwitch() {
+  const cur = ui.libLang === 'en' ? 'en' : 'ko';
+  $$('#libLangSwitch button').forEach(b => {
+    const on = (b.dataset.libLang || 'ko') === cur;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+}
+
 function selectChild(who) {
   if (who !== 'eunwoo' && who !== 'jiu') return;
   if (ui.view === 'portfolio') { pfFlushDraft(); pfWorking = null; }
@@ -229,6 +240,8 @@ function selectChild(who) {
   syncChildSwitches();
   saveUiMemory();
   /* 책나무 분류 칩을 그 아이의 학년 위클리로 맞춘다 (직접 고른 칩은 그대로 두고, 아이를 누를 때만) */
+  ui.libLang = 'ko';
+  syncLibLangSwitch();
   ui.cat = weeklyCatFor(who);
   buildCatChips();
   if (ui.view === 'library') {
@@ -270,7 +283,8 @@ function saveUiMemory() {
       view: ui.view, who: ui.who || 'eunwoo',
       bugTab: ui.bugTab || 'korean', statCat: ui.statCat || 'english',
       statKind: ui.statKind || 'books', statUnit: ui.statUnit || 'books',
-      pfMode: ui.pfMode || 'write'
+      pfMode: ui.pfMode || 'write',
+      libLang: ui.libLang === 'en' ? 'en' : 'ko'
     }));
   } catch (e) {}
 }
@@ -336,16 +350,27 @@ function syncStatUnits() {
 }
 
 /* ============================================================ 서재 */
-function buildCatChips() {
-  const counts = new Map();
-  for (const b of BOOKS) counts.set(b.category, (counts.get(b.category) || 0) + 1);
+/* 책나무 칩 순서 — 한글책은 위클리·베스트, 영어책은 나머지 (2026-12-11) */
+function libCatOrder() {
+  if (ui.libLang === 'en') {
+    return ['그림책 베스트', '지식책 베스트', '그림책같은리더스 베스트', '리더스 베스트', '챕터북 베스트', '소설 베스트'];
+  }
   const order = [];
   for (let g = 1; g <= 6; g++) order.push(`위클리 ${g}학년`);
+  order.push('중등 위클리', '중3이상 위클리');
   for (let g = 1; g <= 6; g++) order.push(`베스트 ${g}학년`);
-  ['그림책 베스트', '지식책 베스트', '그림책같은리더스 베스트', '리더스 베스트', '챕터북 베스트', '소설 베스트',
-   '중등 위클리', '중등 베스트', '중3이상 위클리', '중3이상 베스트']
-    .forEach(c => order.push(c));
-  const cats = order.filter(c => counts.has(c));
+  order.push('중등 베스트', '중3이상 베스트');
+  return order;
+}
+
+function buildCatChips() {
+  const ko = ui.libLang !== 'en';
+  const counts = new Map();
+  for (const b of BOOKS) {
+    if (isKoBook(b) !== ko) continue;
+    counts.set(b.category, (counts.get(b.category) || 0) + 1);
+  }
+  const cats = libCatOrder().filter(c => counts.has(c));
   META.categories = cats.map(name => ({ name, count: counts.get(name) }));
 
   const box = $('#catChips');
@@ -363,6 +388,22 @@ function buildCatChips() {
   mk('', '전체');
   for (const c of META.categories) mk(c.name, labelOfCat(c.name));
 }
+
+/* 책나무 한글책 ↔ 영어책 전환 */
+function setLibLang(lang) {
+  ui.libLang = lang === 'en' ? 'en' : 'ko';
+  ui.level = '';
+  ui.wkPlan = 1;
+  ui.wkMonth = null;
+  ui.cat = ui.libLang === 'en' ? '' : weeklyCatFor(ui.who);
+  syncLibLangSwitch();
+  saveUiMemory();
+  buildCatChips();
+  buildLevelOptions();
+  renderLibrary(true);
+  window.scrollTo({ top: 0 });
+}
+window.setLibLang = setLibLang;
 function labelOfCat(c) {
   let m = c.match(/^위클리 (\d)학년$/); if (m) return `${m[1]}학년 위클리`;
   m = c.match(/^베스트 (\d)학년$/); if (m) return `${m[1]}학년 베스트`;
@@ -402,8 +443,10 @@ function buildLevelOptions() {
   // 책나무 상단 '단계 전체' 드롭다운 제거 — 화면은 항상 전체 단계로 본다
   if (!sel) { ui.level = ''; return; }
   const set = new Set();
+  const ko = ui.libLang !== 'en';
   for (const b of BOOKS) {
-    if (ui.cat && b.category !== ui.cat) continue;
+    if (ui.cat) { if (b.category !== ui.cat) continue; }
+    else if (isKoBook(b) !== ko) continue;
     if (b.level) set.add(b.level);
   }
   const levels = [...set].sort(cmpLevel);
@@ -419,9 +462,11 @@ function cmpLevel(a, b) {
 
 function filteredBooks() {
   const q = normLoose(ui.q);
+  const ko = ui.libLang !== 'en';
   const out = [];
   for (const b of allBooks()) {
-    if (ui.cat && b.category !== ui.cat) continue;
+    if (ui.cat) { if (b.category !== ui.cat) continue; }
+    else if (isKoBook(b) !== ko) continue;
     if (ui.level && b.level !== ui.level) continue;
     if (ui.read) {
       const e = hasRead(b.id, 'eunwoo'), j = hasRead(b.id, 'jiu');
@@ -6790,6 +6835,15 @@ function wire() {
     };
   });
 
+  // 책나무 한글책 | 영어책 스위치
+  $$('#libLangSwitch button').forEach(b => {
+    b.onclick = () => {
+      const lang = b.dataset.libLang === 'en' ? 'en' : 'ko';
+      if (lang === (ui.libLang === 'en' ? 'en' : 'ko')) return;
+      setLibLang(lang);
+    };
+  });
+
   // 통계 구분 탭 (영어책 · 한글책 · 집중듣기 · 흘려듣기)
   $$('#statCatSwitch button').forEach(b => {
     b.onclick = () => {
@@ -6979,10 +7033,14 @@ function init() {
     if (mem.statKind === 'books' || mem.statKind === 'time') ui.statKind = mem.statKind;
     if (mem.statUnit === 'books' || mem.statUnit === 'pages') ui.statUnit = mem.statUnit;
     if (mem.pfMode === 'write' || mem.pfMode === 'view') ui.pfMode = mem.pfMode;
+    if (mem.libLang === 'ko' || mem.libLang === 'en') ui.libLang = mem.libLang;
   }
-  if (!ui.cat) ui.cat = weeklyCatFor(ui.who);
+  /* 한글책이면 그 아이의 학년 위클리, 영어책이면 전체 */
+  ui.cat = ui.libLang === 'en' ? '' : weeklyCatFor(ui.who);
   buildCatChips();
+  buildLevelOptions();
   syncChildSwitches();
+  syncLibLangSwitch();
   showView(startView);
   $('#dataInfo') && (null);
   const s = Store.getSettings();
