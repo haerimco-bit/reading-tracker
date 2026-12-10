@@ -34,10 +34,10 @@ img{display:block}
 }
 /* 상단 고정 브랜드 — 누쥬네도서관 */
 .brand-fixed{display:flex; align-items:center; gap:8px; min-width:0}
-.brand-sprout{flex:0 0 auto; width:26px; height:26px; display:grid; place-items:center; color:#52525b}
-.brand-sprout svg{display:block; width:24px; height:24px}
+.brand-mark{flex:0 0 auto; width:22px; height:22px; display:grid; place-items:center; color:#52525b}
+.brand-mark svg{display:block; width:22px; height:22px}
 .brand-text{display:flex; flex-direction:column; line-height:1.12; min-width:0}
-.brand-name{font-size:17px; font-weight:900; color:#111111; letter-spacing:-.03em; white-space:nowrap}
+.brand-name{font-size:17px; font-weight:500; color:#111111; letter-spacing:-.03em; white-space:nowrap}
 .brand-sub{font-size:10.5px; font-weight:700; color:var(--muted); white-space:nowrap; letter-spacing:-.01em}
 /* 오른쪽 상단 은우 · 지우 알약 */
 .top-kids{display:flex; align-items:center; gap:6px; flex:0 0 auto}
@@ -299,7 +299,7 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 
 /* ---------- 책나무 · 위클리 Plan/월/주차 보기 ---------- */
 .wk-panel{margin-bottom:12px}
-.wk-plans{display:flex; gap:4px; background:#f8f7f3; box-shadow:inset 0 0 0 1px #ece7de; padding:4px; border-radius:12px; margin-bottom:10px}
+.wk-plans{display:flex; gap:4px; background:#f8f7f3; box-shadow:inset 0 0 0 1px #ece7de; padding:4px; border-radius:12px; margin-bottom:0}
 .wk-plan{
   flex:1; border:0; background:transparent; border-radius:9px; padding:9px 6px;
   font-size:13.5px; font-weight:800; color:#333333;
@@ -309,7 +309,7 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 
 .wk-months-wrap{
   display:flex; align-items:center; gap:2px; background:#ffffff; border:1px solid #ece7de;
-  border-radius:14px; box-shadow:var(--shadow); padding:2px 4px;
+  border-radius:14px; box-shadow:var(--shadow); padding:2px 4px; margin-bottom:10px;
 }
 .wk-month-arrow{
   flex:0 0 auto; width:26px; height:44px; border:0; background:transparent; color:#cbc1ae;
@@ -2872,3 +2872,49 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#dfd6c7
 .pf-subj-add{display:flex; gap:6px; align-items:center}
 .pf-subj-add .input{flex:1; min-width:0}
 
+
+/* ============================================================
+   포트폴리오 — 회색빛 글씨를 또렷한 검정으로 (2026-12-10)
+   일요일 빨강(#ef4444)은 그대로 둔다.
+   ============================================================ */
+#view-portfolio .pf-main-name{color:#111111}
+/* 달력 — 요일·날짜·토요일 모두 검정, 이전/다음 달만 흐리게 */
+#view-portfolio .pf-cal-arrow{color:#111111}
+#view-portfolio .pf-cal-dow-row span{color:#111111}
+#view-portfolio .pf-cal-dow-row .sun{color:#ef4444}
+#view-portfolio .pf-cal-num{color:#111111}
+#view-portfolio .pf-cal-cell.sat .pf-cal-num{color:#111111}
+#view-portfolio .pf-cal-cell.sun .pf-cal-num{color:#ef4444}
+#view-portfolio .pf-cal-cell.rec .pf-cal-num{color:#111111}
+#view-portfolio .pf-cal-cell.other{opacity:.5}
+#view-portfolio .pf-cal-cell.sel .pf-cal-num{color:#ffffff}
+/* 책벌레 불러오기 · 학습노트 */
+#view-portfolio .pf-imp-label{color:#111111}
+#view-portfolio .pf-imp-val{color:#111111}
+#view-portfolio .pf-imp-row.has .pf-imp-val{color:#111111}
+#view-portfolio .pf-collapse{color:#111111}
+#view-portfolio .pf-wtitle{color:#111111}
+#view-portfolio .pf-unit{color:#111111}
+#view-portfolio .pf-quick button{color:#111111}
+#view-portfolio .pf-quick button.fix{color:#111111}
+#view-portfolio .pf-lock-val{color:#111111}
+#view-portfolio .pf-lock-val.empty{color:#111111}
+#view-portfolio .pf-lock-sub{color:#111111}
+#view-portfolio .pf-lock-memo{color:#111111}
+#view-portfolio .pf-lock-hint{color:#111111}
+#view-portfolio .pf-lock-badge{color:#111111}
+/* 학습노트 보기 */
+#view-portfolio .pf-vname{color:#111111}
+#view-portfolio .pf-vtime{color:#111111}
+#view-portfolio .pf-v-count{color:#111111}
+#view-portfolio .muted{color:#111111}
+
+/* ============================================================
+   책벌레 검색 결과 — 위클리 수록 도서 나뭇잎 (2026-12-10)
+   ============================================================ */
+body.view-scan .bug-res-item.book-pick-item .bug-res-title.has-leaf{display:flex; align-items:center; gap:5px}
+body.view-scan .bug-res-item.book-pick-item .bug-res-title .rt-ttl{
+  min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.wk-leaf{flex:0 0 auto; display:inline-flex; align-items:center; color:#2f7d4f; vertical-align:-2px}
+.wk-leaf svg{display:block; width:13px; height:13px}

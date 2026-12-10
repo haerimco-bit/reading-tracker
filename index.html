@@ -9,7 +9,7 @@
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202612102042';
+  var BUILD = '202612102108';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -31,28 +31,26 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="css/app.css?v=202612102042">
-<script src="data/books.js?v=202612102042"></script>
-<script src="data/videos.js?v=202612102042"></script>
-<script src="data/math.js?v=202612102042"></script>
-<script src="js/store.js?v=202612102042"></script>
-<script src="js/app.js?v=202612102042" defer></script>
+<link rel="stylesheet" href="css/app.css?v=202612102108">
+<script src="data/books.js?v=202612102108"></script>
+<script src="data/videos.js?v=202612102108"></script>
+<script src="data/math.js?v=202612102108"></script>
+<script src="js/store.js?v=202612102108"></script>
+<script src="js/app.js?v=202612102108" defer></script>
 </head>
 <body class="view-scan">
 
 <header class="topbar">
   <!-- 왼쪽 상단 고정 브랜드 -->
   <div class="brand-fixed">
-    <span class="brand-sprout" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 21v-7"/>
-        <path d="M12 14c0-3.3-2.7-6-6-6 0 3.3 2.7 6 6 6Z"/>
-        <path d="M12 14c0-2.8 2.2-5 5-5 0 2.8-2.2 5-5 5Z"/>
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7H17Z"/>
+        <path d="M12 19v3"/>
       </svg>
     </span>
     <span class="brand-text">
       <b class="brand-name">누쥬네도서관</b>
-      <span class="brand-sub">우리집 독서기록장</span>
     </span>
   </div>
   <!-- 오른쪽 상단 은우 · 지우 알약 스위치 -->
@@ -428,35 +426,18 @@
       </div>
       <div class="lib-scan-msg" id="libScanMsg" hidden></div>
       <div class="chips" id="catChips"></div>
-      <div class="filter-row">
-        <select id="levelSel" class="select"><option value="">단계 전체</option></select>
-        <select id="readSel" class="select">
-          <option value="">읽음 전체</option>
-          <option value="read">읽은 책</option>
-          <option value="unread">안 읽은 책</option>
-          <option value="eunwoo">은우 읽음</option>
-          <option value="jiu">지우 읽음</option>
-          <option value="both">둘 다 읽음</option>
-        </select>
-        <select id="sortSel" class="select">
-          <option value="default">기본 순서</option>
-          <option value="title">제목 순</option>
-          <option value="level">단계 순</option>
-          <option value="recent">최근 읽은 순</option>
-        </select>
-      </div>
       <p class="count" id="libCount"></p>
       <p class="legend"><span class="dot eon"></span> 은우 읽음 <span class="dot jiu"></span> 지우 읽음<span class="legend-series">· <b class="lg-bar eon"></b><b class="lg-bar jiu"></b> ~ 시리즈는 읽은 만큼만</span></p>
     </div>
 
     <!-- 위클리 코스: Plan · 월 · 주차 보기 -->
     <div class="wk-panel" id="wkPanel" hidden>
-      <div class="wk-plans" id="wkPlans"></div>
       <div class="wk-months-wrap">
         <button class="wk-month-arrow" id="wkMonthPrev" aria-label="이전 달">‹</button>
         <div class="wk-months" id="wkMonths"></div>
         <button class="wk-month-arrow" id="wkMonthNext" aria-label="다음 달">›</button>
       </div>
+      <div class="wk-plans" id="wkPlans"></div>
     </div>
     <div class="wk-weeks" id="wkWeeks" hidden></div>
 
@@ -775,7 +756,7 @@
     <div class="card" id="pfSubjectCard">
       <h2 class="card-title">포트폴리오 과목</h2>
       <p class="hint">학습노트에 <b>직접 입력하는 과목</b> 목록입니다. 추가·이름 수정·순서 변경·삭제할 수 있어요.<br>
-        <span class="pf-subj-locked">🔒 책벌레 전용(자동 연동): 흘려듣기 · 오디오흘려듣기 · 집중듣기 · 영어책읽기 · 한글책읽기</span></p>
+        <span class="pf-subj-locked">🔒 책벌레 전용(자동 연동): 흘려듣기 · 집중듣기 · 영어책읽기 · 한글책읽기</span></p>
       <div class="pf-subj-list" id="pfSubjList"></div>
       <div class="pf-subj-add">
         <input class="input small" id="pfSubjNew" placeholder="새 과목 이름 (예: 태권도)" maxlength="24" autocomplete="off">

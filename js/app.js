@@ -399,6 +399,8 @@ function formatLevel(l) {
 
 function buildLevelOptions() {
   const sel = $('#levelSel');
+  // 책나무 상단 '단계 전체' 드롭다운 제거 — 화면은 항상 전체 단계로 본다
+  if (!sel) { ui.level = ''; return; }
   const set = new Set();
   for (const b of BOOKS) {
     if (ui.cat && b.category !== ui.cat) continue;
@@ -4267,6 +4269,41 @@ function shelfOwners(b) {
 }
 const isShelfHeld = b => shelfOwners(b).length > 0;
 
+/* '🍃 위클리 수록' 판정 — 카테고리·등장 목록에 '위클리'가 있거나,
+   같은 제목·ISBN 의 위클리 책이 목록에 있으면 위클리 책으로 본다. */
+let _wkTitleKeys = null, _wkIsbnSet = null;
+function weeklyTitleKey(t) {
+  return String(t || '').toLowerCase()
+    .replace(/\([^)]*\)|\[[^\]]*\]/g, '')
+    .replace(/[\s·,.;:!?'"“”‘’~#\-–—]/g, '');
+}
+function weeklyCatalogIndex() {
+  if (_wkTitleKeys) return;
+  _wkTitleKeys = new Set();
+  _wkIsbnSet = new Set();
+  for (const b of BOOKS) {
+    if (!shelfCatsOf(b).some(c => String(c).indexOf('위클리') >= 0)) continue;
+    const k = weeklyTitleKey(b.title);
+    if (k) _wkTitleKeys.add(k);
+    if (b.isbn13) _wkIsbnSet.add(String(b.isbn13));
+    if (b.isbn) _wkIsbnSet.add(String(b.isbn));
+  }
+}
+function isWeeklyBook(b) {
+  if (!b) return false;
+  if (shelfCatsOf(b).some(c => String(c).indexOf('위클리') >= 0)) return true;
+  weeklyCatalogIndex();
+  if (b.isbn13 && _wkIsbnSet.has(String(b.isbn13))) return true;
+  if (b.isbn && _wkIsbnSet.has(String(b.isbn))) return true;
+  const k = weeklyTitleKey(b.title);
+  return !!(k && _wkTitleKeys.has(k));
+}
+/* 위클리 수록 도서 표시 — 나뭇잎 한 장 (아니면 빈 문자열) */
+function weeklyLeafHtml(b) {
+  if (!isWeeklyBook(b)) return '';
+  return `<span class="wk-leaf" title="위클리 수록 도서" aria-label="위클리 수록 도서"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span>`;
+}
+
 /* '🏠 우리집 책장 보유' 배지 — 보유하지 않은 책은 빈 문자열 */
 function shelfBadgeHtml(b, extraCls) {
   const owners = shelfOwners(b);
@@ -4285,14 +4322,17 @@ function renderBookSearchResults() {
   if (!q) { resBox.innerHTML = ''; resBox.hidden = true; return; }
 
   const isEng = ui.bugTab === 'english';
+  const qFlat = normLoose(q);
   const localMatch = allBooks().filter(b => {
     const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책')) ||
                  (b.level && b.level.startsWith('JK'));
     if (isEng ? isKo : !isKo) return false;
-    return (b.title && b.title.toLowerCase().includes(q)) ||
+    const hit = (b.title && b.title.toLowerCase().includes(q)) ||
            (b.author && b.author.toLowerCase().includes(q)) ||
            (b.isbn && b.isbn.includes(q)) ||
            (b.isbn13 && String(b.isbn13).includes(q));
+    /* 띄어쓰기가 달라도 찾는다 — '가방 들어주는 아이' ↔ '가방 들어 주는 아이' */
+    return hit || (!!qFlat && normLoose(b.title).includes(qFlat));
   });
   const hits = localMatch.slice(0, 10);
 
@@ -4330,16 +4370,18 @@ function renderBookSearchResults() {
   `;
 
   resBox.hidden = false;
-  resBox.innerHTML = hits.map(b => `
+  resBox.innerHTML = hits.map(b => {
+    const leaf = weeklyLeafHtml(b);
+    return `
     <button type="button" class="bug-res-item book-pick-item" data-bid="${esc(b.id)}" onclick="openBookPick('${esc(b.id)}')">
       <span class="bug-res-cov">${coverImg(b)}</span>
       <span class="bug-res-info">
-        <span class="bug-res-title">${b.level ? `<span class="badge-level">${esc(b.level)}</span> ` : ''}${esc(b.title)}</span>
+        <span class="bug-res-title${leaf ? ' has-leaf' : ''}"><span class="rt-ttl">${b.level ? `<span class="badge-level">${esc(b.level)}</span> ` : ''}${esc(b.title)}</span>${leaf}</span>
         <span class="bug-res-sub">${esc(b.author || '')} | ${esc(b.category || '')}</span>
       </span>
       <span class="vp-chev" aria-hidden="true">›</span>
-    </button>
-  `).join('')
+    </button>`;
+  }).join('')
     + '<div class="bug-online-sec" id="bugOnlineSec" hidden></div>'
     + customBoxHtml;
 
@@ -5796,7 +5838,6 @@ window.addListenCustomBook = function() {
 /* 책벌레 기록과 자동으로 연동되는 과목 — 설정에서 수정할 수 없다 */
 const PF_FIXED_SUBJECTS = [
   { id: 'video',      name: '영어 > 흘려듣기',       short: '흘려듣기',      group: 'english' },
-  { id: 'audio',      name: '영어 > 오디오흘려듣기', short: '오디오흘려듣기', group: 'english' },
   { id: 'engListen',  name: '영어 > 집중듣기',       short: '집중듣기',      group: 'english' },
   { id: 'engRead',    name: '영어 > 영어책읽기',     short: '영어책',        group: 'english', books: 'eng' },
   { id: 'koreanRead', name: '한글책읽기',            short: '한글책',        group: 'other', books: 'ko' }
@@ -5849,14 +5890,13 @@ function pfSaveDirectSubjects(list) {
 
 const PF_IMPORT_ROWS = [
   { id: 'video', label: '흘려듣기' },
-  { id: 'audio', label: '오디오흘듣' },
   { id: 'engListen', label: '집중듣기' },
   { id: 'engRead', label: '영어책' },
   { id: 'koreanRead', label: '한글책' }
 ];
 
 /* 책·영상 입력은 책벌레 탭 전용 — 포트폴리오에서는 책벌레 기록을 보여 주기만 한다. */
-const PF_LOCKED_SUBS = new Set(['video', 'audio', 'engListen', 'engRead', 'koreanRead']);
+const PF_LOCKED_SUBS = new Set(['video', 'engListen', 'engRead', 'koreanRead']);
 
 const PF_WHO = {
   eunwoo: { nick: '은우', grade: '초3', name: '천은우' },
@@ -5864,7 +5904,7 @@ const PF_WHO = {
 };
 
 ui.pfMode = ui.pfMode || 'write';
-ui.pfImportSel = ui.pfImportSel || { video: true, audio: true, engListen: true, engRead: true, koreanRead: true };
+ui.pfImportSel = ui.pfImportSel || { video: true, engListen: true, engRead: true, koreanRead: true };
 
 let pfWorking = null;       /* 지금 입력 중인 학습노트 값 */
 let pfDirty = false;        /* 임시저장에 아직 안 담긴 변경이 있는지 */
@@ -6302,14 +6342,6 @@ window.pfImportFromBug = function() {
       const memo = (working.video && working.video.memo) || s.memo || '';
       putMin('video', pfMinOf(s), { videos: pfClone(s.videos || []), memo });
       msgs.push(`흘려듣기 ${fmtHM(pfMinOf(s))}`);
-    }
-  }
-  if (sel.audio) {
-    const s = (src.audio && pfMinOf(src.audio) > 0) ? src.audio : src.streamAudio;
-    if (s && pfMinOf(s) > 0) {
-      const memo = (working.audio && working.audio.memo) || s.memo || '';
-      putMin('audio', pfMinOf(s), { memo });
-      msgs.push(`오디오흘려듣기 ${fmtHM(pfMinOf(s))}`);
     }
   }
   if (sel.engListen) {
@@ -6839,9 +6871,10 @@ function wire() {
     const isbn = libQIsbn(e.target.value.trim());
     if (isbn) { e.preventDefault(); clearTimeout(qTimer); handleLibIsbn(isbn); }
   });
-  $('#levelSel').onchange = (e) => { ui.level = e.target.value; renderLibrary(true); };
-  $('#readSel').onchange = (e) => { ui.read = e.target.value; renderLibrary(true); };
-  $('#sortSel').onchange = (e) => { ui.sort = e.target.value; renderLibrary(true); };
+  const elLevel = $('#levelSel'), elRead = $('#readSel'), elSort = $('#sortSel');
+  if (elLevel) elLevel.onchange = (e) => { ui.level = e.target.value; renderLibrary(true); };
+  if (elRead) elRead.onchange = (e) => { ui.read = e.target.value; renderLibrary(true); };
+  if (elSort) elSort.onchange = (e) => { ui.sort = e.target.value; renderLibrary(true); };
   $('#btnMore').onclick = () => renderLibrary(false);
 
   // 위클리 보기 — 월 스트립 좌우 이동
@@ -6929,7 +6962,8 @@ function init() {
   buildCatChips();
   buildLevelOptions();
   updateBookshelfCounts();
-  $('#readSel').value = '';
+  const elRead = $('#readSel');
+  if (elRead) elRead.value = '';
   renderLibrary(true);
 
   /* 직전에 보던 화면·탭 상태 되살리기 (저장값이 없는 첫 방문이면 책벌레 · 은우) */

@@ -62,7 +62,7 @@ with sync_playwright() as p:
                                           'els => els.map(e => getComputedStyle(e).color)')
     check('이전·다음 달 일요일도 같은 빨강', all(c == RED for c in other_sun), other_sun[:4])
     sat_head = page.eval_on_selector('.pf-cal-dow-row .sat', 'el => getComputedStyle(el).color')
-    check('SAT 헤더 세이지 유지', sat_head == 'rgb(113, 113, 122)', sat_head)
+    check('SAT 헤더 검정 #111111', sat_head == 'rgb(17, 17, 17)', sat_head)
     page.screenshot(path=os.path.join(SHOT, f'{TAG}-portfolio-cal.png'))
 
     # ---------- 포트폴리오 시간 입력: 안함 없음 ----------
@@ -71,7 +71,7 @@ with sync_playwright() as p:
     check('포트폴리오 시간 버튼 = 5m·15m·30m·1h·정정', all(q == ['5m', '15m', '30m', '1h', '정정'] for q in quicks), quicks)
     check('포트폴리오에 안함 없음', not any('안함' in x for q in quicks for x in q), quicks)
     subs = page.eval_on_selector_all('#pfWriteBody .pf-wblock', 'els => els.map(e => e.dataset.sub)')
-    check('학습노트 과목 9개 (영어워크북·수학·운동·피아노 포함)', len(subs) >= 9, subs)
+    check('학습노트 과목 8개 (오디오흘려듣기 제외 · 영어워크북·수학·운동·피아노 포함)', len(subs) >= 8, subs)
     page.screenshot(path=os.path.join(SHOT, f'{TAG}-portfolio-write.png'))
 
     # ---------- 학습노트 '기록 없음' 작은 글씨 ----------

@@ -92,7 +92,7 @@ with sync_playwright() as p:
     # ---------- 상단 고정 헤더: 브랜드 · 은우|지우 알약 ----------
     brand = page.eval_on_selector('.brand-name', 'el => [el.textContent.trim(), getComputedStyle(el).color]')
     check('상단 브랜드 누쥬네도서관 · 검정 글씨', brand[0] == '누쥬네도서관' and brand[1] == INK, brand)
-    check('상단 새싹 아이콘 있음', page.locator('.brand-sprout svg').count() == 1)
+    check('상단 나무 아이콘 있음 (책나무 탭과 같은 라인 나무)', page.locator('.brand-mark svg path').count() == 2 and page.locator('.brand-mark svg').count() == 1)
     kids = page.eval_on_selector_all('.top-kid', 'els => els.map(e => [e.textContent.trim(), getComputedStyle(e).color, getComputedStyle(e).backgroundColor])')
     check('상단 은우·지우 알약 2개', [k[0] for k in kids] == ['은우', '지우'], kids)
     check('상단 알약 비활성 흰색 바탕 + 검정 글씨', kids[1][1] == INK and kids[1][2] == 'rgb(248, 247, 243)', kids[1])
