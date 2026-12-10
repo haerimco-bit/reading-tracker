@@ -1932,25 +1932,22 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 .pf-wrap{max-width:660px; margin:0 auto}
 
 
-/* 선택한 아이 + 쓰기/보기 */
+/* 학습노트 쓰기/보기 — 아이 이름은 상단 헤더에 있으므로 이 줄은 스위치만 가운데 */
 .pf-main-bar{
-  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  display:flex; align-items:center; justify-content:center; gap:8px;
   background:#484038; border-radius:8px; padding:8px 10px; margin-bottom:12px; color:#fff;
-}
-.pf-main-name{
-  display:flex; align-items:center; gap:8px; font-size:16px; font-weight:800;
-  min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 .pf-avatar{
   width:26px; height:26px; border-radius:50%; background:#e03131; flex:0 0 auto;
   display:flex; align-items:center; justify-content:center; font-size:16px;
 }
-.pf-mode-switch{display:flex; gap:4px; flex:0 0 auto}
+.pf-mode-switch{display:flex; gap:2px; flex:1 1 auto; min-width:0; max-width:460px}
 .pf-mode-btn{
   border:0; background:#74695e; color:#f4f4f5; font-size:12px; font-weight:800;
   padding:8px 8px; border-radius:4px; white-space:nowrap;
 }
 .pf-mode-btn.on{background:#c81f2b; color:#fff}
+.pf-mode-switch .pf-mode-btn{flex:1 1 0; text-align:center; min-width:0}
 
 /* 달력 */
 .pf-cal-card{margin-bottom:14px}
@@ -2105,7 +2102,6 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   background:var(--pf-card); border:1px solid var(--pf-line); border-radius:14px;
   box-shadow:var(--pf-shadow); padding:8px 10px; margin-bottom:14px; color:var(--pf-ink);
 }
-.pf-main-name{color:var(--pf-green); font-weight:900; font-size:15px; gap:8px}
 .pf-avatar{width:26px; height:26px; background:var(--pf-green-soft); font-size:15px}
 .pf-mode-switch{background:#f8f7f3; box-shadow:inset 0 0 0 1px #ece7de; border-radius:11px; padding:3px; gap:2px}
 .pf-mode-btn{
@@ -2879,7 +2875,7 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#dfd6c7
    포트폴리오 — 회색빛 글씨를 또렷한 검정으로 (2026-12-10)
    일요일 빨강(#ef4444)은 그대로 둔다.
    ============================================================ */
-#view-portfolio .pf-main-name{color:#111111}
+#view-portfolio .pf-main-bar{justify-content:center}
 /* 달력 — 요일·날짜·토요일 모두 검정, 이전/다음 달만 흐리게 */
 #view-portfolio .pf-cal-arrow{color:#111111}
 #view-portfolio .pf-cal-dow-row span{color:#111111}

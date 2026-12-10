@@ -6228,10 +6228,7 @@ function renderPortfolio() {
     btnE.classList.toggle('on', ui.pfWho === 'eunwoo');
     btnJ.classList.toggle('on', ui.pfWho === 'jiu');
   }
-  const info = PF_WHO[ui.pfWho] || PF_WHO.eunwoo;
-  const nameEl = $('#pfMainName');
-  if (nameEl) nameEl.textContent = info.nick;
-
+  // 아이 이름은 상단 공통 헤더 알약이 보여 준다 — 이 줄은 쓰기/보기 스위치만.
   const wBtn = $('#btnPfWrite'), vBtn = $('#btnPfView');
   if (wBtn && vBtn) {
     wBtn.classList.toggle('on', ui.pfMode === 'write');
