@@ -2527,7 +2527,7 @@ function renderBug() {
     b.classList.toggle('on', b.dataset.tab === ui.bugTab);
   });
 
-  // 3-2. 서브 메뉴 (입력 / 읽은책목록 · 흘려듣기목록 / My기록)
+  // 3-2. 서브 메뉴 (입력 / 읽은책목록 · 흘려듣기목록 / My기록 / 도전!)
   const histTab = ui.bugTab === 'korean' || ui.bugTab === 'english' || ui.bugTab === 'listen' || ui.bugTab === 'stream';
   const isStream = ui.bugTab === 'stream';
   const histLink = document.querySelector('.bug-subnav-bar .bug-sublink[data-subview="history"]');
@@ -2544,8 +2544,8 @@ function renderBug() {
       b.hidden = !isStream;
       b.classList.toggle('on', isStream && ui.bugSub === 'myrecord');
     } else {
-      // My보물 · 도전! 은 흘려듣기 탭에서 숨긴다
-      b.hidden = isStream;
+      // 도전! 은 한글책·영어책 탭에서만 보인다 (집중듣기·흘려듣기는 숨김)
+      b.hidden = (ui.bugTab === 'stream' || ui.bugTab === 'listen');
       b.classList.remove('on');
     }
   });
