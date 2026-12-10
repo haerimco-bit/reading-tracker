@@ -2057,8 +2057,6 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   --pf-muted:#6b7a71;
   --pf-green:#1b4d3e;
   --pf-green-soft:#e6efeb;
-  --pf-teal:#0f766e;
-  --pf-teal-soft:#e6f4f2;
   --pf-orange:#ea580c;
   --pf-orange-soft:#fdf1e8;
   --pf-shadow:0 1px 2px rgba(20,40,30,.06), 0 8px 24px rgba(20,40,30,.05);
@@ -2150,7 +2148,7 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 }
 .pf-quick button:active{background:var(--pf-green-soft); border-color:#c7e6d2; color:var(--pf-green)}
 .pf-quick button.zero{background:var(--pf-orange-soft); border-color:#f6dcc9; color:#b4490f}
-.pf-quick button.fix{background:var(--pf-teal-soft); border-color:#cfe7e3; color:var(--pf-teal)}
+.pf-quick button.fix{background:var(--pf-green-soft); border-color:#c7e6d2; color:var(--pf-green)}
 .pf-memo{
   border:1px solid #e8eee8; border-radius:10px; background:#fbfdfb; padding:9px 10px;
   margin-top:10px; min-height:44px; font-size:13px; color:var(--pf-ink);
@@ -2173,7 +2171,7 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 .pf-v-count{color:var(--pf-green); font-weight:800}
 .pf-draft-notice{background:#fffaf0; border-bottom:1px solid #f6e7c8; color:#8a6412; font-size:12px}
 .pf-subtotal{
-  background:#f6faf8; border-bottom:1px solid #eef3ee; color:var(--pf-teal);
+  background:#f6faf8; border-bottom:1px solid #eef3ee; color:var(--pf-green);
   font-size:13px; font-weight:900; padding:10px 14px;
 }
 .pf-subtotal.other{background:#fdf8f3; color:#b4490f}
