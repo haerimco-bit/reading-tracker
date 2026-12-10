@@ -2480,6 +2480,71 @@ body.view-scan .audio-panel .min-preset.on{background:var(--green); border-color
 .stream-newbtn:active{background:var(--green-soft)}
 .video-pick-item .vp-chev{flex:0 0 auto; color:#8c8c8c; font-size:18px; font-weight:700; padding:0 2px}
 
+/* ---------- 흘려듣기: 목록에 없는 영상 — 유튜브·OTT에서 찾기 / 온라인 정보 (2026-12-11) ---------- */
+.video-results-list.ext-empty{max-height:none}
+.stream-empty-note{
+  padding:10px 12px; text-align:center; font-size:12px; line-height:1.5; color:#6b6459;
+  background:#faf7f0; border:1px dashed #e2d8c8; border-radius:12px;
+}
+.stream-empty-note b{color:#2b2520}
+.stream-ext{
+  margin-top:2px; padding:12px 12px 11px; background:var(--card); border:1px solid var(--line);
+  border-radius:14px; box-shadow:0 1px 2px rgba(0,0,0,.03); display:flex; flex-direction:column; gap:9px;
+}
+.se-head{display:flex; align-items:center; gap:6px; min-width:0}
+.se-title{font-size:12.5px; font-weight:900; color:#2b2520; letter-spacing:-.01em}
+.ext-find-row{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px}
+.ext-find-btn{
+  display:flex; align-items:center; justify-content:center; gap:6px; min-width:0;
+  padding:10px 8px; border:1px solid #e6ddd0; border-radius:11px; background:#faf7f0;
+  color:#2b2520; font-size:12.5px; font-weight:900; text-decoration:none; line-height:1.1;
+  -webkit-tap-highlight-color:transparent;
+}
+.ext-find-btn:active{background:#f2ece0}
+.ef-ico{font-size:12px; line-height:1}
+.ef-label{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ext-act-row{display:flex; flex-wrap:wrap; gap:7px}
+.ext-add-btn,.ext-online-btn{
+  flex:1 1 138px; min-width:0; padding:10px 9px; border-radius:11px; font-size:11.5px;
+  font-weight:900; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.ext-add-btn{border:1px dashed #d8cdb9; background:#fffdf9; color:#2b2520}
+.ext-add-btn:active{background:#f5efe3}
+.ext-online-btn{border:1px solid #d3ded5; background:#f1f5f2; color:#3d5243}
+.ext-online-btn:active{background:#e7efe9}
+.stream-online-box{display:flex; flex-direction:column; gap:7px}
+.stream-online-box:empty{display:none}
+.so-note{font-size:11.5px; line-height:1.45; color:#6b6459; background:#f8f5ee; border-radius:9px; padding:9px 10px}
+.so-head{font-size:11.5px; font-weight:900; color:#3d5243}
+.so-head span{font-weight:700; color:#8a8378; margin-left:2px}
+.so-card{display:flex; align-items:center; gap:9px; padding:8px; background:#ffffff; border:1px solid var(--line); border-radius:11px; min-width:0}
+.so-poster{
+  flex:0 0 auto; width:38px; height:52px; border-radius:6px; overflow:hidden; background:#f2ece0;
+  display:flex; align-items:center; justify-content:center; font-size:15px;
+}
+.so-poster img{width:100%; height:100%; object-fit:cover}
+.so-info{flex:1 1 auto; min-width:0}
+.so-title{
+  font-size:12.5px; font-weight:900; color:#2b2520; line-height:1.25;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+.so-meta{font-size:11px; color:var(--muted); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.so-add{
+  flex:0 0 auto; padding:8px 9px; border:0; border-radius:9px; background:var(--green); color:#fff;
+  font-size:11px; font-weight:900; white-space:nowrap;
+}
+.so-add:active{opacity:.85}
+/* 검색 결과가 있을 때는 맨 아래에 간결하게 */
+.stream-ext.compact{padding:10px 10px 9px; gap:6px; background:#fbf9f4}
+.stream-ext.compact .se-head{display:none}
+.stream-ext.compact .ext-find-row{grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px}
+.stream-ext.compact .ext-find-btn{flex-direction:column; gap:3px; padding:8px 3px; font-size:10.5px; border-radius:9px}
+.stream-ext.compact .ef-ico{font-size:11px}
+.stream-ext.compact .ef-label{font-size:10px}
+.stream-ext.compact .ext-add-btn,.stream-ext.compact .ext-online-btn{padding:8px 8px; font-size:11px; flex:1 1 118px}
+.stream-ext.compact .so-card{padding:7px}
+.stream-ext.compact .so-add{padding:7px 8px; font-size:10.5px}
+
 /* ※ 최근 흘려듣기 목록 — 표지 + 선택 표시 */
 .recent-videos-box{padding:12px 12px 10px}
 body.view-scan .recent-videos-box{padding:12px}

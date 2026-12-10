@@ -373,6 +373,12 @@ function buildCatChips() {
   const cats = libCatOrder().filter(c => counts.has(c));
   META.categories = cats.map(name => ({ name, count: counts.get(name) }));
 
+  /* 한글책에는 '전체' 칩이 없으므로 빈 분류로 남지 않게 그 아이의 학년 위클리(없으면 첫 칩)로 맞춘다 */
+  if (ui.libLang !== 'en' && (!ui.cat || cats.indexOf(ui.cat) < 0)) {
+    const want = weeklyCatFor(ui.who);
+    ui.cat = cats.indexOf(want) >= 0 ? want : (cats[0] || '');
+  }
+
   const box = $('#catChips');
   box.innerHTML = '';
   const mk = (val, label) => {
@@ -385,7 +391,7 @@ function buildCatChips() {
     };
     box.appendChild(el);
   };
-  mk('', '전체');
+  if (ui.libLang === 'en') mk('', '전체');
   for (const c of META.categories) mk(c.name, labelOfCat(c.name));
 }
 
@@ -5444,25 +5450,182 @@ function renderStreamSearchResults() {
     }
   }
 
+  res.classList.toggle('ext-empty', hits.length === 0);
+
   if (hits.length === 0) {
-    res.innerHTML = '<div style="padding:12px;text-align:center;font-size:12px;color:#888">일치하는 영상이 없습니다.<br>아래 <b>＋ 목록에 없는 영상 새로 등록</b>에서 바로 추가할 수 있어요.</div>';
-    return;
+    /* 목록에 없을 때: 유튜브·OTT에서 찾기 + 바로 등록 + 온라인 영상 정보를 맨 위에 크게 */
+    res.innerHTML = `<div class="stream-empty-note">일치하는 영상이 없습니다.<br>아래 <b>바로 등록</b>으로 추가하거나, 유튜브·OTT에서 찾아보세요.</div>`
+      + streamExtFindHTML(q, false);
+  } else {
+    res.innerHTML = hits.slice(0, 20).map(v => `
+      <div class="video-pick-item${ui.streamDetail && ui.streamDetail.id === v.id ? ' on' : ''}" data-vid="${esc(v.id)}" onclick="openStreamPick('${esc(v.id)}')">
+        <div style="width:36px;height:46px;border-radius:3px;overflow:hidden;background:#eee;flex-shrink:0">
+          ${videoCoverImg(v)}
+        </div>
+        <div style="flex:1;min-width:0;font-size:12px">
+          <span class="badge" style="background:#52525b;color:#fff">${esc(v.stage || '')}</span> <b>${esc(v.title)}</b>
+          <div style="color:#595550;font-size:11px;margin-top:2px">${esc(v.rating || '')}${v.minutes ? ` · 추천 ${v.minutes}분` : ''}</div>
+        </div>
+        ${isCustomVideo(v) ? `<button class="vid-del-btn" type="button" title="삭제" onclick="event.stopPropagation(); removeCustomVideo('${esc(v.id)}')">✕</button>` : ''}
+        <span class="vp-chev" aria-hidden="true">›</span>
+      </div>
+    `).join('') + streamExtFindHTML(q, true);
   }
 
-  res.innerHTML = hits.slice(0, 20).map(v => `
-    <div class="video-pick-item${ui.streamDetail && ui.streamDetail.id === v.id ? ' on' : ''}" data-vid="${esc(v.id)}" onclick="openStreamPick('${esc(v.id)}')">
-      <div style="width:36px;height:46px;border-radius:3px;overflow:hidden;background:#eee;flex-shrink:0">
-        ${videoCoverImg(v)}
-      </div>
-      <div style="flex:1;min-width:0;font-size:12px">
-        <span class="badge" style="background:#52525b;color:#fff">${esc(v.stage || '')}</span> <b>${esc(v.title)}</b>
-        <div style="color:#595550;font-size:11px;margin-top:2px">${esc(v.rating || '')}${v.minutes ? ` · 추천 ${v.minutes}분` : ''}</div>
-      </div>
-      ${isCustomVideo(v) ? `<button class="vid-del-btn" type="button" title="삭제" onclick="event.stopPropagation(); removeCustomVideo('${esc(v.id)}')">✕</button>` : ''}
-      <span class="vp-chev" aria-hidden="true">›</span>
-    </div>
-  `).join('');
+  /* 온라인 후보는 같은 검색어면 그대로 다시 그린다 (없으면 0건일 때만 자동 조회) */
+  if (ui.streamOnline && ui.streamOnline.q === q) renderStreamOnlineBox();
+  else if (hits.length === 0) scheduleStreamOnlineLookup(q);
 }
+
+/* ---------- 흘려듣기: 목록에 없는 영상 — 유튜브·OTT에서 찾기 / 온라인 영상 정보 (2026-12-11) ---------- */
+const STREAM_OUTLETS = [
+  { key: 'youtube',    icon: '▶',  label: '유튜브',       url: q => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}` },
+  { key: 'netflix',    icon: '🎬', label: '넷플릭스',     url: q => `https://www.netflix.com/search?q=${encodeURIComponent(q)}` },
+  { key: 'disney',     icon: '✨', label: '디즈니+',      url: q => `https://www.disneyplus.com/search/${encodeURIComponent(q)}` },
+  { key: 'kinolights', icon: '📺', label: 'OTT 통합',     url: q => `https://m.kinolights.com/search?keyword=${encodeURIComponent(q)}` }
+];
+
+ui.streamOnline = ui.streamOnline || null;   /* {q, state: loading|done|empty|error, items, source} */
+let streamOnlineTimer = null;
+
+function streamExtFindHTML(q, compact) {
+  const btns = STREAM_OUTLETS.map(o =>
+    `<a class="ext-find-btn" data-outlet="${o.key}" href="${esc(o.url(q))}" target="_blank" rel="noopener">` +
+    `<span class="ef-ico" aria-hidden="true">${o.icon}</span><span class="ef-label">${esc(o.label)}</span></a>`).join('');
+  return `
+    <div class="stream-ext${compact ? ' compact' : ''}" id="streamExtBox">
+      <div class="se-head"><span class="se-title">목록에 없으면 여기서 찾아보세요</span></div>
+      <div class="ext-find-row">${btns}</div>
+      <div class="ext-act-row">
+        <button class="ext-add-btn" type="button" id="btnStreamQuickAdd" onclick="streamRegisterQuick()">＋ “${esc(q)}” 바로 등록</button>
+        <button class="ext-online-btn" type="button" id="btnStreamOnline" onclick="streamLookupOnline(true)">🔍 온라인 영상 정보 찾기</button>
+      </div>
+      <div id="streamOnlineBox" class="stream-online-box"></div>
+    </div>`;
+}
+
+function scheduleStreamOnlineLookup(q) {
+  if (!q) return;
+  if (streamOnlineTimer) { clearTimeout(streamOnlineTimer); streamOnlineTimer = null; }
+  if (ui.streamOnline && ui.streamOnline.q === q) { renderStreamOnlineBox(); return; }
+  ui.streamOnline = { q, state: 'loading', items: [], source: '' };
+  renderStreamOnlineBox();
+  streamOnlineTimer = setTimeout(() => { streamOnlineTimer = null; runStreamOnlineLookup(q); }, 450);
+}
+
+function fetchTvmazeItems(q) {
+  return fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(q)}`, { headers: { accept: 'application/json' } })
+    .then(r => (r.ok ? r.json() : []))
+    .then(list => (Array.isArray(list) ? list : []).map(x => x && x.show).filter(Boolean).slice(0, 5).map(s => ({
+      title: s.name || '',
+      cover: (s.image && (s.image.medium || s.image.original)) || '',
+      meta: [s.premiered ? `${String(s.premiered).slice(0, 4)}년` : '',
+             (s.network && s.network.name) || (s.webChannel && s.webChannel.name) || ''].filter(Boolean).join(' · ')
+    })));
+}
+
+function fetchItunesItems(q) {
+  return fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=tvShow&limit=5&country=us`)
+    .then(r => (r.ok ? r.json() : { results: [] }))
+    .then(d => ((d && d.results) || []).slice(0, 5).map(x => ({
+      title: x.trackName || x.collectionName || '',
+      cover: (x.artworkUrl100 || '').replace('100x100bb', '300x300bb'),
+      meta: ['iTunes', x.releaseDate ? `${String(x.releaseDate).slice(0, 4)}년` : '', x.artistName || ''].filter(Boolean).join(' · ')
+    })).filter(x => x.title));
+}
+
+async function runStreamOnlineLookup(q) {
+  if (!q) return;
+  if (!ui.streamOnline || ui.streamOnline.q !== q) ui.streamOnline = { q, state: 'loading', items: [], source: '' };
+  ui.streamOnline.state = 'loading';
+  renderStreamOnlineBox();
+  let items = [], source = 'TVmaze';
+  try {
+    try { items = await fetchTvmazeItems(q); } catch (e) { items = []; }
+    if (!items.length) { source = 'iTunes'; items = await fetchItunesItems(q); }
+    if (ui.streamOnline && ui.streamOnline.q !== q) return;   /* 그사이 검색어가 바뀜 */
+    ui.streamOnline = { q, state: items.length ? 'done' : 'empty', items, source };
+  } catch (e) {
+    if (ui.streamOnline && ui.streamOnline.q !== q) return;
+    ui.streamOnline = { q, state: 'error', items: [], source: '' };
+  }
+  renderStreamOnlineBox();
+}
+
+function renderStreamOnlineBox() {
+  const box = $('#streamOnlineBox');
+  if (!box) return;
+  const st = ui.streamOnline;
+  const cur = ($('#bugStreamQ') ? $('#bugStreamQ').value.trim() : '');
+  if (!st || !st.q || st.q !== cur) { box.innerHTML = ''; return; }
+  if (st.state === 'loading') {
+    box.innerHTML = '<div class="so-note">온라인에서 영상 정보를 찾는 중…</div>';
+    return;
+  }
+  if (st.state === 'error') {
+    box.innerHTML = '<div class="so-note">온라인 조회에 실패했어요. 위의 유튜브·OTT 버튼으로 찾거나 바로 등록할 수 있어요.</div>';
+    return;
+  }
+  if (st.state === 'empty') {
+    box.innerHTML = '<div class="so-note">온라인에서 찾은 영상이 없어요. 유튜브·OTT에서 확인해 보세요.</div>';
+    return;
+  }
+  box.innerHTML = `<div class="so-head">온라인 검색 결과 <span>${esc(st.source || '')}</span></div>` +
+    st.items.map((it, i) => `
+      <div class="so-card">
+        <div class="so-poster">${it.cover ? `<img src="${esc(it.cover)}" alt="" loading="lazy">` : '<span aria-hidden="true">🎬</span>'}</div>
+        <div class="so-info">
+          <div class="so-title">${esc(it.title)}</div>
+          ${it.meta ? `<div class="so-meta">${esc(it.meta)}</div>` : ''}
+        </div>
+        <button class="so-add" type="button" onclick="streamRegisterOnline(${i})">＋ 등록하고 기록</button>
+      </div>`).join('');
+}
+
+window.streamLookupOnline = function(force) {
+  const q = ($('#bugStreamQ') ? $('#bugStreamQ').value.trim() : '');
+  if (!q) { toast('영상 제목을 적어 주세요'); return; }
+  if (!force && ui.streamOnline && ui.streamOnline.q === q && ui.streamOnline.state !== 'error') return;
+  runStreamOnlineLookup(q);
+};
+
+/* 제목·표지를 customVideos 에 등록하고 최근 목록에 올린다 (이미 있으면 재사용) */
+function registerStreamVideo(title, cover, stage) {
+  const t = (title || '').trim();
+  if (!t) return null;
+  Store.state.customVideos = Store.state.customVideos || [];
+  let rec = Store.state.customVideos.find(x => x.title === t);
+  if (!rec) {
+    rec = { id: 'cv_' + Date.now().toString(36), title: t, stage: stage || '', cover: cover || '', minutes: 30 };
+    Store.state.customVideos.push(rec);
+  } else if (cover && !rec.cover) {
+    rec.cover = cover;
+  }
+  Store.state.recentVideos = Store.state.recentVideos || { eunwoo: [], jiu: [] };
+  const rv = (Store.state.recentVideos[ui.bugWho] || []).filter(x => x.title !== t && x.id !== rec.id);
+  rv.unshift({ id: rec.id, title: t, stage: rec.stage || '', cover: rec.cover || '', minutes: 30 });
+  Store.state.recentVideos[ui.bugWho] = rv.slice(0, 12);
+  Store.save();
+  return rec;
+}
+
+window.streamRegisterQuick = function() {
+  const q = ($('#bugStreamQ') ? $('#bugStreamQ').value.trim() : '');
+  if (!q) { toast('영상 제목을 적어 주세요'); return; }
+  const rec = registerStreamVideo(q, '', '');
+  if (!rec) return;
+  openStreamPick(rec.id);
+  toast(`'${q}' 영상으로 등록했어요. 몇 분 봤는지 적어 주세요.`);
+};
+
+window.streamRegisterOnline = function(i) {
+  const it = ui.streamOnline && ui.streamOnline.items && ui.streamOnline.items[i];
+  if (!it) return;
+  const rec = registerStreamVideo(it.title, it.cover, '');
+  if (!rec) return;
+  openStreamPick(rec.id);
+  toast(`'${it.title}' 영상을 등록했어요. 몇 분 봤는지 적어 주세요.`);
+};
 
 /* ---------- 흘려듣기: 고른 영상의 상세 입력 카드 ---------- */
 ui.streamDetail = ui.streamDetail || null;

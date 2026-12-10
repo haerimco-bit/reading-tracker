@@ -16,7 +16,7 @@ ENV = dict(os.environ, LD_LIBRARY_PATH='/workspace/work_site/sysroot/usr/lib/x86
 os.makedirs(SHOT, exist_ok=True)
 TAG = 'live' if LIVE else 'local'
 
-KO_CHIPS = ['전체'] + [f'{g}학년 위클리' for g in range(1, 7)] + ['중등 위클리', '중3이상 위클리'] \
+KO_CHIPS = [f'{g}학년 위클리' for g in range(1, 7)] + ['중등 위클리', '중3이상 위클리'] \
     + [f'{g}학년 베스트' for g in range(1, 7)] + ['중등 베스트', '중3이상 베스트']
 EN_CHIPS = ['전체', '그림책', '지식책', '그림책같은리더스', '리더스', '챕터북', '소설']
 
@@ -49,6 +49,8 @@ def state(page):
             enOk: filteredBooks().every(b => !isKoBook(b)),
             n: filteredBooks().length,
             ui: {libLang: ui.libLang, cat: ui.cat, level: ui.level, wkPlan: ui.wkPlan, wkMonth: ui.wkMonth},
+            koTotal: BOOKS.filter(isKoBook).length,
+            enTotal: BOOKS.filter(b => !isKoBook(b)).length,
             mem: JSON.parse(localStorage.getItem('rt_last_view') || '{}')
         };
     }""")
@@ -98,7 +100,10 @@ with sync_playwright() as p:
     d = state(page)
     check('한글책/영어책 스위치 보임', d['switchVisible'])
     check('기본은 한글책', d['switchOn'] == ['한글책'], d['switchOn'])
-    check('한글책 칩 = 전체+위클리·베스트', d['chips'] == KO_CHIPS, d['chips'])
+    check('한글책 칩 = 위클리·베스트 (전체 없음)', d['chips'] == KO_CHIPS and '전체' not in d['chips'], d['chips'])
+    check('한글책 첫 칩 = 1학년 위클리', d['chips'][:1] == ['1학년 위클리'], d['chips'][:2])
+    check('한글책 데이터 = 7,843권 / 영어책 = 2,208권', d['koTotal'] == 7843 and d['enTotal'] == 2208,
+          [d['koTotal'], d['enTotal']])
     check('한글책이면 은우 학년 위클리(3학년 위클리)가 열림', d['ui']['cat'] == '위클리 3학년'
           and d['chipOn'] == ['3학년 위클리'] and d['wkPanelVisible'] and d['wkMonths'] == 12,
           [d['ui']['cat'], d['chipOn'], d['wkPanelVisible'], d['wkMonths']])
@@ -133,6 +138,14 @@ with sync_playwright() as p:
     check('새로고침 후에도 책나무·영어책 유지', d['switchOn'] == ['영어책'] and d['chips'] == EN_CHIPS,
           [d['switchOn'], d['chips']])
 
+    # ── 영어책 → 한글책으로 되돌아오면 빈 분류 없이 그 아이 학년 위클리
+    page.click('#libLangSwitch button[data-lib-lang="ko"]')
+    page.wait_for_timeout(900)
+    d = state(page)
+    check('영어책→한글책: 전체 칩 없이 위클리·베스트', d['chips'] == KO_CHIPS and '전체' not in d['chips'], d['chips'])
+    check('영어책→한글책: ui.cat 비어 있지 않고 은우 학년 위클리',
+          d['ui']['cat'] == '위클리 3학년' and d['chipOn'] == ['3학년 위클리'], [d['ui'], d['chipOn']])
+
     # ── 아이 전환 → 한글책·그 아이 학년 위클리
     page.click('.top-kid[data-who="jiu"]')
     page.wait_for_timeout(900)
@@ -140,13 +153,21 @@ with sync_playwright() as p:
     check('아이 전환 시 한글책 + 지우 학년 위클리(1학년 위클리)',
           d['switchOn'] == ['한글책'] and d['ui']['cat'] == '위클리 1학년', [d['switchOn'], d['ui']['cat']])
 
-    # ── 한글책 전체 7,843권
-    page.click('#catChips .chip:has-text("전체")')
+    # ── 한글책에는 '전체' 칩이 없다 (지우 = 1학년 위클리, 첫 칩부터 시작)
+    d = state(page)
+    check('한글책 칩에 전체 없음', '전체' not in d['chips'], d['chips'])
+    check('한글책 첫 칩 = 1학년 위클리', d['chips'][:1] == ['1학년 위클리'], d['chips'][:2])
+    check('한글책 ui.cat 비어 있지 않고 칩 하나가 선택됨', d['ui']['cat'] != '' and len(d['chipOn']) == 1, [d['ui'], d['chipOn']])
+    page.locator('#catChips').screenshot(path=f'{SHOT}/lib-{TAG}-ko-nowhole.png')
+    page.screenshot(path=f'{SHOT}/lib-{TAG}-ko-nowhole-page.png')
+
+    # ── 한글책 베스트 칩도 그대로 동작 (1학년 베스트 180권)
+    page.click('#catChips .chip:has-text("1학년 베스트")')
     page.wait_for_timeout(900)
     d = state(page)
-    check('한글책 전체 7,843권', d['n'] == 7843 and d['count'].startswith('7,843권'), [d['n'], d['count']])
+    check('한글책 1학년 베스트 180권', d['n'] == 180, [d['ui']['cat'], d['n'], d['count']])
     check('한글책 목록에 영어책 없음', d['koOk'])
-    page.screenshot(path=f'{SHOT}/lib-{TAG}-ko-all.png')
+    page.screenshot(path=f'{SHOT}/lib-{TAG}-ko-best.png')
 
     # ── 통계 탭 활성: 회색 알약 + opacity 1
     page.click('.tabbar button[data-view="stats"]')
