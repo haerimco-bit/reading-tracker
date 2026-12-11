@@ -2384,7 +2384,8 @@ async function lookupByIsbn(isbn) {
   ];
   for (const u of urls) {
     try {
-      const r = await fetch(u, { signal: AbortSignal.timeout(8000) });
+      /* Open Library가 느릴 때 바코드 조회가 길어지지 않게 OL만 4초로 끊는다 */
+      const r = await fetch(u, { signal: AbortSignal.timeout(u.includes('openlibrary') ? 4000 : 8000) });
       if (!r.ok) continue;
       const j = await r.json();
       if (u.includes('openlibrary')) {
@@ -4701,6 +4702,31 @@ function renderBookSearchResults() {
 const ONLINE_DEBOUNCE_MS = 350;
 const ONLINE_CACHE_MS = 5 * 60 * 1000;
 const ONLINE_MAX_ITEMS = 12;
+/* 출처(카카오·Google Books·Open Library) 하나가 느려도 나머지 결과가 먼저 뜨도록
+   출처 요청마다 거는 상한. 4초가 지나면 그 출처만 포기하고 결과를 그린다. */
+const ONLINE_SOURCE_TIMEOUT_MS = 4000;
+
+/* 출처 하나에만 거는 상한 시계.
+   · 부모(새 검색·취소)가 끊기면 함께 끊긴다 → 위로 AbortError를 던져 검색 전체를 취소한다.
+   · 시간이 다 되어 끊기면 isTimeout()이 true → 그 출처만 실패로 두고 나머지를 그린다. */
+function sourceTimeoutSignal(parentSig, ms) {
+  const ctrl = new AbortController();
+  let timedOut = false;
+  const abort = () => { try { ctrl.abort(); } catch (e) {} };
+  if (parentSig) {
+    if (parentSig.aborted) abort();
+    else parentSig.addEventListener('abort', abort, { once: true });
+  }
+  const timer = setTimeout(() => { timedOut = true; abort(); }, ms || ONLINE_SOURCE_TIMEOUT_MS);
+  return {
+    signal: ctrl.signal,
+    isTimeout: () => timedOut,
+    clear: () => {
+      clearTimeout(timer);
+      if (parentSig) parentSig.removeEventListener('abort', abort);
+    }
+  };
+}
 
 const onlineSearch = {
   timer: null,
@@ -4969,31 +4995,42 @@ async function fetchOnlineInto(key, q, isEng) {
 
   const kakaoTask = (async () => {
     if (!hasKakaoKey()) return { name: 'kakao', ok: false, off: true };
-    try { return { name: 'kakao', ok: true, items: await searchKakaoBooks(q, sig) }; }
-    catch (e) { if (e.name === 'AbortError') throw e; return { name: 'kakao', ok: false, err: e }; }
+    const t = sourceTimeoutSignal(sig, ONLINE_SOURCE_TIMEOUT_MS);
+    try { return { name: 'kakao', ok: true, items: await searchKakaoBooks(q, t.signal) }; }
+    catch (e) {
+      if (e.name === 'AbortError' && !t.isTimeout()) throw e;   /* 새 검색·취소만 위로 */
+      return { name: 'kakao', ok: false, err: e, timedOut: t.isTimeout() };
+    } finally { t.clear(); }
   })();
 
   const googleTask = (async () => {
+    const t = sourceTimeoutSignal(sig, ONLINE_SOURCE_TIMEOUT_MS);
     try {
-      let items = await searchGoogleBooks(q, isEng ? 'en' : 'ko', sig);
-      /* 한글책 탭에서 한국어 제한 결과가 너무 적으면 제한 없이 한 번 더 */
-      if (!isEng && items.length < 3) {
-        try {
-          const more = await searchGoogleBooks(q, '', sig);
-          items = items.concat(more);
-        } catch (e) { if (e.name === 'AbortError') throw e; }
+      let items;
+      try {
+        items = await searchGoogleBooks(q, isEng ? 'en' : 'ko', t.signal);
+        /* 한글책 탭에서 한국어 제한 결과가 너무 적으면 제한 없이 한 번 더 */
+        if (!isEng && items.length < 3) items = items.concat(await searchGoogleBooks(q, '', t.signal));
+      } catch (e) {
+        if (e.name === 'AbortError' && !t.isTimeout()) throw e;
+        /* 429·일시 오류·4초 초과면 예비 경로(Google 피드)로 한 번만 더 */
+        try { return { name: 'google', ok: true, items: await searchGoogleFeed(q, t.signal), fallback: true }; }
+        catch (e2) {
+          if (e2.name === 'AbortError' && !t.isTimeout()) throw e2;
+          return { name: 'google', ok: false, err: e, timedOut: t.isTimeout() };
+        }
       }
       return { name: 'google', ok: true, items };
-    } catch (e) {
-      if (e.name === 'AbortError') throw e;
-      try { return { name: 'google', ok: true, items: await searchGoogleFeed(q, sig), fallback: true }; }
-      catch (e2) { if (e2.name === 'AbortError') throw e2; return { name: 'google', ok: false, err: e }; }
-    }
+    } finally { t.clear(); }
   })();
 
   const olTask = (async () => {
-    try { return { name: 'ol', ok: true, items: await searchOpenLibraryBooks(q, sig) }; }
-    catch (e) { if (e.name === 'AbortError') throw e; return { name: 'ol', ok: false, err: e }; }
+    const t = sourceTimeoutSignal(sig, ONLINE_SOURCE_TIMEOUT_MS);
+    try { return { name: 'ol', ok: true, items: await searchOpenLibraryBooks(q, t.signal) }; }
+    catch (e) {
+      if (e.name === 'AbortError' && !t.isTimeout()) throw e;
+      return { name: 'ol', ok: false, err: e, timedOut: t.isTimeout() };
+    } finally { t.clear(); }
   })();
 
   let results;
@@ -5025,8 +5062,13 @@ async function fetchOnlineInto(key, q, isEng) {
   if (!hasKakaoKey()) {
     notes.push('한국 책을 더 많이 찾으려면 설정 → 카카오 책 검색 API 키를 등록하세요.');
   }
-  if (byName.google && !byName.google.ok) {
+  if (byName.google && !byName.google.ok && !byName.google.timedOut) {
     notes.push('Google Books가 잠시 응답하지 않아 Open Library 결과만 보여요. 잠시 뒤 다시 검색해 보세요.');
+  }
+  /* 4초 안에 답하지 않은 출처는 이름을 밝혀 두고 나머지 결과를 그대로 보여 준다 */
+  const srcName = { kakao: '카카오 책 검색', google: 'Google Books', ol: 'Open Library' };
+  for (const r of results) {
+    if (r && r.timedOut) notes.push(`${srcName[r.name] || r.name}가 4초 안에 응답하지 않아 나머지 결과만 보여 줘요.`);
   }
 
   st.items = items;
