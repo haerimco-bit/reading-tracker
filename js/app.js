@@ -81,6 +81,12 @@ function reindex() {
     readIndex.get(r.bid).push(r);
   }
   for (const arr of readIndex.values()) arr.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  /* 잠수네 목록에서 레벨이 비어 있던 책에 이 기기에서 고른 레벨을 붙인다 (Store.state.levelFix) */
+  const fixes = Store.state.levelFix || {};
+  for (const bid in fixes) {
+    const b = byId.get(bid);
+    if (b) b.level = fixes[bid] || '';
+  }
 }
 const readsOf = bid => readIndex.get(bid) || [];
 const hasRead = (bid, who) => readsOf(bid).some(r => r.who === who);
@@ -442,6 +448,36 @@ function formatLevel(l) {
     'J11': 'J11 (고등)'
   };
   return map[l] || l;
+}
+
+/* 새로 등록한 책에 붙이는 레벨 — 영어책 J1~J11, 한글책 JK1~JK10 */
+const BOOK_LEVELS_EN = ['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'J10', 'J11'];
+const BOOK_LEVELS_KO = ['JK1', 'JK2', 'JK3', 'JK4', 'JK5', 'JK6', 'JK7', 'JK8', 'JK9', 'JK10'];
+function bookLevels(ko) { return (ko ? BOOK_LEVELS_KO : BOOK_LEVELS_EN).slice(); }
+function levelGradeOf(l) {
+  const m = formatLevel(l).match(/\(([^)]+)\)/);
+  return m ? m[1].split('/')[0] : '';
+}
+/* 레벨 칩 — 흘려듣기 단계 칩(.sd-stage-chip)과 같은 모양, 두 줄(레벨 + 학년) */
+function levelChipsHtml(current, ko) {
+  const cur = current || '';
+  const list = bookLevels(ko);
+  if (cur && list.indexOf(cur) < 0) list.push(cur);
+  return `<button type="button" class="sd-stage-chip sd-level-chip sd-level-none${cur ? '' : ' on'}" data-level="">없음</button>` +
+    list.map(l => {
+      const g = levelGradeOf(l);
+      return `<button type="button" class="sd-stage-chip sd-level-chip${cur === l ? ' on' : ''}" data-level="${l}"><b>${l}</b>${g ? `<span>${g}</span>` : ''}</button>`;
+    }).join('');
+}
+function levelOptionsHtml(ko, current) {
+  const cur = current || '';
+  return '<option value="">단계 없음</option>' + bookLevels(ko).map(l =>
+    `<option value="${l}"${cur === l ? ' selected' : ''}>${l} (${levelGradeOf(l)})</option>`).join('');
+}
+function bdLevelHintHtml(level) {
+  return level
+    ? '레벨을 바꾸면 읽은책목록·통계에도 그 레벨로 남아요.'
+    : '<b>이 책은 레벨이 없어요.</b> 고르면 읽은책목록·통계에 그 레벨로 남아요.';
 }
 
 function buildLevelOptions() {
@@ -2327,6 +2363,7 @@ function showResult(book, opt) {
               <option value="J8">J8 (초6)</option>
               <option value="J9">J9 (중등)</option>
               <option value="J10">J10 (고수)</option>
+              <option value="J11">J11 (고등)</option>
             </optgroup>
             <optgroup label="한글책 JK단계">
               <option value="JK1">JK1 (유아)</option>
@@ -2335,6 +2372,10 @@ function showResult(book, opt) {
               <option value="JK4">JK4 (초2)</option>
               <option value="JK5">JK5 (초3)</option>
               <option value="JK6">JK6 (초4~6)</option>
+              <option value="JK7">JK7 (초5)</option>
+              <option value="JK8">JK8 (초6)</option>
+              <option value="JK9">JK9 (중등)</option>
+              <option value="JK10">JK10 (중3이상)</option>
             </optgroup>
           </select>
         </div>
@@ -4109,6 +4150,8 @@ function renderBookDetail() {
     : '한번에 읽지 못한 책은 쪽수를 기입해주세요.';
   const meta1 = [b.author || '저자 미상', shortCat(b.category)].filter(Boolean).join(' | ');
   const meta2 = [b.field, pagesNum ? `${pagesNum}쪽` : ''].filter(Boolean).join(' · ');
+  /* 새로 등록한 책(또는 레벨이 비어 있던 책)만 레벨을 고를 수 있다 */
+  const showLevelPick = !!(Store.state.custom || []).find(c => c.id === b.id) || !b.level;
 
   box.hidden = false;
   box.innerHTML = `
@@ -4127,6 +4170,13 @@ function renderBookDetail() {
           ${isShelfHeld(b) ? `<div class="sd-shelf">${shelfBadgeHtml(b)}</div>` : ''}
         </div>
       </div>
+
+      ${showLevelPick ? `
+      <div class="sd-sec sd-stage-sec sd-level-sec" id="bdLevelSec">
+        <span class="sd-label">레벨</span>
+        <div class="sd-stage-row sd-level-row" id="bdLevelRow">${levelChipsHtml(b.level, isKoBook(b))}</div>
+        <p class="sd-hint" id="bdLevelHint">${bdLevelHintHtml(b.level)}</p>
+      </div>` : ''}
 
       <div class="sd-sec bd-page-sec">
         <div class="bd-page-row">
@@ -4197,9 +4247,70 @@ function wireBookDetail() {
       if (e.key === 'Enter') { e.preventDefault(); saveBookRead(false); }
     });
   });
+  const lvRow = $('#bdLevelRow');
+  if (lvRow) lvRow.onclick = e => {
+    const btn = e.target.closest && e.target.closest('button[data-level]');
+    if (btn) setBookDetailLevel(btn.dataset.level || '');
+  };
   $('#btnBdCancel') && ($('#btnBdCancel').onclick = () => closeBookPick());
   $('#btnBdRead') && ($('#btnBdRead').onclick = () => saveBookRead(false));
   $('#btnBdReading') && ($('#btnBdReading').onclick = () => saveBookReading());
+}
+
+/* 책 레벨 저장 — 새로 등록한 책은 Store.state.custom 에, 목록에 있는 책은 이 기기 기억(levelFix)에 남긴다 */
+function applyBookLevel(b, level) {
+  const next = level || '';
+  const custom = (Store.state.custom || []).find(c => c.id === b.id);
+  if (custom) {
+    custom.level = next;
+    custom.stage = next || '직접 등록';
+  } else {
+    Store.state.levelFix = Store.state.levelFix || {};
+    if (next) Store.state.levelFix[b.id] = next;
+    else delete Store.state.levelFix[b.id];
+    b.level = next;
+  }
+  reindex();
+  Store.save();
+  return next;
+}
+
+/* 카드 제목 옆 레벨 배지 — 카드를 다시 그리지 않고 그 자리에서만 바꾼다 */
+function syncBookDetailTitleLevel(b) {
+  const titleEl = $('#bugBookDetail .sd-vtitle');
+  if (!titleEl) return;
+  const badge = titleEl.querySelector('.badge-level');
+  const lv = (b && b.level) || '';
+  if (lv) {
+    if (badge) badge.textContent = lv;
+    else {
+      const el = document.createElement('span');
+      el.className = 'badge-level';
+      el.textContent = lv;
+      titleEl.insertBefore(el, titleEl.firstChild);
+      titleEl.insertBefore(document.createTextNode(' '), el.nextSibling);
+    }
+  } else if (badge) {
+    const sib = badge.nextSibling;
+    badge.remove();
+    if (sib && sib.nodeType === 3 && !sib.textContent.trim()) sib.remove();
+  }
+}
+
+/* 읽은책 입력 카드에서 레벨 칩을 누를 때 — 쪽수·날짜·메모 입력값은 그대로 두고 칩·배지·안내문만 바꾼다 */
+function setBookDetailLevel(level) {
+  const d = ui.bookDetail;
+  if (!d) return;
+  const b = bookOf(d.bid);
+  if (!b) return;
+  const next = applyBookLevel(b, level);
+
+  const row = $('#bdLevelRow');
+  if (row) $$('button[data-level]', row).forEach(x => x.classList.toggle('on', (x.dataset.level || '') === next));
+  syncBookDetailTitleLevel(b);
+  const hint = $('#bdLevelHint');
+  if (hint) hint.innerHTML = bdLevelHintHtml(next);
+  toast(next ? `레벨 ${next}로 저장했어요` : '레벨 없음으로 저장했어요');
 }
 
 function bdPageValues() {
@@ -4394,22 +4505,7 @@ function renderBookSearchResults() {
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
         <select id="quickCustomLevel" class="select" style="flex:1;min-width:100px;font-size:12px;padding:6px">
-          <option value="">단계 없음</option>
-          ${isEng ? `
-            <option value="J1">J1 (유아)</option>
-            <option value="J2">J2 (취학전)</option>
-            <option value="J3">J3 (초1)</option>
-            <option value="J4">J4 (초2)</option>
-            <option value="J5">J5 (초3)</option>
-            <option value="J6">J6 (초4)</option>
-          ` : `
-            <option value="JK1">JK1 (유아)</option>
-            <option value="JK2">JK2 (취학전)</option>
-            <option value="JK3">JK3 (초1)</option>
-            <option value="JK4">JK4 (초2)</option>
-            <option value="JK5">JK5 (초3)</option>
-            <option value="JK6">JK6 (초4)</option>
-          `}
+          ${levelOptionsHtml(!isEng)}
         </select>
         <div style="display:flex;gap:4px;flex-wrap:wrap">
           <button class="btn small primary" id="btnQuickCreateBook" style="background:#52525b;border-color:#52525b">
@@ -5203,10 +5299,37 @@ window.openListenPick = function(bid) {
   const input = $('#bugListenMinInput');
   if (input) input.value = String(ui.lastListenMin || 20);
   panel.hidden = false;
+  renderListenPickLevel(b);
   updateListenPickHint();
   $$('#bugListenBookResults .video-pick-item').forEach(el => el.classList.toggle('on', el.dataset.bid === bid));
   try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
 };
+
+function renderListenPickLevel(b) {
+  const sec = $('#bugListenPickLevelSec');
+  const row = $('#bugListenPickLevelRow');
+  if (!sec || !row || !b) return;
+  const isCustom = !!(Store.state.custom || []).find(c => c.id === b.id);
+  if (!isCustom && b.level) { sec.hidden = true; row.innerHTML = ''; row.onclick = null; return; }
+  sec.hidden = false;
+  row.innerHTML = levelChipsHtml(b.level, false);
+  row.onclick = e => {
+    const btn = e.target.closest && e.target.closest('button[data-level]');
+    if (btn) setListenPickLevel(btn.dataset.level || '');
+  };
+}
+
+/* 집중듣기 시간 입력 카드에서 레벨 칩을 누를 때 — 고른 책 정보에 바로 저장하고 배지만 바꾼다 */
+function setListenPickLevel(level) {
+  const b = ui.listenPick ? bookOf(ui.listenPick) : null;
+  if (!b) return;
+  const next = applyBookLevel(b, level);
+  const row = $('#bugListenPickLevelRow');
+  if (row) $$('button[data-level]', row).forEach(x => x.classList.toggle('on', (x.dataset.level || '') === next));
+  const t = $('#bugListenPickTitle');
+  if (t) t.innerHTML = `${next ? `<span class="badge-level">${esc(next)}</span> ` : ''}<b>${esc(b.title)}</b>`;
+  toast(next ? `레벨 ${next}로 저장했어요` : '레벨 없음으로 저장했어요');
+}
 
 function updateListenPickHint() {
   const hint = $('#bugListenPickHint');

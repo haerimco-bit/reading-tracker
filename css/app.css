@@ -2597,6 +2597,16 @@ body.view-scan .sd-card{padding:14px}
 .sd-stage-chip.on{background:#52525b; border-color:#52525b; color:#fff}
 .sd-stage-sec .sd-hint{margin-top:8px}
 
+/* 레벨 고르기 — 새로 등록한 책(레벨이 없는 책)의 읽은책 입력 카드와 집중듣기 시간 입력 카드 */
+.sd-level-row{grid-template-columns:repeat(6,1fr)}
+.sd-level-chip{display:flex; flex-direction:column; align-items:center; gap:1px; padding:6px 1px 5px}
+.sd-level-chip b{font-size:11px; font-weight:900; line-height:1.1}
+.sd-level-chip span{font-size:8.5px; font-weight:700; color:#8a8378; line-height:1.1; letter-spacing:-.04em}
+.sd-level-chip.on span{color:#e7e2d8}
+.sd-level-none{font-size:10.5px; letter-spacing:-.05em; padding:8px 1px}
+.pick-level-sec{padding:9px 0 8px; border-bottom:1px solid #f6f1e9; margin-top:2px}
+.pick-level-sec .sd-label{font-size:11.5px; margin-bottom:7px}
+
 .sd-rating{display:grid; grid-template-columns:repeat(5,1fr); gap:5px}
 .sd-rate{
   position:relative; display:flex; flex-direction:column; align-items:center; gap:2px;
