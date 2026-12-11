@@ -4145,9 +4145,6 @@ function renderBugBookTab() {
   const title = $('#bugSectionTitle');
   if (title) title.textContent = isEng ? '영어 책벌레 입력' : '한글 책벌레 입력';
 
-  const arBox = $('#bugArBox');
-  if (arBox) arBox.hidden = !isEng;
-
   const searchInput = $('#bugSearchInput');
   if (searchInput) {
     searchInput.placeholder = isEng ? '영어 원서 제목 또는 ISBN (음성인식가능)' : '책제목 또는 ISBN 입력 (음성인식가능)';

@@ -9,7 +9,7 @@
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202612111534';
+  var BUILD = '202612111540';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -34,12 +34,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="css/app.css?v=202612111534">
-<script src="data/books.js?v=202612111534"></script>
-<script src="data/videos.js?v=202612111534"></script>
-<script src="data/math.js?v=202612111534"></script>
-<script src="js/store.js?v=202612111534"></script>
-<script src="js/app.js?v=202612111534" defer></script>
+<link rel="stylesheet" href="css/app.css?v=202612111540">
+<script src="data/books.js?v=202612111540"></script>
+<script src="data/videos.js?v=202612111540"></script>
+<script src="data/math.js?v=202612111540"></script>
+<script src="js/store.js?v=202612111540"></script>
+<script src="js/app.js?v=202612111540" defer></script>
 </head>
 <body class="view-scan">
 
@@ -164,21 +164,6 @@
 
         <!-- 실시간 검색 결과 드롭다운 / 리스트 -->
         <div id="bugSearchResults" class="bug-results-box" hidden></div>
-
-        <!-- 영어책 AR 지수 실시간 환산 등록 카드 (영어책 모드 시) -->
-        <div id="bugArBox" class="bug-ar-card" hidden>
-          <div class="ar-head">
-            <span>🇺🇸 새 영어책 등록 (AR ➔ 잠수네 J단계 자동 환산)</span>
-          </div>
-          <div class="ar-body">
-            <div class="row gap">
-              <input id="bugArInput" type="number" step="0.1" min="0" max="12" placeholder="AR 지수 (예: 2.4)" class="input small">
-              <span id="bugArConvertedBadge" class="badge">➔ J3 (초1)</span>
-              <button class="btn small primary" id="btnBugRegisterAr">등록</button>
-            </div>
-            <p class="hint">AR 숫자를 넣으면 잠수네 학년 단계로 자동 변환되어 저장됩니다.</p>
-          </div>
-        </div>
 
         </div><!-- /bugBookMain -->
 
