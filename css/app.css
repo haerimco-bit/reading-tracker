@@ -2586,6 +2586,17 @@ body.view-scan .sd-card{padding:14px}
 .sd-hint{font-size:11.5px; color:var(--muted); line-height:1.5; margin:0}
 .sd-hint b{color:var(--green); font-weight:900}
 
+/* 단계 고르기 — 단계가 없는 영상(내가 찾아 등록한 영상) 상세 카드 */
+.sd-stage-sec .sd-label{margin-bottom:7px}
+.sd-stage-row{display:grid; grid-template-columns:repeat(5,1fr); gap:5px}
+.sd-stage-chip{
+  border:1px solid #f0e9df; background:#f9f5ee; color:#3f3f46; border-radius:9px;
+  padding:8px 0; font-size:11.5px; font-weight:800; letter-spacing:-.02em; line-height:1.15;
+}
+.sd-stage-chip:active{background:var(--green-soft)}
+.sd-stage-chip.on{background:#52525b; border-color:#52525b; color:#fff}
+.sd-stage-sec .sd-hint{margin-top:8px}
+
 .sd-rating{display:grid; grid-template-columns:repeat(5,1fr); gap:5px}
 .sd-rate{
   position:relative; display:flex; flex-direction:column; align-items:center; gap:2px;

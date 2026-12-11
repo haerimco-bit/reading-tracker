@@ -5657,6 +5657,9 @@ window.streamRegisterOnline = function(i) {
 ui.streamDetail = ui.streamDetail || null;
 ui.lastStreamMin = ui.lastStreamMin || 30;
 
+/* 흘려듣기 단계 — 영상에 단계(JD1~JD9)가 없을 때 상세 카드에서 직접 고른다 */
+const STREAM_STAGES = ['JD1', 'JD2', 'JD3', 'JD4', 'JD5', 'JD6', 'JD7', 'JD8', 'JD9'];
+
 const STREAM_RATINGS = [
   { v: 5, emoji: '😍', label: '아주 재미있다' },
   { v: 4, emoji: '😊', label: '재미있다' },
@@ -5753,6 +5756,18 @@ function renderStreamDetail() {
         </div>
       </div>
 
+      ${(!d.stage || isCustomVideo(d)) ? `
+      <div class="sd-sec sd-stage-sec" id="bugStreamDetailStageSec">
+        <span class="sd-label">단계</span>
+        <div class="sd-stage-row" id="bugStreamDetailStages">
+          <button type="button" class="sd-stage-chip${d.stage ? '' : ' on'}" data-stage="">단계 없음</button>
+          ${STREAM_STAGES.map(s => `<button type="button" class="sd-stage-chip${d.stage === s ? ' on' : ''}" data-stage="${s}">${s}</button>`).join('')}
+        </div>
+        <p class="sd-hint" id="bugStreamDetailStageHint">${d.stage
+          ? '단계를 바꾸면 흘려듣기 목록·통계에도 그 단계로 남아요.'
+          : '<b>이 영상은 단계가 없어요.</b> 고르면 흘려듣기 목록·통계에 그 단계로 남아요.'}</p>
+      </div>` : ''}
+
       <div class="sd-sec">
         <div class="sd-time-row">
           <span class="sd-label">시간</span>
@@ -5786,6 +5801,58 @@ function renderStreamDetail() {
   wireStreamDetail();
   syncStreamDetailDateUI();
   updateStreamDetailHint();
+}
+
+/* 상세 카드에서 고른 단계 — 등록 정보(customVideos)·최근 목록(recentVideos)에 바로 저장하고
+   화면 배지도 그 자리에서 바꾼다. 입력하기를 누르면 기록(logs)·학습노트에도 이 단계가 들어간다. */
+function setStreamDetailStage(stage) {
+  const d = ui.streamDetail;
+  if (!d) return;
+  const next = stage || '';
+  d.stage = next;
+
+  // 내가 등록한 영상이면 등록 정보에도 남긴다
+  const cv = customVideos().find(x => (d.id && x.id === d.id) || (d.title && x.title === d.title));
+  if (cv) cv.stage = next;
+
+  // 최근 흘려듣기 목록(은우·지우)에서 같은 영상의 단계도 함께 바꾼다
+  const rv = Store.state.recentVideos = Store.state.recentVideos || { eunwoo: [], jiu: [] };
+  for (const who of Object.keys(rv)) {
+    for (const x of (rv[who] || [])) {
+      if ((d.id && x.id === d.id) || (d.title && x.title === d.title)) x.stage = next;
+    }
+  }
+  Store.save();
+
+  const row = $('#bugStreamDetailStages');
+  if (row) $$('button[data-stage]', row).forEach(b => b.classList.toggle('on', (b.dataset.stage || '') === next));
+
+  const titleEl = $('.sd-vtitle');
+  if (titleEl) {
+    const badge = titleEl.querySelector('.badge-level');
+    if (next) {
+      if (badge) badge.textContent = next;
+      else {
+        const b = document.createElement('span');
+        b.className = 'badge-level';
+        b.textContent = next;
+        titleEl.insertBefore(b, titleEl.firstChild);
+        titleEl.insertBefore(document.createTextNode(' '), b.nextSibling);
+      }
+    } else if (badge) {
+      const sib = badge.nextSibling;
+      badge.remove();
+      if (sib && sib.nodeType === 3 && !sib.textContent.trim()) sib.remove();
+    }
+  }
+
+  const hint = $('#bugStreamDetailStageHint');
+  if (hint) {
+    hint.innerHTML = next
+      ? '단계를 바꾸면 흘려듣기 목록·통계에도 그 단계로 남아요.'
+      : '<b>이 영상은 단계가 없어요.</b> 고르면 흘려듣기 목록·통계에 그 단계로 남아요.';
+  }
+  toast(next ? `단계 ${next}로 저장했어요` : '단계 없음으로 저장했어요');
 }
 
 /* 흘려듣기한 날짜 — 오늘 ↔ 어제 토긇 버튼 상태 맞추기 */
@@ -5849,6 +5916,14 @@ function wireStreamDetail() {
       const cur = parseInt(input ? input.value : '0', 10) || 0;
       if (input) input.value = String(cur + add);
       updateStreamDetailHint();
+    };
+  }
+  const stageRow = $('#bugStreamDetailStages');
+  if (stageRow) {
+    stageRow.onclick = (e) => {
+      const btn = e.target.closest('button[data-stage]');
+      if (!btn) return;
+      setStreamDetailStage(btn.dataset.stage || '');
     };
   }
   const dateEl = $('#bugStreamDetailDate');
