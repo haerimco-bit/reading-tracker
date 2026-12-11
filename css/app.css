@@ -253,6 +253,14 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   flex:0 0 auto; margin:0; padding:8px 10px; font-size:14px;
   border-left:1px solid var(--line); color:var(--green);
 }
+/* 책나무 검색줄 돋보기 — 책벌레 검색창(#btnBugSearch)과 같은 둥근 SVG 버튼을 같은 크기·색으로 (2026-12-11) */
+.search-row .search-ico-btn{
+  flex:0 0 auto; margin:0; padding:7px 8px; color:#52525b;
+  display:flex; align-items:center; justify-content:center;
+}
+.search-row .search-ico-btn svg.search-svg{display:block; width:18px; height:18px}
+/* 바코드 버튼의 왼쪽 구분선 앞 — 돋보기와의 간격만 살짝 남기고 당긴다 */
+.search-row .search-ico-btn + .barcode-ico-btn{margin-left:0}
 .lib-cam{margin-bottom:0}
 .lib-scan-msg{
   display:flex; align-items:center; gap:7px; flex-wrap:wrap;

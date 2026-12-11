@@ -7498,6 +7498,19 @@ function wire() {
     const isbn = isVideoLib() ? null : libQIsbn(e.target.value.trim());
     if (isbn) { e.preventDefault(); clearTimeout(qTimer); handleLibIsbn(isbn); }
   });
+  /* 책나무 — 돋보기 버튼: 지금 #q 값으로 바로 검색 (ISBN이면 도서 정보 시트) */
+  $('#btnLibSearch') && ($('#btnLibSearch').onclick = () => {
+    const el = $('#q');
+    if (!el) return;
+    const v = el.value.trim();
+    if (!v) { el.focus(); return; }
+    clearTimeout(qTimer);
+    const isbn = isVideoLib() ? null : libQIsbn(v);
+    if (isbn) { handleLibIsbn(isbn); return; }
+    libScanMsg('');
+    ui.q = v;
+    renderLibrary(true);
+  });
   const elLevel = $('#levelSel'), elRead = $('#readSel'), elSort = $('#sortSel');
   if (elLevel) elLevel.onchange = (e) => { ui.level = e.target.value; renderLibrary(true); };
   if (elRead) elRead.onchange = (e) => { ui.read = e.target.value; renderLibrary(true); };
