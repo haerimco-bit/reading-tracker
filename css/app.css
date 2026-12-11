@@ -2829,7 +2829,7 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#dfd6c7
 /* ============================================================ 포트폴리오 — 책벌레 전용(입력 잠금) 과목 */
 .pf-locked{background:#faf8f3}
 .pf-lock-badge{font-size:10.5px; font-weight:700; color:#3f3f46; background:#f4f4f5;
-  border-radius:6px; padding:2px 6px; white-space:nowrap}
+  border-radius:6px; padding:2px 6px; white-space:nowrap; display:inline-flex; align-items:center}
 .pf-lock-row{display:flex; align-items:baseline; gap:8px; margin:4px 0 2px}
 .pf-lock-val{font-size:18px; font-weight:800; color:#111111}
 .pf-lock-val.empty{font-size:13.5px; font-weight:600; color:var(--pf-muted); letter-spacing:0}
@@ -2928,6 +2928,10 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#dfd6c7
 
 /* 설정 — 포트폴리오 직접 입력 과목 관리 */
 .pf-subj-locked{color:var(--muted); font-size:12px}
+/* 자물쇠 아이콘 — 이모지(🔒) 대신 돋보기·탭바와 같은 둥근 SVG (2026-12-11) */
+.lock-svg{display:inline-block; width:12px; height:12px; vertical-align:-2px}
+.pf-lock-badge .lock-svg{margin-right:3px; vertical-align:-1px}
+.pf-subj-locked .lock-svg{margin-right:3px}
 .pf-subj-list{display:flex; flex-direction:column; gap:6px; margin:10px 0 10px}
 .pf-subj-row{display:flex; align-items:center; gap:6px}
 .pf-subj-row .pf-subj-name{

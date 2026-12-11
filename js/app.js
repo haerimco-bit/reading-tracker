@@ -157,7 +157,7 @@ const ui = {
   view: 'scan',
   who: 'eunwoo',           // eunwoo | jiu
   cat: '',
-  libLang: 'ko',           // ko(한글책: 위클리·베스트) | en(영어책: 나머지) — 책나무 상단 스위치
+  libLang: 'ko',           // ko(한글책: 위클리·베스트) | en(영어책: 나머지) | video(영어영상) — 책나무 상단 스위치
   level: '',
   read: '',
   q: '',
@@ -225,11 +225,16 @@ function syncChildSwitches() {
   $$('.top-kid').forEach(b => b.setAttribute('aria-pressed', b.dataset.who === ui.who ? 'true' : 'false'));
 }
 
-/* 책나무 한글책 | 영어책 스위치 상태 */
+/* 책나무 상단 스위치 상태 — 한글책 | 영어책 | 영어영상 */
+function normLibLang(lang) {
+  return lang === 'en' ? 'en' : lang === 'video' ? 'video' : 'ko';
+}
+function isVideoLib() { return ui.libLang === 'video'; }
+
 function syncLibLangSwitch() {
-  const cur = ui.libLang === 'en' ? 'en' : 'ko';
+  const cur = normLibLang(ui.libLang);
   $$('#libLangSwitch button').forEach(b => {
-    const on = (b.dataset.libLang || 'ko') === cur;
+    const on = normLibLang(b.dataset.libLang) === cur;
     b.classList.toggle('on', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
@@ -245,10 +250,12 @@ function selectChild(who) {
   ui.noteWho = who;
   syncChildSwitches();
   saveUiMemory();
-  /* 책나무 분류 칩을 그 아이의 학년 위클리로 맞춘다 (직접 고른 칩은 그대로 두고, 아이를 누를 때만) */
-  ui.libLang = 'ko';
+  /* 책나무 분류 칩을 그 아이의 학년 위클리로 맞춘다 (직접 고른 칩은 그대로 두고, 아이를 누를 때만)
+     지금 영어영상 탭을 보고 있으면 그 탭에 그대로 머문다. */
+  const stayedVideo = isVideoLib();
+  ui.libLang = stayedVideo ? 'video' : 'ko';
   syncLibLangSwitch();
-  ui.cat = weeklyCatFor(who);
+  ui.cat = stayedVideo ? '' : weeklyCatFor(who);
   buildCatChips();
   if (ui.view === 'library') {
     /* 읽음 필터(ui.read)는 사용자가 고른 값을 그대로 둔다 — 아이 선택은 학년 위클리만 바꾼다 */
@@ -290,7 +297,7 @@ function saveUiMemory() {
       bugTab: ui.bugTab || 'korean', statCat: ui.statCat || 'english',
       statKind: ui.statKind || 'books', statUnit: ui.statUnit || 'books',
       pfMode: ui.pfMode || 'write',
-      libLang: ui.libLang === 'en' ? 'en' : 'ko'
+      libLang: normLibLang(ui.libLang)
     }));
   } catch (e) {}
 }
@@ -370,21 +377,6 @@ function libCatOrder() {
 }
 
 function buildCatChips() {
-  const ko = ui.libLang !== 'en';
-  const counts = new Map();
-  for (const b of BOOKS) {
-    if (isKoBook(b) !== ko) continue;
-    counts.set(b.category, (counts.get(b.category) || 0) + 1);
-  }
-  const cats = libCatOrder().filter(c => counts.has(c));
-  META.categories = cats.map(name => ({ name, count: counts.get(name) }));
-
-  /* 한글책에는 '전체' 칩이 없으므로 빈 분류로 남지 않게 그 아이의 학년 위클리(없으면 첫 칩)로 맞춘다 */
-  if (ui.libLang !== 'en' && (!ui.cat || cats.indexOf(ui.cat) < 0)) {
-    const want = weeklyCatFor(ui.who);
-    ui.cat = cats.indexOf(want) >= 0 ? want : (cats[0] || '');
-  }
-
   const box = $('#catChips');
   box.innerHTML = '';
   const mk = (val, label) => {
@@ -397,17 +389,61 @@ function buildCatChips() {
     };
     box.appendChild(el);
   };
-  if (ui.libLang === 'en') mk('', '전체');
+
+  /* 영어영상 — 전체 + 영상이 있는 JD1~JD9 단계 칩 */
+  if (isVideoLib()) {
+    const vcounts = new Map();
+    for (const v of allVideos()) {
+      const st = v.stage || '';
+      if (!st) continue;
+      vcounts.set(st, (vcounts.get(st) || 0) + 1);
+    }
+    const stages = [...vcounts.keys()].sort(cmpLevel);
+    if (ui.cat && !vcounts.has(ui.cat)) ui.cat = '';
+    META.categories = stages.map(name => ({ name, count: vcounts.get(name) }));
+    mk('', '전체');
+    for (const s of stages) mk(s, s);
+    return;
+  }
+
+  const ko = ui.libLang !== 'en';
+  const counts = new Map();
+  for (const b of BOOKS) {
+    if (isKoBook(b) !== ko) continue;
+    counts.set(b.category, (counts.get(b.category) || 0) + 1);
+  }
+  const cats = libCatOrder().filter(c => counts.has(c));
+  /* 순서에 없는 분류(직접 등록한 책 등)도 칩으로 남겨 숨겨지지 않게 한다 */
+  for (const c of [...counts.keys()].sort()) if (c && cats.indexOf(c) < 0) cats.push(c);
+  META.categories = cats.map(name => ({ name, count: counts.get(name) }));
+
+  /* 한글책에는 '전체' 칩이 없으므로 빈 분류로 남지 않게 그 아이의 학년 위클리(없으면 첫 칩)로 맞춘다.
+     영어책도 2026-12-11부터 '전체' 없이 첫 분류를 바로 고른다. */
+  if (ui.libLang !== 'en' && (!ui.cat || cats.indexOf(ui.cat) < 0)) {
+    const want = weeklyCatFor(ui.who);
+    ui.cat = cats.indexOf(want) >= 0 ? want : (cats[0] || '');
+  } else if (ui.libLang === 'en' && (!ui.cat || cats.indexOf(ui.cat) < 0)) {
+    ui.cat = cats[0] || '';
+  }
+
   for (const c of META.categories) mk(c.name, labelOfCat(c.name));
 }
 
-/* 책나무 한글책 ↔ 영어책 전환 */
+/* 책나무 한글책 ↔ 영어책 ↔ 영어영상 전환 */
 function setLibLang(lang) {
-  ui.libLang = lang === 'en' ? 'en' : 'ko';
+  const next = normLibLang(lang);
+  const wasVideo = isVideoLib();
+  ui.libLang = next;
   ui.level = '';
   ui.wkPlan = 1;
   ui.wkMonth = null;
-  ui.cat = ui.libLang === 'en' ? '' : weeklyCatFor(ui.who);
+  ui.cat = next === 'ko' ? weeklyCatFor(ui.who) : '';
+  /* 책 검색어와 영상 검색어는 서로 다른 목록이라 탭이 바뀌면 비운다 */
+  if (next === 'video' || wasVideo) {
+    ui.q = '';
+    const qEl = $('#q');
+    if (qEl) qEl.value = '';
+  }
   syncLibLangSwitch();
   saveUiMemory();
   buildCatChips();
@@ -533,17 +569,25 @@ function filteredBooks() {
 
 let currentList = [];
 function renderLibrary(reset) {
-  const weekly = weeklyMode();
-  const best = !weekly && bestMode();
+  const video = isVideoLib();
+  const weekly = !video && weeklyMode();
+  const best = !video && !weekly && bestMode();
   const panel = $('#wkPanel'), weeks = $('#wkWeeks'), grid = $('#bookGrid');
   const moreWrap = document.querySelector('.more-wrap');
   if (panel) panel.hidden = !weekly;
   if (weeks) weeks.hidden = !(weekly || best);
   if (grid) grid.hidden = weekly || best;
   if (moreWrap) moreWrap.hidden = weekly;
-  /* 위클리·베스트 보기에서는 온라인 검색 칸을 내려 둔다 */
+  /* 위클리·베스트 보기와 영어영상 탭에서는 책 전용 칸을 내려 둔다 */
   const libOnline = $('#libOnlineSec');
-  if (libOnline && (weekly || best)) { libOnline.hidden = true; libOnline.innerHTML = ''; }
+  if (libOnline && (weekly || best || video)) { libOnline.hidden = true; libOnline.innerHTML = ''; }
+  const legend = $('#libLegend');
+  if (legend) legend.hidden = video;
+  const libBar = $('#btnLibBarcode');
+  if (libBar) libBar.hidden = video;
+  const qEl = $('#q');
+  if (qEl) qEl.placeholder = video ? '영상 제목 검색' : '제목·저자·ISBN 검색';
+  if (video) { renderLibVideos(reset); return; }
   if (weekly) { renderWeeklyPlan(); return; }
   if (best) { renderBest(reset); return; }
   if (reset) { ui.shown = 0; currentList = filteredBooks(); grid.innerHTML = ''; }
@@ -556,6 +600,114 @@ function renderLibrary(reset) {
   $('#libCount').textContent = `${currentList.length.toLocaleString()}권 중 ${Math.min(ui.shown, currentList.length).toLocaleString()}권 표시`;
   /* 목록에 없는 책은 책벌레처럼 온라인에서도 찾아본다 — 조회 전용(도서 정보 시트) */
   scheduleOnlineSearch(ui.q || '', false, 'libOnlineSec', 'lib', currentList);
+}
+
+/* ============================================================ 책나무 · 영어영상 탭
+   잠수네 영어영상 DB(VIDEOS)와 직접 등록한 영상(customVideos)을 책과 같은 4열 그리드로 본다.
+   카드를 누르면 도서 정보 시트와 같은 조회 전용 시트가 열리고, 거기서 책벌레 흘려듣기로 바로 갈 수 있다. */
+function allVideos() { return VIDEOS.concat(customVideos()); }
+
+function filteredVideos() {
+  const q = normLoose(ui.q);
+  const out = [];
+  for (const v of allVideos()) {
+    if (ui.cat && (v.stage || '') !== ui.cat) continue;
+    if (q && !(normLoose(v.title).includes(q) || normLoose(v.titleEn || '').includes(q)
+      || normLoose(v.titleKo || '').includes(q)
+      || (v.categories || []).some(c => normLoose(c).includes(q)))) continue;
+    out.push(v);
+  }
+  return out;
+}
+
+function videoCard(v) {
+  const el = document.createElement('button');
+  el.className = 'book vid';
+  el.onclick = () => openVideoInfo(v);
+  const meta = [v.stage || '', v.minutes ? `${v.minutes}분` : ''].filter(Boolean).join(' · ');
+  el.innerHTML = `
+    <div class="cov">${videoCoverImg(v)}</div>
+    <div class="tt">${esc(v.title)}</div>
+    <div class="lv">${esc(meta || '영어영상')}</div>`;
+  return el;
+}
+
+let currentVideoList = [];
+function renderLibVideos(reset) {
+  const grid = $('#bookGrid');
+  if (!grid) return;
+  if (reset) { ui.shown = 0; currentVideoList = filteredVideos(); grid.innerHTML = ''; }
+  const slice = currentVideoList.slice(ui.shown, ui.shown + ui.pageSize);
+  const frag = document.createDocumentFragment();
+  for (const v of slice) frag.appendChild(videoCard(v));
+  grid.appendChild(frag);
+  ui.shown += slice.length;
+  $('#btnMore').hidden = ui.shown >= currentVideoList.length;
+  const shown = Math.min(ui.shown, currentVideoList.length);
+  $('#libCount').textContent = `${ui.cat ? ui.cat + ' ' : ''}영어영상 ${currentVideoList.length.toLocaleString()}편 중 ${shown.toLocaleString()}편 표시`;
+}
+
+/* 영상 시트 포스터 — 못 불러오면 🎬 자리 표시로 바꾼다 */
+function infoVideoCover(v) {
+  if (v && v.cover) return `<img loading="lazy" src="${esc(v.cover)}" alt="" onerror="onInfoCoverError(this)">`;
+  return '<div class="info-cov-ph">🎬</div>';
+}
+
+function openVideoInfo(v) {
+  if (!v) return;
+  const rows = [
+    ['단계', v.stage || ''],
+    ['추천 시간', v.minutes ? `${v.minutes}분` : ''],
+    ['등급', v.rating || ''],
+    ['장르', (v.categories || []).join(', ')],
+    ['공개 연도', v.year ? `${v.year}년` : '']
+  ].filter(r => r[1]);
+  const sub = v.titleKo && v.titleKo !== v.title ? v.titleKo : '';
+  $('#sheet').innerHTML = `
+    <div class="result-head">
+      ${infoVideoCover(v)}
+      <div>
+        <div class="t">${esc(v.title)}</div>
+        ${sub ? `<div class="a">${esc(sub)}</div>` : ''}
+        <div class="badge">${esc([v.stage || '단계 없음', v.minutes ? `${v.minutes}분` : ''].filter(Boolean).join(' · '))}</div>
+      </div>
+    </div>
+    ${rows.length ? `<div class="bi-table">${rows.map(([k, val]) =>
+      `<div class="bi-row"><span class="bi-k">${k}</span><span class="bi-v">${esc(val)}</span></div>`).join('')}</div>` : ''}
+    <p class="bi-note">잠수네 영어영상 정보예요. 본 시간은 <b>책벌레 > 흘려듣기</b>에서 남길 수 있어요.</p>
+    <div class="row gap" style="margin-top:16px">
+      <button class="btn primary" id="dStreamGo" style="flex:2">흘려듣기에서 기록</button>
+      <button class="btn" id="dClose" style="flex:1">닫기</button>
+    </div>`;
+  $('#modal').hidden = false;
+  $('#dClose').onclick = closeDetail;
+  $('#dStreamGo').onclick = () => goRecordStream(v.id);
+}
+
+/* 영상 시트에서 바로 책벌레 > 흘려듣기 기록 카드로 이동 */
+function streamDetailFrom(v) {
+  return {
+    id: v.id || '', title: v.title || '', stage: v.stage || '',
+    cover: v.cover || '', rating: v.rating || '',
+    minutes: v.minutes || 0, category: (v.categories && v.categories[0]) || '',
+    year: v.year || '',
+    date: todayStr(), rate: 0,
+    min: (v.minutes || ui.lastStreamMin || 30)
+  };
+}
+function goRecordStream(vid) {
+  const v = findVideo(vid);
+  if (!v) return;
+  closeDetail();
+  ui.bugTab = 'stream';
+  ui.bugSub = 'input';
+  ui.histEdit = null;
+  ui.histPage = 1;
+  ui.bookDetail = null;
+  ui.chalEdit = false;
+  ui.streamDetail = streamDetailFrom(v);
+  showView('scan');
+  try { window.scrollTo({ top: 0 }); } catch (e) {}
 }
 
 /* ---------- 책나무 바코드 스캔 (조회 전용) ----------
@@ -5834,14 +5986,7 @@ function streamLogStats(who) {
 window.openStreamPick = function(id) {
   const v = findVideo(id);
   if (!v) return;
-  ui.streamDetail = {
-    id: v.id || '', title: v.title || '', stage: v.stage || '',
-    cover: v.cover || '', rating: v.rating || '',
-    minutes: v.minutes || 0, category: (v.categories && v.categories[0]) || '',
-    year: v.year || '',
-    date: todayStr(), rate: 0,
-    min: (v.minutes || ui.lastStreamMin || 30)
-  };
+  ui.streamDetail = streamDetailFrom(v);
   renderBugStreamTab();
   try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
 };
@@ -6455,7 +6600,7 @@ function pfLockedBlock(s, it, note, nb) {
     <div class="pf-wblock pf-locked" data-sub="${s.id}">
       <div class="pf-whead">
         <span class="pf-wtitle">${esc(s.name)}</span>
-        <span class="pf-lock-badge">🔒 책벌레 전용</span>
+        <span class="pf-lock-badge"><svg class="lock-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.6" y="10.8" width="14.8" height="9.8" rx="3"/><path d="M8.3 10.8V8a3.7 3.7 0 0 1 7.4 0v2.8"/></svg>책벌레 전용</span>
       </div>
       <div class="pf-lock-row">
         <span class="pf-lock-val${noRecord ? ' empty' : ''}">${valTxt}</span>
@@ -7222,11 +7367,11 @@ function wire() {
     };
   });
 
-  // 책나무 한글책 | 영어책 스위치
+  // 책나무 한글책 | 영어책 | 영어영상 스위치
   $$('#libLangSwitch button').forEach(b => {
     b.onclick = () => {
-      const lang = b.dataset.libLang === 'en' ? 'en' : 'ko';
-      if (lang === (ui.libLang === 'en' ? 'en' : 'ko')) return;
+      const lang = normLibLang(b.dataset.libLang);
+      if (lang === normLibLang(ui.libLang)) return;
       setLibLang(lang);
     };
   });
@@ -7300,14 +7445,15 @@ function wire() {
   $('#q').addEventListener('input', (e) => {
     const v = e.target.value.trim();
     clearTimeout(qTimer);
-    const isbn = libQIsbn(v);
+    /* 영어영상 탭에는 ISBN 조회가 없다 — 숫자도 그냥 영상 검색어로 본다 */
+    const isbn = isVideoLib() ? null : libQIsbn(v);
     if (isbn) { qTimer = setTimeout(() => handleLibIsbn(isbn), 220); return; }
     libScanMsg('');
     qTimer = setTimeout(() => { ui.q = v; renderLibrary(true); }, 200);
   });
   $('#q').addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
-    const isbn = libQIsbn(e.target.value.trim());
+    const isbn = isVideoLib() ? null : libQIsbn(e.target.value.trim());
     if (isbn) { e.preventDefault(); clearTimeout(qTimer); handleLibIsbn(isbn); }
   });
   const elLevel = $('#levelSel'), elRead = $('#readSel'), elSort = $('#sortSel');
@@ -7420,10 +7566,10 @@ function init() {
     if (mem.statKind === 'books' || mem.statKind === 'time') ui.statKind = mem.statKind;
     if (mem.statUnit === 'books' || mem.statUnit === 'pages') ui.statUnit = mem.statUnit;
     if (mem.pfMode === 'write' || mem.pfMode === 'view') ui.pfMode = mem.pfMode;
-    if (mem.libLang === 'ko' || mem.libLang === 'en') ui.libLang = mem.libLang;
+    if (mem.libLang === 'ko' || mem.libLang === 'en' || mem.libLang === 'video') ui.libLang = mem.libLang;
   }
-  /* 한글책이면 그 아이의 학년 위클리, 영어책이면 전체 */
-  ui.cat = ui.libLang === 'en' ? '' : weeklyCatFor(ui.who);
+  /* 한글책이면 그 아이의 학년 위클리, 영어책·영어영상이면 첫 분류(없으면 전체) */
+  ui.cat = normLibLang(ui.libLang) === 'ko' ? weeklyCatFor(ui.who) : '';
   buildCatChips();
   buildLevelOptions();
   syncChildSwitches();
