@@ -2484,7 +2484,7 @@ function showResult(book, opt) {
         </div>
       </div>
       <div class="read-form">
-        <div class="field"><label>잠수네 목록에서 제목으로 찾기</label>
+        ${api ? '' : `<div class="field"><label>잠수네 목록에서 제목으로 찾기</label>
           <div class="row gap">
             <input class="input" id="nSearch" placeholder="예: 구두 전쟁">
             <button class="btn small" id="nSearchBtn">찾기</button>
@@ -2492,47 +2492,21 @@ function showResult(book, opt) {
           <div class="mini-list" id="nSearchList"></div>
         </div>
         <div class="field"><label>제목</label>
-          <input class="input" id="nTitle" value="${esc(api ? api.title : '')}" placeholder="책 제목"></div>
+          <input class="input" id="nTitle" placeholder="책 제목"></div>
         <div class="field"><label>저자</label>
-          <input class="input" id="nAuthor" value="${esc(api ? api.author : '')}" placeholder="저자"></div>
+          <input class="input" id="nAuthor" placeholder="저자"></div>`}
         <div class="field">
-          <label>AR 지수 (영어책 레벨 입력 시 J단계 자동 환산)</label>
-          <div class="row gap" style="align-items:center">
-            <input type="number" step="0.1" min="0" max="15" class="input" id="nAr"
-                   placeholder="예: 2.3 (AR 지수)" value="${api && api.ar ? api.ar : ''}" style="max-width:140px">
-            <span class="ar-convert-badge" id="nArBadge">AR을 입력하면 잠수네 J단계 자동 환산</span>
+          <label>잠수네 단계</label>
+          <div class="lvl-pick" id="nLevelPick">
+            <div class="lvl-group">
+              <span class="lvl-group-t">영어책</span>
+              <div class="lvl-chips">${[['J1', '유아'], ['J2', '취학전'], ['J3', '초1'], ['J4', '초2'], ['J5', '초3'], ['J6', '초4'], ['J7', '초5'], ['J8', '초6'], ['J9', '중등'], ['J10', '고수'], ['J11', '고등']].map(([lv, g]) => `<button type="button" class="chip" data-level="${lv}">${lv}<span class="lvl-g">${g}</span></button>`).join('')}</div>
+            </div>
+            <div class="lvl-group">
+              <span class="lvl-group-t">한글책</span>
+              <div class="lvl-chips">${[['JK1', '유아'], ['JK2', '취학전'], ['JK3', '초1'], ['JK4', '초2'], ['JK5', '초3'], ['JK6', '초4~6'], ['JK7', '초5'], ['JK8', '초6'], ['JK9', '중등'], ['JK10', '중3이상']].map(([lv, g]) => `<button type="button" class="chip" data-level="${lv}">${lv}<span class="lvl-g">${g}</span></button>`).join('')}</div>
+            </div>
           </div>
-        </div>
-        <div class="field">
-          <label>잠수네 단계 직접 선택 (선택사항)</label>
-          <select class="select" id="nLevelSel">
-            <option value="">단계 없음</option>
-            <optgroup label="영어책 J단계">
-              <option value="J1">J1 (유아/기초)</option>
-              <option value="J2">J2 (취학전~초1)</option>
-              <option value="J3">J3 (초1)</option>
-              <option value="J4">J4 (초2)</option>
-              <option value="J5">J5 (초3)</option>
-              <option value="J6">J6 (초4)</option>
-              <option value="J7">J7 (초5)</option>
-              <option value="J8">J8 (초6)</option>
-              <option value="J9">J9 (중등)</option>
-              <option value="J10">J10 (고수)</option>
-              <option value="J11">J11 (고등)</option>
-            </optgroup>
-            <optgroup label="한글책 JK단계">
-              <option value="JK1">JK1 (유아)</option>
-              <option value="JK2">JK2 (취학전)</option>
-              <option value="JK3">JK3 (초1)</option>
-              <option value="JK4">JK4 (초2)</option>
-              <option value="JK5">JK5 (초3)</option>
-              <option value="JK6">JK6 (초4~6)</option>
-              <option value="JK7">JK7 (초5)</option>
-              <option value="JK8">JK8 (초6)</option>
-              <option value="JK9">JK9 (중등)</option>
-              <option value="JK10">JK10 (중3이상)</option>
-            </optgroup>
-          </select>
         </div>
         <div class="who-row">
           <button class="who-btn" data-who="eunwoo">은우 읽음</button>
@@ -2545,25 +2519,14 @@ function showResult(book, opt) {
           <button class="btn" id="nCancel">닫기</button>
         </div>
       </div>`;
-    const arInput = $('#nAr');
-    const arBadge = $('#nArBadge');
-    const levelSel = $('#nLevelSel');
-    function updateArConversion() {
-      const val = parseFloat(arInput.value);
-      if (isNaN(val) || val <= 0) {
-        arBadge.textContent = 'AR을 입력하면 잠수네 J단계 자동 환산';
-        arBadge.className = 'ar-convert-badge';
-        return;
-      }
-      const conv = arToJ(val);
-      arBadge.textContent = `➔ AR ${val.toFixed(1)} = ${conv.label}`;
-      arBadge.className = 'ar-convert-badge on';
-      levelSel.value = conv.j;
-    }
-    if (arInput) {
-      arInput.addEventListener('input', updateArConversion);
-      if (api && api.ar) updateArConversion();
-    }
+    /* 단계는 칩으로 고른다 (영어책 J / 한글책 JK). 고르지 않으면 지금 보고 있는 탭을 따른다. */
+    let pickedLevel = '';
+    box.querySelectorAll('#nLevelPick .chip').forEach(b => {
+      b.onclick = () => {
+        pickedLevel = b.dataset.level;
+        box.querySelectorAll('#nLevelPick .chip').forEach(x => x.classList.toggle('on', x === b));
+      };
+    });
 
     let pendingWho = null;
     $$('#bugSearchResults .who-btn').forEach(b => b.onclick = () => {
@@ -2574,7 +2537,7 @@ function showResult(book, opt) {
       });
     });
     $('#nCancel').onclick = () => { box.hidden = true; };
-    $('#nSearchBtn').onclick = async () => {
+    if ($('#nSearchBtn')) $('#nSearchBtn').onclick = async () => {
       const q = $('#nSearch').value.trim();
       if (!q) return;
       const list = await searchBooks(q);
@@ -2589,21 +2552,21 @@ function showResult(book, opt) {
         box2.appendChild(el);
       }
     };
-    $('#nSearch').addEventListener('keydown', e => { if (e.key === 'Enter') $('#nSearchBtn').click(); });
+    if ($('#nSearch')) $('#nSearch').addEventListener('keydown', e => { if (e.key === 'Enter') $('#nSearchBtn').click(); });
     $('#nSave').onclick = () => {
-      const title = $('#nTitle').value.trim();
+      /* 목록에 없는 책(api 있음)은 위에 보이는 표지·제목·저자를 그대로 쓴다 */
+      const title = (api ? (api.title || '') : ($('#nTitle') ? $('#nTitle').value : '')).trim();
       if (!title) return toast('제목을 적어 주세요');
       const id = 'c' + Date.now().toString(36);
-      const chosenLevel = levelSel.value || '';
-      const arVal = parseFloat(arInput.value) || null;
-      const isEnglish = chosenLevel.startsWith('J') || arVal !== null;
+      const chosenLevel = pickedLevel || '';
+      const isEnglish = chosenLevel ? (chosenLevel.startsWith('J') && !chosenLevel.startsWith('JK')) : ui.bugTab !== 'korean';
       Store.state.custom.push({
-        id, title, author: $('#nAuthor').value.trim(),
-        isbn13: opt.isbn || '', cover: api && api.cover ? api.cover : null,
+        id, title, author: api ? (api.author || '') : ($('#nAuthor') ? $('#nAuthor').value.trim() : ''),
+        isbn13: opt.isbn || (api && api.isbn13) || '', cover: api && api.cover ? api.cover : null,
         pages: api && api.pages ? api.pages : '',
         category: isEnglish ? '새 영어책' : '새 한글책',
         stage: chosenLevel ? chosenLevel : '직접 등록',
-        substage: '', level: chosenLevel, ar: arVal,
+        substage: '', level: chosenLevel, ar: null,
         initialRead: { eunwoo: false, jiu: false }
       });
       if (pendingWho) addRead(id, pendingWho, $('#nDate').value || todayStr(), {});
@@ -6469,6 +6432,13 @@ window.addCustomVideo = function() {
   toast(`'${title}' 새 영상으로 등록했어요. 몇 분 봤는지 적어 주세요.`);
 };
 
+/* '목록에 없는 책 새로 등록'을 열면 검색창에 치던 제목을 제목칸에 채운다 */
+window.prefillListenNewTitle = function() {
+  const t = $('#bugNewListenTitle');
+  const q = $('#bugListenQ');
+  if (t && q && !t.value.trim() && q.value.trim()) t.value = q.value.trim();
+};
+
 window.addListenCustomBook = function() {
   const titleEl = $('#bugNewListenTitle');
   const title = titleEl ? titleEl.value.trim() : '';
@@ -7251,9 +7221,12 @@ function wire() {
   $('#btnOpenListenNewBook') && ($('#btnOpenListenNewBook').onclick = () => {
     const box = $('#bugListenNewBookBox');
     if (box) { box.open = true; try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
+    prefillListenNewTitle();
     const t = $('#bugNewListenTitle');
     if (t) { try { t.focus({ preventScroll: true }); } catch (e) {} }
   });
+  const newBookBox = $('#bugListenNewBookBox');
+  if (newBookBox) newBookBox.ontoggle = () => { if (newBookBox.open) prefillListenNewTitle(); };
 
   // 흘려듣기 검색 & 직접입력 & 새 영상 등록
   $('#bugStreamQ') && ($('#bugStreamQ').oninput = () => renderStreamSearchResults());

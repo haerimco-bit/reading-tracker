@@ -296,6 +296,14 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   padding:7px 12px; border-radius:999px; font-size:12.5px; font-weight:700; white-space:nowrap;
 }
 .chip.on{background:var(--green); border-color:var(--green); color:#fff}
+/* 목록에 없는 책 등록 — 단계 칩 (2026-12-11) */
+.lvl-pick{display:flex; flex-direction:column; gap:8px}
+.lvl-group{display:flex; align-items:flex-start; gap:8px}
+.lvl-group-t{flex:0 0 auto; font-size:11.5px; font-weight:800; color:var(--muted); padding-top:7px; min-width:38px}
+.lvl-chips{display:flex; flex-wrap:wrap; gap:6px}
+.lvl-chips .chip{padding:6px 10px; font-size:12px; line-height:1.1}
+.lvl-chips .chip .lvl-g{font-size:10px; font-weight:700; opacity:.62; margin-left:3px}
+.lvl-chips .chip.on .lvl-g{opacity:.85}
 .filter-row{display:flex; gap:8px}
 .filter-row .select{flex:1}
 .count{font-size:12px; color:var(--muted)}
