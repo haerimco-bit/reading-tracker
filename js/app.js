@@ -3189,7 +3189,7 @@ function renderTimeSubjectBars(notes) {
     const el = document.createElement('div');
     el.className = 'hbar';
     el.innerHTML = `
-      <div class="lb" title="${esc(s.name)}">${s.icon} ${esc(s.name.replace('영어 > ', ''))}</div>
+      <div class="lb" title="${esc(s.name)}">${esc(s.name.replace('영어 > ', ''))}</div>
       <div class="tr"><div class="fl" style="width:${barWidth}%"></div></div>
       <div class="nm">${fmtHM(mins)} <span>(${pct}%)</span></div>
     `;
@@ -3206,11 +3206,11 @@ function showTimePeriodDetail(title, data) {
   const content = $('#timeDetailContent');
   content.innerHTML = `
     <div class="td-row" style="background:#f4f4f5;border:1px solid #e8e1d4">
-      <span class="tname">🔤 영어 총시간</span>
+      <span class="tname">영어 총시간</span>
       <span class="tval">${fmtHM(data.eng)}</span>
     </div>
     <div class="td-row" style="background:#fdf6ec;border:1px solid #f5d39e">
-      <span class="tname">📚 영어 外 총시간</span>
+      <span class="tname">영어 外 총시간</span>
       <span class="tval" style="color:#b86a04">${fmtHM(data.other)}</span>
     </div>
   `;
@@ -3220,7 +3220,7 @@ function showTimePeriodDetail(title, data) {
     if (m > 0) {
       const row = document.createElement('div');
       row.className = 'td-row';
-      row.innerHTML = `<span class="tname">${s.icon} ${esc(s.name)}</span><span class="tval">${fmtHM(m)}</span>`;
+      row.innerHTML = `<span class="tname">${esc(s.name)}</span><span class="tval">${fmtHM(m)}</span>`;
       content.appendChild(row);
     }
   });

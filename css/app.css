@@ -907,8 +907,11 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   font-size: 16px;
   cursor: pointer;
   padding: 4px 6px;
-  color: #373737;
+  color: #52525b;
 }
+
+/* 돋보기 아이콘 — 이모지(🔍) 대신 탭바·바코드와 같은 굵기 2.2의 둥근 SVG (2026-12-11) */
+.search-ico-btn svg.search-svg{display:block; width:18px; height:18px}
 
 .barcode-ico-btn {
   border-left: 1px solid #efe9de;
