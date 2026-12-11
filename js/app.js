@@ -2193,12 +2193,13 @@ function cleanIsbn(raw) {
   return null;
 }
 
-/* ---------- 카메라 스캔 (책벌레 · 책나무 공용) ----------
-   책벌레는 #bugCamWrap, 책나무는 #libCamWrap 안의 <video> 를 쓴다.
-   찍은 ISBN 은 화면에 따라 handleIsbn(책벌레) / handleLibIsbn(책나무) 로 보낸다. */
+/* ---------- 카메라 스캔 (책벌레 · 책나무 · 집중듣기 공용) ----------
+   책벌레는 #bugCamWrap, 책나무는 #libCamWrap, 집중듣기는 #listenCamWrap 안의 <video> 를 쓴다.
+   찍은 ISBN 은 화면에 따라 handleIsbn / handleLibIsbn / handleListenIsbn 으로 보낸다. */
 let camCtx = 'bug';
 function camWrapEl(ctx) {
-  return document.getElementById((ctx || camCtx) === 'lib' ? 'libCamWrap' : 'bugCamWrap');
+  const c = ctx || camCtx;
+  return document.getElementById(c === 'lib' ? 'libCamWrap' : (c === 'listen' ? 'listenCamWrap' : 'bugCamWrap'));
 }
 function camRootEl() { return camWrapEl(camCtx); }
 function camHint(txt) {
@@ -2321,6 +2322,7 @@ function onCode(raw) {
   if ($('#bugCamWrap')) $('#bugCamWrap').hidden = true;
   stopCamera();
   if (ctx === 'lib') handleLibIsbn(isbn);
+  else if (ctx === 'listen') handleListenIsbn(isbn);
   else handleIsbn(isbn);
 }
 
@@ -5468,6 +5470,49 @@ function renderListenSearchResults() {
   scheduleOnlineSearch(rawQ, true, 'listenOnlineSec', 'listen', hits);
 }
 
+/* ---------- 집중듣기: ISBN·바코드로 영어책 찾아 바로 '몇 분' 입력 ----------
+   목록에 있으면 그 책으로, 없으면 온라인에서 찾아 새 영어책으로 등록한 뒤 분 입력 패널을 연다. */
+async function handleListenIsbn(isbn) {
+  const code = isbn13Of(isbn) || cleanIsbn(isbn);
+  if (!code) return;
+  const qEl = $('#bugListenQ');
+  if (qEl) qEl.value = '';
+  renderListenSearchResults();
+
+  const local = findBookByIsbn(code);
+  if (local) {
+    openListenPick(local.id || local);
+    toast(`${local.title} — 몇 분 들었는지 적어 주세요`, 2400);
+    return;
+  }
+
+  toast(`ISBN ${code} 도서 정보를 찾는 중…`, 1600);
+  let info = null;
+  try { info = await lookupByIsbn(code); } catch (e) { console.warn(e); }
+  const match = info ? findExistingBookFor(info) : null;
+  if (match) {
+    if (info.pages && !bookPagesNum(match)) rememberBookPages(match.id, info.pages);
+    openListenPick(match.id);
+    toast(`${match.title} — 몇 분 들었는지 적어 주세요`, 2400);
+    return;
+  }
+  if (info && info.title) {
+    const bid = addOnlineBookToStore(info, true);
+    openListenPick(bid);
+    toast(`🌐 ${info.source || '온라인'}에서 찾은 '${info.title}' 등록 — 몇 분 들었는지 적어 주세요`, 3200);
+    return;
+  }
+
+  if (qEl) qEl.value = code;
+  renderListenSearchResults();
+  toast(`ISBN ${code} 책을 찾지 못했어요 · 아래 '목록에 없는 책 새로 등록'에서 추가할 수 있어요`, 3600);
+  const box = $('#bugListenNewBookBox');
+  if (box) {
+    box.open = true;
+    try { box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+  }
+}
+
 /* ---------- 집중듣기: 고른 책에 '몇 분' 바로 기록 ---------- */
 ui.listenPick = ui.listenPick || null;
 ui.lastListenMin = ui.lastListenMin || 20;
@@ -7147,8 +7192,36 @@ function wire() {
 
 
   // 집중듣기 검색 & 직접입력
-  $('#bugListenQ') && ($('#bugListenQ').oninput = () => renderListenSearchResults());
+  let listenQIsbnTimer = null;
+  const listenQIsbn = (v) => {
+    const digits = String(v || '').replace(/[^0-9Xx]/g, '');
+    if (digits.length !== 10 && digits.length !== 13) return null;
+    return cleanIsbn(digits);
+  };
+  $('#bugListenQ') && ($('#bugListenQ').oninput = () => {
+    renderListenSearchResults();
+    clearTimeout(listenQIsbnTimer);
+    const isbn = listenQIsbn($('#bugListenQ').value.trim());
+    if (isbn) listenQIsbnTimer = setTimeout(() => handleListenIsbn(isbn), 260);
+  });
+  $('#bugListenQ') && $('#bugListenQ').addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const isbn = listenQIsbn($('#bugListenQ').value.trim());
+    if (isbn) { e.preventDefault(); clearTimeout(listenQIsbnTimer); handleListenIsbn(isbn); }
+  });
   $('#btnListenSearch') && ($('#btnListenSearch').onclick = () => renderListenSearchResults());
+  /* 집중듣기 — 바코드 스캔 버튼 (카메라 열기/닫기) */
+  $('#btnListenBarcode') && ($('#btnListenBarcode').onclick = () => {
+    const wrap = $('#listenCamWrap');
+    if (wrap && !wrap.hidden) { wrap.hidden = true; stopCamera(); return; }
+    if (wrap) wrap.hidden = false;
+    startCamera('listen');
+  });
+  $('#btnListenStopCam') && ($('#btnListenStopCam').onclick = () => {
+    const wrap = $('#listenCamWrap');
+    if (wrap) wrap.hidden = true;
+    stopCamera();
+  });
   $('#btnCustomListen') && ($('#btnCustomListen').onclick = () => {
     const mStr = prompt('집중듣기 몇 분 입력할까요? (예: 25)');
     if (mStr === null) return;
