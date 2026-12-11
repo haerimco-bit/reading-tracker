@@ -5497,7 +5497,8 @@ async function handleListenIsbn(isbn) {
     return;
   }
   if (info && info.title) {
-    const bid = addOnlineBookToStore(info, true);
+    /* 온라인 결과에 ISBN이 비어 있을 때가 있어(Google Books·Open Library) 찍은 ISBN을 같이 저장한다 */
+    const bid = addOnlineBookToStore({ ...info, isbn13: info.isbn13 || code }, true);
     openListenPick(bid);
     toast(`🌐 ${info.source || '온라인'}에서 찾은 '${info.title}' 등록 — 몇 분 들었는지 적어 주세요`, 3200);
     return;
