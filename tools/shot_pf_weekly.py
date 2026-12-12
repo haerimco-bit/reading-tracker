@@ -36,7 +36,8 @@ STATE = {'v': 1, 'seeded': True, 'reads': [], 'custom': [], 'notes': NOTES, 'boo
 
 with sync_playwright() as p:
     b = p.chromium.launch(headless=True, executable_path=CHROME, env=ENV, args=['--no-sandbox'])
-    for width in (390, 360):
+    widths = [int(x) for x in (sys.argv[3].split(',') if len(sys.argv) > 3 else ['390', '360'])]
+    for width in widths:
         ctx = b.new_context(viewport={'width': width, 'height': 900}, device_scale_factor=2, is_mobile=True, has_touch=True)
         ctx.add_init_script("try{if(!localStorage.getItem('chaeknamu.state.v1'))localStorage.setItem('chaeknamu.state.v1', %s);}catch(e){}" % json.dumps(json.dumps(STATE)))
         page = ctx.new_page()
@@ -51,7 +52,7 @@ with sync_playwright() as p:
         page.evaluate("() => { const el = document.querySelector('#pfWeeklyScroll'); el.scrollLeft = el.scrollWidth; }")
         page.wait_for_timeout(300)
         wrap.screenshot(path=os.path.join(SHOT, '%s-%d-right.png' % (TAG, width)))
-        if width == 390:
+        if width == widths[0]:
             page.evaluate("() => document.querySelector('#pfWeeklyScroll').scrollLeft = 0")
             page.screenshot(path=os.path.join(SHOT, '%s-%d-full.png' % (TAG, width)), full_page=True)
         ctx.close()
