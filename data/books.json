@@ -246835,7 +246835,7 @@
    "field": "챕터북/유머",
    "cover": "covers/11188.webp",
    "isbn13": "9781510106185",
-   "pages": 224,
+   "pages": 96,
    "initialRead": {
     "eunwoo": false,
     "jiu": false
@@ -247366,7 +247366,7 @@
    "level": "J5",
    "field": "챕터북/유머",
    "cover": "covers/11207.webp",
-   "isbn13": "9788324017416",
+   "isbn13": null,
    "pages": 96,
    "initialRead": {
     "eunwoo": false,
@@ -247422,7 +247422,7 @@
    "level": "J5",
    "field": "챕터북/유머",
    "cover": "covers/11209.webp",
-   "isbn13": "9788324051106",
+   "isbn13": null,
    "pages": 112,
    "initialRead": {
     "eunwoo": false,
@@ -247562,7 +247562,7 @@
    "level": "J4",
    "field": "챕터북/유머",
    "cover": "covers/11214.webp",
-   "isbn13": "9788324009190",
+   "isbn13": null,
    "pages": 265,
    "initialRead": {
     "eunwoo": false,
@@ -251230,7 +251230,7 @@
    "level": "J4",
    "field": "그림책/외국창작",
    "cover": "covers/11345.webp",
-   "isbn13": "9780760775387",
+   "isbn13": null,
    "pages": 200,
    "initialRead": {
     "eunwoo": false,
