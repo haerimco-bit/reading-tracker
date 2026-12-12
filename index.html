@@ -9,7 +9,7 @@
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202612122016';
+  var BUILD = '202612122027';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -34,12 +34,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="css/app.css?v=202612122016">
-<script src="data/books.js?v=202612122016"></script>
-<script src="data/videos.js?v=202612122016"></script>
-<script src="data/math.js?v=202612122016"></script>
-<script src="js/store.js?v=202612122016"></script>
-<script src="js/app.js?v=202612122016" defer></script>
+<link rel="stylesheet" href="css/app.css?v=202612122027">
+<script src="data/books.js?v=202612122027"></script>
+<script src="data/videos.js?v=202612122027"></script>
+<script src="data/math.js?v=202612122027"></script>
+<script src="js/store.js?v=202612122027"></script>
+<script src="js/app.js?v=202612122027" defer></script>
 </head>
 <body class="view-scan">
 
@@ -175,17 +175,14 @@
       <div id="bugListenSection" class="bug-tab-content" hidden>
         <div class="bug-title-row">
           <div class="bug-title"><span class="teal-sq">■</span> <b>집중듣기 입력</b></div>
-          <div class="bug-actions">
-            <button class="bug-action-btn" id="btnOpenListenNewBook">+ 새 책 등록</button>
-          </div>
         </div>
 
-        <!-- ① 집중듣기 책 검색 & J1~J10 단계 필터 (탭 맨 위) -->
-        <div class="stream-filter-card card" id="bugListenSearchCard">
-          <div class="bug-search-box" style="margin-bottom:8px;padding:6px 8px">
+        <!-- ① 집중듣기 책 검색 (탭 맨 위 · 한글책·영어책과 같은 검색창 모양) -->
+        <div id="bugListenSearchCard">
+          <div class="bug-search-box">
             <div class="bug-search-inner">
               <input type="search" id="bugListenQ" class="bug-search-input"
-                     placeholder="집중듣기 영어책 검색 (예: Treehouse, Magic Tree House...)" autocomplete="off">
+                     placeholder="영어책 제목 또는 ISBN 입력 (음성인식가능)" autocomplete="off">
               <button class="search-ico-btn" id="btnListenSearch" title="검색" aria-label="검색"><svg class="search-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 20.5 20.5"/></svg></button>
               <button class="barcode-ico-btn" id="btnListenBarcode" type="button" title="바코드 스캔" aria-label="바코드 스캔"><svg class="bar-svg" viewBox="0 0 24 18" aria-hidden="true" fill="currentColor"><rect x="1" y="1.5" width="2" height="15" rx=".35"/><rect x="3.9" y="1.5" width="1.1" height="15" rx=".35"/><rect x="5.9" y="1.5" width="1.9" height="15" rx=".35"/><rect x="8.7" y="1.5" width="1.2" height="15" rx=".35"/><rect x="10.8" y="1.5" width="2.2" height="15" rx=".35"/><rect x="13.9" y="1.5" width="1.1" height="15" rx=".35"/><rect x="15.9" y="1.5" width="1.9" height="15" rx=".35"/><rect x="18.7" y="1.5" width="1.2" height="15" rx=".35"/><rect x="20.8" y="1.5" width="2.2" height="15" rx=".35"/></svg></button>
             </div>
@@ -239,45 +236,22 @@
           </div>
 
           <div id="bugListenBookResults" class="video-results-list"></div>
-
-          <!-- 목록에 없는 영어책 즉시 등록 -->
-          <details class="new-item-details" id="bugListenNewBookBox">
-            <summary>＋ 목록에 없는 책 새로 등록</summary>
-            <div class="new-item-body">
-              <input type="text" id="bugNewListenTitle" class="input small" placeholder="영어책 제목">
-              <select id="bugNewListenLevel" class="select small">
-                <option value="">단계 없음</option>
-                <option value="J1">J1</option>
-                <option value="J2">J2</option>
-                <option value="J3">J3</option>
-                <option value="J4">J4</option>
-                <option value="J5">J5</option>
-                <option value="J6">J6</option>
-                <option value="J7">J7</option>
-                <option value="J8">J8</option>
-                <option value="J9">J9</option>
-                <option value="J10">J10</option>
-                <option value="J11">J11</option>
-              </select>
-              <button class="btn small primary" id="btnAddListenBook">등록</button>
-            </div>
-          </details>
         </div>
 
-        <!-- ② 오늘 시간 & 간편 버튼 -->
-        <div class="card bug-time-card" id="bugListenTimeCard" style="margin-bottom:12px">
-          <div class="time-header">
-            <span>오늘 집중듣기 기록 시간</span>
-            <b class="time-num" id="bugListenTotalDisp">0분</b>
+        <!-- ② 오늘 시간 & 간편 버튼 (흘려듣기 '오늘 흘려듣기' 카드와 같은 모양) -->
+        <div class="card bug-time-card" id="bugListenTimeCard">
+          <div class="stream-today-head">
+            <span>오늘 집중듣기</span>
+            <b id="bugListenTotalDisp">0분</b>
           </div>
-          <div class="quick-time-grid" style="margin-bottom:8px">
+          <div class="bug-time-quick">
             <button class="btn-time" data-min="5">+5분</button>
             <button class="btn-time" data-min="15">+15분</button>
             <button class="btn-time" data-min="30">+30분</button>
             <button class="btn-time" data-min="60">+1시간</button>
             <button class="btn-time time-custom" id="btnCustomListen">직접입력</button>
           </div>
-          <div class="memo-field-wrap" style="margin-top:6px">
+          <div class="memo-field-wrap">
             <input type="text" id="bugListenMemo" class="input small" placeholder="메모 (선택, 책 선택 시 자동 입력)">
           </div>
         </div>

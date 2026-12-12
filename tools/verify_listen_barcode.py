@@ -95,7 +95,7 @@ with sync_playwright() as p:
       title: (document.querySelector('#bugListenPickTitle')||{}).textContent.trim(),
       q: (document.querySelector('#bugListenQ')||{}).value})""")
 
-    # 목록에 없는 ISBN → 새 책 등록/안내
+    # 목록에 없는 ISBN → 안내 토스트만 (새 책 등록 줄은 2026-12-12 제거)
     page.fill('#bugListenQ', '')
     page.wait_for_timeout(300)
     page.fill('#bugListenQ', '9791234567897')
@@ -103,7 +103,8 @@ with sync_playwright() as p:
     page.wait_for_timeout(9000)
     out['isbn_unknown'] = page.evaluate("""() => ({
       panelOpen: !document.querySelector('#bugListenPickPanel').hidden,
-      newBoxOpen: document.querySelector('#bugListenNewBookBox').open,
+      newBox: !!document.querySelector('#bugListenNewBookBox'),
+      openNewBtn: !!document.querySelector('#btnOpenListenNewBook'),
       q: (document.querySelector('#bugListenQ')||{}).value,
       toast: ((document.querySelector('.toast.show')||{}).textContent||'').trim(),
       count: (document.querySelector('#bugListenBookResults')||{}).textContent.trim().slice(0,90)})""")

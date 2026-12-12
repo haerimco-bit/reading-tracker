@@ -2423,11 +2423,14 @@ body.view-scan .rb-row .rb-stop:active{background:#f8f3ec}
 body.view-scan .bug-collapse{border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow)}
 body.view-scan .bug-collapse summary{background:#fffdf9; font-weight:700; color:#2a2a2a}
 
-body.view-scan .bug-time-card{padding:14px}
+body.view-scan .bug-time-card{padding:12px 14px; margin-bottom:10px}
 body.view-scan .time-header{border-bottom:1px solid #f6f1e9}
 body.view-scan .time-header span{font-weight:700; color:#2a2a2a}
 body.view-scan .time-num{color:var(--green); font-weight:900}
 body.view-scan .quick-time-grid{gap:8px}
+/* 집중듣기 오늘 시간 — 라벨·숫자·버튼 크기를 흘려듣기 '오늘 흘려듣기' 카드와 똑같이 */
+body.view-scan .bug-time-quick{display:grid; grid-template-columns:repeat(5,1fr); gap:7px; margin-top:0}
+body.view-scan .bug-time-quick .btn-time{padding:9px 0; font-size:12px; border-radius:10px}
 body.view-scan .btn-time{
   background:#f9f5ee; border:1px solid #f0e9df; color:#3f3f46; border-radius:10px;
   font-weight:800;

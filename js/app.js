@@ -5410,7 +5410,7 @@ function renderListenSearchResults() {
   }).slice(0, 20);
 
   const hitHtml = hits.length === 0
-    ? '<div style="padding:12px;text-align:center;font-size:12px;color:#888">일치하는 영어책이 없습니다.<br>아래 <b>＋ 목록에 없는 책 새로 등록</b>에서 바로 추가할 수 있어요.</div>'
+    ? '<div style="padding:12px;text-align:center;font-size:12px;color:#888">일치하는 영어책이 없습니다.<br>다른 제목이나 ISBN으로 다시 찾아보세요.</div>'
     : hits.map(b => `
     <div class="video-pick-item${ui.listenPick === b.id ? ' on' : ''}" data-bid="${b.id}" onclick="openListenPick('${b.id}')">
       <div style="width:32px;height:44px;border-radius:3px;overflow:hidden;background:#eee;flex-shrink:0">
@@ -5466,12 +5466,7 @@ async function handleListenIsbn(isbn) {
 
   if (qEl) qEl.value = code;
   renderListenSearchResults();
-  toast(`ISBN ${code} 책을 찾지 못했어요 · 아래 '목록에 없는 책 새로 등록'에서 추가할 수 있어요`, 3600);
-  const box = $('#bugListenNewBookBox');
-  if (box) {
-    box.open = true;
-    try { box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
-  }
+  toast(`ISBN ${code} 책을 찾지 못했어요 · 제목으로 다시 검색해 보세요`, 3600);
 }
 
 /* ---------- 집중듣기: 고른 책에 '몇 분' 바로 기록 ---------- */
@@ -6432,41 +6427,6 @@ window.addCustomVideo = function() {
   toast(`'${title}' 새 영상으로 등록했어요. 몇 분 봤는지 적어 주세요.`);
 };
 
-/* '목록에 없는 책 새로 등록'을 열면 검색창에 치던 제목을 제목칸에 채운다 */
-window.prefillListenNewTitle = function() {
-  const t = $('#bugNewListenTitle');
-  const q = $('#bugListenQ');
-  if (t && q && !t.value.trim() && q.value.trim()) t.value = q.value.trim();
-};
-
-window.addListenCustomBook = function() {
-  const titleEl = $('#bugNewListenTitle');
-  const title = titleEl ? titleEl.value.trim() : '';
-  if (!title) {
-    toast('책 제목을 적어 주세요');
-    if (titleEl) titleEl.focus();
-    return;
-  }
-  const level = ($('#bugNewListenLevel') || {}).value || '';
-  const id = 'c_' + Date.now().toString(36);
-  Store.state.custom = Store.state.custom || [];
-  Store.state.custom.push({
-    id, title, author: '', isbn13: '', cover: null,
-    category: '새 영어책', stage: level || '직접 등록', substage: '',
-    level, initialRead: { eunwoo: false, jiu: false }
-  });
-  reindex();
-  Store.save();
-  if (titleEl) titleEl.value = '';
-  const box = $('#bugListenNewBookBox');
-  if (box) box.open = false;
-  const qEl = $('#bugListenQ');
-  if (qEl) qEl.value = title;
-  renderBugListenTab();
-  openListenPick(id);
-  toast(`'${title}' 새 영어책으로 등록했어요. 몇 분 들었는지 적어 주세요.`);
-};
-
 /* ============================================================ 포트폴리오 학습노트 (달력 · 책벌레 불러오기) */
 /* 책벌레 기록과 자동으로 연동되는 과목 — 설정에서 수정할 수 없다 */
 const PF_FIXED_SUBJECTS = [
@@ -7342,16 +7302,6 @@ function wire() {
   });
   $('#btnSaveListenPick') && ($('#btnSaveListenPick').onclick = () => saveListenPick());
   $('#btnCloseListenPick') && ($('#btnCloseListenPick').onclick = () => closeListenPick());
-  $('#btnAddListenBook') && ($('#btnAddListenBook').onclick = () => addListenCustomBook());
-  $('#btnOpenListenNewBook') && ($('#btnOpenListenNewBook').onclick = () => {
-    const box = $('#bugListenNewBookBox');
-    if (box) { box.open = true; try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
-    prefillListenNewTitle();
-    const t = $('#bugNewListenTitle');
-    if (t) { try { t.focus({ preventScroll: true }); } catch (e) {} }
-  });
-  const newBookBox = $('#bugListenNewBookBox');
-  if (newBookBox) newBookBox.ontoggle = () => { if (newBookBox.open) prefillListenNewTitle(); };
 
   // 흘려듣기 검색 & 직접입력 & 새 영상 등록
   $('#bugStreamQ') && ($('#bugStreamQ').oninput = () => renderStreamSearchResults());
