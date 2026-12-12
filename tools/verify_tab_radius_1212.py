@@ -83,7 +83,9 @@ with sync_playwright() as p:
     rs = radii(page, '.stat-cat-switch button')
     check('통계 .stat-cat-switch 버튼 10px', rs is None or all(x['r'] == '10px' for x in rs), [x['r'] for x in rs] if rs else 'none')
     rs = radii(page, '.topbar-units button')
-    check('통계 권수|쪽수 .topbar-units 버튼 10px', rs is None or all(x['r'] == '10px' for x in rs), [x['r'] for x in rs] if rs else 'hidden')
+    # 2026-12-12: 권수|쪽수 토글은 탭(10px)이 아니라 책나무 위클리 칩과 같은 알약(999px) 스타일
+    check('통계 권수|쪽수 .topbar-units 버튼 알약(999px) — 위클리 칩 스타일',
+          rs is None or all(x['r'] == '999px' for x in rs), [x['r'] for x in rs] if rs else 'hidden')
     page.screenshot(path=f'{SHOT}/radius-stats-{TAG}.png', clip={'x': 0, 'y': 60, 'width': 390, 'height': 260})
 
     errors = [e for e in errors if 'favicon' not in e]
