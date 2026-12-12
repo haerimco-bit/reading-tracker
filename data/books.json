@@ -1,7 +1,7 @@
 {
  "version": 2,
- "generated": "2026-12-10",
- "count": 10051,
+ "generated": "2026-12-12",
+ "count": 10130,
  "books": [
   {
    "title": "구두 전쟁",
@@ -149942,7 +149942,8 @@
    ],
    "koTitle": "코끼리와 꿀꿀이 시리즈",
    "id": "b06380",
-   "kind": "그림책같은리더스"
+   "kind": "그림책같은리더스",
+   "publisher": "Hyperion"
   },
   {
    "title": "Hop on Pop",
@@ -153702,7 +153703,8 @@
     }
    ],
    "id": "b06528",
-   "kind": "챕터북"
+   "kind": "챕터북",
+   "publisher": "Scholastic"
   },
   {
    "title": "Horrid Henry 시리즈",
@@ -153971,7 +153973,7 @@
    "stage": "J4",
    "substage": "J4단계",
    "level": "J4",
-   "field": "챕터북/모험·판타지",
+   "field": "챕터북/일상·학교",
    "cover": "covers/06539.webp",
    "isbn13": null,
    "initialRead": {
@@ -153987,7 +153989,8 @@
     }
    ],
    "id": "b06539",
-   "kind": "챕터북"
+   "kind": "챕터북",
+   "publisher": "Scholastic"
   },
   {
    "title": "Princess in Black 시리즈",
@@ -209544,14 +209547,14 @@
   {
    "title": "Eva Sees a Ghost",
    "author": "Rebecca Elliott",
-   "series": "Owl Diaries #02",
+   "series": "b06539",
    "publisher": "Scholastic",
    "category": "우리집책장 영어책",
    "stage": "초2",
    "substage": "",
    "level": "J4",
-   "field": "챕터북/모험·판타지",
-   "cover": null,
+   "field": "챕터북/일상·학교",
+   "cover": "covers/09803.webp",
    "isbn13": null,
    "pages": 80,
    "initialRead": {
@@ -215983,14 +215986,14 @@
   {
    "title": "The Pigeon Finds a Hot Dog!",
    "author": "Mo Willems",
-   "series": "Pigeon #02",
+   "series": "b10642",
    "publisher": "Walker Books",
    "category": "우리집책장 영어책",
    "stage": "초1",
    "substage": "",
    "level": "J3",
    "field": "그림책/외국창작",
-   "cover": null,
+   "cover": "covers/10040.webp",
    "isbn13": null,
    "pages": 32,
    "initialRead": {
@@ -216955,14 +216958,14 @@
   {
    "title": "The Pigeon Needs a Bath!",
    "author": "Mo Willems",
-   "series": "Pigeon #06",
+   "series": "b10642",
    "publisher": "Walker Books",
    "category": "우리집책장 영어책",
    "stage": "초1",
    "substage": "",
    "level": "J3",
    "field": "그림책/외국창작",
-   "cover": null,
+   "cover": "covers/10076.webp",
    "isbn13": null,
    "pages": 36,
    "initialRead": {
@@ -219206,14 +219209,14 @@
   {
    "title": "Don't Let the Pigeon Drive the Bus!",
    "author": "Mo Willems",
-   "series": "Pigeon #01",
+   "series": "b10642",
    "publisher": "Walker Books",
    "category": "우리집책장 영어책",
    "stage": "초1",
    "substage": "",
    "level": "J3",
    "field": "그림책/외국창작",
-   "cover": null,
+   "cover": "covers/10159.webp",
    "isbn13": null,
    "pages": 36,
    "initialRead": {
@@ -219314,14 +219317,14 @@
   {
    "title": "The Duckling Gets a Cookie!?",
    "author": "Mo Willems",
-   "series": "Pigeon #05",
+   "series": "b10642",
    "publisher": "Walker Books",
    "category": "우리집책장 영어책",
    "stage": "초1",
    "substage": "",
    "level": "J3",
    "field": "그림책/외국창작",
-   "cover": null,
+   "cover": "covers/10163.webp",
    "isbn13": null,
    "pages": 40,
    "initialRead": {
@@ -219341,14 +219344,14 @@
   {
    "title": "Don't Let the Pigeon Stay Up Late!",
    "author": "Mo Willems",
-   "series": "Pigeon #03",
+   "series": "b10642",
    "publisher": "Walker Books",
    "category": "우리집책장 영어책",
    "stage": "초1",
    "substage": "",
    "level": "J3",
    "field": "그림책/외국창작",
-   "cover": null,
+   "cover": "covers/10164.webp",
    "isbn13": null,
    "pages": 30,
    "initialRead": {
@@ -219961,14 +219964,14 @@
   {
    "title": "The Pigeon Wants a Puppy!",
    "author": "Mo Willems",
-   "series": "Pigeon #04",
+   "series": "b10642",
    "publisher": "Walker Books",
    "category": "우리집책장 영어책",
    "stage": "초1",
    "substage": "",
    "level": "J3",
    "field": "그림책/외국창작",
-   "cover": null,
+   "cover": "covers/10187.webp",
    "isbn13": null,
    "pages": 32,
    "initialRead": {
@@ -225461,14 +225464,14 @@
   {
    "title": "I am Going!",
    "author": "Mo Willems",
-   "series": "Elephant and Piggie #11",
+   "series": "b06380",
    "publisher": "Hyperion",
    "category": "우리집책장 영어책",
    "stage": "유치",
    "substage": "",
    "level": "J2",
    "field": "그림책/외국창작",
-   "cover": null,
+   "cover": "covers/10390.webp",
    "isbn13": null,
    "pages": 57,
    "initialRead": {
@@ -225483,7 +225486,7 @@
     }
    ],
    "id": "b10390",
-   "kind": "그림책"
+   "kind": "그림책같은리더스"
   },
   {
    "title": "More Stories A: The Snowman",
@@ -232102,13 +232105,13 @@
   },
   {
    "title": "Pigeon 시리즈",
-   "author": "",
-   "category": "영책베스트 J1-J5",
-   "stage": "초1",
+   "author": "Mo Willems",
+   "category": "그림책 베스트",
+   "stage": "J3",
    "substage": "",
    "level": "J3",
    "field": "그림책/외국창작",
-   "cover": null,
+   "cover": "covers/10642.webp",
    "isbn13": null,
    "initialRead": {
     "eunwoo": false,
@@ -232116,13 +232119,15 @@
    },
    "appearances": [
     {
-     "category": "영책베스트 J1-J5",
-     "stage": "초1",
-     "substage": ""
+     "category": "그림책 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
     }
    ],
    "id": "b10642",
-   "kind": "그림책"
+   "kind": "그림책",
+   "publisher": "Hyperion"
   },
   {
    "title": "Let's Play, Crabby!: An Acorn Book",
@@ -244602,6 +244607,2216 @@
    "series": "b06422",
    "pages": 96,
    "kind": "그림책같은리더스"
+  },
+  {
+   "title": "Anthony Browne: Family 시리즈",
+   "author": "Anthony Browne",
+   "category": "그림책 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11109.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11109",
+   "kind": "그림책",
+   "publisher": "A Doubleday Book"
+  },
+  {
+   "title": "Our Girl",
+   "author": "Anthony Browne",
+   "publisher": "A Doubleday Book",
+   "category": "그림책 베스트",
+   "stage": "J2",
+   "substage": "",
+   "level": "J2",
+   "field": "그림책/외국창작",
+   "cover": "covers/11110.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책 베스트",
+     "stage": "J2",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11110",
+   "series": "b11109",
+   "kind": "그림책",
+   "pages": 27
+  },
+  {
+   "title": "My Dad",
+   "author": "Anthony Browne",
+   "publisher": "A Doubleday Book",
+   "category": "그림책 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11111.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11111",
+   "series": "b11109",
+   "kind": "그림책",
+   "pages": 27
+  },
+  {
+   "title": "My Mum",
+   "author": "Anthony Browne",
+   "publisher": "A Doubleday Book",
+   "category": "그림책 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11112.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11112",
+   "series": "b11109",
+   "kind": "그림책",
+   "pages": 27
+  },
+  {
+   "title": "My Brother",
+   "author": "Anthony Browne",
+   "publisher": "A Doubleday Book",
+   "category": "그림책 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "그림책/외국창작",
+   "cover": "covers/11113.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11113",
+   "series": "b11109",
+   "kind": "그림책",
+   "pages": 27
+  },
+  {
+   "title": "My Grandad",
+   "author": "Anthony Browne",
+   "publisher": "A Doubleday Book",
+   "category": "그림책 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "그림책/외국창작",
+   "cover": "covers/11114.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11114",
+   "series": "b11109",
+   "kind": "그림책",
+   "pages": 27
+  },
+  {
+   "title": "Eva's Treetop Festival",
+   "author": "Rebecca Elliott",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/일상·학교",
+   "cover": "covers/11115.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11115",
+   "series": "b06539",
+   "kind": "챕터북",
+   "pages": 70
+  },
+  {
+   "title": "A Woodland Wedding",
+   "author": "Rebecca Elliott",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/일상·학교",
+   "cover": "covers/11116.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11116",
+   "series": "b06539",
+   "kind": "챕터북",
+   "pages": 70
+  },
+  {
+   "title": "Eva and the New Owl",
+   "author": "Rebecca Elliott",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/일상·학교",
+   "cover": "covers/11117.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11117",
+   "series": "b06539",
+   "kind": "챕터북",
+   "pages": 70
+  },
+  {
+   "title": "Warm Hearts Day",
+   "author": "Rebecca Elliott",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/일상·학교",
+   "cover": "covers/11118.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11118",
+   "series": "b06539",
+   "kind": "챕터북",
+   "pages": 70
+  },
+  {
+   "title": "Baxter is Missing",
+   "author": "Rebecca Elliott",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/일상·학교",
+   "cover": "covers/11119.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11119",
+   "series": "b06539",
+   "kind": "챕터북",
+   "pages": 70
+  },
+  {
+   "title": "The Wildwood Bakery",
+   "author": "Rebecca Elliott",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/일상·학교",
+   "cover": "covers/11120.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11120",
+   "series": "b06539",
+   "kind": "챕터북",
+   "pages": 70
+  },
+  {
+   "title": "Eva and the Lost Pony",
+   "author": "Rebecca Elliott",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/일상·학교",
+   "cover": "covers/11121.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11121",
+   "series": "b06539",
+   "kind": "챕터북",
+   "pages": 70
+  },
+  {
+   "title": "Eva's Big Sleepover",
+   "author": "Rebecca Elliott",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/일상·학교",
+   "cover": "covers/11122.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11122",
+   "series": "b06539",
+   "kind": "챕터북",
+   "pages": 70
+  },
+  {
+   "title": "Eva and Baby Mo",
+   "author": "Rebecca Elliott",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/일상·학교",
+   "cover": "covers/11123.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11123",
+   "series": "b06539",
+   "kind": "챕터북",
+   "pages": 70
+  },
+  {
+   "title": "Trip to the Pumpkin Farm",
+   "author": "Rebecca Elliott",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/일상·학교",
+   "cover": "covers/11124.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11124",
+   "series": "b06539",
+   "kind": "챕터북",
+   "pages": 70
+  },
+  {
+   "title": "Eva's Campfire Adventure",
+   "author": "Rebecca Elliott",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/일상·학교",
+   "cover": "covers/11125.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11125",
+   "series": "b06539",
+   "kind": "챕터북",
+   "pages": 70
+  },
+  {
+   "title": "Eva in the Spotlight",
+   "author": "Rebecca Elliott",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/일상·학교",
+   "cover": "covers/11126.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11126",
+   "series": "b06539",
+   "kind": "챕터북",
+   "pages": 70
+  },
+  {
+   "title": "Eva at the Beach",
+   "author": "Rebecca Elliott",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/일상·학교",
+   "cover": "covers/11127.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11127",
+   "series": "b06539",
+   "kind": "챕터북",
+   "pages": 70
+  },
+  {
+   "title": "Eva's New Pet",
+   "author": "Rebecca Elliott",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/일상·학교",
+   "cover": "covers/11128.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11128",
+   "series": "b06539",
+   "kind": "챕터북",
+   "pages": 70
+  },
+  {
+   "title": "Get Well, Eva",
+   "author": "Rebecca Elliott",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/일상·학교",
+   "cover": "covers/11129.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11129",
+   "series": "b06539",
+   "kind": "챕터북",
+   "pages": 70
+  },
+  {
+   "title": "Eva in the Band",
+   "author": "Rebecca Elliott",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/일상·학교",
+   "cover": "covers/11130.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11130",
+   "series": "b06539",
+   "kind": "챕터북",
+   "pages": 70
+  },
+  {
+   "title": "The Nature Club",
+   "author": "Rebecca Elliott",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/일상·학교",
+   "cover": "covers/11131.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11131",
+   "series": "b06539",
+   "kind": "챕터북",
+   "pages": 70
+  },
+  {
+   "title": "Eva for President",
+   "author": "Rebecca Elliott",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/일상·학교",
+   "cover": "covers/11132.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11132",
+   "series": "b06539",
+   "kind": "챕터북",
+   "pages": 70
+  },
+  {
+   "title": "The Owlympic Games",
+   "author": "Rebecca Elliott",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/일상·학교",
+   "cover": "covers/11133.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11133",
+   "series": "b06539",
+   "kind": "챕터북",
+   "pages": 70
+  },
+  {
+   "title": "Eva and the New Teacher",
+   "author": "Rebecca Elliott",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/일상·학교",
+   "cover": "covers/11134.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11134",
+   "series": "b06539",
+   "kind": "챕터북",
+   "pages": 70
+  },
+  {
+   "title": "Eva Saves the Day",
+   "author": "Rebecca Elliott",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/일상·학교",
+   "cover": "covers/11135.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11135",
+   "series": "b06539",
+   "kind": "챕터북",
+   "pages": 70
+  },
+  {
+   "title": "Game Over, Super Rabbit Boy!",
+   "author": "Thomas Flintham",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/모험·판타지",
+   "cover": "covers/11136.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11136",
+   "series": "b06528",
+   "kind": "챕터북",
+   "pages": 80
+  },
+  {
+   "title": "Super Rabbit Boy Powers Up!",
+   "author": "Thomas Flintham",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/모험·판타지",
+   "cover": "covers/11137.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11137",
+   "series": "b06528",
+   "kind": "챕터북",
+   "pages": 80
+  },
+  {
+   "title": "Super Rabbit Racers!",
+   "author": "Thomas Flintham",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/모험·판타지",
+   "cover": "covers/11138.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11138",
+   "series": "b06528",
+   "kind": "챕터북",
+   "pages": 80
+  },
+  {
+   "title": "Super Rabbit Boy vs. Super Rabbit Boss!",
+   "author": "Thomas Flintham",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/모험·판타지",
+   "cover": "covers/11139.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11139",
+   "series": "b06528",
+   "kind": "챕터북",
+   "pages": 80
+  },
+  {
+   "title": "Super Rabbit Boy Blasts Off!",
+   "author": "Thomas Flintham",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/모험·판타지",
+   "cover": "covers/11140.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11140",
+   "series": "b06528",
+   "kind": "챕터북",
+   "pages": 80
+  },
+  {
+   "title": "The Super Side-Quest Test!",
+   "author": "Thomas Flintham",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/모험·판타지",
+   "cover": "covers/11141.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11141",
+   "series": "b06528",
+   "kind": "챕터북",
+   "pages": 80
+  },
+  {
+   "title": "Robo-Rabbit Boy, Go!",
+   "author": "Thomas Flintham",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "챕터북/모험·판타지",
+   "cover": "covers/11142.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11142",
+   "series": "b06528",
+   "kind": "챕터북",
+   "pages": 80
+  },
+  {
+   "title": "Super Rabbit All-Stars!",
+   "author": "Thomas Flintham",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/모험·판타지",
+   "cover": "covers/11143.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11143",
+   "series": "b06528",
+   "kind": "챕터북",
+   "pages": 80
+  },
+  {
+   "title": "Super Rabbit Boy's Time Jump!",
+   "author": "Thomas Flintham",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/모험·판타지",
+   "cover": "covers/11144.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11144",
+   "series": "b06528",
+   "kind": "챕터북",
+   "pages": 80
+  },
+  {
+   "title": "Super Rabbit Boy's Team-Up Trouble!",
+   "author": "Thomas Flintham",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/모험·판타지",
+   "cover": "covers/11145.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11145",
+   "series": "b06528",
+   "kind": "챕터북",
+   "pages": 80
+  },
+  {
+   "title": "Super Cheat Codes and Secret Modes",
+   "author": "Thomas Flintham",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/모험·판타지",
+   "cover": "covers/11146.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11146",
+   "series": "b06528",
+   "kind": "챕터북",
+   "pages": 80
+  },
+  {
+   "title": "Super Rabbit Boy World!",
+   "author": "Thomas Flintham",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/모험·판타지",
+   "cover": "covers/11147.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11147",
+   "series": "b06528",
+   "kind": "챕터북",
+   "pages": 80
+  },
+  {
+   "title": "Super King Viking Land!",
+   "author": "Thomas Flintham",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/모험·판타지",
+   "cover": "covers/11148.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11148",
+   "series": "b06528",
+   "kind": "챕터북",
+   "pages": 80
+  },
+  {
+   "title": "Super Game Book!",
+   "author": "Thomas Flintham",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/모험·판타지",
+   "cover": "covers/11149.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11149",
+   "series": "b06528",
+   "kind": "챕터북",
+   "pages": 80
+  },
+  {
+   "title": "Mega Mole Girl Digs Deep!",
+   "author": "Thomas Flintham",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/모험·판타지",
+   "cover": "covers/11150.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11150",
+   "series": "b06528",
+   "kind": "챕터북",
+   "pages": 80
+  },
+  {
+   "title": "Super Rabbit Boy vs. The Gigabot!",
+   "author": "Thomas Flintham",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/모험·판타지",
+   "cover": "covers/11151.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11151",
+   "series": "b06528",
+   "kind": "챕터북",
+   "pages": 80
+  },
+  {
+   "title": "The Super Jump Between Worlds!",
+   "author": "Thomas Flintham",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/모험·판타지",
+   "cover": "covers/11152.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11152",
+   "series": "b06528",
+   "kind": "챕터북",
+   "pages": 80
+  },
+  {
+   "title": "Battle of the Super Rabbit Boys!",
+   "author": "Thomas Flintham",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/모험·판타지",
+   "cover": "covers/11153.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11153",
+   "series": "b06528",
+   "kind": "챕터북",
+   "pages": 80
+  },
+  {
+   "title": "The Pigeon Has to Go to School!",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11154.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11154",
+   "series": "b10642",
+   "kind": "그림책",
+   "pages": 30
+  },
+  {
+   "title": "The Pigeon Will Ride the Roller Coaster!",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11155.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11155",
+   "series": "b10642",
+   "kind": "그림책",
+   "pages": 30
+  },
+  {
+   "title": "Don't Let the Pigeon Drive the Sleigh!",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11156.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11156",
+   "series": "b10642",
+   "kind": "그림책",
+   "pages": 30
+  },
+  {
+   "title": "Will the Pigeon Graduate?",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11157.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11157",
+   "series": "b10642",
+   "kind": "그림책",
+   "pages": 30
+  },
+  {
+   "title": "Be the Bus: The Lost & Profound Wisdom of The Pigeon",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11158.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11158",
+   "series": "b10642",
+   "kind": "그림책",
+   "pages": 30
+  },
+  {
+   "title": "Today I will Fly!",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J2",
+   "substage": "",
+   "level": "J2",
+   "field": "그림책/외국창작",
+   "cover": "covers/11159.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J2",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11159",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "My Friend is Sad",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J2",
+   "substage": "",
+   "level": "J2",
+   "field": "그림책/외국창작",
+   "cover": "covers/11160.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J2",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11160",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "I am Invited to a Party!",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J2",
+   "substage": "",
+   "level": "J2",
+   "field": "그림책/외국창작",
+   "cover": "covers/11161.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J2",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11161",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "There is a Bird on Your Head!",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J2",
+   "substage": "",
+   "level": "J2",
+   "field": "그림책/외국창작",
+   "cover": "covers/11162.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J2",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11162",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "I Love My New Toy!",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J2",
+   "substage": "",
+   "level": "J2",
+   "field": "그림책/외국창작",
+   "cover": "covers/11163.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J2",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11163",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "I will Surprise My Friend!",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J2",
+   "substage": "",
+   "level": "J2",
+   "field": "그림책/외국창작",
+   "cover": "covers/11164.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J2",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11164",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "Are You Ready to Play Outside?",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J2",
+   "substage": "",
+   "level": "J2",
+   "field": "그림책/외국창작",
+   "cover": "covers/11165.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J2",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11165",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "Watch Me Throw the Ball!",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J2",
+   "substage": "",
+   "level": "J2",
+   "field": "그림책/외국창작",
+   "cover": "covers/11166.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J2",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11166",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "Elephants Cannot Dance!",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J2",
+   "substage": "",
+   "level": "J2",
+   "field": "그림책/외국창작",
+   "cover": "covers/11167.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J2",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11167",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "Pigs Make Me Sneeze!",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J2",
+   "substage": "",
+   "level": "J2",
+   "field": "그림책/외국창작",
+   "cover": "covers/11168.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J2",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11168",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "Can I Play Too?",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J2",
+   "substage": "",
+   "level": "J2",
+   "field": "그림책/외국창작",
+   "cover": "covers/11169.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J2",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11169",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "We are in a Book!",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J2",
+   "substage": "",
+   "level": "J2",
+   "field": "그림책/외국창작",
+   "cover": "covers/11170.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J2",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11170",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "I Broke My Trunk!",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11171.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11171",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "Should I Share My Ice Cream?",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J2",
+   "substage": "",
+   "level": "J2",
+   "field": "그림책/외국창작",
+   "cover": "covers/11172.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J2",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11172",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "Happy Pig Day!",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J2",
+   "substage": "",
+   "level": "J2",
+   "field": "그림책/외국창작",
+   "cover": "covers/11173.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J2",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11173",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "Listen to My Trumpet!",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J2",
+   "substage": "",
+   "level": "J2",
+   "field": "그림책/외국창작",
+   "cover": "covers/11174.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J2",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11174",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "Let's Go for a Drive!",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J2",
+   "substage": "",
+   "level": "J2",
+   "field": "그림책/외국창작",
+   "cover": "covers/11175.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J2",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11175",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "A Big Guy Took My Ball!",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J2",
+   "substage": "",
+   "level": "J2",
+   "field": "그림책/외국창작",
+   "cover": "covers/11176.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J2",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11176",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "I'm a Frog!",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J2",
+   "substage": "",
+   "level": "J2",
+   "field": "그림책/외국창작",
+   "cover": "covers/11177.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J2",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11177",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "My New Friend is So Fun!",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J2",
+   "substage": "",
+   "level": "J2",
+   "field": "그림책/외국창작",
+   "cover": "covers/11178.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J2",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11178",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "Waiting Is Not Easy!",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J2",
+   "substage": "",
+   "level": "J2",
+   "field": "그림책/외국창작",
+   "cover": "covers/11179.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J2",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11179",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "I will Take a Nap!",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J2",
+   "substage": "",
+   "level": "J2",
+   "field": "그림책/외국창작",
+   "cover": "covers/11180.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J2",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11180",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "I Really Like Slop!",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J2",
+   "substage": "",
+   "level": "J2",
+   "field": "그림책/외국창작",
+   "cover": "covers/11181.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J2",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11181",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "The Thank You Book",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11182.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11182",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "합본: An Elephant & Piggie Biggie!",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11183.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11183",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "합본: Biggie-Biggie! Volume 2",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11184.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11184",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "합본: Biggie-Biggie-Biggie! Volume 3",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11185.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11185",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "합본: Biggie-Biggie-Biggie! Volume 4",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11186.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11186",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
+  },
+  {
+   "title": "합본: Biggie-Biggie-Biggie! Volume 5",
+   "author": "Mo Willems",
+   "publisher": "Hyperion",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11187.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11187",
+   "series": "b06380",
+   "kind": "그림책같은리더스",
+   "pages": 57
   }
  ],
  "categories": {
@@ -244619,13 +246834,13 @@
   "베스트 5학년": 109,
   "위클리 6학년": 576,
   "베스트 6학년": 92,
-  "그림책 베스트": 364,
-  "영책베스트 J1-J5": 239,
+  "그림책 베스트": 376,
+  "영책베스트 J1-J5": 238,
   "우리집책장 영어책": 783,
   "지식책 베스트": 176,
   "리더스 베스트": 109,
-  "그림책같은리더스 베스트": 71,
-  "챕터북 베스트": 262,
+  "그림책같은리더스 베스트": 100,
+  "챕터북 베스트": 301,
   "소설 베스트": 266,
   "중등 베스트": 128,
   "중3이상 위클리": 275,
