@@ -9,7 +9,7 @@
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202612122029';
+  var BUILD = '202612122031';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -34,12 +34,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="css/app.css?v=202612122029">
-<script src="data/books.js?v=202612122029"></script>
-<script src="data/videos.js?v=202612122029"></script>
-<script src="data/math.js?v=202612122029"></script>
-<script src="js/store.js?v=202612122029"></script>
-<script src="js/app.js?v=202612122029" defer></script>
+<link rel="stylesheet" href="css/app.css?v=202612122031">
+<script src="data/books.js?v=202612122031"></script>
+<script src="data/videos.js?v=202612122031"></script>
+<script src="data/math.js?v=202612122031"></script>
+<script src="js/store.js?v=202612122031"></script>
+<script src="js/app.js?v=202612122031" defer></script>
 </head>
 <body class="view-scan">
 

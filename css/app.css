@@ -2167,7 +2167,7 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 .pf-cal-cell{background:transparent; border-radius:10px; height:44px; font-size:14px; color:#2a2a2a}
 .pf-cal-cell:hover{background:#f9f5ee}
 .pf-cal-num{min-width:30px; height:30px; border-radius:999px}
-.pf-cal-cell.rec{background:#fdfaf0}
+.pf-cal-cell.rec{background:transparent}
 .pf-cal-cell.rec .pf-cal-num{background:#fbf1c7; font-weight:800; color:#6b5a12}
 .pf-cal-cell.today .pf-cal-num{box-shadow:inset 0 0 0 2px #b2a593; font-weight:900}
 .pf-cal-cell.sel{background:transparent}
