@@ -363,13 +363,31 @@ function syncStatUnits() {
 }
 
 /* ============================================================ 서재 */
-/* 책나무 칩 순서 — 한글책은 위클리·베스트, 영어책은 나머지 (2026-12-11) */
+/* 책이 속한 분류 전체 — 대표 분류 + appearances 분류(중복 없이) */
+function bookCats(b) {
+  const out = [];
+  const add = c => { if (c && out.indexOf(c) < 0) out.push(c); };
+  if (b) {
+    add(b.category);
+    for (const a of (b.appearances || [])) if (a) add(a.category);
+  }
+  return out;
+}
+/* 분류 칩 필터 — 대표 분류가 베스트여도 appearances 에 '우리집책장'이 있으면 그 칩에도 나오게 한다 */
+function inCat(b, cat) {
+  if (!b) return false;
+  if (b.category === cat) return true;
+  return (b.appearances || []).some(a => a && a.category === cat);
+}
+
+/* 책나무 칩 순서 — 한글책은 위클리·베스트, 영어책은 나머지 (2026-12-11)
+   '우리집책장' 칩은 세 번째에 둔다 (2026-12-12) */
 function libCatOrder() {
   if (ui.libLang === 'en') {
-    return ['그림책 베스트', '지식책 베스트', '그림책같은리더스 베스트', '리더스 베스트', '챕터북 베스트', '소설 베스트'];
+    return ['그림책 베스트', '지식책 베스트', '우리집책장 영어책', '그림책같은리더스 베스트', '리더스 베스트', '챕터북 베스트', '소설 베스트'];
   }
-  const order = [];
-  for (let g = 1; g <= 6; g++) order.push(`위클리 ${g}학년`);
+  const order = ['위클리 1학년', '위클리 2학년', '우리집책장 한글책'];
+  for (let g = 3; g <= 6; g++) order.push(`위클리 ${g}학년`);
   order.push('중등 위클리', '중3이상 위클리');
   for (let g = 1; g <= 6; g++) order.push(`베스트 ${g}학년`);
   order.push('중등 베스트', '중3이상 베스트');
@@ -411,7 +429,8 @@ function buildCatChips() {
   const counts = new Map();
   for (const b of BOOKS) {
     if (isKoBook(b) !== ko) continue;
-    counts.set(b.category, (counts.get(b.category) || 0) + 1);
+    /* 병합한 책은 대표 분류가 베스트이고 '우리집책장'은 appearances 에만 있어도 칩에 잡히게 한다 */
+    for (const c of bookCats(b)) counts.set(c, (counts.get(c) || 0) + 1);
   }
   const cats = libCatOrder().filter(c => counts.has(c));
   /* 순서에 없는 분류(직접 등록한 책 등)도 칩으로 남겨 숨겨지지 않게 한다 */
@@ -524,7 +543,7 @@ function buildLevelOptions() {
   const set = new Set();
   const ko = ui.libLang !== 'en';
   for (const b of BOOKS) {
-    if (ui.cat) { if (b.category !== ui.cat) continue; }
+    if (ui.cat) { if (!inCat(b, ui.cat)) continue; }
     else if (isKoBook(b) !== ko) continue;
     if (b.level) set.add(b.level);
   }
@@ -544,7 +563,7 @@ function filteredBooks() {
   const ko = ui.libLang !== 'en';
   const out = [];
   for (const b of allBooks()) {
-    if (ui.cat) { if (b.category !== ui.cat) continue; }
+    if (ui.cat) { if (!inCat(b, ui.cat)) continue; }
     else if (isKoBook(b) !== ko) continue;
     if (ui.level && b.level !== ui.level) continue;
     if (ui.read) {
@@ -901,6 +920,9 @@ function seriesMembers(b) {
     }
     for (const x of list) {
       if (isSeriesEntry(x)) continue;
+      /* books.json 의 series 로 시리즈에 직접 넣은 책은 제목 앞글자로 또 넣지 않는다
+         (Horrid Henry 본편과 Early Reader 처럼 같은 앞글자를 쓰는 판본이 두 시리즈에 겹치지 않게, 2026-12-12) */
+      if (x.series && SERIES_MEMBERS.has(x.series)) continue;
       const t = normLoose(x.title);
       if (t.length < 2) continue;
       const cands = byHead.get(t.slice(0, 2));

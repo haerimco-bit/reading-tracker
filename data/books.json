@@ -1,7 +1,7 @@
 {
  "version": 2,
  "generated": "2026-12-12",
- "count": 10302,
+ "count": 10267,
  "books": [
   {
    "title": "구두 전쟁",
@@ -210064,15 +210064,15 @@
   },
   {
    "title": "Good Driving, Amelia Bedelia",
-   "author": "Herman Parish",
-   "series": "I Can Read! Level 2: Amelia Bedelia",
+   "author": "Peggy Parish",
+   "series": "b06494",
    "publisher": "HarperTrophy",
-   "category": "우리집책장 영어책",
-   "stage": "초1",
+   "category": "리더스 베스트",
+   "stage": "J3",
    "substage": "",
    "level": "J3",
    "field": "챕터북/유머",
-   "cover": null,
+   "cover": "covers/09822.webp",
    "isbn13": null,
    "pages": 48,
    "initialRead": {
@@ -210081,13 +210081,19 @@
    },
    "appearances": [
     {
+     "category": "리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    },
+    {
      "category": "우리집책장 영어책",
      "stage": "초1",
      "substage": ""
     }
    ],
    "id": "b09822",
-   "kind": "챕터북"
+   "kind": "리더스"
   },
   {
    "title": "Splat the Cat: Good Night, Sleep Tight",
@@ -210153,7 +210159,7 @@
    "substage": "",
    "level": "J5",
    "field": "챕터북/유머",
-   "cover": null,
+   "cover": "covers/09825.webp",
    "isbn13": null,
    "pages": 176,
    "initialRead": {
@@ -210431,21 +210437,27 @@
   {
    "title": "Captain Underpants and the Revolting Revenge of the Radioactive Robo-Boxers",
    "author": "Dav Pilkey",
-   "series": "Captain Underpants #10",
+   "series": "b06573",
    "publisher": "Scholastic",
-   "category": "우리집책장 영어책",
-   "stage": "초4",
+   "category": "챕터북 베스트",
+   "stage": "J6",
    "substage": "",
    "level": "J6",
    "field": "챕터북/유머",
-   "cover": null,
-   "isbn13": null,
+   "cover": "covers/09835.webp",
+   "isbn13": "9780702310553",
    "pages": 220,
    "initialRead": {
     "eunwoo": false,
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J6",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초4",
@@ -210512,14 +210524,14 @@
   {
    "title": "Captain Underpants and the Big, Bad Battle of the Bionic Booger Boy, Part 1: The Night of the Nasty",
    "author": "Dav Pilkey",
-   "series": "Captain Underpants #06",
+   "series": "b06573",
    "publisher": "Scholastic",
-   "category": "우리집책장 영어책",
-   "stage": "초4",
+   "category": "챕터북 베스트",
+   "stage": "J6",
    "substage": "",
    "level": "J6",
    "field": "챕터북/유머",
-   "cover": null,
+   "cover": "covers/09838.webp",
    "isbn13": null,
    "pages": 175,
    "initialRead": {
@@ -210527,6 +210539,12 @@
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J6",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초4",
@@ -210538,29 +210556,35 @@
   },
   {
    "title": "Nate the Great and the Missing Birthday Snake",
-   "author": "Andrew Sharmat",
-   "series": "Nate the Great #28",
-   "publisher": "Delacorte Press",
-   "category": "우리집책장 영어책",
-   "stage": "초2",
+   "author": "Marjorie Weinman Sharmat · Andrew Sharmat",
+   "series": "b11061",
+   "publisher": "Yearling+Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
    "substage": "",
    "level": "J4",
    "field": "챕터북/모험·판타지",
-   "cover": null,
-   "isbn13": null,
-   "pages": 64,
+   "cover": "covers/09839.webp",
+   "isbn13": "9781101934708",
+   "pages": 80,
    "initialRead": {
     "eunwoo": false,
     "jiu": false
    },
    "appearances": [
     {
-     "category": "우리집책장 영어책",
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 3
+    },
+    {
+     "category": "영책베스트 J1-J5",
      "stage": "초2",
      "substage": ""
     },
     {
-     "category": "영책베스트 J1-J5",
+     "category": "우리집책장 영어책",
      "stage": "초2",
      "substage": ""
     }
@@ -210684,14 +210708,14 @@
   {
    "title": "Horrid Henry's Author Visit",
    "author": "Francesca Simon",
-   "series": "Horrid Henry Early Reader #15",
+   "series": "b06531",
    "publisher": "Orion",
-   "category": "우리집책장 영어책",
-   "stage": "초2",
+   "category": "챕터북 베스트",
+   "stage": "J4",
    "substage": "",
    "level": "J4",
    "field": "챕터북/유머",
-   "cover": null,
+   "cover": "covers/09844.webp",
    "isbn13": null,
    "pages": 80,
    "initialRead": {
@@ -210699,6 +210723,12 @@
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초2",
@@ -210765,21 +210795,27 @@
   {
    "title": "Horrid Henry Meets the Queen",
    "author": "Francesca Simon",
-   "series": "Horrid Henry Early Reader #16",
+   "series": "b06531",
    "publisher": "Orion",
-   "category": "우리집책장 영어책",
-   "stage": "초2",
+   "category": "챕터북 베스트",
+   "stage": "J4",
    "substage": "",
    "level": "J4",
    "field": "챕터북/유머",
-   "cover": null,
-   "isbn13": null,
+   "cover": "covers/09847.webp",
+   "isbn13": "9781407245522",
    "pages": 80,
    "initialRead": {
     "eunwoo": false,
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초2",
@@ -210883,21 +210919,27 @@
   {
    "title": "Captain Underpants and the Sensational Saga of Sir Stinks-A-Lot",
    "author": "Dav Pilkey",
-   "series": "Captain Underpants #12",
+   "series": "b06573",
    "publisher": "Scholastic",
-   "category": "우리집책장 영어책",
-   "stage": "초4",
+   "category": "챕터북 베스트",
+   "stage": "J6",
    "substage": "",
    "level": "J6",
    "field": "챕터북/유머",
-   "cover": null,
-   "isbn13": null,
+   "cover": "covers/09851.webp",
+   "isbn13": "9781407138312",
    "pages": 208,
    "initialRead": {
     "eunwoo": false,
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J6",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초4",
@@ -211018,14 +211060,14 @@
   {
    "title": "Good Work, Amelia Bedelia",
    "author": "Peggy Parish",
-   "series": "I Can Read! Level 2: Amelia Bedelia",
+   "series": "b06494",
    "publisher": "Greenwillow",
-   "category": "우리집책장 영어책",
-   "stage": "초1",
+   "category": "리더스 베스트",
+   "stage": "J3",
    "substage": "",
    "level": "J3",
    "field": "챕터북/유머",
-   "cover": null,
+   "cover": "covers/09856.webp",
    "isbn13": null,
    "pages": 56,
    "initialRead": {
@@ -211034,25 +211076,31 @@
    },
    "appearances": [
     {
+     "category": "리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    },
+    {
      "category": "우리집책장 영어책",
      "stage": "초1",
      "substage": ""
     }
    ],
    "id": "b09856",
-   "kind": "챕터북"
+   "kind": "리더스"
   },
   {
    "title": "Amelia Bedelia, Rocket Scientist?",
-   "author": "Herman Parish",
-   "series": "I Can Read! Level 2: Amelia Bedelia",
+   "author": "Peggy Parish",
+   "series": "b06494",
    "publisher": "HarperCollins",
-   "category": "우리집책장 영어책",
-   "stage": "초2",
+   "category": "리더스 베스트",
+   "stage": "J4",
    "substage": "",
    "level": "J4",
    "field": "챕터북/유머",
-   "cover": null,
+   "cover": "covers/09857.webp",
    "isbn13": null,
    "pages": 64,
    "initialRead": {
@@ -211061,25 +211109,31 @@
    },
    "appearances": [
     {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    },
+    {
      "category": "우리집책장 영어책",
      "stage": "초2",
      "substage": ""
     }
    ],
    "id": "b09857",
-   "kind": "챕터북"
+   "kind": "리더스"
   },
   {
    "title": "Horrid Henry's Sleepover",
    "author": "Francesca Simon",
-   "series": "Horrid Henry Early Reader #26",
+   "series": "b06531",
    "publisher": "Orion",
-   "category": "우리집책장 영어책",
-   "stage": "초2",
+   "category": "챕터북 베스트",
+   "stage": "J4",
    "substage": "",
    "level": "J4",
    "field": "챕터북/유머",
-   "cover": null,
+   "cover": "covers/09858.webp",
    "isbn13": null,
    "pages": 80,
    "initialRead": {
@@ -211087,6 +211141,12 @@
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초2",
@@ -211099,21 +211159,27 @@
   {
    "title": "Captain Underpants and the Invasion of the Incredibly Naughty Cafeteria Ladies from Outer Space",
    "author": "Dav Pilkey",
-   "series": "Captain Underpants #03",
+   "series": "b06573",
    "publisher": "Scholastic",
-   "category": "우리집책장 영어책",
-   "stage": "초3",
+   "category": "챕터북 베스트",
+   "stage": "J5",
    "substage": "",
    "level": "J5",
    "field": "챕터북/유머",
-   "cover": null,
-   "isbn13": null,
+   "cover": "covers/09859.webp",
+   "isbn13": "9781338615111",
    "pages": 141,
    "initialRead": {
     "eunwoo": false,
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초3",
@@ -211153,14 +211219,14 @@
   {
    "title": "Captain Underpants and the Big, Bad Battle of the Bionic Booger Boy, Part 2: Revenge of the Ridiculo",
    "author": "Dav Pilkey",
-   "series": "Captain Underpants #07",
+   "series": "b06573",
    "publisher": "Scholastic",
-   "category": "우리집책장 영어책",
-   "stage": "초4",
+   "category": "챕터북 베스트",
+   "stage": "J6",
    "substage": "",
    "level": "J6",
    "field": "챕터북/유머",
-   "cover": null,
+   "cover": "covers/09861.webp",
    "isbn13": null,
    "pages": 175,
    "initialRead": {
@@ -211168,6 +211234,12 @@
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J6",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초4",
@@ -211747,21 +211819,27 @@
   {
    "title": "The Adventures of Captain Underpants",
    "author": "Dav Pilkey",
-   "series": "Captain Underpants #01",
+   "series": "b06573",
    "publisher": "Scholastic",
-   "category": "우리집책장 영어책",
-   "stage": "초3",
+   "category": "챕터북 베스트",
+   "stage": "J5",
    "substage": "",
    "level": "J5",
    "field": "챕터북/유머",
-   "cover": null,
-   "isbn13": null,
+   "cover": "covers/09883.webp",
+   "isbn13": "9781407106250",
    "pages": 140,
    "initialRead": {
     "eunwoo": false,
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초3",
@@ -212017,21 +212095,27 @@
   {
    "title": "Captain Underpants and the Preposterous Plight of the Purple Potty People",
    "author": "Dav Pilkey",
-   "series": "Captain Underpants #08",
+   "series": "b06573",
    "publisher": "Scholastic",
-   "category": "우리집책장 영어책",
-   "stage": "초3",
+   "category": "챕터북 베스트",
+   "stage": "J5",
    "substage": "",
    "level": "J5",
    "field": "챕터북/유머",
-   "cover": null,
-   "isbn13": null,
+   "cover": "covers/09893.webp",
+   "isbn13": "9781417762798",
    "pages": 180,
    "initialRead": {
     "eunwoo": false,
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초3",
@@ -212233,21 +212317,27 @@
   {
    "title": "Captain Underpants and the Wrath of the Wicked Wedgie Woman",
    "author": "Dav Pilkey",
-   "series": "Captain Underpants #05",
+   "series": "b06573",
    "publisher": "Scholastic",
-   "category": "우리집책장 영어책",
-   "stage": "초3",
+   "category": "챕터북 베스트",
+   "stage": "J5",
    "substage": "",
    "level": "J5",
    "field": "챕터북/유머",
-   "cover": null,
-   "isbn13": null,
+   "cover": "covers/09901.webp",
+   "isbn13": "9780439538206",
    "pages": 178,
    "initialRead": {
     "eunwoo": false,
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초3",
@@ -212314,21 +212404,27 @@
   {
    "title": "Captain Underpants and the Terrifying Return of Tippy Tinkletrousers",
    "author": "Dav Pilkey",
-   "series": "Captain Underpants #09",
+   "series": "b06573",
    "publisher": "Scholastic",
-   "category": "우리집책장 영어책",
-   "stage": "초4",
+   "category": "챕터북 베스트",
+   "stage": "J6",
    "substage": "",
    "level": "J6",
    "field": "챕터북/유머",
-   "cover": null,
-   "isbn13": null,
+   "cover": "covers/09904.webp",
+   "isbn13": "9781338615173",
    "pages": 304,
    "initialRead": {
     "eunwoo": false,
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J6",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초4",
@@ -212692,21 +212788,27 @@
   {
    "title": "Horrid Henry's Haunted House",
    "author": "Francesca Simon",
-   "series": "Horrid Henry Early Reader #28",
+   "series": "b06531",
    "publisher": "Orion",
-   "category": "우리집책장 영어책",
-   "stage": "초2",
+   "category": "챕터북 베스트",
+   "stage": "J4",
    "substage": "",
    "level": "J4",
    "field": "챕터북/유머",
-   "cover": null,
-   "isbn13": null,
+   "cover": "covers/09918.webp",
+   "isbn13": "9781858816500",
    "pages": 76,
    "initialRead": {
     "eunwoo": false,
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초2",
@@ -212746,21 +212848,27 @@
   {
    "title": "Captain Underpants and the Attack of the Talking Toilets",
    "author": "Dav Pilkey",
-   "series": "Captain Underpants #02",
+   "series": "b06573",
    "publisher": "Scholastic",
-   "category": "우리집책장 영어책",
-   "stage": "초3",
+   "category": "챕터북 베스트",
+   "stage": "J5",
    "substage": "",
    "level": "J5",
    "field": "챕터북/유머",
-   "cover": null,
-   "isbn13": null,
+   "cover": "covers/09920.webp",
+   "isbn13": "078073004997",
    "pages": 139,
    "initialRead": {
     "eunwoo": false,
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초3",
@@ -212773,21 +212881,27 @@
   {
    "title": "Captain Underpants and the perilous Plot of Professor Poopypants",
    "author": "Dav Pilkey",
-   "series": "Captain Underpants #04",
+   "series": "b06573",
    "publisher": "Scholastic",
-   "category": "우리집책장 영어책",
-   "stage": "초3",
+   "category": "챕터북 베스트",
+   "stage": "J5",
    "substage": "",
    "level": "J5",
    "field": "챕터북/유머",
-   "cover": null,
-   "isbn13": null,
+   "cover": "covers/09921.webp",
+   "isbn13": "9780439410373",
    "pages": 153,
    "initialRead": {
     "eunwoo": false,
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초3",
@@ -213124,21 +213238,27 @@
   {
    "title": "Moody Margaret Casts a Spell",
    "author": "Francesca Simon",
-   "series": "Horrid Henry Early Reader #18",
+   "series": "b06531",
    "publisher": "Orion",
-   "category": "우리집책장 영어책",
-   "stage": "초2",
+   "category": "챕터북 베스트",
+   "stage": "J4",
    "substage": "",
    "level": "J4",
    "field": "챕터북/유머",
-   "cover": null,
-   "isbn13": null,
+   "cover": "covers/09934.webp",
+   "isbn13": "9781407245492",
    "pages": 80,
    "initialRead": {
     "eunwoo": false,
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초2",
@@ -213151,14 +213271,14 @@
   {
    "title": "Horrid Henry's Wedding",
    "author": "Francesca Simon",
-   "series": "Horrid Henry Early Reader #27",
+   "series": "b06531",
    "publisher": "Orion",
-   "category": "우리집책장 영어책",
-   "stage": "초3",
+   "category": "챕터북 베스트",
+   "stage": "J5",
    "substage": "",
    "level": "J5",
    "field": "챕터북/유머",
-   "cover": null,
+   "cover": "covers/09935.webp",
    "isbn13": null,
    "pages": 80,
    "initialRead": {
@@ -213166,6 +213286,12 @@
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초3",
@@ -213178,21 +213304,27 @@
   {
    "title": "Don't Be Horrid, Henry!",
    "author": "Francesca Simon",
-   "series": "Horrid Henry Early Reader #01",
+   "series": "b06531",
    "publisher": "Orion",
-   "category": "우리집책장 영어책",
-   "stage": "초1",
+   "category": "챕터북 베스트",
+   "stage": "J3",
    "substage": "",
    "level": "J3",
    "field": "챕터북/유머",
-   "cover": null,
-   "isbn13": null,
+   "cover": "covers/09936.webp",
+   "isbn13": "9781407227870",
    "pages": 60,
    "initialRead": {
     "eunwoo": false,
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초1",
@@ -213286,14 +213418,14 @@
   {
    "title": "Horrid Henry's Sports Day",
    "author": "Francesca Simon",
-   "series": "Horrid Henry Early Reader #17",
+   "series": "b06531",
    "publisher": "Orion",
-   "category": "우리집책장 영어책",
-   "stage": "초2",
+   "category": "챕터북 베스트",
+   "stage": "J4",
    "substage": "",
    "level": "J4",
    "field": "챕터북/유머",
-   "cover": null,
+   "cover": "covers/09940.webp",
    "isbn13": null,
    "pages": 80,
    "initialRead": {
@@ -213301,6 +213433,12 @@
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초2",
@@ -213313,14 +213451,14 @@
   {
    "title": "Moody Margaret's School",
    "author": "Francesca Simon",
-   "series": "Horrid Henry Early Reader #12",
+   "series": "b06531",
    "publisher": "Orion",
-   "category": "우리집책장 영어책",
-   "stage": "초2",
+   "category": "챕터북 베스트",
+   "stage": "J4",
    "substage": "",
    "level": "J4",
    "field": "챕터북/유머",
-   "cover": null,
+   "cover": "covers/09941.webp",
    "isbn13": null,
    "pages": 76,
    "initialRead": {
@@ -213328,6 +213466,12 @@
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초2",
@@ -213340,21 +213484,27 @@
   {
    "title": "Horrid Henry and the Football Fiend",
    "author": "Francesca Simon",
-   "series": "Horrid Henry Early Reader #06",
+   "series": "b06531",
    "publisher": "Orion",
-   "category": "우리집책장 영어책",
-   "stage": "초2",
+   "category": "챕터북 베스트",
+   "stage": "J4",
    "substage": "",
    "level": "J4",
    "field": "챕터북/유머",
-   "cover": null,
-   "isbn13": null,
+   "cover": "covers/09942.webp",
+   "isbn13": "9781444000023",
    "pages": 76,
    "initialRead": {
     "eunwoo": false,
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초2",
@@ -213367,14 +213517,14 @@
   {
    "title": "Horrid Henry's Rainy Day",
    "author": "Francesca Simon",
-   "series": "Horrid Henry Early Reader #14",
+   "series": "b06531",
    "publisher": "Orion",
-   "category": "우리집책장 영어책",
-   "stage": "초2",
+   "category": "챕터북 베스트",
+   "stage": "J4",
    "substage": "",
    "level": "J4",
    "field": "챕터북/유머",
-   "cover": null,
+   "cover": "covers/09943.webp",
    "isbn13": null,
    "pages": 70,
    "initialRead": {
@@ -213382,6 +213532,12 @@
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초2",
@@ -213394,21 +213550,27 @@
   {
    "title": "Horrid Henry's Birthday Party",
    "author": "Francesca Simon",
-   "series": "Horrid Henry Early Reader #02",
+   "series": "b06531",
    "publisher": "Orion",
-   "category": "우리집책장 영어책",
-   "stage": "초2",
+   "category": "챕터북 베스트",
+   "stage": "J4",
    "substage": "",
    "level": "J4",
    "field": "챕터북/유머",
-   "cover": null,
-   "isbn13": null,
+   "cover": "covers/09944.webp",
+   "isbn13": "9781407227894",
    "pages": 76,
    "initialRead": {
     "eunwoo": false,
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초2",
@@ -213421,21 +213583,27 @@
   {
    "title": "Horrid Henry Reads a Book",
    "author": "Francesca Simon",
-   "series": "Horrid Henry Early Reader #10",
+   "series": "b06531",
    "publisher": "Orion",
-   "category": "우리집책장 영어책",
-   "stage": "초2",
+   "category": "챕터북 베스트",
+   "stage": "J4",
    "substage": "",
    "level": "J4",
    "field": "챕터북/유머",
-   "cover": null,
-   "isbn13": null,
+   "cover": "covers/09945.webp",
+   "isbn13": "9781444001068",
    "pages": 76,
    "initialRead": {
     "eunwoo": false,
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초2",
@@ -213448,21 +213616,27 @@
   {
    "title": "Horrid Henry's Nits",
    "author": "Francesca Simon",
-   "series": "Horrid Henry Early Reader #07",
+   "series": "b06531",
    "publisher": "Orion",
-   "category": "우리집책장 영어책",
-   "stage": "초2",
+   "category": "챕터북 베스트",
+   "stage": "J4",
    "substage": "",
    "level": "J4",
    "field": "챕터북/유머",
-   "cover": null,
-   "isbn13": null,
+   "cover": "covers/09946.webp",
+   "isbn13": "9780754061885",
    "pages": 68,
    "initialRead": {
     "eunwoo": false,
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초2",
@@ -213475,21 +213649,27 @@
   {
    "title": "Horrid Henry and the Bogey Babysitter",
    "author": "Francesca Simon",
-   "series": "Horrid Henry Early Reader #24",
+   "series": "b06531",
    "publisher": "Orion",
-   "category": "우리집책장 영어책",
-   "stage": "초2",
+   "category": "챕터북 베스트",
+   "stage": "J4",
    "substage": "",
    "level": "J4",
    "field": "챕터북/유머",
-   "cover": null,
-   "isbn13": null,
+   "cover": "covers/09947.webp",
+   "isbn13": "9781407245478",
    "pages": 78,
    "initialRead": {
     "eunwoo": false,
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초2",
@@ -213502,14 +213682,14 @@
   {
    "title": "Horrid Henry and Moody Margaret",
    "author": "Francesca Simon",
-   "series": "Horrid Henry Early Reader #08",
+   "series": "b06531",
    "publisher": "Orion",
-   "category": "우리집책장 영어책",
-   "stage": "초2",
+   "category": "챕터북 베스트",
+   "stage": "J4",
    "substage": "",
    "level": "J4",
    "field": "챕터북/유머",
-   "cover": null,
+   "cover": "covers/09948.webp",
    "isbn13": null,
    "pages": 60,
    "initialRead": {
@@ -213517,6 +213697,12 @@
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초2",
@@ -213529,21 +213715,27 @@
   {
    "title": "Horrid Henry's Holiday",
    "author": "Francesca Simon",
-   "series": "Horrid Henry Early Reader #03",
+   "series": "b06531",
    "publisher": "Orion",
-   "category": "우리집책장 영어책",
-   "stage": "초2",
+   "category": "챕터북 베스트",
+   "stage": "J4",
    "substage": "",
    "level": "J4",
    "field": "챕터북/유머",
-   "cover": null,
-   "isbn13": null,
+   "cover": "covers/09949.webp",
+   "isbn13": "9781407227887",
    "pages": 76,
    "initialRead": {
     "eunwoo": false,
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초2",
@@ -213556,14 +213748,14 @@
   {
    "title": "Horrid Henry's Christmas Presents",
    "author": "Francesca Simon",
-   "series": "Horrid Henry Early Reader #19",
+   "series": "b06531",
    "publisher": "Orion",
-   "category": "우리집책장 영어책",
-   "stage": "초3",
+   "category": "챕터북 베스트",
+   "stage": "J5",
    "substage": "",
    "level": "J5",
    "field": "챕터북/유머",
-   "cover": null,
+   "cover": "covers/09950.webp",
    "isbn13": null,
    "pages": 80,
    "initialRead": {
@@ -213571,6 +213763,12 @@
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초3",
@@ -213583,21 +213781,27 @@
   {
    "title": "Horrid Henry's Christmas Lunch",
    "author": "Francesca Simon",
-   "series": "Horrid Henry Early Reader #29",
+   "series": "b06531",
    "publisher": "Orion",
-   "category": "우리집책장 영어책",
-   "stage": "초2",
+   "category": "챕터북 베스트",
+   "stage": "J4",
    "substage": "",
    "level": "J4",
    "field": "챕터북/유머",
-   "cover": null,
-   "isbn13": null,
+   "cover": "covers/09951.webp",
+   "isbn13": "9781409126843",
    "pages": 80,
    "initialRead": {
     "eunwoo": false,
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초2",
@@ -221464,14 +221668,14 @@
   {
    "title": "Henry and Mudge and the Long Weekend",
    "author": "Cynthia Rylant",
-   "series": "Ready to Read Level 2: Henry and Mudge",
+   "series": "b06492",
    "publisher": "Simon & Schuster",
-   "category": "우리집책장 영어책",
-   "stage": "초1",
+   "category": "리더스 베스트",
+   "stage": "J3",
    "substage": "",
    "level": "J3",
    "field": "그림책/외국창작",
-   "cover": null,
+   "cover": "covers/10242.webp",
    "isbn13": null,
    "pages": 40,
    "initialRead": {
@@ -221479,6 +221683,12 @@
     "jiu": false
    },
    "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    },
     {
      "category": "우리집책장 영어책",
      "stage": "초1",
@@ -243328,34 +243538,6 @@
    "kind": "챕터북"
   },
   {
-   "title": "Nate the Great and the Missing Birthday Snake",
-   "author": "Marjorie Weinman Sharmat",
-   "publisher": "Yearling+Books",
-   "category": "챕터북 베스트",
-   "stage": "J4",
-   "substage": "",
-   "level": "J4",
-   "field": "챕터북/모험·판타지",
-   "cover": "covers/11063.webp",
-   "isbn13": "9781101934708",
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J4",
-     "substage": "",
-     "score": 3
-    }
-   ],
-   "id": "b11063",
-   "series": "b11061",
-   "pages": 80,
-   "kind": "챕터북"
-  },
-  {
    "title": "Nate the Great and the Earth Day Robot",
    "author": "Marjorie Weinman Sharmat",
    "publisher": "Random+House+USA+Inc",
@@ -247860,90 +248042,6 @@
    "kind": "챕터북"
   },
   {
-   "title": "Don't Be Horrid, Henry!",
-   "author": "Francesca Simon",
-   "series": "b06531",
-   "publisher": "Orion",
-   "category": "챕터북 베스트",
-   "stage": "J3",
-   "substage": "",
-   "level": "J3",
-   "field": "챕터북/유머",
-   "cover": "covers/11225.webp",
-   "isbn13": "9781407227870",
-   "pages": 60,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J3",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11225",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Horrid Henry's Birthday Party",
-   "author": "Francesca Simon",
-   "series": "b06531",
-   "publisher": "Orion",
-   "category": "챕터북 베스트",
-   "stage": "J4",
-   "substage": "",
-   "level": "J4",
-   "field": "챕터북/유머",
-   "cover": "covers/11226.webp",
-   "isbn13": "9781407227894",
-   "pages": 76,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J4",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11226",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Horrid Henry's Holiday",
-   "author": "Francesca Simon",
-   "series": "b06531",
-   "publisher": "Orion",
-   "category": "챕터북 베스트",
-   "stage": "J4",
-   "substage": "",
-   "level": "J4",
-   "field": "챕터북/유머",
-   "cover": "covers/11227.webp",
-   "isbn13": "9781407227887",
-   "pages": 76,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J4",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11227",
-   "kind": "챕터북"
-  },
-  {
    "title": "Horrid Henry's Underpants",
    "author": "Francesca Simon",
    "series": "b06531",
@@ -248000,90 +248098,6 @@
    "kind": "챕터북"
   },
   {
-   "title": "Horrid Henry and the Football Fiend",
-   "author": "Francesca Simon",
-   "series": "b06531",
-   "publisher": "Orion",
-   "category": "챕터북 베스트",
-   "stage": "J4",
-   "substage": "",
-   "level": "J4",
-   "field": "챕터북/유머",
-   "cover": "covers/11230.webp",
-   "isbn13": "9781444000023",
-   "pages": 76,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J4",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11230",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Horrid Henry's Nits",
-   "author": "Francesca Simon",
-   "series": "b06531",
-   "publisher": "Orion",
-   "category": "챕터북 베스트",
-   "stage": "J4",
-   "substage": "",
-   "level": "J4",
-   "field": "챕터북/유머",
-   "cover": "covers/11231.webp",
-   "isbn13": "9780754061885",
-   "pages": 68,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J4",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11231",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Horrid Henry and Moody Margaret",
-   "author": "Francesca Simon",
-   "series": "b06531",
-   "publisher": "Orion",
-   "category": "챕터북 베스트",
-   "stage": "J4",
-   "substage": "",
-   "level": "J4",
-   "field": "챕터북/유머",
-   "cover": "covers/11232.webp",
-   "isbn13": null,
-   "pages": 60,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J4",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11232",
-   "kind": "챕터북"
-  },
-  {
    "title": "Horrid Henry's Thank You Letter",
    "author": "Francesca Simon",
    "series": "b06531",
@@ -248109,34 +248123,6 @@
     }
    ],
    "id": "b11233",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Horrid Henry Reads a Book",
-   "author": "Francesca Simon",
-   "series": "b06531",
-   "publisher": "Orion",
-   "category": "챕터북 베스트",
-   "stage": "J4",
-   "substage": "",
-   "level": "J4",
-   "field": "챕터북/유머",
-   "cover": "covers/11234.webp",
-   "isbn13": "9781444001068",
-   "pages": 76,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J4",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11234",
    "kind": "챕터북"
   },
   {
@@ -248168,34 +248154,6 @@
    "kind": "챕터북"
   },
   {
-   "title": "Moody Margaret's School",
-   "author": "Francesca Simon",
-   "series": "b06531",
-   "publisher": "Orion",
-   "category": "챕터북 베스트",
-   "stage": "J4",
-   "substage": "",
-   "level": "J4",
-   "field": "챕터북/유머",
-   "cover": "covers/11236.webp",
-   "isbn13": null,
-   "pages": 76,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J4",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11236",
-   "kind": "챕터북"
-  },
-  {
    "title": "Horrid Henry Tricks and Treats",
    "author": "Francesca Simon",
    "series": "b06531",
@@ -248221,174 +248179,6 @@
     }
    ],
    "id": "b11237",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Horrid Henry's Rainy Day",
-   "author": "Francesca Simon",
-   "series": "b06531",
-   "publisher": "Orion",
-   "category": "챕터북 베스트",
-   "stage": "J4",
-   "substage": "",
-   "level": "J4",
-   "field": "챕터북/유머",
-   "cover": "covers/11238.webp",
-   "isbn13": null,
-   "pages": 70,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J4",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11238",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Horrid Henry's Author Visit",
-   "author": "Francesca Simon",
-   "series": "b06531",
-   "publisher": "Orion",
-   "category": "챕터북 베스트",
-   "stage": "J4",
-   "substage": "",
-   "level": "J4",
-   "field": "챕터북/유머",
-   "cover": "covers/11239.webp",
-   "isbn13": null,
-   "pages": 80,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J4",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11239",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Horrid Henry Meets the Queen",
-   "author": "Francesca Simon",
-   "series": "b06531",
-   "publisher": "Orion",
-   "category": "챕터북 베스트",
-   "stage": "J4",
-   "substage": "",
-   "level": "J4",
-   "field": "챕터북/유머",
-   "cover": "covers/11240.webp",
-   "isbn13": "9781407245522",
-   "pages": 80,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J4",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11240",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Horrid Henry's Sports Day",
-   "author": "Francesca Simon",
-   "series": "b06531",
-   "publisher": "Orion",
-   "category": "챕터북 베스트",
-   "stage": "J4",
-   "substage": "",
-   "level": "J4",
-   "field": "챕터북/유머",
-   "cover": "covers/11241.webp",
-   "isbn13": null,
-   "pages": 80,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J4",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11241",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Moody Margaret Casts a Spell",
-   "author": "Francesca Simon",
-   "series": "b06531",
-   "publisher": "Orion",
-   "category": "챕터북 베스트",
-   "stage": "J4",
-   "substage": "",
-   "level": "J4",
-   "field": "챕터북/유머",
-   "cover": "covers/11242.webp",
-   "isbn13": "9781407245492",
-   "pages": 80,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J4",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11242",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Horrid Henry's Christmas Presents",
-   "author": "Francesca Simon",
-   "series": "b06531",
-   "publisher": "Orion",
-   "category": "챕터북 베스트",
-   "stage": "J5",
-   "substage": "",
-   "level": "J5",
-   "field": "챕터북/유머",
-   "cover": "covers/11243.webp",
-   "isbn13": null,
-   "pages": 80,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J5",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11243",
    "kind": "챕터북"
   },
   {
@@ -248504,34 +248294,6 @@
    "kind": "챕터북"
   },
   {
-   "title": "Horrid Henry and the Bogey Babysitter",
-   "author": "Francesca Simon",
-   "series": "b06531",
-   "publisher": "Orion",
-   "category": "챕터북 베스트",
-   "stage": "J4",
-   "substage": "",
-   "level": "J4",
-   "field": "챕터북/유머",
-   "cover": "covers/11248.webp",
-   "isbn13": "9781407245478",
-   "pages": 78,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J4",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11248",
-   "kind": "챕터북"
-  },
-  {
    "title": "Horrid Henry's Christmas Play",
    "author": "Francesca Simon",
    "series": "b06531",
@@ -248557,118 +248319,6 @@
     }
    ],
    "id": "b11249",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Horrid Henry's Sleepover",
-   "author": "Francesca Simon",
-   "series": "b06531",
-   "publisher": "Orion",
-   "category": "챕터북 베스트",
-   "stage": "J4",
-   "substage": "",
-   "level": "J4",
-   "field": "챕터북/유머",
-   "cover": "covers/11250.webp",
-   "isbn13": null,
-   "pages": 80,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J4",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11250",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Horrid Henry's Wedding",
-   "author": "Francesca Simon",
-   "series": "b06531",
-   "publisher": "Orion",
-   "category": "챕터북 베스트",
-   "stage": "J5",
-   "substage": "",
-   "level": "J5",
-   "field": "챕터북/유머",
-   "cover": "covers/11251.webp",
-   "isbn13": null,
-   "pages": 80,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J5",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11251",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Horrid Henry's Haunted House",
-   "author": "Francesca Simon",
-   "series": "b06531",
-   "publisher": "Orion",
-   "category": "챕터북 베스트",
-   "stage": "J4",
-   "substage": "",
-   "level": "J4",
-   "field": "챕터북/유머",
-   "cover": "covers/11252.webp",
-   "isbn13": "9781858816500",
-   "pages": 76,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J4",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11252",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Horrid Henry's Christmas Lunch",
-   "author": "Francesca Simon",
-   "series": "b06531",
-   "publisher": "Orion",
-   "category": "챕터북 베스트",
-   "stage": "J4",
-   "substage": "",
-   "level": "J4",
-   "field": "챕터북/유머",
-   "cover": "covers/11253.webp",
-   "isbn13": "9781409126843",
-   "pages": 80,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J4",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11253",
    "kind": "챕터북"
   },
   {
@@ -249120,286 +248770,6 @@
    "kind": "챕터북"
   },
   {
-   "title": "The Adventures of Captain Underpants",
-   "author": "Dav Pilkey",
-   "series": "b06573",
-   "publisher": "Scholastic",
-   "category": "챕터북 베스트",
-   "stage": "J5",
-   "substage": "",
-   "level": "J5",
-   "field": "챕터북/유머",
-   "cover": "covers/11270.webp",
-   "isbn13": "9781407106250",
-   "pages": 140,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J5",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11270",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Captain Underpants and the Attack of the Talking Toilets",
-   "author": "Dav Pilkey",
-   "series": "b06573",
-   "publisher": "Scholastic",
-   "category": "챕터북 베스트",
-   "stage": "J5",
-   "substage": "",
-   "level": "J5",
-   "field": "챕터북/유머",
-   "cover": "covers/11271.webp",
-   "isbn13": "078073004997",
-   "pages": 139,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J5",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11271",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Captain Underpants and the Invasion of the Incredibly Naughty Cafeteria Ladies from Outer Space",
-   "author": "Dav Pilkey",
-   "series": "b06573",
-   "publisher": "Scholastic",
-   "category": "챕터북 베스트",
-   "stage": "J5",
-   "substage": "",
-   "level": "J5",
-   "field": "챕터북/유머",
-   "cover": "covers/11272.webp",
-   "isbn13": "9781338615111",
-   "pages": 141,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J5",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11272",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Captain Underpants and the perilous Plot of Professor Poopypants",
-   "author": "Dav Pilkey",
-   "series": "b06573",
-   "publisher": "Scholastic",
-   "category": "챕터북 베스트",
-   "stage": "J5",
-   "substage": "",
-   "level": "J5",
-   "field": "챕터북/유머",
-   "cover": "covers/11273.webp",
-   "isbn13": "9780439410373",
-   "pages": 153,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J5",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11273",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Captain Underpants and the Wrath of the Wicked Wedgie Woman",
-   "author": "Dav Pilkey",
-   "series": "b06573",
-   "publisher": "Scholastic",
-   "category": "챕터북 베스트",
-   "stage": "J5",
-   "substage": "",
-   "level": "J5",
-   "field": "챕터북/유머",
-   "cover": "covers/11274.webp",
-   "isbn13": "9780439538206",
-   "pages": 178,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J5",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11274",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Captain Underpants and the Big, Bad Battle of the Bionic Booger Boy, Part 1: The Night of the Nasty",
-   "author": "Dav Pilkey",
-   "series": "b06573",
-   "publisher": "Scholastic",
-   "category": "챕터북 베스트",
-   "stage": "J6",
-   "substage": "",
-   "level": "J6",
-   "field": "챕터북/유머",
-   "cover": "covers/11275.webp",
-   "isbn13": null,
-   "pages": 175,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J6",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11275",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Captain Underpants and the Big, Bad Battle of the Bionic Booger Boy, Part 2: Revenge of the Ridiculo",
-   "author": "Dav Pilkey",
-   "series": "b06573",
-   "publisher": "Scholastic",
-   "category": "챕터북 베스트",
-   "stage": "J6",
-   "substage": "",
-   "level": "J6",
-   "field": "챕터북/유머",
-   "cover": "covers/11276.webp",
-   "isbn13": null,
-   "pages": 175,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J6",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11276",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Captain Underpants and the Preposterous Plight of the Purple Potty People",
-   "author": "Dav Pilkey",
-   "series": "b06573",
-   "publisher": "Scholastic",
-   "category": "챕터북 베스트",
-   "stage": "J5",
-   "substage": "",
-   "level": "J5",
-   "field": "챕터북/유머",
-   "cover": "covers/11277.webp",
-   "isbn13": "9781417762798",
-   "pages": 180,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J5",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11277",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Captain Underpants and the Terrifying Return of Tippy Tinkletrousers",
-   "author": "Dav Pilkey",
-   "series": "b06573",
-   "publisher": "Scholastic",
-   "category": "챕터북 베스트",
-   "stage": "J6",
-   "substage": "",
-   "level": "J6",
-   "field": "챕터북/유머",
-   "cover": "covers/11278.webp",
-   "isbn13": "9781338615173",
-   "pages": 304,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J6",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11278",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Captain Underpants and the Revolting Revenge of the Radioactive Robo-Boxers",
-   "author": "Dav Pilkey",
-   "series": "b06573",
-   "publisher": "Scholastic",
-   "category": "챕터북 베스트",
-   "stage": "J6",
-   "substage": "",
-   "level": "J6",
-   "field": "챕터북/유머",
-   "cover": "covers/11279.webp",
-   "isbn13": "9780702310553",
-   "pages": 220,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J6",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11279",
-   "kind": "챕터북"
-  },
-  {
    "title": "Captain Underpants and the Tyrannical Retaliation of the Turbo Toilet 2000",
    "author": "Dav Pilkey",
    "series": "b06573",
@@ -249425,34 +248795,6 @@
     }
    ],
    "id": "b11280",
-   "kind": "챕터북"
-  },
-  {
-   "title": "Captain Underpants and the Sensational Saga of Sir Stinks-A-Lot",
-   "author": "Dav Pilkey",
-   "series": "b06573",
-   "publisher": "Scholastic",
-   "category": "챕터북 베스트",
-   "stage": "J6",
-   "substage": "",
-   "level": "J6",
-   "field": "챕터북/유머",
-   "cover": "covers/11281.webp",
-   "isbn13": "9781407138312",
-   "pages": 208,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "챕터북 베스트",
-     "stage": "J6",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11281",
    "kind": "챕터북"
   },
   {
@@ -249621,62 +248963,6 @@
     }
    ],
    "id": "b11287",
-   "kind": "리더스"
-  },
-  {
-   "title": "Good Driving, Amelia Bedelia",
-   "author": "Peggy Parish",
-   "series": "b06494",
-   "publisher": "HarperTrophy",
-   "category": "리더스 베스트",
-   "stage": "J3",
-   "substage": "",
-   "level": "J3",
-   "field": "챕터북/유머",
-   "cover": "covers/11288.webp",
-   "isbn13": null,
-   "pages": 48,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "리더스 베스트",
-     "stage": "J3",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11288",
-   "kind": "리더스"
-  },
-  {
-   "title": "Good Work, Amelia Bedelia",
-   "author": "Peggy Parish",
-   "series": "b06494",
-   "publisher": "Greenwillow",
-   "category": "리더스 베스트",
-   "stage": "J3",
-   "substage": "",
-   "level": "J3",
-   "field": "챕터북/유머",
-   "cover": "covers/11289.webp",
-   "isbn13": null,
-   "pages": 56,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "리더스 베스트",
-     "stage": "J3",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11289",
    "kind": "리더스"
   },
   {
@@ -250013,34 +249299,6 @@
     }
    ],
    "id": "b11301",
-   "kind": "리더스"
-  },
-  {
-   "title": "Amelia Bedelia, Rocket Scientist?",
-   "author": "Peggy Parish",
-   "series": "b06494",
-   "publisher": "HarperCollins",
-   "category": "리더스 베스트",
-   "stage": "J4",
-   "substage": "",
-   "level": "J4",
-   "field": "챕터북/유머",
-   "cover": "covers/11302.webp",
-   "isbn13": null,
-   "pages": 64,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "리더스 베스트",
-     "stage": "J4",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11302",
    "kind": "리더스"
   },
   {
@@ -250461,34 +249719,6 @@
     }
    ],
    "id": "b11317",
-   "kind": "리더스"
-  },
-  {
-   "title": "Henry and Mudge and the Long Weekend",
-   "author": "Cynthia Rylant",
-   "series": "b06492",
-   "publisher": "Simon & Schuster",
-   "category": "리더스 베스트",
-   "stage": "J3",
-   "substage": "",
-   "level": "J3",
-   "field": "그림책/외국창작",
-   "cover": "covers/11318.webp",
-   "isbn13": null,
-   "pages": 40,
-   "initialRead": {
-    "eunwoo": false,
-    "jiu": false
-   },
-   "appearances": [
-    {
-     "category": "리더스 베스트",
-     "stage": "J3",
-     "substage": "",
-     "score": 0
-    }
-   ],
-   "id": "b11318",
    "kind": "리더스"
   },
   {
@@ -251607,30 +250837,30 @@
   }
  ],
  "categories": {
-  "위클리 1학년": 1151,
+  "위클리 1학년": 1152,
+  "우리집책장 한글책": 814,
   "베스트 1학년": 180,
-  "위클리 2학년": 1007,
+  "위클리 2학년": 1008,
+  "위클리 5학년": 720,
   "베스트 2학년": 223,
   "위클리 3학년": 864,
+  "중등 위클리": 576,
   "베스트 3학년": 197,
   "위클리 4학년": 720,
   "베스트 4학년": 142,
-  "위클리 5학년": 719,
   "베스트 5학년": 109,
   "위클리 6학년": 576,
   "베스트 6학년": 92,
   "그림책 베스트": 382,
-  "지식책 베스트": 177,
-  "그림책같은리더스 베스트": 96,
-  "리더스 베스트": 153,
-  "챕터북 베스트": 391,
+  "영책베스트 J1-J5": 238,
+  "우리집책장 영어책": 783,
+  "지식책 베스트": 178,
+  "리더스 베스트": 173,
+  "그림책같은리더스 베스트": 104,
+  "챕터북 베스트": 397,
   "소설 베스트": 266,
-  "중등 위클리": 574,
-  "중3이상 위클리": 273,
-  "중등 베스트": 127,
-  "중3이상 베스트": 83,
-  "우리집책장 한글책": 806,
-  "우리집책장 영어책": 782,
-  "영책베스트 J1-J5": 212
+  "중등 베스트": 128,
+  "중3이상 위클리": 275,
+  "중3이상 베스트": 87
  }
 }
