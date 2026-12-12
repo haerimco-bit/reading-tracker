@@ -99,7 +99,7 @@ with sync_playwright() as p:
     kids = page.eval_on_selector_all('.top-kid', 'els => els.map(e => [e.textContent.trim(), getComputedStyle(e).color, getComputedStyle(e).backgroundColor])')
     check('상단 은우·지우 알약 2개', [k[0] for k in kids] == ['은우', '지우'], kids)
     check('상단 알약 비활성 흰색 바탕 + 검정 글씨', kids[1][1] == INK and kids[1][2] == 'rgb(248, 247, 243)', kids[1])
-    check('상단 알약 활성 차콜 바탕 + 흰 글씨', kids[0][1] == 'rgb(255, 255, 255)' and kids[0][2] == 'rgb(31, 36, 40)', kids[0])
+    check('상단 알약 활성 차콜(#52525b) 바탕 + 흰 글씨', kids[0][1] == 'rgb(255, 255, 255)' and kids[0][2] == 'rgb(82, 82, 91)', kids[0])
     dots = page.eval_on_selector_all('.top-kid .dot', 'els => els.map(e => getComputedStyle(e).backgroundColor)')
     check('은우 빨강 점 · 지우 초록 점', dots == ['rgb(214, 51, 108)', 'rgb(22, 163, 74)'], dots)
     check('본문 큰 아이 스위치는 숨김', page.eval_on_selector('#bugChildSwitch', 'el => el.hidden || getComputedStyle(el).display === "none"'))
