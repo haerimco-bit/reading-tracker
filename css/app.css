@@ -3068,6 +3068,8 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#dfd6c7
 #view-portfolio .pf-cal-cell.sat .pf-cal-num{color:#111111}
 #view-portfolio .pf-cal-cell.sun .pf-cal-num{color:#ef4444}
 #view-portfolio .pf-cal-cell.rec .pf-cal-num{color:#111111}
+/* 공휴일·연휴·대체공휴일 — 일요일과 같은 빨강 (선택된 날은 아래 .sel 규칙이 우선) */
+#view-portfolio .pf-cal-cell.holiday .pf-cal-num{color:#ef4444}
 #view-portfolio .pf-cal-cell.other{opacity:.5}
 #view-portfolio .pf-cal-cell.sel .pf-cal-num{color:#ffffff}
 /* 책벌레 불러오기 · 학습노트 */

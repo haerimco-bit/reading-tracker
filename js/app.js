@@ -6637,6 +6637,40 @@ function pfVideoStrip(videos) {
 }
 
 /* ---------- 달력 ---------- */
+/* ---------- 포트폴리오 달력 — 공휴일·연휴 (빨간 날) ----------
+   고정 양력 공휴일은 매년 같은 날, 음력·대체공휴일·선거일은 연도별 표에 적는다. */
+const PF_HOLIDAY_FIXED = {
+  '01-01': '신정', '03-01': '삼일절', '05-05': '어린이날', '06-06': '현충일',
+  '08-15': '광복절', '10-03': '개천절', '10-09': '한글날', '12-25': '성탄절'
+};
+const PF_HOLIDAYS_BY_YEAR = {
+  '2025': {
+    '01-27': '임시공휴일', '01-28': '설날 연휴', '01-29': '설날', '01-30': '설날 연휴',
+    '03-03': '삼일절 대체공휴일', '05-05': '어린이날·부처님오신날', '05-06': '어린이날 대체공휴일',
+    '06-03': '대통령선거일',
+    '10-05': '추석 연휴', '10-06': '추석', '10-07': '추석 연휴', '10-08': '추석 대체공휴일'
+  },
+  '2026': {
+    '02-16': '설날 연휴', '02-17': '설날', '02-18': '설날 연휴',
+    '03-02': '삼일절 대체공휴일', '05-24': '부처님오신날', '05-25': '부처님오신날 대체공휴일',
+    '06-03': '지방선거일', '08-17': '광복절 대체공휴일',
+    '09-24': '추석 연휴', '09-25': '추석', '09-26': '추석 연휴', '10-05': '개천절 대체공휴일'
+  },
+  '2027': {
+    '02-06': '설날 연휴', '02-07': '설날', '02-08': '설날 연휴', '02-09': '설날 대체공휴일',
+    '05-13': '부처님오신날', '08-16': '광복절 대체공휴일',
+    '09-14': '추석 연휴', '09-15': '추석', '09-16': '추석 연휴',
+    '10-04': '개천절 대체공휴일', '10-11': '한글날 대체공휴일', '12-27': '성탄절 대체공휴일'
+  }
+};
+
+function pfHolidayName(ds) {
+  const byYear = PF_HOLIDAYS_BY_YEAR[ds.slice(0, 4)];
+  const md = ds.slice(5);
+  if (byYear && byYear[md]) return byYear[md];
+  return PF_HOLIDAY_FIXED[md] || '';
+}
+
 function renderPfCalendar() {
   const grid = $('#pfCalGrid');
   if (!grid) return;
@@ -6665,7 +6699,9 @@ function renderPfCalendar() {
     if (ds === ui.pfDate) cls.push('sel');
     else if (noted.has(ds)) cls.push('rec');
     if (ds === today && ds !== ui.pfDate) cls.push('today');
-    html += `<button type="button" class="${cls.join(' ')}" data-date="${ds}" aria-label="${d.getMonth() + 1}월 ${d.getDate()}일">
+    const hol = pfHolidayName(ds);
+    if (hol) cls.push('holiday');
+    html += `<button type="button" class="${cls.join(' ')}" data-date="${ds}" title="${esc(hol || '')}" aria-label="${d.getMonth() + 1}월 ${d.getDate()}일${hol ? ' ' + esc(hol) : ''}">
       <span class="pf-cal-num">${d.getDate()}</span></button>`;
   }
   grid.innerHTML = html;
