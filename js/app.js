@@ -390,7 +390,7 @@ function buildCatChips() {
     box.appendChild(el);
   };
 
-  /* 영어영상 — 전체 + 영상이 있는 JD1~JD9 단계 칩 */
+  /* 영어영상 — 영상이 있는 JD1~JD9 단계 칩만 ('전체' 칩은 2026-12-12에 제거, JD1부터 시작) */
   if (isVideoLib()) {
     const vcounts = new Map();
     for (const v of allVideos()) {
@@ -399,9 +399,10 @@ function buildCatChips() {
       vcounts.set(st, (vcounts.get(st) || 0) + 1);
     }
     const stages = [...vcounts.keys()].sort(cmpLevel);
-    if (ui.cat && !vcounts.has(ui.cat)) ui.cat = '';
+    /* '전체'가 없으니 고른 단계가 없거나 사라졌으면 첫 단계(JD1)로 잡는다.
+       예전에 저장된 빈 값('')도 여기서 JD1로 폴백된다. */
+    if (!ui.cat || !vcounts.has(ui.cat)) ui.cat = stages[0] || '';
     META.categories = stages.map(name => ({ name, count: vcounts.get(name) }));
-    mk('', '전체');
     for (const s of stages) mk(s, s);
     return;
   }
@@ -570,6 +571,7 @@ function filteredBooks() {
 let currentList = [];
 function renderLibrary(reset) {
   const video = isVideoLib();
+  const searching = !!(ui.q && ui.q.trim());
   const weekly = !video && weeklyMode();
   const best = !video && !weekly && bestMode();
   const panel = $('#wkPanel'), weeks = $('#wkWeeks'), grid = $('#bookGrid');
@@ -578,15 +580,18 @@ function renderLibrary(reset) {
   if (weeks) weeks.hidden = !(weekly || best);
   if (grid) grid.hidden = weekly || best;
   if (moreWrap) moreWrap.hidden = weekly;
-  /* 위클리·베스트 보기와 영어영상 탭에서는 책 전용 칸을 내려 둔다 */
+  /* 위클리·베스트 보기와 영어영상 탭에서는 책 전용 칸을 내려 둔다 (통합 검색 중에는 그 아래 온라인 결과까지 쓴다) */
   const libOnline = $('#libOnlineSec');
-  if (libOnline && (weekly || best || video)) { libOnline.hidden = true; libOnline.innerHTML = ''; }
+  if (libOnline && !searching && (weekly || best || video)) { libOnline.hidden = true; libOnline.innerHTML = ''; }
   const legend = $('#libLegend');
-  if (legend) legend.hidden = video;
+  if (legend) legend.hidden = video && !searching;
   const libBar = $('#btnLibBarcode');
   if (libBar) libBar.hidden = video;
   const qEl = $('#q');
-  if (qEl) qEl.placeholder = video ? '영상 제목 검색' : '제목·저자·ISBN 검색';
+  if (qEl) qEl.placeholder = video ? '영상·책 제목 검색' : '제목·저자·ISBN 검색';
+  /* 검색어가 있으면 지금 탭·칩과 상관없이 모든 책·영상을 한 번에 찾는다 (2026-12-12) */
+  if (searching) { renderUnifiedSearch(reset); return; }
+  currentUnified = null;
   if (video) { renderLibVideos(reset); return; }
   if (weekly) { renderWeeklyPlan(); return; }
   if (best) { renderBest(reset); return; }
@@ -602,6 +607,77 @@ function renderLibrary(reset) {
   scheduleOnlineSearch(ui.q || '', false, 'libOnlineSec', 'lib', currentList);
 }
 
+/* ============================================================ 책나무 · 통합 검색 (2026-12-12)
+   검색어가 있으면 보고 있는 탭(한글책·영어책·영어영상)이나 칩과 상관없이 모든 로컬 도서(BOOKS)와
+   영상(VIDEOS + 직접 등록)을 찾는다. 순서는 우리집 책장 보유 책(한글책 → 영어책) → 한글책 →
+   영어책 → 영어영상이고, 그 아래에 온라인 검색(카카오·Google Books·Open Library)이 이어진다. */
+function matchesBookQuery(b, q) {
+  return normLoose(b.title).includes(q) || normLoose(b.author || '').includes(q)
+    || normLoose(b.titleEn || '').includes(q) || normLoose(b.koTitle || '').includes(q);
+}
+function matchesVideoQuery(v, q) {
+  return normLoose(v.title).includes(q) || normLoose(v.titleEn || '').includes(q)
+    || normLoose(v.titleKo || '').includes(q)
+    || (v.categories || []).some(c => normLoose(c).includes(q));
+}
+function unifiedSearchGroups() {
+  const q = normLoose(ui.q);
+  const heldKo = [], heldEn = [], ko = [], en = [];
+  for (const b of allBooks()) {
+    if (!matchesBookQuery(b, q)) continue;
+    const isKo = isKoBook(b);
+    if (isShelfHeld(b)) (isKo ? heldKo : heldEn).push(b);
+    else (isKo ? ko : en).push(b);
+  }
+  const vids = allVideos().filter(v => matchesVideoQuery(v, q));
+  const groups = [
+    { label: '우리집 책장', unit: '권', items: [...heldKo, ...heldEn].map(b => ({ type: 'book', b })) },
+    { label: '한글책', unit: '권', items: ko.map(b => ({ type: 'book', b })) },
+    { label: '영어책', unit: '권', items: en.map(b => ({ type: 'book', b })) },
+    { label: '영어영상', unit: '편', items: vids.map(v => ({ type: 'video', v })) }
+  ].filter(g => g.items.length);
+  return { groups, books: [...heldKo, ...heldEn, ...ko, ...en] };
+}
+
+let currentUnified = null;
+function renderUnifiedSearch(reset) {
+  const grid = $('#bookGrid');
+  if (!grid) return;
+  if (reset || !currentUnified) { ui.shown = 0; currentUnified = unifiedSearchGroups(); grid.innerHTML = ''; }
+  const { groups, books } = currentUnified;
+  const total = groups.reduce((n, g) => n + g.items.length, 0);
+  const end = ui.shown + ui.pageSize;
+  const frag = document.createDocumentFragment();
+  let pos = 0, drawn = 0;
+  for (const g of groups) {
+    const gStart = pos, gEnd = pos + g.items.length;
+    pos = gEnd;
+    if (gEnd <= ui.shown || gStart >= end) continue;
+    const head = document.createElement('div');
+    head.className = 'search-group';
+    head.innerHTML = `<span>${esc(g.label)}</span><span class="n">${g.items.length.toLocaleString()}${g.unit}</span>`;
+    frag.appendChild(head);
+    for (let i = Math.max(gStart, ui.shown); i < Math.min(gEnd, end); i++) {
+      const it = g.items[i - gStart];
+      frag.appendChild(it.type === 'video' ? videoCard(it.v, { mark: true }) : bookCard(it.b, { mark: true }));
+      drawn++;
+    }
+  }
+  if (!total) {
+    const empty = document.createElement('div');
+    empty.className = 'search-empty';
+    empty.textContent = `‘${ui.q.trim()}’에 맞는 책·영상을 찾지 못했어요. 아래 온라인 검색 결과를 확인해 보세요.`;
+    frag.appendChild(empty);
+  }
+  grid.appendChild(frag);
+  ui.shown += drawn;
+  $('#btnMore').hidden = ui.shown >= total;
+  const nBook = books.length, nVid = total - nBook;
+  $('#libCount').textContent = `‘${ui.q.trim()}’ 통합 검색 — 책 ${nBook.toLocaleString()}권 · 영상 ${nVid.toLocaleString()}편`;
+  /* 목록에 없는 책은 온라인(카카오 · Google Books · Open Library)에서도 찾아 맨 아래에 잇는다 */
+  scheduleOnlineSearch(ui.q || '', ui.libLang === 'en', 'libOnlineSec', 'lib', books);
+}
+
 /* ============================================================ 책나무 · 영어영상 탭
    잠수네 영어영상 DB(VIDEOS)와 직접 등록한 영상(customVideos)을 책과 같은 4열 그리드로 본다.
    카드를 누르면 도서 정보 시트와 같은 조회 전용 시트가 열리고, 거기서 책벌레 흘려듣기로 바로 갈 수 있다. */
@@ -611,7 +687,8 @@ function filteredVideos() {
   const q = normLoose(ui.q);
   const out = [];
   for (const v of allVideos()) {
-    if (ui.cat && (v.stage || '') !== ui.cat) continue;
+    /* 단계 칩은 목록을 거르고, 검색어를 넣으면 고른 단계와 상관없이 전체 영상에서 찾는다 */
+    if (!q && ui.cat && (v.stage || '') !== ui.cat) continue;
     if (q && !(normLoose(v.title).includes(q) || normLoose(v.titleEn || '').includes(q)
       || normLoose(v.titleKo || '').includes(q)
       || (v.categories || []).some(c => normLoose(c).includes(q)))) continue;
@@ -620,15 +697,18 @@ function filteredVideos() {
   return out;
 }
 
-function videoCard(v) {
+function videoCard(v, opts) {
   const el = document.createElement('button');
   el.className = 'book vid';
   el.onclick = () => openVideoInfo(v);
   const meta = [v.stage || '', v.minutes ? `${v.minutes}분` : ''].filter(Boolean).join(' · ');
+  /* opts.mark — 통합 검색 카드: 장르까지 한 줄 더 */
+  const extra = opts && opts.mark ? (v.categories || []).join(' · ') : '';
   el.innerHTML = `
     <div class="cov">${videoCoverImg(v)}</div>
     <div class="tt">${esc(v.title)}</div>
-    <div class="lv">${esc(meta || '영어영상')}</div>`;
+    <div class="lv">${esc(meta || '영어영상')}</div>
+    ${extra ? `<div class="lv lv2">${esc(extra)}</div>` : ''}`;
   return el;
 }
 
@@ -644,7 +724,7 @@ function renderLibVideos(reset) {
   ui.shown += slice.length;
   $('#btnMore').hidden = ui.shown >= currentVideoList.length;
   const shown = Math.min(ui.shown, currentVideoList.length);
-  $('#libCount').textContent = `${ui.cat ? ui.cat + ' ' : ''}영어영상 ${currentVideoList.length.toLocaleString()}편 중 ${shown.toLocaleString()}편 표시`;
+  $('#libCount').textContent = `${ui.cat && !ui.q ? ui.cat + ' ' : ''}영어영상 ${currentVideoList.length.toLocaleString()}편 중 ${shown.toLocaleString()}편 표시`;
 }
 
 /* 영상 시트 포스터 — 못 불러오면 🎬 자리 표시로 바꾼다 */
@@ -1093,14 +1173,19 @@ function renderBest(reset) {
     `${Math.min(to * 5, total).toLocaleString()}권 표시`;
 }
 
-function bookCard(b) {
+/* opts.mark — 통합 검색 카드: 우리집 책장 보유 표시와 종류·영역까지 한 줄 더 보여 준다 */
+function bookCard(b, opts) {
   const el = document.createElement('button');
   el.className = 'book';
   el.onclick = () => openDetail(b.id);
+  const held = opts && opts.mark && isShelfHeld(b);
+  const mark = held ? '<span class="shelf-mark" title="우리집 책장">🏠</span>' : '';
+  const extra = opts && opts.mark ? [b.kind, b.field].filter(Boolean).join(' · ') : '';
   el.innerHTML = `
-    <div class="cov">${coverImg(b)}${wkDots(b)}</div>
+    <div class="cov">${coverImg(b)}${mark}${wkDots(b)}</div>
     <div class="tt">${esc(b.title)}</div>
-    <div class="lv">${esc(formatLevel(b.level) || '')}${b.level && b.category ? ' · ' : ''}${esc(shortCat(b.category))}</div>`;
+    <div class="lv">${esc(formatLevel(b.level) || '')}${b.level && b.category ? ' · ' : ''}${esc(shortCat(b.category))}</div>
+    ${extra ? `<div class="lv lv2">${esc(extra)}</div>` : ''}`;
   return el;
 }
 function shortCat(c) {
@@ -7780,7 +7865,7 @@ function init() {
     if (mem.pfMode === 'write' || mem.pfMode === 'view') ui.pfMode = mem.pfMode;
     if (mem.libLang === 'ko' || mem.libLang === 'en' || mem.libLang === 'video') ui.libLang = mem.libLang;
   }
-  /* 한글책이면 그 아이의 학년 위클리, 영어책·영어영상이면 첫 분류(없으면 전체) */
+  /* 한글책이면 그 아이의 학년 위클리, 영어책이면 첫 분류, 영어영상이면 첫 단계(JD1) */
   ui.cat = normLibLang(ui.libLang) === 'ko' ? weeklyCatFor(ui.who) : '';
   buildCatChips();
   buildLevelOptions();
