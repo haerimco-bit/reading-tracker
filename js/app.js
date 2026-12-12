@@ -6910,12 +6910,137 @@ function renderPortfolio() {
     colBtn.textContent = topCollapsed ? '⌄' : '⌃';
     colBtn.setAttribute('aria-label', topCollapsed ? '달력 펴기' : '달력 접기');
   }
+
+  /* Weekly 결과분석 — 쓰기·보기 어느 모드에서나 학습노트 바로 아래에 그린다 */
+  renderPfWeekly();
+}
+
+/* ---------- Weekly 결과분석 (월~일 주간 표) ---------- */
+/* 표 안에서는 짧게 — 1h30m / 30m / 2h15m, 0분은 – */
+function pfFmtShortHM(m) {
+  m = Math.max(0, Math.round(m || 0));
+  if (m <= 0) return '-';
+  const h = Math.floor(m / 60), mm = m % 60;
+  if (h <= 0) return `${mm}m`;
+  return `${h}h${mm ? mm : '00'}m`;
+}
+
+/* 지금 표에 보이는 주의 월요일 (ui.pfDate가 속한 주가 기본, ◀▶로 옮긴 주는 그대로) */
+function pfWeeklyStart() {
+  if (!ui.pfWeekStart) ui.pfWeekStart = weekStartOf(ui.pfDate || todayStr());
+  return ui.pfWeekStart;
+}
+
+function pfWeeklyDays() {
+  const s = parseDate(pfWeeklyStart());
+  const days = [];
+  for (let i = 0; i < 7; i++) days.push(todayStr(new Date(s.getFullYear(), s.getMonth(), s.getDate() + i)));
+  return days;
+}
+
+/* 그 날 그 과목의 분 — 보기 화면과 같은 기준(학습노트 입력 우선, 책벌레 기록도 합산) */
+function pfMinuteOn(who, ds, subId) {
+  const note = Store.getNote(who, ds);
+  const pf = note.pfItems || {};
+  const bugMin = PF_LOCKED_SUBS.has(subId) ? pfBugMinutes(note, subId) : 0;
+  return Math.max(pfMinOf(pf[subId]), bugMin);
+}
+
+function pfShiftWeek(delta) {
+  const s = parseDate(pfWeeklyStart());
+  ui.pfWeekStart = todayStr(new Date(s.getFullYear(), s.getMonth(), s.getDate() + delta * 7));
+  renderPfWeekly();
+  const sc = $('#pfWeeklyScroll');
+  if (sc) sc.scrollLeft = 0;
+}
+
+function renderPfWeekly() {
+  const wrap = $('#pfWeeklyWrap');
+  if (!wrap) return;
+  const body = $('#pfWeeklyBody');
+  if (!body) return;
+
+  const who = ui.pfWho || (ui.who === 'jiu' ? 'jiu' : 'eunwoo');
+  const days = pfWeeklyDays();
+  const start = parseDate(days[0]), end = parseDate(days[6]);
+  const today = todayStr();
+  const todayIdx = days.indexOf(today);
+
+  /* 일평균 나눗셈 일수 — 이번 주는 월~오늘, 지난 주는 7일, 앞으로의 주는 0 */
+  let denom = 0;
+  if (todayIdx >= 0) denom = todayIdx + 1;
+  else if (days[6] < today) denom = 7;
+
+  const rangeTxt = `${start.getMonth() + 1}.${start.getDate()} ~ ${end.getMonth() + 1}.${end.getDate()}`;
+  const rEl = $('#pfWeeklyRange');
+  if (rEl) rEl.textContent = rangeTxt;
+  const corner = wrap.querySelector('th.pf-wk-corner');
+  if (corner) corner.textContent = `${start.getMonth() + 1}.${start.getDate()}~${end.getMonth() + 1}.${end.getDate()}`;
+
+  /* 헤더 날짜 — 12.7 / 월 두 줄, 토·일 색 구분, 오늘·고른 날 강조 */
+  const dowTxt = ['일', '월', '화', '수', '목', '금', '토'];
+  const headRow = wrap.querySelector('thead tr');
+  if (headRow) {
+    const cells = days.map((ds, i) => {
+      const d = parseDate(ds);
+      const dw = d.getDay();
+      const cls = ['pf-wk-day'];
+      if (dw === 6) cls.push('sat');
+      if (dw === 0) cls.push('sun');
+      if (ds === ui.pfDate) cls.push('sel');
+      if (ds === today) cls.push('today');
+      return `<th scope="col" class="${cls.join(' ')}"><span class="d">${d.getMonth() + 1}.${d.getDate()}</span><span class="w">${dowTxt[dw]}</span></th>`;
+    }).join('');
+    headRow.innerHTML = `<th class="pf-wk-corner" scope="col">${start.getMonth() + 1}.${start.getDate()}~${end.getMonth() + 1}.${end.getDate()}</th>${cells}
+      <th scope="col" class="pf-wk-tc">주간합계</th><th scope="col" class="pf-wk-tc">일평균</th>`;
+  }
+
+  const subs = pfSubjects();
+  const eng = subs.filter(s => s.group === 'english');
+  const others = subs.filter(s => s.group !== 'english');
+  const label = s => pfShortName(s.name) || s.short || s.id;
+
+  const sumOf = arr => arr.reduce((a, b) => a + b, 0);
+  const rowHtml = (name, arr, cls) => {
+    const total = sumOf(arr);
+    const avg = (denom > 0 && total > 0) ? Math.floor(total / denom) : 0;
+    const cells = arr.map((v, i) => {
+      const c = ['pf-wk-cell'];
+      if (!(v > 0)) c.push('z');
+      if (i === todayIdx) c.push('today');
+      return `<td class="${c.join(' ')}">${pfFmtShortHM(v)}</td>`;
+    }).join('');
+    return `<tr class="${cls || ''}">
+      <th scope="row" class="pf-wk-name">${esc(name)}</th>${cells}
+      <td class="pf-wk-cell pf-wk-sum">${pfFmtShortHM(total)}</td>
+      <td class="pf-wk-cell pf-wk-avg">${pfFmtShortHM(avg)}</td>
+    </tr>`;
+  };
+
+  const engTotal = days.map(() => 0), otherTotal = days.map(() => 0), grand = days.map(() => 0);
+  const bodyRows = [];
+  const pushSubject = s => {
+    const arr = days.map(ds => pfMinuteOn(who, ds, s.id));
+    arr.forEach((v, i) => {
+      if (s.group === 'english') engTotal[i] += v; else otherTotal[i] += v;
+      grand[i] += v;
+    });
+    bodyRows.push(rowHtml(label(s), arr, ''));
+  };
+  eng.forEach(pushSubject);
+  bodyRows.push(rowHtml('영어합계', engTotal, 'pf-wk-sub'));
+  others.forEach(pushSubject);
+  bodyRows.push(rowHtml('영어외합계', otherTotal, 'pf-wk-sub'));
+  bodyRows.push(rowHtml('합계', grand, 'pf-wk-total'));
+
+  body.innerHTML = bodyRows.join('');
 }
 
 /* ---------- 날짜·모드 이동 ---------- */
 function pfSelectDate(ds) {
   pfFlushDraft();
   ui.pfDate = ds;
+  ui.pfWeekStart = null;   /* 고른 날짜가 속한 주로 따라간다 */
   const d = parseDate(ds);
   ui.pfCalY = d.getFullYear();
   ui.pfCalM = d.getMonth() + 1;
@@ -7273,6 +7398,8 @@ function wire() {
   $('#btnPfSaveDraft') && ($('#btnPfSaveDraft').onclick = () => savePfDraftNow());
   $('#btnPfCommit') && ($('#btnPfCommit').onclick = () => pfCommitNote());
   $('#btnPfCancel') && ($('#btnPfCancel').onclick = () => pfCancelEdits());
+  $('#btnPfWeekPrev') && ($('#btnPfWeekPrev').onclick = () => pfShiftWeek(-1));
+  $('#btnPfWeekNext') && ($('#btnPfWeekNext').onclick = () => pfShiftWeek(1));
 
   // 달력 날짜 선택
   $('#pfCalGrid') && $('#pfCalGrid').addEventListener('click', e => {

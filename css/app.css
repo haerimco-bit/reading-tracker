@@ -2250,6 +2250,86 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   background:var(--pf-green-soft); color:var(--pf-green); font-size:14.5px; font-weight:900; padding:12px 14px;
 }
 
+/* ---------- Weekly 결과분석 ---------- */
+.pf-weekly-card{
+  margin-top:14px; background:var(--pf-card); border:1px solid var(--pf-line);
+  border-radius:16px; box-shadow:var(--pf-shadow); overflow:hidden;
+}
+.pf-weekly-head{
+  display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 12px 10px;
+}
+.pf-weekly-title{
+  margin:0; font-size:14px; font-weight:900; color:var(--pf-ink); letter-spacing:-.01em;
+  display:flex; align-items:center; gap:7px;
+}
+.pf-weekly-title::before{content:''; width:3px; height:13px; border-radius:2px; background:var(--pf-green); flex:0 0 auto}
+.pf-weekly-nav{display:flex; align-items:center; gap:5px; flex:0 0 auto}
+.pf-weekly-nav button{
+  width:24px; height:24px; border:1px solid #ece6db; border-radius:7px; background:#f9f5ee;
+  color:#5a554f; font-size:9px; line-height:1; padding:0; display:flex; align-items:center; justify-content:center;
+}
+.pf-weekly-nav button:active{background:var(--pf-green-soft); color:var(--pf-green)}
+.pf-weekly-range{
+  font-size:12px; font-weight:800; color:var(--pf-muted); white-space:nowrap;
+  font-variant-numeric:tabular-nums; letter-spacing:.01em;
+}
+.pf-weekly-scroll{
+  overflow-x:auto; -webkit-overflow-scrolling:touch; border-top:1px solid var(--pf-line);
+}
+.pf-weekly-table{
+  width:100%; min-width:470px; border-collapse:separate; border-spacing:0;
+  font-size:12px; color:var(--pf-ink); font-variant-numeric:tabular-nums;
+}
+.pf-weekly-table thead th{
+  background:#f8f5ee; border-bottom:1px solid var(--pf-line); padding:6px 4px 5px;
+  text-align:center; font-size:11px; font-weight:800; color:#3f3b36; white-space:nowrap;
+}
+.pf-weekly-table thead th .d{display:block; font-size:11px; font-weight:900; color:#2a2a2a}
+.pf-weekly-table thead th .w{display:block; font-size:10px; font-weight:700; color:var(--pf-muted); margin-top:1px}
+.pf-weekly-table thead th.sat .d, .pf-weekly-table thead th.sat .w{color:#52525b}
+.pf-weekly-table thead th.sun .d, .pf-weekly-table thead th.sun .w{color:#ef4444}
+.pf-weekly-table thead th.sel{background:#f1f1ef}
+.pf-weekly-table thead th.today .d{text-decoration:underline; text-underline-offset:3px}
+.pf-weekly-table thead th.pf-wk-tc{border-left:1px solid var(--pf-line); color:#3f3b36; font-size:10.5px}
+
+/* 첫 번째 열(과목) 고정 — 가로로 밀어도 과목명이 보인다 */
+.pf-weekly-table th.pf-wk-corner,
+.pf-weekly-table th.pf-wk-name{
+  position:sticky; left:0; z-index:2; background:var(--pf-card); text-align:left;
+  font-weight:800; white-space:nowrap; padding:8px 9px; border-right:1px solid var(--pf-line);
+  box-shadow:6px 0 6px -6px rgba(0,0,0,.10);
+}
+.pf-weekly-table thead th.pf-wk-corner{
+  z-index:3; background:#f8f5ee; font-size:10px; font-weight:800; color:var(--pf-muted);
+  letter-spacing:-.01em;
+}
+.pf-weekly-table tbody th.pf-wk-name{font-size:12px; color:#2a2a2a}
+
+.pf-weekly-table tbody td.pf-wk-cell{
+  text-align:center; padding:7px 4px; border-bottom:1px solid #f6f1e9;
+  font-size:12px; font-weight:700; color:#2a2a2a; white-space:nowrap;
+}
+.pf-weekly-table tbody td.pf-wk-cell.z{color:#bdb6ac; font-weight:600}
+.pf-weekly-table tbody td.today{background:#fbfaf6}
+.pf-weekly-table tbody td.pf-wk-sum,
+.pf-weekly-table tbody td.pf-wk-avg{border-left:1px solid #f2ece2; font-weight:900; color:#1c1c1c}
+.pf-weekly-table tbody tr:last-child td,
+.pf-weekly-table tbody tr:last-child th{border-bottom:0}
+
+/* 영어합계 · 영어외합계 · 합계 */
+.pf-weekly-table tbody tr.pf-wk-sub td{background:rgba(82,82,91,.06)}
+.pf-weekly-table tbody tr.pf-wk-sub th.pf-wk-name{background:#f2f1ee; font-weight:900}
+.pf-weekly-table tbody tr.pf-wk-total td{background:rgba(82,82,91,.11)}
+.pf-weekly-table tbody tr.pf-wk-total th.pf-wk-name{background:#ebe9e5; font-weight:900}
+.pf-weekly-table tbody tr.pf-wk-sub td.pf-wk-cell,
+.pf-weekly-table tbody tr.pf-wk-total td.pf-wk-cell{font-weight:900}
+
+.pf-weekly-note{
+  margin:0; padding:9px 12px 11px; border-top:1px solid #f6f1e9;
+  font-size:11px; line-height:1.5; color:#8c857b;
+}
+.pf-weekly-note b{color:#5a554f; font-weight:900}
+
 /* ---------- 책벌레 ---------- */
 body.view-scan .bug-app-container{padding-bottom:24px}
 
