@@ -1,7 +1,7 @@
 {
  "version": 2,
  "generated": "2026-12-12",
- "count": 10130,
+ "count": 10302,
  "books": [
   {
    "title": "구두 전쟁",
@@ -152787,7 +152787,8 @@
     }
    ],
    "id": "b06492",
-   "kind": "리더스"
+   "kind": "리더스",
+   "publisher": "Simon & Schuster"
   },
   {
    "title": "Happy Families 시리즈",
@@ -152837,7 +152838,8 @@
     }
    ],
    "id": "b06494",
-   "kind": "리더스"
+   "kind": "리더스",
+   "publisher": "HarperCollins"
   },
   {
    "title": "Young Cam Jansen 시리즈",
@@ -153731,7 +153733,8 @@
    ],
    "koTitle": "호기심 대장 헨리 시리즈",
    "id": "b06529",
-   "kind": "챕터북"
+   "kind": "챕터북",
+   "publisher": "Orion Children’s Books"
   },
   {
    "title": "Marvin Redpost 시리즈",
@@ -153783,7 +153786,8 @@
     }
    ],
    "id": "b06531",
-   "kind": "챕터북"
+   "kind": "챕터북",
+   "publisher": "Orion Children’s Books"
   },
   {
    "title": "Easy-to-Read 시리즈: Spooky Tales",
@@ -154856,7 +154860,8 @@
    ],
    "koTitle": "캡틴 언더팬츠 시리즈",
    "id": "b06573",
-   "kind": "챕터북"
+   "kind": "챕터북",
+   "publisher": "Scholastic"
   },
   {
    "title": "My Weird School 시리즈",
@@ -246817,33 +246822,4815 @@
    "series": "b06380",
    "kind": "그림책같은리더스",
    "pages": 57
+  },
+  {
+   "title": "Horrid Henry",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11188.webp",
+   "isbn13": "9781510106185",
+   "pages": 224,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11188",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry and the Secret Club",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11189.webp",
+   "isbn13": null,
+   "pages": 95,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11189",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry Tricks the Tooth Fairy",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11190.webp",
+   "isbn13": "9781407219103",
+   "pages": 98,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11190",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Nits",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11191.webp",
+   "isbn13": "9780752869629",
+   "pages": 96,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11191",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry Gets Rich Quick",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11192.webp",
+   "isbn13": "9781407230412",
+   "pages": 91,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11192",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Haunted House",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11193.webp",
+   "isbn13": "9781858816500",
+   "pages": 88,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11193",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry and the Mummy's Curse",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11194.webp",
+   "isbn13": "9781858818245",
+   "pages": 96,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11194",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Revenge",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11195.webp",
+   "isbn13": "9780752860862",
+   "pages": 96,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11195",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry and the Bogey Babysitter",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11196.webp",
+   "isbn13": "9780752860855",
+   "pages": 96,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11196",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Stinkbomb",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11197.webp",
+   "isbn13": "9781842550663",
+   "pages": 96,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11197",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Underpants",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11198.webp",
+   "isbn13": "9781842550670",
+   "pages": 96,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11198",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry Meets the Queen",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11199.webp",
+   "isbn13": "9780752866802",
+   "pages": 96,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11199",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry and the Mega-Mean Time Machine",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11200.webp",
+   "isbn13": "9781842550694",
+   "pages": 96,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11200",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry and the Football Fiend",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11201.webp",
+   "isbn13": "9781842550717",
+   "pages": 112,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11201",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Christmas Cracker",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11202.webp",
+   "isbn13": "9781407230467",
+   "pages": 85,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11202",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry and the Abominable Snowman",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11203.webp",
+   "isbn13": "9780752885544",
+   "pages": 96,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11203",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry Robs the Bank",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11204.webp",
+   "isbn13": "9781402279959",
+   "pages": 95,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11204",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry Wakes the Dead",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11205.webp",
+   "isbn13": "9781599611921",
+   "pages": 94,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11205",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry Rocks",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11206.webp",
+   "isbn13": "9781845215231",
+   "pages": 98,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11206",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry and the Zombie Vampire",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11207.webp",
+   "isbn13": "9788324017416",
+   "pages": 96,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11207",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Monster Movie",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11208.webp",
+   "isbn13": "9781409141761",
+   "pages": 112,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11208",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Nightmare",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11209.webp",
+   "isbn13": "9788324051106",
+   "pages": 112,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11209",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Krazy Ketchup",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11210.webp",
+   "isbn13": "9781444000177",
+   "pages": 100,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11210",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Cannibal Curse",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11211.webp",
+   "isbn13": "9781444000184",
+   "pages": 104,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11211",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry Up, Up and Away",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11212.webp",
+   "isbn13": null,
+   "pages": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11212",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's World Records",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11213.webp",
+   "isbn13": "9781444009217",
+   "pages": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11213",
+   "kind": "챕터북"
+  },
+  {
+   "title": "합본: A Giant Slice of Horrid Henry(3 books in 1)",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11214.webp",
+   "isbn13": "9788324009190",
+   "pages": 265,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11214",
+   "kind": "챕터북"
+  },
+  {
+   "title": "합본: A Handful of Horrid Henry 3-in-1",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11215.webp",
+   "isbn13": null,
+   "pages": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11215",
+   "kind": "챕터북"
+  },
+  {
+   "title": "합본: A Hat Trick of Horrid Henry",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11216.webp",
+   "isbn13": "9781407219783",
+   "pages": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11216",
+   "kind": "챕터북"
+  },
+  {
+   "title": "합본: A Helping of Horrid Henry 3-in-1",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11217.webp",
+   "isbn13": null,
+   "pages": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11217",
+   "kind": "챕터북"
+  },
+  {
+   "title": "합본: A Monster Helping of Horrid Henry 3 books in 1",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11218.webp",
+   "isbn13": null,
+   "pages": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11218",
+   "kind": "챕터북"
+  },
+  {
+   "title": "합본: A Triple Treat of Horrid Henry",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11219.webp",
+   "isbn13": "9781842552506",
+   "pages": 256,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11219",
+   "kind": "챕터북"
+  },
+  {
+   "title": "합본: Horrid Henry Rules the World",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11220.webp",
+   "isbn13": "9788324011667",
+   "pages": 190,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11220",
+   "kind": "챕터북"
+  },
+  {
+   "title": "합본: Horrid Henry School's Out",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11221.webp",
+   "isbn13": "9781510105164",
+   "pages": 224,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11221",
+   "kind": "챕터북"
+  },
+  {
+   "title": "합본: Horrid Henry's Halloween Horrors",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11222.webp",
+   "isbn13": "9781510101227",
+   "pages": 224,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11222",
+   "kind": "챕터북"
+  },
+  {
+   "title": "합본: Horrid Henry's Tricky Tricks: Ten Favourite Stories - and more!",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11223.webp",
+   "isbn13": "9781444012095",
+   "pages": 192,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11223",
+   "kind": "챕터북"
+  },
+  {
+   "title": "합본: The Big Book of Horrid Henry",
+   "author": "Francesca Simon",
+   "series": "b06529",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": null,
+   "isbn13": "9781407239507",
+   "pages": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11224",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Don't Be Horrid, Henry!",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion",
+   "category": "챕터북 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "챕터북/유머",
+   "cover": "covers/11225.webp",
+   "isbn13": "9781407227870",
+   "pages": 60,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11225",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Birthday Party",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11226.webp",
+   "isbn13": "9781407227894",
+   "pages": 76,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11226",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Holiday",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11227.webp",
+   "isbn13": "9781407227887",
+   "pages": 76,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11227",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Underpants",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11228.webp",
+   "isbn13": "9780752856278",
+   "pages": 81,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11228",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry Gets Rich Quick",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11229.webp",
+   "isbn13": "9781409113669",
+   "pages": 80,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11229",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry and the Football Fiend",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11230.webp",
+   "isbn13": "9781444000023",
+   "pages": 76,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11230",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Nits",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11231.webp",
+   "isbn13": "9780754061885",
+   "pages": 68,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11231",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry and Moody Margaret",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11232.webp",
+   "isbn13": null,
+   "pages": 60,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11232",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Thank You Letter",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11233.webp",
+   "isbn13": "9781407239057",
+   "pages": 79,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11233",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry Reads a Book",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11234.webp",
+   "isbn13": "9781444001068",
+   "pages": 76,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11234",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Car Journey",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11235.webp",
+   "isbn13": "9781407239026",
+   "pages": 78,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11235",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Moody Margaret's School",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11236.webp",
+   "isbn13": null,
+   "pages": 76,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11236",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry Tricks and Treats",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11237.webp",
+   "isbn13": "9781407245539",
+   "pages": 76,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11237",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Rainy Day",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11238.webp",
+   "isbn13": null,
+   "pages": 70,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11238",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Author Visit",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11239.webp",
+   "isbn13": null,
+   "pages": 80,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11239",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry Meets the Queen",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11240.webp",
+   "isbn13": "9781407245522",
+   "pages": 80,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11240",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Sports Day",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11241.webp",
+   "isbn13": null,
+   "pages": 80,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11241",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Moody Margaret Casts a Spell",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11242.webp",
+   "isbn13": "9781407245492",
+   "pages": 80,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11242",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Christmas Presents",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11243.webp",
+   "isbn13": null,
+   "pages": 80,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11243",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Moody Margaret's Makeover",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11244.webp",
+   "isbn13": "9781407245508",
+   "pages": 76,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11244",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry and the Demon Dinner Lady",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11245.webp",
+   "isbn13": "9781407245546",
+   "pages": 74,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11245",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry Tricks the Tooth Fairy",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11246.webp",
+   "isbn13": "9780752841885",
+   "pages": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11246",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Homework",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11247.webp",
+   "isbn13": "9781407245485",
+   "pages": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11247",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry and the Bogey Babysitter",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11248.webp",
+   "isbn13": "9781407245478",
+   "pages": 78,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11248",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Christmas Play",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11249.webp",
+   "isbn13": "9781409132196",
+   "pages": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11249",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Sleepover",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11250.webp",
+   "isbn13": null,
+   "pages": 80,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11250",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Wedding",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11251.webp",
+   "isbn13": null,
+   "pages": 80,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11251",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Haunted House",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11252.webp",
+   "isbn13": "9781858816500",
+   "pages": 76,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11252",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Christmas Lunch",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11253.webp",
+   "isbn13": "9781409126843",
+   "pages": 80,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11253",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Mother's Day",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11254.webp",
+   "isbn13": "9781444014754",
+   "pages": 80,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11254",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry and the Comfy Black Chair",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11255.webp",
+   "isbn13": "9781409156147",
+   "pages": 80,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11255",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry and the Mummy's Curse",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11256.webp",
+   "isbn13": null,
+   "pages": 80,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11256",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry and the Abominable Snowman",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11257.webp",
+   "isbn13": "9781444000436",
+   "pages": 80,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11257",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry and the Mega-Mean Time Machine",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11258.webp",
+   "isbn13": "9781444016024",
+   "pages": 80,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11258",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Stinkbomb",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11259.webp",
+   "isbn13": "9780752866680",
+   "pages": 88,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11259",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry and the Fangmangler",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11260.webp",
+   "isbn13": "9781444016062",
+   "pages": 78,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11260",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Christmas Ambush",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11261.webp",
+   "isbn13": "9781444016086",
+   "pages": 73,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11261",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Swimming Lesson",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11262.webp",
+   "isbn13": "9781510101982",
+   "pages": 80,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11262",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's School Fair",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11263.webp",
+   "isbn13": "9781510102019",
+   "pages": 77,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11263",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry and the Zombie Vampire",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11264.webp",
+   "isbn13": "9781510102026",
+   "pages": 80,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11264",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Hike",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11265.webp",
+   "isbn13": "9781510105201",
+   "pages": 80,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11265",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Christmas",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11266.webp",
+   "isbn13": "9781845215217",
+   "pages": 85,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11266",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Injection",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11267.webp",
+   "isbn13": "9781510106222",
+   "pages": 80,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11267",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Horrid Henry's Newspaper",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11268.webp",
+   "isbn13": "9781510106253",
+   "pages": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11268",
+   "kind": "챕터북"
+  },
+  {
+   "title": "합본: Horrid Henry's Big Bad Book",
+   "author": "Francesca Simon",
+   "series": "b06531",
+   "publisher": "Orion Children’s Books",
+   "category": "챕터북 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11269.webp",
+   "isbn13": "9781842555026",
+   "pages": 160,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11269",
+   "kind": "챕터북"
+  },
+  {
+   "title": "The Adventures of Captain Underpants",
+   "author": "Dav Pilkey",
+   "series": "b06573",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11270.webp",
+   "isbn13": "9781407106250",
+   "pages": 140,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11270",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Captain Underpants and the Attack of the Talking Toilets",
+   "author": "Dav Pilkey",
+   "series": "b06573",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11271.webp",
+   "isbn13": "078073004997",
+   "pages": 139,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11271",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Captain Underpants and the Invasion of the Incredibly Naughty Cafeteria Ladies from Outer Space",
+   "author": "Dav Pilkey",
+   "series": "b06573",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11272.webp",
+   "isbn13": "9781338615111",
+   "pages": 141,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11272",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Captain Underpants and the perilous Plot of Professor Poopypants",
+   "author": "Dav Pilkey",
+   "series": "b06573",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11273.webp",
+   "isbn13": "9780439410373",
+   "pages": 153,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11273",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Captain Underpants and the Wrath of the Wicked Wedgie Woman",
+   "author": "Dav Pilkey",
+   "series": "b06573",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11274.webp",
+   "isbn13": "9780439538206",
+   "pages": 178,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11274",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Captain Underpants and the Big, Bad Battle of the Bionic Booger Boy, Part 1: The Night of the Nasty",
+   "author": "Dav Pilkey",
+   "series": "b06573",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J6",
+   "substage": "",
+   "level": "J6",
+   "field": "챕터북/유머",
+   "cover": "covers/11275.webp",
+   "isbn13": null,
+   "pages": 175,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J6",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11275",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Captain Underpants and the Big, Bad Battle of the Bionic Booger Boy, Part 2: Revenge of the Ridiculo",
+   "author": "Dav Pilkey",
+   "series": "b06573",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J6",
+   "substage": "",
+   "level": "J6",
+   "field": "챕터북/유머",
+   "cover": "covers/11276.webp",
+   "isbn13": null,
+   "pages": 175,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J6",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11276",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Captain Underpants and the Preposterous Plight of the Purple Potty People",
+   "author": "Dav Pilkey",
+   "series": "b06573",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11277.webp",
+   "isbn13": "9781417762798",
+   "pages": 180,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11277",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Captain Underpants and the Terrifying Return of Tippy Tinkletrousers",
+   "author": "Dav Pilkey",
+   "series": "b06573",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J6",
+   "substage": "",
+   "level": "J6",
+   "field": "챕터북/유머",
+   "cover": "covers/11278.webp",
+   "isbn13": "9781338615173",
+   "pages": 304,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J6",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11278",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Captain Underpants and the Revolting Revenge of the Radioactive Robo-Boxers",
+   "author": "Dav Pilkey",
+   "series": "b06573",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J6",
+   "substage": "",
+   "level": "J6",
+   "field": "챕터북/유머",
+   "cover": "covers/11279.webp",
+   "isbn13": "9780702310553",
+   "pages": 220,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J6",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11279",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Captain Underpants and the Tyrannical Retaliation of the Turbo Toilet 2000",
+   "author": "Dav Pilkey",
+   "series": "b06573",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J6",
+   "substage": "",
+   "level": "J6",
+   "field": "챕터북/유머",
+   "cover": "covers/11280.webp",
+   "isbn13": "9781338615197",
+   "pages": 224,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J6",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11280",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Captain Underpants and the Sensational Saga of Sir Stinks-A-Lot",
+   "author": "Dav Pilkey",
+   "series": "b06573",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J6",
+   "substage": "",
+   "level": "J6",
+   "field": "챕터북/유머",
+   "cover": "covers/11281.webp",
+   "isbn13": "9781407138312",
+   "pages": 208,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J6",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11281",
+   "kind": "챕터북"
+  },
+  {
+   "title": "합본: Captain Underpants Three Pant-tastic Novels in One",
+   "author": "Dav Pilkey",
+   "series": "b06573",
+   "publisher": "Scholastic",
+   "category": "챕터북 베스트",
+   "stage": "J5",
+   "substage": "",
+   "level": "J5",
+   "field": "챕터북/유머",
+   "cover": "covers/11282.webp",
+   "isbn13": "9780439954501",
+   "pages": 416,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J5",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11282",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Amelia Bedelia and the Baby",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "챕터북/유머",
+   "cover": "covers/11283.webp",
+   "isbn13": "9780380570676",
+   "pages": 63,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11283",
+   "kind": "리더스"
+  },
+  {
+   "title": "Amelia Bedelia and the Surprise Shower",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "챕터북/유머",
+   "cover": "covers/11284.webp",
+   "isbn13": null,
+   "pages": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11284",
+   "kind": "리더스"
+  },
+  {
+   "title": "Amelia Bedelia Goes Camping",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "챕터북/유머",
+   "cover": "covers/11285.webp",
+   "isbn13": "9780380700677",
+   "pages": 59,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11285",
+   "kind": "리더스"
+  },
+  {
+   "title": "Amelia Bedelia's Family Album",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "챕터북/유머",
+   "cover": "covers/11286.webp",
+   "isbn13": "9780439082396",
+   "pages": 48,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11286",
+   "kind": "리더스"
+  },
+  {
+   "title": "Come Back, Amelia Bedelia",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "챕터북/유머",
+   "cover": "covers/11287.webp",
+   "isbn13": "9780694001125",
+   "pages": 64,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11287",
+   "kind": "리더스"
+  },
+  {
+   "title": "Good Driving, Amelia Bedelia",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperTrophy",
+   "category": "리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "챕터북/유머",
+   "cover": "covers/11288.webp",
+   "isbn13": null,
+   "pages": 48,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11288",
+   "kind": "리더스"
+  },
+  {
+   "title": "Good Work, Amelia Bedelia",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "Greenwillow",
+   "category": "리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "챕터북/유머",
+   "cover": "covers/11289.webp",
+   "isbn13": null,
+   "pages": 56,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11289",
+   "kind": "리더스"
+  },
+  {
+   "title": "Merry Christmas, Amelia Bedelia",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "챕터북/유머",
+   "cover": "covers/11290.webp",
+   "isbn13": "9780833507396",
+   "pages": 63,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11290",
+   "kind": "리더스"
+  },
+  {
+   "title": "Teach Us, Amelia Bedelia",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "챕터북/유머",
+   "cover": "covers/11291.webp",
+   "isbn13": "9780590537735",
+   "pages": 56,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11291",
+   "kind": "리더스"
+  },
+  {
+   "title": "Adventures of Amelia Bedelia",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11292.webp",
+   "isbn13": "9780760771037",
+   "pages": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11292",
+   "kind": "리더스"
+  },
+  {
+   "title": "Amelia Bedelia",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11293.webp",
+   "isbn13": "9780590090698",
+   "pages": 63,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11293",
+   "kind": "리더스"
+  },
+  {
+   "title": "Amelia Bedelia 4 Mayor",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11294.webp",
+   "isbn13": null,
+   "pages": 48,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11294",
+   "kind": "리더스"
+  },
+  {
+   "title": "Amelia Bedelia and the Cat",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11295.webp",
+   "isbn13": "9780545208093",
+   "pages": 50,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11295",
+   "kind": "리더스"
+  },
+  {
+   "title": "Amelia Bedelia Bakes Off",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11296.webp",
+   "isbn13": "9780545415743",
+   "pages": 64,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11296",
+   "kind": "리더스"
+  },
+  {
+   "title": "Amelia Bedelia Helps Out",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11297.webp",
+   "isbn13": "9780153142932",
+   "pages": 63,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11297",
+   "kind": "리더스"
+  },
+  {
+   "title": "Amelia Bedelia Talks Turkey",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11298.webp",
+   "isbn13": "9780606069373",
+   "pages": 64,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11298",
+   "kind": "리더스"
+  },
+  {
+   "title": "Amelia Bedelia Under Construction",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11299.webp",
+   "isbn13": "9780060843465",
+   "pages": 64,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11299",
+   "kind": "리더스"
+  },
+  {
+   "title": "Amelia Bedelia, Bookworm",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11300.webp",
+   "isbn13": "9780439692441",
+   "pages": 64,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11300",
+   "kind": "리더스"
+  },
+  {
+   "title": "Amelia Bedelia, Cub Reporter",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11301.webp",
+   "isbn13": "9780062095107",
+   "pages": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11301",
+   "kind": "리더스"
+  },
+  {
+   "title": "Amelia Bedelia, Rocket Scientist?",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11302.webp",
+   "isbn13": null,
+   "pages": 64,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11302",
+   "kind": "리더스"
+  },
+  {
+   "title": "Amelia Bedelia's Masterpiece",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11303.webp",
+   "isbn13": "9780545159210",
+   "pages": 64,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11303",
+   "kind": "리더스"
+  },
+  {
+   "title": "Bravo, Amelia Bedelia!",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11304.webp",
+   "isbn13": "9780064443180",
+   "pages": 45,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11304",
+   "kind": "리더스"
+  },
+  {
+   "title": "Calling Doctor Amelia Bedelia",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11305.webp",
+   "isbn13": null,
+   "pages": 64,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11305",
+   "kind": "리더스"
+  },
+  {
+   "title": "Go West, Amelia Bedelia!",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11306.webp",
+   "isbn13": "9780060843632",
+   "pages": 64,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11306",
+   "kind": "리더스"
+  },
+  {
+   "title": "Happy Haunting, Amelia Bedelia",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11307.webp",
+   "isbn13": "9780439669726",
+   "pages": 64,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11307",
+   "kind": "리더스"
+  },
+  {
+   "title": "Play Ball, Amelia Bedelia",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11308.webp",
+   "isbn13": "9780437900876",
+   "pages": 64,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11308",
+   "kind": "리더스"
+  },
+  {
+   "title": "Thank You, Amelia Bedelia",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11309.webp",
+   "isbn13": "9780881039108",
+   "pages": 64,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11309",
+   "kind": "리더스"
+  },
+  {
+   "title": "합본: Amelia Bedelia: Fiftieth Anniversary Edition",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11310.webp",
+   "isbn13": "9780062443564",
+   "pages": 320,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11310",
+   "kind": "리더스"
+  },
+  {
+   "title": "합본: Amelia Bedelia Storybook Treasury #2",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11311.webp",
+   "isbn13": "9780062469083",
+   "pages": 192,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11311",
+   "kind": "리더스"
+  },
+  {
+   "title": "합본: An Amelia Bedelia Celebration: Four Stories Tall",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11312.webp",
+   "isbn13": null,
+   "pages": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11312",
+   "kind": "리더스"
+  },
+  {
+   "title": "합본: The Amelia Bedelia Treasury",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11313.webp",
+   "isbn13": "9780590984706",
+   "pages": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11313",
+   "kind": "리더스"
+  },
+  {
+   "title": "합본: You're the Best, Amelia Bedelia",
+   "author": "Peggy Parish",
+   "series": "b06494",
+   "publisher": "HarperCollins",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "챕터북/유머",
+   "cover": "covers/11314.webp",
+   "isbn13": "9780062012111",
+   "pages": 191,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11314",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge and Annie's Good Move",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11315.webp",
+   "isbn13": "9780689832840",
+   "pages": 40,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11315",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge and Annie's Perfect Pet",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11316.webp",
+   "isbn13": "9781430109662",
+   "pages": 40,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11316",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge and the Careful Cousin",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11317.webp",
+   "isbn13": "9780663592289",
+   "pages": 47,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11317",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge and the Long Weekend",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11318.webp",
+   "isbn13": null,
+   "pages": 40,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11318",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge and the Starry Night",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11319.webp",
+   "isbn13": "9780590040501",
+   "pages": 40,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11319",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge and the Tall Tree House",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11320.webp",
+   "isbn13": "9780689834455",
+   "pages": 40,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11320",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge and the Tumbling Trip",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11321.webp",
+   "isbn13": null,
+   "pages": 40,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11321",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge and the Wild Goose Chase",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11322.webp",
+   "isbn13": "9780590040891",
+   "pages": 40,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11322",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge and the Wild Wind",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11323.webp",
+   "isbn13": "9780440832287",
+   "pages": 40,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11323",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge in the Green Time",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11324.webp",
+   "isbn13": "9780440847496",
+   "pages": 48,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11324",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge Take the Big Test",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11325.webp",
+   "isbn13": "9781442441200",
+   "pages": 40,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11325",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge Under the Yellow Moon",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J3",
+   "substage": "",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11326.webp",
+   "isbn13": "9780689715808",
+   "pages": 48,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J3",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11326",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "그림책/외국창작",
+   "cover": "covers/11327.webp",
+   "isbn13": "9780439814775",
+   "pages": 48,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11327",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge and a Very Merry Christmas",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "그림책/외국창작",
+   "cover": "covers/11328.webp",
+   "isbn13": "9798855117349",
+   "pages": 40,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11328",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge and Mrs. Hopper's House",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "그림책/외국창작",
+   "cover": "covers/11329.webp",
+   "isbn13": "9780590040747",
+   "pages": 40,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11329",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge and the Bedtime Thumps",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "그림책/외국창작",
+   "cover": "covers/11330.webp",
+   "isbn13": "9781442441170",
+   "pages": 40,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11330",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge and the Best Day of All",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "그림책/외국창작",
+   "cover": "covers/11331.webp",
+   "isbn13": "9781442445253",
+   "pages": 40,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11331",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge and the Big Sleepover",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "그림책/외국창작",
+   "cover": "covers/11332.webp",
+   "isbn13": "9780545036252",
+   "pages": 40,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11332",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge and the Forever Sea",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "그림책/외국창작",
+   "cover": "covers/11333.webp",
+   "isbn13": "9780590032223",
+   "pages": 46,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11333",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge and the Funny Lunch",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "그림책/외국창작",
+   "cover": "covers/11334.webp",
+   "isbn13": "9780590040624",
+   "pages": 40,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11334",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge and the Great Grandpas",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "그림책/외국창작",
+   "cover": "covers/11335.webp",
+   "isbn13": null,
+   "pages": 40,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11335",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge and the Happy Cat",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "그림책/외국창작",
+   "cover": "covers/11336.webp",
+   "isbn13": "9780590162913",
+   "pages": 47,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11336",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge and the Sneaky Crackers",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "그림책/외국창작",
+   "cover": "covers/11337.webp",
+   "isbn13": null,
+   "pages": 40,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11337",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge and the Snowman Plan",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "그림책/외국창작",
+   "cover": "covers/11338.webp",
+   "isbn13": "9780613299770",
+   "pages": 40,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11338",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge Get the Cold Shivers",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "그림책/외국창작",
+   "cover": "covers/11339.webp",
+   "isbn13": "9781442445215",
+   "pages": 48,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11339",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge in Puddle Trouble",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "그림책/외국창작",
+   "cover": "covers/11340.webp",
+   "isbn13": "9780689810039",
+   "pages": 48,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11340",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge in the Family Trees",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "그림책/외국창작",
+   "cover": "covers/11341.webp",
+   "isbn13": "9780439077675",
+   "pages": 40,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11341",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge in the Sparkle Days",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "그림책/외국창작",
+   "cover": "covers/11342.webp",
+   "isbn13": "9780439814775",
+   "pages": 48,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11342",
+   "kind": "리더스"
+  },
+  {
+   "title": "Henry and Mudge: The First Book",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "그림책/외국창작",
+   "cover": "covers/11343.webp",
+   "isbn13": "9781425897161",
+   "pages": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11343",
+   "kind": "리더스"
+  },
+  {
+   "title": "합본: Henry and Mudge Best Friends",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "그림책/외국창작",
+   "cover": "covers/11344.webp",
+   "isbn13": "9780760775387",
+   "pages": 200,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11344",
+   "kind": "리더스"
+  },
+  {
+   "title": "합본: Henry and Mudge Best Friends Forever",
+   "author": "Cynthia Rylant",
+   "series": "b06492",
+   "publisher": "Simon & Schuster",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "",
+   "level": "J4",
+   "field": "그림책/외국창작",
+   "cover": "covers/11345.webp",
+   "isbn13": "9780760775387",
+   "pages": 200,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11345",
+   "kind": "리더스"
+  },
+  {
+   "title": "Alphabet Ice Cream: An a-z of Alphabet Fun",
+   "author": "Nick Sharratt, Sue Heap",
+   "category": "그림책 베스트",
+   "stage": "J2",
+   "substage": "J2단계",
+   "level": "J2",
+   "field": "그림책/외국창작",
+   "cover": "covers/11346.webp",
+   "isbn13": "9780141382326",
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책 베스트",
+     "stage": "J2",
+     "substage": "J2단계",
+     "score": "0"
+    }
+   ],
+   "id": "b11346",
+   "kind": "그림책",
+   "publisher": "Penguin Books, Limited"
+  },
+  {
+   "title": "Oh No, George!",
+   "author": "Chris Haughton",
+   "category": "그림책 베스트",
+   "stage": "J3",
+   "substage": "J3단계",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11347.webp",
+   "isbn13": "9780763676520",
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책 베스트",
+     "stage": "J3",
+     "substage": "J3단계",
+     "score": "0"
+    }
+   ],
+   "id": "b11347",
+   "kind": "그림책",
+   "pages": 32,
+   "publisher": "Candlewick"
+  },
+  {
+   "title": "Apple Pie ABC",
+   "author": "Alison Murray",
+   "category": "그림책 베스트",
+   "stage": "J3",
+   "substage": "J3단계",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11348.webp",
+   "isbn13": "9781408308028",
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책 베스트",
+     "stage": "J3",
+     "substage": "J3단계",
+     "score": "0"
+    }
+   ],
+   "id": "b11348",
+   "kind": "그림책",
+   "publisher": "Orchard"
+  },
+  {
+   "title": "Doug the Bug: That Went Boing!",
+   "author": "Sue Hendra",
+   "category": "그림책 베스트",
+   "stage": "J3",
+   "substage": "J3단계",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11349.webp",
+   "isbn13": "9780857074461",
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책 베스트",
+     "stage": "J3",
+     "substage": "J3단계",
+     "score": "0"
+    }
+   ],
+   "id": "b11349",
+   "kind": "그림책",
+   "publisher": "Simon & Schuster Ltd"
+  },
+  {
+   "title": "Pirate Cruncher 시리즈",
+   "author": "Jonny Duddle",
+   "category": "그림책 베스트",
+   "stage": "J4",
+   "substage": "J4단계",
+   "level": "J4",
+   "field": "그림책/외국창작",
+   "cover": "covers/11350.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책 베스트",
+     "stage": "J4",
+     "substage": "J4단계",
+     "score": "0"
+    }
+   ],
+   "id": "b11350",
+   "kind": "그림책"
+  },
+  {
+   "title": "The Tunnel",
+   "author": "Anthony Browne",
+   "category": "그림책 베스트",
+   "stage": "J4",
+   "substage": "J4단계",
+   "level": "J4",
+   "field": "그림책/외국창작",
+   "cover": "covers/11351.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책 베스트",
+     "stage": "J4",
+     "substage": "J4단계",
+     "score": "0"
+    }
+   ],
+   "id": "b11351",
+   "kind": "그림책",
+   "pages": 24,
+   "publisher": "MacRae"
+  },
+  {
+   "title": "JY Immersion Readers: Emergent 시리즈",
+   "author": "JYBooks",
+   "category": "지식책 베스트",
+   "stage": "J2",
+   "substage": "J2단계",
+   "level": "J2",
+   "field": "그림책/학습·인지",
+   "cover": "covers/11352.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J2",
+     "substage": "J2단계",
+     "score": "0"
+    }
+   ],
+   "id": "b11352",
+   "kind": "지식책"
+  },
+  {
+   "title": "Laura Numeroff: Mouse 시리즈",
+   "author": "Laura Numeroff",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J3",
+   "substage": "J3단계",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11353.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J3",
+     "substage": "J3단계",
+     "score": "0"
+    }
+   ],
+   "id": "b11353",
+   "kind": "그림책같은리더스"
+  },
+  {
+   "title": "Do Not Open This Book 시리즈",
+   "author": "Andy Lee",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J3",
+   "substage": "J3단계",
+   "level": "J3",
+   "field": "그림책/외국창작",
+   "cover": "covers/11354.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J3",
+     "substage": "J3단계",
+     "score": "0"
+    }
+   ],
+   "id": "b11354",
+   "kind": "그림책같은리더스"
+  },
+  {
+   "title": "Arlo & Pips 시리즈",
+   "author": "Elise Gravel",
+   "category": "챕터북 베스트",
+   "stage": "J3",
+   "substage": "J3단계",
+   "level": "J3",
+   "field": "챕터북/유머",
+   "cover": "covers/11355.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "챕터북 베스트",
+     "stage": "J3",
+     "substage": "J3단계",
+     "score": "0"
+    }
+   ],
+   "id": "b11355",
+   "kind": "챕터북"
+  },
+  {
+   "title": "Where Are the Words?",
+   "author": "Jodi McKay",
+   "category": "지식책 베스트",
+   "stage": "J3",
+   "substage": "J3단계",
+   "level": "J3",
+   "field": "그림책/학습·인지",
+   "cover": "covers/11356.webp",
+   "isbn13": "9781489682833",
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J3",
+     "substage": "J3단계",
+     "score": "0"
+    }
+   ],
+   "id": "b11356",
+   "kind": "지식책",
+   "publisher": "Weigl Publishers, Incorporated"
+  },
+  {
+   "title": "My Butt시리즈",
+   "author": "Dawn McMillan",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J4",
+   "substage": "J4단계",
+   "level": "J4",
+   "field": "그림책/외국창작",
+   "cover": "covers/11357.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J4",
+     "substage": "J4단계",
+     "score": "0"
+    }
+   ],
+   "id": "b11357",
+   "kind": "그림책같은리더스"
+  },
+  {
+   "title": "Another Sommer-Time Story 시리즈",
+   "author": "Carl Sommer",
+   "category": "그림책같은리더스 베스트",
+   "stage": "J4",
+   "substage": "J4단계",
+   "level": "J4",
+   "field": "감동/성장",
+   "cover": "covers/11358.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "그림책같은리더스 베스트",
+     "stage": "J4",
+     "substage": "J4단계",
+     "score": "0"
+    }
+   ],
+   "id": "b11358",
+   "kind": "그림책같은리더스"
+  },
+  {
+   "title": "Acorn 시리즈: Mister Shivers",
+   "author": "Max Brallier",
+   "category": "리더스 베스트",
+   "stage": "J4",
+   "substage": "J4단계",
+   "level": "J4",
+   "field": "챕터북/모험·판타지",
+   "cover": "covers/11359.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "리더스 베스트",
+     "stage": "J4",
+     "substage": "J4단계",
+     "score": "0"
+    }
+   ],
+   "id": "b11359",
+   "kind": "리더스"
   }
  ],
  "categories": {
-  "위클리 1학년": 1152,
-  "우리집책장 한글책": 814,
+  "위클리 1학년": 1151,
   "베스트 1학년": 180,
-  "위클리 2학년": 1008,
-  "위클리 5학년": 720,
+  "위클리 2학년": 1007,
   "베스트 2학년": 223,
   "위클리 3학년": 864,
-  "중등 위클리": 576,
   "베스트 3학년": 197,
   "위클리 4학년": 720,
   "베스트 4학년": 142,
+  "위클리 5학년": 719,
   "베스트 5학년": 109,
   "위클리 6학년": 576,
   "베스트 6학년": 92,
-  "그림책 베스트": 376,
-  "영책베스트 J1-J5": 238,
-  "우리집책장 영어책": 783,
-  "지식책 베스트": 176,
-  "리더스 베스트": 109,
-  "그림책같은리더스 베스트": 100,
-  "챕터북 베스트": 301,
+  "그림책 베스트": 382,
+  "지식책 베스트": 177,
+  "그림책같은리더스 베스트": 96,
+  "리더스 베스트": 153,
+  "챕터북 베스트": 391,
   "소설 베스트": 266,
-  "중등 베스트": 128,
-  "중3이상 위클리": 275,
-  "중3이상 베스트": 87
+  "중등 위클리": 574,
+  "중3이상 위클리": 273,
+  "중등 베스트": 127,
+  "중3이상 베스트": 83,
+  "우리집책장 한글책": 806,
+  "우리집책장 영어책": 782,
+  "영책베스트 J1-J5": 212
  }
 }
