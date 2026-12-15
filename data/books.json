@@ -1,7 +1,7 @@
 {
  "version": 2,
- "generated": "2026-12-12",
- "count": 10267,
+ "generated": "2026-12-15",
+ "count": 10349,
  "books": [
   {
    "title": "구두 전쟁",
@@ -250834,6 +250834,2300 @@
    ],
    "id": "b11359",
    "kind": "리더스"
+  },
+  {
+   "title": "Horrible Histories Gruesome Guides 시리즈",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J6",
+   "substage": "",
+   "level": "J6",
+   "field": "사회/세계역사",
+   "cover": "covers/11360.webp",
+   "isbn13": null,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J6",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11360",
+   "kind": "지식책"
+  },
+  {
+   "title": "Dublin",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J6",
+   "substage": "",
+   "level": "J6",
+   "field": "사회/세계역사",
+   "cover": "covers/11361.webp",
+   "isbn13": "9780439954686",
+   "pages": 96,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J6",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11361",
+   "series": "b11360",
+   "kind": "지식책"
+  },
+  {
+   "title": "Edinburgh",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J6",
+   "substage": "",
+   "level": "J6",
+   "field": "사회/세계역사",
+   "cover": "covers/11362.webp",
+   "isbn13": "9780439953979",
+   "pages": 96,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J6",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11362",
+   "series": "b11360",
+   "kind": "지식책"
+  },
+  {
+   "title": "Loathsome London",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J6",
+   "substage": "",
+   "level": "J6",
+   "field": "사회/세계역사",
+   "cover": "covers/11363.webp",
+   "isbn13": "9780439959001",
+   "pages": 128,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J6",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11363",
+   "series": "b11360",
+   "kind": "지식책"
+  },
+  {
+   "title": "Oxford",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J6",
+   "substage": "",
+   "level": "J6",
+   "field": "사회/세계역사",
+   "cover": "covers/11364.webp",
+   "isbn13": "9780439953948",
+   "pages": 96,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J6",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11364",
+   "series": "b11360",
+   "kind": "지식책"
+  },
+  {
+   "title": "Stratford-Upon-Avon",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J6",
+   "substage": "",
+   "level": "J6",
+   "field": "사회/세계역사",
+   "cover": "covers/11365.webp",
+   "isbn13": "9780439953931",
+   "pages": 96,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J6",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11365",
+   "series": "b11360",
+   "kind": "지식책"
+  },
+  {
+   "title": "York",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J6",
+   "substage": "",
+   "level": "J6",
+   "field": "사회/세계역사",
+   "cover": "covers/11366.webp",
+   "isbn13": "9780439953924",
+   "pages": 96,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J6",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11366",
+   "series": "b11360",
+   "kind": "지식책"
+  },
+  {
+   "title": "Awful Egyptians",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J6",
+   "field": "사회/세계역사",
+   "cover": "covers/11367.webp",
+   "isbn13": "9781407104201",
+   "pages": 142,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11367",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Blitzed Brits",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J6",
+   "field": "사회/세계역사",
+   "cover": "covers/11368.webp",
+   "isbn13": "9780590558259",
+   "pages": 128,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11368",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "Groovy Greeks",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J6",
+   "field": "사회/세계역사",
+   "cover": "covers/11369.webp",
+   "isbn13": "9781407109688",
+   "pages": 144,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11369",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Rotten Romans",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J6",
+   "field": "사회/세계역사",
+   "cover": "covers/11370.webp",
+   "isbn13": "9781407132402",
+   "pages": 146,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11370",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Vicious Vikings",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J6",
+   "field": "사회/세계역사",
+   "cover": "covers/11371.webp",
+   "isbn13": "9780545999847",
+   "pages": 146,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11371",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Villainous Victorians",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J6",
+   "field": "사회/세계역사",
+   "cover": "covers/11372.webp",
+   "isbn13": "9781407104317",
+   "pages": 139,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11372",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Worst in the World",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J6",
+   "field": "사회/세계역사",
+   "cover": "covers/11373.webp",
+   "isbn13": "9780702323768",
+   "pages": 288,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11373",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "All at Sea",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "사회/세계역사",
+   "cover": "covers/11374.webp",
+   "isbn13": "9780702303852",
+   "pages": 144,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11374",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Angry Aztecs",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "사회/세계역사",
+   "cover": "covers/11375.webp",
+   "isbn13": "9781443100113",
+   "pages": 138,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11375",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Awesome Ancient Quiz Book",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "사회/세계역사",
+   "cover": "covers/11376.webp",
+   "isbn13": "9780439992312",
+   "pages": 100,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11376",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Awesome Egyptians",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "사회/세계역사",
+   "cover": "covers/11377.webp",
+   "isbn13": "9780439954334",
+   "pages": 130,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11377",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Barmy British Empire",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "사회/세계역사",
+   "cover": "covers/11378.webp",
+   "isbn13": "9781407104218",
+   "pages": 144,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11378",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Cut-throat Celts",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "사회/세계역사",
+   "cover": "covers/11379.webp",
+   "isbn13": "9781407104263",
+   "pages": 144,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11379",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Frightful First World War",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "사회/세계역사",
+   "cover": "covers/11380.webp",
+   "isbn13": "9781407163888",
+   "pages": 140,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11380",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Gorgeous Georgians",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "사회/세계역사",
+   "cover": "covers/11381.webp",
+   "isbn13": "9781407132587",
+   "pages": 146,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11381",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Horrible History of the World",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "사회/세계역사",
+   "cover": "covers/11382.webp",
+   "isbn13": "9781407103501",
+   "pages": 96,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11382",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Incredible Incas",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "사회/세계역사",
+   "cover": "covers/11383.webp",
+   "isbn13": "9781407104270",
+   "pages": 139,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11383",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Measly Middle Ages",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "사회/세계역사",
+   "cover": "covers/11384.webp",
+   "isbn13": "9780439944014",
+   "pages": 144,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11384",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "Nasty Knights",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "사회/세계역사",
+   "cover": "covers/11385.webp",
+   "isbn13": "9781407114699",
+   "pages": 96,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11385",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "Right On Track",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "사회/세계역사",
+   "cover": "covers/11386.webp",
+   "isbn13": "9780702312359",
+   "pages": 192,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11386",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Ruthless Romans",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "사회/세계역사",
+   "cover": "covers/11387.webp",
+   "isbn13": "9781443104876",
+   "pages": 146,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11387",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Savage Stone Age",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "사회/세계역사",
+   "cover": "covers/11388.webp",
+   "isbn13": "9780545990417",
+   "pages": 139,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11388",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Slimy Stuarts",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "사회/세계역사",
+   "cover": "covers/11389.webp",
+   "isbn13": "9781407104294",
+   "pages": 140,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11389",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Smashing Saxons",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "사회/세계역사",
+   "cover": "covers/11390.webp",
+   "isbn13": "9781407165615",
+   "pages": 139,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11390",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Stormin’ Normans",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "사회/세계역사",
+   "cover": "covers/11391.webp",
+   "isbn13": "9781407102764",
+   "pages": 127,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11391",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Terrible Tudors",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "사회/세계역사",
+   "cover": "covers/11392.webp",
+   "isbn13": "9781407178677",
+   "pages": 144,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11392",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "Terrifying Tudors",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "사회/세계역사",
+   "cover": "covers/11393.webp",
+   "isbn13": "9781407104225",
+   "pages": 144,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11393",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "Up in the Air",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "사회/세계역사",
+   "cover": "covers/11394.webp",
+   "isbn13": "9780702305856",
+   "pages": 144,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11394",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Vile Victorians",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "사회/세계역사",
+   "cover": "covers/11395.webp",
+   "isbn13": "9781407102825",
+   "pages": 128,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11395",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Woeful Second World War",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "사회/세계역사",
+   "cover": "covers/11396.webp",
+   "isbn13": "9780439943994",
+   "pages": 139,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11396",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "합본: The Gorgeous Georgians and the Vile Victorians",
+   "author": "Terry Deary",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "사회/세계역사",
+   "cover": "covers/11397.webp",
+   "isbn13": "9780439012102",
+   "pages": 256,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11397",
+   "series": "b06322",
+   "kind": "지식책"
+  },
+  {
+   "title": "Angry Animals",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J6",
+   "field": "과학/과학종합",
+   "cover": "covers/11398.webp",
+   "isbn13": "9780439963640",
+   "pages": 128,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11398",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Fight for Flight",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J6",
+   "field": "과학/과학종합",
+   "cover": "covers/11399.webp",
+   "isbn13": "9781407110271",
+   "pages": 159,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11399",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Space, Stars and Slimy Aliens",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J6",
+   "field": "과학/과학종합",
+   "cover": "covers/11400.webp",
+   "isbn13": "9780439978668",
+   "pages": 144,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11400",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "합본: Killer Energy and Shocking Electricity",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J6",
+   "field": "과학/과학종합",
+   "cover": "covers/11401.webp",
+   "isbn13": "9780439959865",
+   "pages": 304,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11401",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Awfully Big Quiz Book",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11402.webp",
+   "isbn13": "9780439973151",
+   "pages": 100,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11402",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Beastly Body Experiments",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11403.webp",
+   "isbn13": "9781407112152",
+   "pages": 96,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11403",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Blood, Bones and Body Bits",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11404.webp",
+   "isbn13": "9780590558075",
+   "pages": 160,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11404",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Bulging Brain Experiments",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11405.webp",
+   "isbn13": "9781407103860",
+   "pages": 95,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11405",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Bulging Brains",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11406.webp",
+   "isbn13": "9780590113199",
+   "pages": 160,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11406",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Crashing Computers",
+   "author": "Michael Coleman",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11407.webp",
+   "isbn13": "9780439954075",
+   "pages": 162,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11407",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Dead Dinosaurs",
+   "author": "Martin Oliver",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11408.webp",
+   "isbn13": "9780439954099",
+   "pages": 144,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11408",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Disgusting Digestion",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11409.webp",
+   "isbn13": "9780590198097",
+   "pages": 160,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11409",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Evil Inventions",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11410.webp",
+   "isbn13": "9780439943734",
+   "pages": 128,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11410",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Famously Foul Experiments",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11411.webp",
+   "isbn13": "9780439944076",
+   "pages": 96,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11411",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Fatal Forces",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11412.webp",
+   "isbn13": "9780590197113",
+   "pages": 160,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11412",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Flaming Olympics Quiz Book",
+   "author": "Michael Coleman",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11413.webp",
+   "isbn13": "9780439977494",
+   "pages": 100,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11413",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Freaky Food Experiments",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11414.webp",
+   "isbn13": "9780439944083",
+   "pages": 96,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11414",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Frightening Light",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11415.webp",
+   "isbn13": "9781407106113",
+   "pages": 176,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11415",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Killer Energy",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11416.webp",
+   "isbn13": "9781407109602",
+   "pages": 159,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11416",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Measly Medicine",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11417.webp",
+   "isbn13": "9780439955812",
+   "pages": 144,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11417",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Microscopic Monsters",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11418.webp",
+   "isbn13": "9781407106137",
+   "pages": 158,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11418",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Nasty Nature",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11419.webp",
+   "isbn13": "9780590216876",
+   "pages": 160,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11419",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Painful Poison",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11420.webp",
+   "isbn13": "9780439973618",
+   "pages": 144,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11420",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Really Rotten Experiments",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11421.webp",
+   "isbn13": "9780439977357",
+   "pages": 100,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11421",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Seriously Squishy Quiz Book",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11422.webp",
+   "isbn13": "9781407105185",
+   "pages": 96,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11422",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Sick From Measley Medicine to Savage Surgery",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11423.webp",
+   "isbn13": "9781407109619",
+   "pages": 160,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11423",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Sounds Dreadful",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11424.webp",
+   "isbn13": "9780590198103",
+   "pages": 160,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11424",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Stunning Science of Everything",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11425.webp",
+   "isbn13": "9780439959056",
+   "pages": 96,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11425",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Suffering Scientists",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11426.webp",
+   "isbn13": "9780439012119",
+   "pages": 224,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11426",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Terrible Truth about Time",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11427.webp",
+   "isbn13": "9780439982276",
+   "pages": 144,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11427",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Ugly Bugs",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11428.webp",
+   "isbn13": "9781407146324",
+   "pages": 208,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11428",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Vicious Veg",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11429.webp",
+   "isbn13": "9780590198110",
+   "pages": 160,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11429",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Wasted World",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11430.webp",
+   "isbn13": "9781407108223",
+   "pages": 144,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11430",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "합본: Fatal Forces and the Fight for Flight",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11431.webp",
+   "isbn13": "9781407109947",
+   "pages": 336,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11431",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "합본: Bulging Brains and Disgusting Digestion",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11432.webp",
+   "isbn13": "9780439997492",
+   "pages": 320,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11432",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "합본: Ugly Bugs and Nasty Nature",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J7",
+   "field": "과학/과학종합",
+   "cover": "covers/11433.webp",
+   "isbn13": "9780439954549",
+   "pages": 288,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11433",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Awesome Archaeology",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J8",
+   "field": "과학/과학종합",
+   "cover": "covers/11434.webp",
+   "isbn13": "9781407108322",
+   "pages": 160,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11434",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Body Owner’s Handbook",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J8",
+   "field": "과학/과학종합",
+   "cover": "covers/11435.webp",
+   "isbn13": "9780439981064",
+   "pages": 160,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11435",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Chemical Chaos",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J8",
+   "field": "과학/과학종합",
+   "cover": "covers/11436.webp",
+   "isbn13": "9780439944502",
+   "pages": 176,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11436",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Deadly Diseases",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J8",
+   "field": "과학/과학종합",
+   "cover": "covers/11437.webp",
+   "isbn13": "9780439013680",
+   "pages": 160,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11437",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Evolve or Die",
+   "author": "Phil Gates",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J8",
+   "field": "과학/과학종합",
+   "cover": "covers/11438.webp",
+   "isbn13": "9780590542821",
+   "pages": 128,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11438",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Explosive Experiments",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J8",
+   "field": "과학/과학종합",
+   "cover": "covers/11439.webp",
+   "isbn13": "9780439999274",
+   "pages": 192,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11439",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "The Gobsmacking Galaxy",
+   "author": "Kjartan Poskitt",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J8",
+   "field": "과학/과학종합",
+   "cover": "covers/11440.webp",
+   "isbn13": "9780590190138",
+   "pages": 160,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11440",
+   "series": "b06323",
+   "kind": "지식책"
+  },
+  {
+   "title": "Shocking Electricity",
+   "author": "Nick Arnold",
+   "publisher": "Scholastic",
+   "category": "지식책 베스트",
+   "stage": "J7",
+   "substage": "",
+   "level": "J8",
+   "field": "과학/과학종합",
+   "cover": "covers/11441.webp",
+   "isbn13": "9780439012720",
+   "pages": 160,
+   "initialRead": {
+    "eunwoo": false,
+    "jiu": false
+   },
+   "appearances": [
+    {
+     "category": "지식책 베스트",
+     "stage": "J7",
+     "substage": "",
+     "score": 0
+    }
+   ],
+   "id": "b11441",
+   "series": "b06323",
+   "kind": "지식책"
   }
  ],
  "categories": {
@@ -250854,7 +253148,7 @@
   "그림책 베스트": 382,
   "영책베스트 J1-J5": 238,
   "우리집책장 영어책": 783,
-  "지식책 베스트": 178,
+  "지식책 베스트": 260,
   "리더스 베스트": 173,
   "그림책같은리더스 베스트": 104,
   "챕터북 베스트": 397,
