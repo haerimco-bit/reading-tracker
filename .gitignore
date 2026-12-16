@@ -1,0 +1,11 @@
+# 평문 도서 데이터 — 저장소(공개)에 올리지 않는다.
+# 앱은 암호화 번들 data/bundle.enc.json 하나만 받는다.
+# 평문 원본은 저장소 밖 /workspace/reading-tracker-private-data/ 에도 백업해 둔다.
+data/books.json
+data/books.js
+data/videos.json
+data/videos.js
+data/math.json
+data/math.js
+data/meta.json
+data/pages_cache.json

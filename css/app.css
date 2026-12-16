@@ -3149,3 +3149,68 @@ body.view-scan .bug-res-item.book-pick-item .bug-res-title .rt-ttl{
 /* 통계 — 가운데 막대만 연한 파랑, 양옆 막대는 글자색 (2026-12-11) */
 .tabbar button .nav-ico svg.ni-stats{opacity:.82; transition:opacity .15s}
 .tabbar button.on .nav-ico svg.ni-stats{opacity:1}
+
+/* ============================================================
+   비밀번호 잠금 (2026-12-16) — 로그인 전에는 #authGate 만 보인다
+   ============================================================ */
+body.auth-locked{overflow:hidden; padding-bottom:0}
+body.auth-locked > .topbar,
+body.auth-locked > main,
+body.auth-locked > .tabbar,
+body.auth-locked > #modal,
+body.auth-locked > .modal,
+body.auth-locked > #toast,
+body.auth-locked > .toast{display:none !important}
+
+#authGate{
+  position:fixed; inset:0; z-index:400; display:flex; align-items:center; justify-content:center;
+  padding:24px 20px calc(24px + env(safe-area-inset-bottom));
+  background:#f7f3eb;
+}
+#authGate.gate-off{display:none !important}
+
+.auth-card{
+  width:100%; max-width:360px; background:#ffffff; border:1px solid #ece5d8; border-radius:20px;
+  padding:28px 22px 22px; display:flex; flex-direction:column; align-items:center; text-align:center;
+  box-shadow:0 2px 6px rgba(43,37,32,.05), 0 18px 40px rgba(43,37,32,.08);
+}
+.auth-mark{width:56px; height:56px; border-radius:15px; box-shadow:0 2px 8px rgba(43,37,32,.16)}
+.auth-title{
+  margin:14px 0 0;
+  font-family:"Noto Serif KR","Gowun Batang","Pretendard Variable",Pretendard,-apple-system,"Segoe UI","Apple SD Gothic Neo",sans-serif;
+  font-size:23px; font-weight:600; letter-spacing:.04em; color:#111111; line-height:1.2;
+}
+.auth-sub{margin:9px 0 0; font-size:13.5px; line-height:1.5; color:#7d7266}
+
+.auth-field{position:relative; width:100%; margin-top:22px}
+.auth-input{
+  width:100%; height:50px; border:1px solid #e3dccd; border-radius:12px; background:#fbf9f4;
+  padding:0 48px 0 14px; font-family:inherit; font-size:16px; color:#111111; outline:none;
+  transition:border-color .15s, background .15s, box-shadow .15s;
+}
+.auth-input::placeholder{color:#a89e90}
+.auth-input:focus{border-color:#4a5d4e; background:#ffffff; box-shadow:0 0 0 3px rgba(74,93,78,.12)}
+.auth-eye{
+  position:absolute; top:50%; right:6px; transform:translateY(-50%);
+  width:38px; height:38px; border:0; border-radius:10px; background:transparent; color:#8b7f72;
+  display:inline-flex; align-items:center; justify-content:center; padding:0;
+}
+.auth-eye svg{width:21px; height:21px}
+.auth-eye:active{background:#f1ece2}
+
+.auth-err{width:100%; margin:10px 0 0; font-size:12.5px; font-weight:700; line-height:1.4; color:#c2410c; text-align:left}
+
+.auth-keep{
+  display:inline-flex; align-items:center; gap:7px; margin:16px 0 0;
+  font-size:13px; color:#595550; cursor:pointer; user-select:none;
+}
+.auth-keep input{width:16px; height:16px; margin:0; accent-color:#4a5d4e; cursor:pointer}
+
+.auth-btn{
+  width:100%; height:50px; margin-top:16px; border:0; border-radius:12px;
+  background:#4a5d4e; color:#ffffff; font-family:inherit; font-size:15.5px; font-weight:800; letter-spacing:-.01em;
+  box-shadow:0 2px 8px rgba(74,93,78,.28); transition:opacity .15s, transform .1s;
+}
+.auth-btn:active{transform:translateY(1px)}
+.auth-btn:disabled{opacity:.62; box-shadow:none; transform:none}
+#authGate.is-busy .auth-input:disabled{background:#f4f1ea; color:#8b7f72}

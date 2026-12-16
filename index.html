@@ -9,7 +9,7 @@
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202612152240';
+  var BUILD = '202612161220';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -34,14 +34,37 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="css/app.css?v=202612152240">
-<script src="data/books.js?v=202612152240"></script>
-<script src="data/videos.js?v=202612152240"></script>
-<script src="data/math.js?v=202612152240"></script>
-<script src="js/store.js?v=202612152240"></script>
-<script src="js/app.js?v=202612152240" defer></script>
+<link rel="stylesheet" href="css/app.css?v=202612161220">
+<!-- 도서 데이터는 암호화 번들(data/bundle.enc.json)로만 받는다.
+     js/auth.js 가 비밀번호를 확인해 복호화한 뒤 js/app.js 를 불러온다. -->
+<script src="js/store.js?v=202612161220"></script>
+<script src="js/auth.js?v=202612161220" defer></script>
 </head>
-<body class="view-scan">
+<body class="view-scan auth-locked">
+
+<!-- ================= 비밀번호 잠금 (로그인 전에는 이것만 보인다) ================= -->
+<div id="authGate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <form class="auth-card" id="authForm" autocomplete="off" novalidate>
+    <img class="auth-mark" src="icons/icon-192.png" alt="" width="56" height="56">
+    <h1 class="auth-title" id="authTitle">누쥬네도서관</h1>
+    <p class="auth-sub">비밀번호를 입력하면 이용할 수 있어요</p>
+
+    <div class="auth-field">
+      <input class="auth-input" id="authPass" type="password" name="password"
+             placeholder="비밀번호" aria-label="비밀번호" autocomplete="off" autocapitalize="off"
+             autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="128">
+      <button class="auth-eye" id="authEye" type="button" aria-label="비밀번호 보기" aria-pressed="false">
+        <svg class="eye-on" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.6 5.9 12 5.9 21.8 12 21.8 12 18.4 18.1 12 18.1 2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="3.1"/></svg>
+        <svg class="eye-off" hidden viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 6.2A9.4 9.4 0 0 1 12 6.1c6.4 0 9.8 6.1 9.8 6.1a17 17 0 0 1-2.7 3.4"/><path d="M6.3 7.5A16.6 16.6 0 0 0 2.2 12.2s3.4 6.1 9.8 6.1a9.2 9.2 0 0 0 4.2-1"/><path d="M9.9 9.9a3.1 3.1 0 0 0 4.3 4.3"/><path d="M3.3 3.3 20.7 20.7"/></svg>
+      </button>
+    </div>
+
+    <p class="auth-err" id="authErr" role="alert" hidden></p>
+
+    <label class="auth-keep"><input type="checkbox" id="authKeep" checked> 이 기기에서 로그인 유지</label>
+    <button class="auth-btn" id="authSubmit" type="submit">로그인</button>
+  </form>
+</div>
 
 <header class="topbar">
   <!-- 왼쪽 상단 고정 브랜드 -->
@@ -741,6 +764,12 @@
     <div class="card">
       <h2 class="card-title">도서 목록</h2>
       <p class="hint" id="dataInfo"></p>
+    </div>
+
+    <div class="card" id="lockCard">
+      <h2 class="card-title">잠금</h2>
+      <p class="hint">이 기기에서 로그아웃하고, 비밀번호를 다시 입력해야 열리게 합니다.</p>
+      <button class="btn" id="btnLock" type="button">🔒 잠금 (로그아웃)</button>
     </div>
 
     <!-- 실수로 누르지 않도록 접어 둔다 -->

@@ -7900,7 +7900,10 @@ function init() {
     Store.syncNow().then(() => { reindex(); renderLibrary(true); }).catch(() => {});
   }
 }
-document.addEventListener('DOMContentLoaded', init);
+/* 잠금 해제 뒤 js/auth.js 가 app.js 를 늦게 불러오는 경우가 있어, 이미
+   문서가 준비돼 있으면 바로 시작한다. */
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
 
 
 window.quickRegisterRead = function(bid) {

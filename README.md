@@ -4,7 +4,9 @@
 **우리집책장 한글책 806권 · 영어책 782권 · 영책베스트 J1~J5 213권**을 함께 넣은
 도서 **9,777권**, 잠수네 영어영상(애니메이션·영화·영어영상) **555편**, 수학 문제집 **281권**을
 담은 개인 독서·학습 기록 웹앱입니다.
-휴대폰(Android)과 PC 브라우저에서 바로 쓸 수 있고, 서버나 로그인 없이 동작합니다.
+휴대폰(Android)과 PC 브라우저에서 바로 쓸 수 있고, 서버는 GitHub Pages 하나뿐입니다.
+다만 도서·아이 기록이 든 데이터는 **비밀번호로 잠가** 암호화된 번들(`data/bundle.enc.json`)로만 내려갑니다
+([🔒 비밀번호 잠금](#-비밀번호-잠금) 참고).
 
 ## 화면
 
@@ -64,7 +66,7 @@
 
 ## 처음 켜면
 
-- `data/books.js`의 `initialRead`(원본 PDF의 빨강 = 은우, 초록 = 지우)가 **자동으로 읽음 기록**으로 들어갑니다.
+- 도서 DB의 `initialRead`(원본 PDF의 빨강 = 은우, 초록 = 지우)가 **자동으로 읽음 기록**으로 들어갑니다.
   이 기록은 날짜가 없어서 연도·월·주 통계에서는 빠지고, 단계별·코스별 통계에는 포함됩니다.
 - 이미 읽음 표시가 있는 책을 스캔해 오늘 날짜로 남기면, 기록이 하나 더 생기는 대신 **그 표시에 날짜가 들어갑니다**.
 - 이후 스캔으로 남기는 기록은 날짜와 함께 쌓입니다.
@@ -76,11 +78,13 @@ reading-tracker/
 ├── index.html                화면 뼈대 (책벌레·책나무·학습노트·통계·설정)
 ├── css/app.css               스타일 (모바일 우선, PC 대응)
 ├── js/store.js               저장소 어댑터 (localStorage / Gist / Supabase)
+├── js/auth.js                비밀번호 잠금 — 번들을 풀고 app.js 를 시작
 ├── js/app.js                 화면·검색·필터·통계·영상/문제집 검색 로직
-├── data/books.js(.json)      도서 DB 9,777권 (앱이 읽는 파일은 .js)
-├── data/videos.js(.json)     영어영상 DB 555편 (JD1~JD9 · 등급 · 연도 · 표지 · 추천 시간)
-├── data/math.json(.js)       수학 문제집 281권 + 수학 가이드 PDF 83개 목록
-├── data/meta.json            카테고리·단계 요약
+├── data/bundle.enc.json      암호화 번들 (도서 10,349권 · 영상 557편 · 수학 281권을 합쳐 AES-256-GCM)
+├── data/books.json(.js)      도서 DB 10,349권 ※ 평문 — 저장소에 올리지 않음(.gitignore)
+├── data/videos.json(.js)     영어영상 DB 557편 (JD1~JD9 · 등급 · 연도 · 표지 · 추천 시간) ※ 평문
+├── data/math.json(.js)       수학 문제집 281권 + 수학 가이드 PDF 83개 목록 ※ 평문
+├── data/meta.json            카테고리·단계 요약 ※ 평문
 ├── covers/00001.webp …       도서 표지 7,928장 (132×180)
 ├── covers_video/v0001.webp … 영어영상 표지 555장
 ├── icons/                    홈 화면 아이콘
@@ -93,6 +97,35 @@ reading-tracker/
 **JD1·JD2 20분 / JD3 25분 / JD4~JD9 30분**이며, 잠수네 흘려듣기 안내(적응기 영어영상은 하루 1시간 30분 이내,
 심화는 매일 30분~1시간)를 넘지 않는 한 회분입니다. 실제 시청 시간이 다르면 +5분/+15분 버튼으로 고치면 됩니다.
 PDF의 제목 뒤 숫자(예: `(299)`)는 편수를 뜻하는 값이라 화면에는 쓰지 않고 `data/videos.json`의 `n`에만 남겼습니다.
+
+## 🔒 비밀번호 잠금
+
+도서 목록·`initialRead`(은우·지우가 읽은 책)·우리집책장은 개인 기록이라, 공개 저장소에 평문으로 두지 않습니다.
+
+- `index.html`은 `data/books.js`·`videos.js`·`math.js`를 **불러오지 않습니다.** `js/auth.js`만 먼저 받습니다.
+- 로그인 전에는 `body`에 `auth-locked`가 붙어 `.topbar`(은우·지우 이름)·`main`·`.tabbar`가 아예 그려지지 않고,
+  `#authGate`(누쥬네도서관 로고 · 비밀번호 입력 · 이 기기에서 로그인 유지 · 로그인)만 보입니다.
+- `로그인`을 누르면 `data/bundle.enc.json` 하나를 받아 브라우저 안에서 Web Crypto로 풉니다
+  (gzip → PBKDF2-HMAC-SHA256 100,000회 → AES-256-GCM). 풀린 뒤 `window.__BOOKS`·`__VIDEOS`·`__MATH`를 세팅하고 `js/app.js`를 불러옵니다.
+- 비밀번호가 다르면 `비밀번호가 맞지 않습니다`를 보여 주고 잠금을 유지합니다.
+- `이 기기에서 로그인 유지`(기본 체크)를 켜면 AES 키(JWK)를 `localStorage`의 `chaeknamu.auth.v1`에 저장해,
+  다음에 열 때 비밀번호 없이 바로 열립니다. 기존 기록(`chaeknamu.state.v1`)·설정(`chaeknamu.settings.v1`)은 건드리지 않습니다.
+- `설정 → 🔒 잠금 (로그아웃)`은 `chaeknamu.auth.v1`을 지우고 화면을 새로 열어 로그인 화면으로 돌아갑니다.
+
+비밀번호는 이 저장소에 없습니다. 빌드할 때만 금고의 `NUJYUNE_LIBRARY_PASSWORD` 환경변수로 읽습니다.
+
+```bash
+# 도서·영상·수학 데이터를 고친 뒤에는 번들을 다시 만든다
+cd reading-tracker
+NUJYUNE_LIBRARY_PASSWORD="$NUJYUNE_LIBRARY_PASSWORD" python3 tools/build_bundle.py --bump
+git add -A && git commit -m "..." && git push
+```
+
+- `tools/build_bundle.py` — `data/books.json`·`videos.json`·`math.json`을 하나로 묶어 `data/bundle.enc.json`을 만듭니다.
+  salt는 `/workspace/reading-tracker-private-data/.bundle-salt`에 그대로 두므로(바뀌면 이미 '로그인 유지'한 기기도 비밀번호를 다시 넣어야 합니다) 새로 만들지 않습니다.
+- 평문 원본은 저장소 밖 `/workspace/reading-tracker-private-data/`에도 백업해 두고, 빌드할 때마다 최신으로 맞춥니다.
+- `data/books.json`·`books.js`·`videos.*`·`math.*`·`meta.json`·`pages_cache.json`은 `.gitignore`에 있고, 저장소 추적에서 빠져 있습니다
+  (`data/version.json`과 `data/bundle.enc.json`만 추적).
 
 ## GitHub Pages에 올리기
 
@@ -118,7 +151,7 @@ GitHub Pages는 파일을 10분 동안 브라우저에 저장해 두라고 알�
 
 ```bash
 cd reading-tracker
-python3 bump_cache.py          # 지금 시각으로 ?v= 값과 data/version.json, index.html의 BUILD를 한 번에 갱신
+python3 bump_cache.py          # 지금 시각으로 ?v= 값(index.html·js/auth.js)과 data/version.json, index.html의 BUILD를 한 번에 갱신
 git add -A && git commit -m "..." && git push
 ```
 
