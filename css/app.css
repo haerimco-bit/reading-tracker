@@ -2821,6 +2821,13 @@ body.view-scan .bug-res-item.book-pick-item .bug-res-info{display:flex; flex-dir
 body.view-scan .bug-res-item.book-pick-item .bug-res-title,
 body.view-scan .bug-res-item.book-pick-item .bug-res-sub{display:block}
 body.view-scan .bug-results-box{border-color:#efe8dd; border-radius:12px; padding:2px 6px}
+/* 책벌레 검색 결과 '더 보기' (10건 넘을 때) */
+body.view-scan .bug-res-more{
+  display:block; width:calc(100% - 4px); margin:4px auto 2px; padding:8px 10px;
+  background:#faf7f1; border:1px solid #efe8dd; border-radius:8px;
+  font:inherit; font-size:12px; font-weight:800; color:#3f3f46; cursor:pointer; text-align:center;
+}
+body.view-scan .bug-res-more:active{background:#f2ede3}
 
 /* 쪽수 줄 */
 .bd-page-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap}

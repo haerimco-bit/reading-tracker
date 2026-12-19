@@ -157,6 +157,7 @@ const ui = {
   view: 'scan',
   who: 'eunwoo',           // eunwoo | jiu
   cat: '',
+  catAll: false,           // 책나무 칩 맨 마지막 '전체'를 골라 그 탭 전체를 보는 중 (2026-12-19)
   libLang: 'ko',           // ko(한글책: 위클리·베스트) | en(영어책: 나머지) | video(영어영상) — 책나무 상단 스위치
   level: '',
   read: '',
@@ -256,6 +257,7 @@ function selectChild(who) {
   ui.libLang = stayedVideo ? 'video' : 'ko';
   syncLibLangSwitch();
   ui.cat = stayedVideo ? '' : weeklyCatFor(who);
+  ui.catAll = false;
   buildCatChips();
   if (ui.view === 'library') {
     /* 읽음 필터(ui.read)는 사용자가 고른 값을 그대로 둔다 — 아이 선택은 학년 위클리만 바꾼다 */
@@ -402,13 +404,15 @@ function buildCatChips() {
     el.className = 'chip' + (ui.cat === val ? ' on' : '');
     el.textContent = label;
     el.onclick = () => {
-      if (ui.cat !== val) { ui.wkPlan = 1; ui.wkMonth = null; }
-      ui.cat = val; buildCatChips(); buildLevelOptions(); renderLibrary(true);
+      const whole = val === '';
+      if (ui.cat !== val || ui.catAll !== whole) { ui.wkPlan = 1; ui.wkMonth = null; }
+      ui.cat = val; ui.catAll = whole;
+      buildCatChips(); buildLevelOptions(); renderLibrary(true);
     };
     box.appendChild(el);
   };
 
-  /* 영어영상 — 영상이 있는 JD1~JD9 단계 칩만 ('전체' 칩은 2026-12-12에 제거, JD1부터 시작) */
+  /* 영어영상 — 영상이 있는 JD1~JD9 단계 칩 + 맨 마지막에 '전체' (2026-12-19 복원) */
   if (isVideoLib()) {
     const vcounts = new Map();
     for (const v of allVideos()) {
@@ -417,11 +421,11 @@ function buildCatChips() {
       vcounts.set(st, (vcounts.get(st) || 0) + 1);
     }
     const stages = [...vcounts.keys()].sort(cmpLevel);
-    /* '전체'가 없으니 고른 단계가 없거나 사라졌으면 첫 단계(JD1)로 잡는다.
-       예전에 저장된 빈 값('')도 여기서 JD1로 폴백된다. */
-    if (!ui.cat || !vcounts.has(ui.cat)) ui.cat = stages[0] || '';
+    /* 고른 단계가 없거나 사라졌으면 첫 단계(JD1)로 잡는다. '전체'(ui.catAll)를 고른 빈 값은 그대로 둔다. */
+    if (!ui.catAll && (!ui.cat || !vcounts.has(ui.cat))) ui.cat = stages[0] || '';
     META.categories = stages.map(name => ({ name, count: vcounts.get(name) }));
     for (const s of stages) mk(s, s);
+    mk('', '전체');
     return;
   }
 
@@ -437,16 +441,19 @@ function buildCatChips() {
   for (const c of [...counts.keys()].sort()) if (c && cats.indexOf(c) < 0) cats.push(c);
   META.categories = cats.map(name => ({ name, count: counts.get(name) }));
 
-  /* 한글책에는 '전체' 칩이 없으므로 빈 분류로 남지 않게 그 아이의 학년 위클리(없으면 첫 칩)로 맞춘다.
-     영어책도 2026-12-11부터 '전체' 없이 첫 분류를 바로 고른다. */
-  if (ui.libLang !== 'en' && (!ui.cat || cats.indexOf(ui.cat) < 0)) {
-    const want = weeklyCatFor(ui.who);
-    ui.cat = cats.indexOf(want) >= 0 ? want : (cats[0] || '');
-  } else if (ui.libLang === 'en' && (!ui.cat || cats.indexOf(ui.cat) < 0)) {
-    ui.cat = cats[0] || '';
+  /* 기본 선택은 그 아이의 학년 위클리(한글책) / 첫 분류(영어책).
+     맨 마지막 '전체' 칩(ui.catAll)을 고른 빈 분류는 그대로 둔다 (2026-12-19). */
+  if (!ui.catAll) {
+    if (ui.libLang !== 'en' && (!ui.cat || cats.indexOf(ui.cat) < 0)) {
+      const want = weeklyCatFor(ui.who);
+      ui.cat = cats.indexOf(want) >= 0 ? want : (cats[0] || '');
+    } else if (ui.libLang === 'en' && (!ui.cat || cats.indexOf(ui.cat) < 0)) {
+      ui.cat = cats[0] || '';
+    }
   }
 
   for (const c of META.categories) mk(c.name, labelOfCat(c.name));
+  mk('', '전체');
 }
 
 /* 책나무 한글책 ↔ 영어책 ↔ 영어영상 전환 */
@@ -458,6 +465,7 @@ function setLibLang(lang) {
   ui.wkPlan = 1;
   ui.wkMonth = null;
   ui.cat = next === 'ko' ? weeklyCatFor(ui.who) : '';
+  ui.catAll = false;
   /* 책 검색어와 영상 검색어는 서로 다른 목록이라 탭이 바뀌면 비운다 */
   if (next === 'video' || wasVideo) {
     ui.q = '';
@@ -4697,6 +4705,9 @@ function shelfBadgeHtml(b, extraCls) {
 }
 
 /* ---------- 책벌레 검색 결과 목록 (책을 누르면 읽은책 입력 카드) ---------- */
+/* 검색 결과가 10건을 넘으면 '더 보기'로 펼친다 — 시리즈 이름으로 검색했을 때 개별 권을 끝까지 고를 수 있게 (2026-12-19) */
+let bugSearchMore = false;
+let bugSearchMoreKey = '';
 function renderBookSearchResults() {
   const input = $('#bugSearchInput');
   const resBox = $('#bugSearchResults');
@@ -4706,6 +4717,8 @@ function renderBookSearchResults() {
   if (!q) { resBox.innerHTML = ''; resBox.hidden = true; return; }
 
   const isEng = ui.bugTab === 'english';
+  const moreKey = (isEng ? 'en|' : 'ko|') + rawQ;
+  if (moreKey !== bugSearchMoreKey) { bugSearchMoreKey = moreKey; bugSearchMore = false; }
   const qFlat = normLoose(q);
   const localMatch = allBooks().filter(b => {
     const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책')) ||
@@ -4718,7 +4731,8 @@ function renderBookSearchResults() {
     /* 띄어쓰기가 달라도 찾는다 — '가방 들어주는 아이' ↔ '가방 들어 주는 아이' */
     return hit || (!!qFlat && normLoose(b.title).includes(qFlat));
   });
-  const hits = localMatch.slice(0, 10);
+  const hits = bugSearchMore ? localMatch : localMatch.slice(0, 10);
+  const moreN = localMatch.length - hits.length;
 
   const customBoxHtml = `
     <div class="bug-custom-add-box" style="padding:10px;background:#faf7f1;border-top:1px solid #f2ede3">
@@ -4751,11 +4765,14 @@ function renderBookSearchResults() {
       <span class="vp-chev" aria-hidden="true">›</span>
     </button>`;
   }).join('')
+    + (moreN > 0 ? `<button type="button" class="bug-res-more" id="btnBugSearchMore">더 보기 (${moreN}권 더)</button>` : '')
     + '<div class="bug-online-sec" id="bugOnlineSec" hidden></div>'
     + customBoxHtml;
 
   const btnCreate = document.getElementById('btnQuickCreateBook');
   if (btnCreate) btnCreate.onclick = () => quickCreateAndRead(rawQ, isEng);
+  const btnMore = document.getElementById('btnBugSearchMore');
+  if (btnMore) btnMore.onclick = () => { bugSearchMore = true; renderBookSearchResults(); };
 
   /* 잠수네 목록에 없는 책은 온라인(카카오 · Google Books · Open Library)에서도 찾아본다 */
   scheduleOnlineSearch(rawQ, isEng, 'bugOnlineSec', 'book', localMatch);
@@ -7889,6 +7906,7 @@ function init() {
   }
   /* 한글책이면 그 아이의 학년 위클리, 영어책이면 첫 분류, 영어영상이면 첫 단계(JD1) */
   ui.cat = normLibLang(ui.libLang) === 'ko' ? weeklyCatFor(ui.who) : '';
+  ui.catAll = false;
   buildCatChips();
   buildLevelOptions();
   syncChildSwitches();
