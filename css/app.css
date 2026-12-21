@@ -248,6 +248,18 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   display:flex; align-items:center; gap:4px;
   border:1px solid #ece7de; background:#ffffff; border-radius:12px; padding-right:2px;
 }
+/* 책나무 검색줄은 스크롤해도 상단 헤더(.topbar) 바로 아래에 고정 (2026-12-21)
+   ::before 가 페이지 배경색으로 양옆·위아래를 덮어 목록 글자가 검색줄 뒤로 비치지 않는다. */
+#view-library > .search-row{
+  position:sticky; top:var(--topbar-h, 50px); z-index:25; margin:0 0 9px;
+}
+#view-library > .search-row::before{
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  left:-14px; right:-14px; top:-9px; bottom:-9px; background:var(--bg);
+}
+@media (min-width:760px){
+  #view-library > .search-row::before{left:-20px; right:-20px}
+}
 .search-row .input{border:0; box-shadow:none; background:transparent; flex:1; min-width:0}
 .search-row .barcode-ico-btn{
   flex:0 0 auto; margin:0; padding:8px 10px; font-size:14px;
@@ -2992,6 +3004,20 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#dfd6c7
 .bi-series-link .bsl-ico{flex:none; font-size:13px}
 .bi-series-link .bsl-name{flex:1 1 auto; min-width:0; color:#1f1f1f; word-break:keep-all; overflow-wrap:anywhere}
 .bi-series-link .bsl-go{flex:none; color:var(--green); font-weight:800; white-space:nowrap}
+/* 시리즈 대표 책 — 표지·제목을 다시 누르면 아래 개별 책 목록으로 스크롤 (2026-12-21) */
+.bi-tap-cover{flex:none; display:block; margin:0; padding:0; border:0; background:none; line-height:0;
+  border-radius:10px; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.bi-tap-cover:active{opacity:.8}
+.bi-tap-title{display:block; width:100%; margin:0; padding:0; border:0; background:none;
+  font-family:inherit; color:var(--ink); text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.bi-tap-title:active{opacity:.65}
+.sm-wrap{scroll-margin-top:12px}
+@keyframes smFlash{0%,35%{box-shadow:0 0 0 3px var(--green-soft); border-color:#cfe6d8} 100%{box-shadow:0 0 0 0 transparent}}
+.sm-wrap.sm-flash .sm-list{animation:smFlash 1.2s ease}
+/* 책벌레 읽은책 입력 카드 — 시리즈 대표 표지·제목 탭, 카드 안 개별 책 목록 (2026-12-21) */
+.series-tap{cursor:pointer; -webkit-tap-highlight-color:transparent}
+.sd-cover.series-tap:active, .sd-vtitle.series-tap:active{opacity:.7}
+.bd-series-members[hidden]{display:none}
 /* 시리즈 표지 정보 창의 개별 책 목록 (2026-12-21) */
 .sm-head{margin-top:10px; font-size:12.5px; font-weight:800; color:#2a2a2a}
 .sm-head b{color:var(--green)}

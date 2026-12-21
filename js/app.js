@@ -459,19 +459,14 @@ function buildCatChips() {
 /* 책나무 한글책 ↔ 영어책 ↔ 영어영상 전환 */
 function setLibLang(lang) {
   const next = normLibLang(lang);
-  const wasVideo = isVideoLib();
   ui.libLang = next;
   ui.level = '';
   ui.wkPlan = 1;
   ui.wkMonth = null;
   ui.cat = next === 'ko' ? weeklyCatFor(ui.who) : '';
   ui.catAll = false;
-  /* 책 검색어와 영상 검색어는 서로 다른 목록이라 탭이 바뀌면 비운다 */
-  if (next === 'video' || wasVideo) {
-    ui.q = '';
-    const qEl = $('#q');
-    if (qEl) qEl.value = '';
-  }
+  /* 검색어는 한글책·영어책·영어영상 탭을 바꿔도 그대로 둔다 — 검색 중에는 탭과 상관없이
+     모든 책·영상을 한 번에 보여 주는 통합 검색이라 탭을 눌러도 검색 결과가 유지된다 (2026-12-21) */
   syncLibLangSwitch();
   saveUiMemory();
   buildCatChips();
@@ -970,10 +965,35 @@ function seriesHeadOf(b) {
 }
 
 /* 책 정보 시트 제목 아래 — 시리즈에 속한 책이면 시리즈 이름 버튼을 눌러 시리즈 목록으로 간다 */
-function seriesLinkHtml(b, head) {
+function seriesLinkHtml(b, head, btnId) {
   if (!head || head.id === b.id) return '';
-  return `<button type="button" class="bi-series-link" id="biSeriesLink" data-head="${esc(head.id)}">` +
+  return `<button type="button" class="bi-series-link" id="${btnId || 'biSeriesLink'}" data-head="${esc(head.id)}">` +
     `<span class="bsl-ico">📚</span><span class="bsl-name">${esc(head.title)}</span><span class="bsl-go">전체 보기 ›</span></button>`;
+}
+
+/* 시리즈 개별 책 목록(.sm-list) 안의 줄들 — 도서 정보 시트와 책벌레 입력 카드가 함께 쓴다 */
+function seriesMemberRowsHtml(memberIds) {
+  return memberIds.map(id => {
+    const m = bookOf(id);
+    if (!m) return '';
+    const e = hasRead(id, 'eunwoo'), j = hasRead(id, 'jiu');
+    return `<button type="button" class="sm-row" data-mid="${esc(id)}">
+      <span class="sm-cov">${coverImg(m)}</span>
+      <span class="sm-main">
+        <span class="sm-tt">${esc(m.title)}</span>
+        <span class="sm-lv">${esc([formatLevel(m.level) || '', m.kind || ''].filter(Boolean).join(' · '))}</span>
+      </span>
+      <span class="sm-read">${e ? '<span class="sm-dot eon" title="은우 읽음"></span>' : ''}${j ? '<span class="sm-dot jiu" title="지우 읽음"></span>' : ''}</span>
+    </button>`;
+  }).join('');
+}
+
+/* 시리즈 대표 책 정보 시트에서 표지·제목을 다시 누르면 개별 책 목록으로 스크롤 */
+function scrollSheetToSeries(flash) {
+  const t = $('#sheet #biSeriesMembers');
+  if (!t) return;
+  try { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { t.scrollIntoView(); }
+  if (flash) { t.classList.remove('sm-flash'); void t.offsetWidth; t.classList.add('sm-flash'); }
 }
 
 /* 한 아이의 시리즈 진행률 { members, read, total, pct } */
@@ -1339,12 +1359,13 @@ function openDetail(id) {
   $$('#sheet .rm').forEach(b2 => {
     b2.onclick = (e) => { e.stopPropagation(); removeRead(b2.dataset.rid); refreshAfterChange(); openDetail(id); };
   });
-  const dl1 = $('#biSeriesLink');
-  if (dl1) dl1.onclick = () => openBookInfo(dl1.dataset.head);
+  const dl1 = $('#sheet #biSeriesLink');
+  if (dl1) dl1.onclick = () => openBookInfo(dl1.dataset.head, { scrollSeries: true });
   $('#dClose').onclick = closeDetail;
 }
-/* 책나무·통계용 도서 정보 시트 — 조회 전용(표지·제목·단계·저자·출판사·쪽수·코스/주차·읽은 여부) */
-function openBookInfo(idOrBook) {
+/* 책나무·통계용 도서 정보 시트 — 조회 전용(표지·제목·단계·저자·출판사·쪽수·코스/주차·읽은 여부)
+   opts.scrollSeries: 시리즈 대표를 열자마자 개별 책 목록까지 스크롤한다 ('전체 보기'로 들어올 때) */
+function openBookInfo(idOrBook, opts) {
   const b = (idOrBook && typeof idOrBook === 'object') ? idOrBook : bookOf(idOrBook);
   if (!b) return;
   const id = b.id || '';
@@ -1389,20 +1410,9 @@ function openBookInfo(idOrBook) {
   /* ~ 시리즈 — 개별 권수가 있으면 몇 권 중 몇 권인지, 없으면 일부 읽음으로만 안내.
      시리즈 표지를 누르면 시리즈에 묶인 개별 책 목록을 스크롤 리스트로 보여 주고, 누르면 그 책 정보가 열린다 (2026-12-21). */
   const sMemberIds = sBars ? seriesMembers(b) : [];
-  const sMembersHtml = sBars && sBars.e && sMemberIds.length
-    ? `<div class="sm-head">시리즈 개별 책 <b>${sMemberIds.length}권</b></div><div class="sm-list">${sMemberIds.map(id => {
-        const m = bookOf(id);
-        if (!m) return '';
-        const e = hasRead(id, 'eunwoo'), j = hasRead(id, 'jiu');
-        return `<button type="button" class="sm-row" data-mid="${esc(id)}">
-          <span class="sm-cov">${coverImg(m)}</span>
-          <span class="sm-main">
-            <span class="sm-tt">${esc(m.title)}</span>
-            <span class="sm-lv">${esc([formatLevel(m.level) || '', m.kind || ''].filter(Boolean).join(' · '))}</span>
-          </span>
-          <span class="sm-read">${e ? '<span class="sm-dot eon" title="은우 읽음"></span>' : ''}${j ? '<span class="sm-dot jiu" title="지우 읽음"></span>' : ''}</span>
-        </button>`;
-      }).join('')}</div>`
+  const canTapSeries = !!(sBars && sMemberIds.length);
+  const sMembersHtml = canTapSeries
+    ? `<div id="biSeriesMembers" class="sm-wrap"><div class="sm-head">시리즈 개별 책 <b>${sMemberIds.length}권</b></div><div class="sm-list">${seriesMemberRowsHtml(sMemberIds)}</div></div>`
     : '';
   const seriesNote = sBars
     ? (sBars.e.members
@@ -1422,9 +1432,11 @@ function openBookInfo(idOrBook) {
 
   $('#sheet').innerHTML = `
     <div class="result-head">
-      ${infoCover(b)}
+      ${canTapSeries ? `<button type="button" class="bi-tap-cover" id="biSeriesTapCover" aria-label="시리즈 개별 책 목록 보기">${infoCover(b)}</button>` : infoCover(b)}
       <div>
-        <div class="t">${esc(b.title)}</div>
+        ${canTapSeries
+          ? `<button type="button" class="t bi-tap-title" id="biSeriesTapTitle" aria-label="${esc(b.title)} — 시리즈 개별 책 목록 보기">${esc(b.title)}</button>`
+          : `<div class="t">${esc(b.title)}</div>`}
         <div class="a">${esc(b.author || '저자 미상')}${b.publisher ? ' · ' + esc(b.publisher) : ''}</div>
         <div class="badge">${b.onlineSource ? `🌐 ${esc(b.onlineSource)}` : esc(shortCat(b.category))}</div>
         ${isShelfHeld(b) ? `<div class="bi-shelf">${shelfBadgeHtml(b)}</div>` : ''}
@@ -1446,10 +1458,18 @@ function openBookInfo(idOrBook) {
     </div>`;
 
   $('#modal').hidden = false;
+  const sheetEl = $('#sheet'); if (sheetEl) sheetEl.scrollTop = 0;
   $('#dClose').onclick = closeDetail;
-  const sl = $('#biSeriesLink');
-  if (sl) sl.onclick = () => openDetail(sl.dataset.head);
-  $$('#sheet .sm-row').forEach(el => { el.onclick = () => openDetail(el.dataset.mid); });
+  const sl = $('#sheet #biSeriesLink');
+  if (sl) sl.onclick = () => openBookInfo(sl.dataset.head, { scrollSeries: true });
+  $$('#sheet .sm-row').forEach(el => { el.onclick = () => openBookInfo(el.dataset.mid); });
+  /* 시리즈 대표 책: 표지나 제목을 다시 누르면 아래의 시리즈 개별 책 목록으로 스크롤 (2026-12-21) */
+  if (canTapSeries) {
+    const tapSeries = () => scrollSheetToSeries(true);
+    const tc = $('#sheet #biSeriesTapCover'); if (tc) tc.onclick = tapSeries;
+    const tt = $('#sheet #biSeriesTapTitle'); if (tt) tt.onclick = tapSeries;
+    if (opts && opts.scrollSeries) requestAnimationFrame(() => scrollSheetToSeries(true));
+  }
 }
 
 /* 도서 정보 시트 표지 — 못 불러오면 📕 자리 표시로 바꾼다(빈 칸이 남지 않게) */
@@ -4437,6 +4457,12 @@ function renderBookDetail() {
   const meta2 = [b.field, pagesNum ? `${pagesNum}쪽` : ''].filter(Boolean).join(' · ');
   /* 새로 등록한 책(또는 레벨이 비어 있던 책)만 레벨을 고를 수 있다 */
   const showLevelPick = !!(Store.state.custom || []).find(c => c.id === b.id) || !b.level;
+  /* 시리즈 대표 책이면 표지·제목을 다시 눌러 시리즈 개별 책 목록을 펼친다 */
+  const sHead = seriesHeadOf(b);
+  const sMemberIds = isSeriesEntry(b) ? seriesMembers(b) : [];
+  const canTapSeries = sMemberIds.length > 0;
+  const seriesOpen = !!(canTapSeries && d.seriesOpen);
+  const tapCls = canTapSeries ? ' series-tap' : '';
 
   box.hidden = false;
   box.innerHTML = `
@@ -4447,14 +4473,20 @@ function renderBookDetail() {
 
     <div class="card sd-card bd-card">
       <div class="sd-video">
-        <div class="sd-cover">${coverImg(b)}</div>
+        <div class="sd-cover${tapCls}"${canTapSeries ? ' role="button" tabindex="0" aria-label="시리즈 개별 책 목록 보기"' : ''}>${coverImg(b)}</div>
         <div class="sd-info">
-          <div class="sd-vtitle">${b.level ? `<span class="badge-level">${esc(b.level)}</span> ` : ''}<b>${esc(b.title)}</b></div>
+          <div class="sd-vtitle${tapCls}"${canTapSeries ? ' role="button" tabindex="0"' : ''}>${b.level ? `<span class="badge-level">${esc(b.level)}</span> ` : ''}<b>${esc(b.title)}</b></div>
           <div class="sd-meta">${esc(meta1)}</div>
           ${meta2 ? `<div class="sd-meta">${esc(meta2)}</div>` : ''}
           ${isShelfHeld(b) ? `<div class="sd-shelf">${shelfBadgeHtml(b)}</div>` : ''}
         </div>
       </div>
+
+      ${canTapSeries ? `<div class="bd-series-members" id="bdSeriesMembers"${seriesOpen ? '' : ' hidden'}>
+        <div class="sm-head">시리즈 개별 책 <b>${sMemberIds.length}권</b></div>
+        <div class="sm-list">${seriesMemberRowsHtml(sMemberIds)}</div>
+      </div>` : ''}
+      ${seriesLinkHtml(b, sHead, 'bdSeriesLink')}
 
       ${showLevelPick ? `
       <div class="sd-sec sd-stage-sec sd-level-sec" id="bdLevelSec">
@@ -4540,6 +4572,23 @@ function wireBookDetail() {
   $('#btnBdCancel') && ($('#btnBdCancel').onclick = () => closeBookPick());
   $('#btnBdRead') && ($('#btnBdRead').onclick = () => saveBookRead(false));
   $('#btnBdReading') && ($('#btnBdReading').onclick = () => saveBookReading());
+  /* 시리즈 대표 책: 표지·제목을 다시 누르면 시리즈 개별 책 목록을 펼친다 (2026-12-21) */
+  const seriesTaps = $$('#bugBookDetail .series-tap');
+  if (seriesTaps.length) {
+    const openSeries = () => {
+      const box2 = $('#bdSeriesMembers');
+      if (!box2) return;
+      if (box2.hidden) { box2.hidden = false; if (ui.bookDetail) ui.bookDetail.seriesOpen = true; }
+      try { box2.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { box2.scrollIntoView(); }
+    };
+    seriesTaps.forEach(el => {
+      el.onclick = openSeries;
+      el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSeries(); } };
+    });
+  }
+  $$('#bugBookDetail .sm-row').forEach(el => { el.onclick = () => window.openBookPick(el.dataset.mid); });
+  const bsl = $('#bdSeriesLink');
+  if (bsl) bsl.onclick = () => openBookInfo(bsl.dataset.head, { scrollSeries: true });
 }
 
 /* 책 레벨 저장 — 새로 등록한 책은 Store.state.custom 에, 목록에 있는 책은 이 기기 기억(levelFix)에 남긴다 */
@@ -7929,6 +7978,14 @@ function wire() {
 }
 
 /* ============================================================ 시작 */
+/* 상단 헤더(.topbar) 높이를 CSS 변수로 알려 준다 — 책나무 고정 검색줄이 헤더 바로 아래에 붙도록 (2026-12-21) */
+function syncTopbarHeightVar() {
+  const tb = document.querySelector('.topbar');
+  if (!tb) return;
+  const h = tb.getBoundingClientRect().height;
+  if (h > 0) document.documentElement.style.setProperty('--topbar-h', h + 'px');
+}
+
 function init() {
   Store.load();
   cleanupNetflixVideoOnce();
@@ -7966,6 +8023,9 @@ function init() {
   buildLevelOptions();
   syncChildSwitches();
   syncLibLangSwitch();
+  syncTopbarHeightVar();
+  window.addEventListener('resize', syncTopbarHeightVar);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncTopbarHeightVar);
   showView(startView);
   $('#dataInfo') && (null);
   const s = Store.getSettings();
