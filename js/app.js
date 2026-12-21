@@ -2191,8 +2191,13 @@ function renderSettings() {
   const reads = st.reads.length;
   const dated = st.reads.filter(r => r.date).length;
   const custom = (st.custom || []).length;
+  const ab = allBooks();
+  const koCnt = ab.filter(b => isKoBook(b)).length;
+  const enCnt = ab.length - koCnt;
+  const vidCnt = allVideos().length;
   $('#dataInfo').innerHTML =
-    `도서 ${allBooks().length.toLocaleString()}권 (기본 ${BOOKS.length.toLocaleString()}권 + 직접 등록 ${custom}권)<br>` +
+    `한글책 ${koCnt.toLocaleString()}권 · 영어책 ${enCnt.toLocaleString()}권 · 영어영상 ${vidCnt.toLocaleString()}편<br>` +
+    `도서 ${ab.length.toLocaleString()}권 (기본 ${BOOKS.length.toLocaleString()}권 + 직접 등록 ${custom}권)<br>` +
     `읽은 기록 ${reads.toLocaleString()}건 (날짜 있는 기록 ${dated.toLocaleString()}건)<br>` +
     `데이터 기준일 ${esc(DATA.generated || '')}`;
   const s = Store.getSettings();
