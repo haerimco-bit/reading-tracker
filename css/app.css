@@ -2984,6 +2984,25 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#dfd6c7
   color:#444444; line-height:1.5; display:flex; align-items:center; gap:8px}
 .bi-series .sbars.inline{margin-left:0}
 .bi-series b{color:#2a2a2a}
+/* 시리즈 표지 정보 창의 개별 책 목록 (2026-12-21) */
+.sm-head{margin-top:10px; font-size:12.5px; font-weight:800; color:#2a2a2a}
+.sm-head b{color:var(--green)}
+.sm-list{margin-top:6px; max-height:252px; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  border:1px solid #f3eee5; border-radius:10px; background:#fffdf9}
+.sm-row{display:flex; align-items:center; gap:9px; width:100%; padding:7px 10px; border:0;
+  border-top:1px solid #f6f1e9; background:transparent; text-align:left; font:inherit; color:inherit; cursor:pointer}
+.sm-row:first-child{border-top:0}
+.sm-row:active{background:#f9f5ee}
+.sm-cov{flex:0 0 auto; width:32px; height:44px; border-radius:5px; overflow:hidden; background:#f6f1e9}
+.sm-cov img{display:block; width:100%; height:100%; object-fit:cover; transform:scale(1.06)}
+.sm-main{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px}
+.sm-tt{font-size:12.5px; font-weight:700; color:#1f1f1f; line-height:1.3; overflow:hidden;
+  text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical}
+.sm-lv{font-size:11px; color:#8a8a8a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.sm-read{flex:0 0 auto; display:flex; gap:3px; align-items:center; min-width:8px}
+.sm-dot{width:9px; height:9px; border-radius:50%; display:inline-block; box-shadow:0 0 0 1.5px #fffdf9}
+.sm-dot.eon{background:var(--red)}
+.sm-dot.jiu{background:var(--jiu)}
 
 /* ============================================================ 도전! 한글책 · 도전! 영어책 */
 .chal-who{font-size:12px; font-weight:800; color:var(--green); background:var(--green-soft);

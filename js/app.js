@@ -599,8 +599,8 @@ let currentList = [];
 function renderLibrary(reset) {
   const video = isVideoLib();
   const searching = !!(ui.q && ui.q.trim());
-  const weekly = !video && weeklyMode();
-  const best = !video && !weekly && bestMode();
+  const weekly = !video && !searching && weeklyMode();
+  const best = !video && !searching && !weekly && bestMode();
   const panel = $('#wkPanel'), weeks = $('#wkWeeks'), grid = $('#bookGrid');
   const moreWrap = document.querySelector('.more-wrap');
   if (panel) panel.hidden = !weekly;
@@ -1357,10 +1357,27 @@ function openBookInfo(idOrBook) {
       </div>`).join('') + '</div>'
     : (rs.length ? '' : '<p class="hint">아직 읽은 기록이 없어요.</p>');
 
-  /* ~ 시리즈 — 개별 권수가 있으면 몇 권 중 몇 권인지, 없으면 일부 읽음으로만 안내 */
+  /* ~ 시리즈 — 개별 권수가 있으면 몇 권 중 몇 권인지, 없으면 일부 읽음으로만 안내.
+     시리즈 표지를 누르면 시리즈에 묶인 개별 책 목록을 스크롤 리스트로 보여 주고, 누르면 그 책 정보가 열린다 (2026-12-21). */
+  const sMemberIds = sBars ? seriesMembers(b) : [];
+  const sMembersHtml = sBars && sBars.e && sMemberIds.length
+    ? `<div class="sm-head">시리즈 개별 책 <b>${sMemberIds.length}권</b></div><div class="sm-list">${sMemberIds.map(id => {
+        const m = bookOf(id);
+        if (!m) return '';
+        const e = hasRead(id, 'eunwoo'), j = hasRead(id, 'jiu');
+        return `<button type="button" class="sm-row" data-mid="${esc(id)}">
+          <span class="sm-cov">${coverImg(m)}</span>
+          <span class="sm-main">
+            <span class="sm-tt">${esc(m.title)}</span>
+            <span class="sm-lv">${esc([formatLevel(m.level) || '', m.kind || ''].filter(Boolean).join(' · '))}</span>
+          </span>
+          <span class="sm-read">${e ? '<span class="sm-dot eon" title="은우 읽음"></span>' : ''}${j ? '<span class="sm-dot jiu" title="지우 읽음"></span>' : ''}</span>
+        </button>`;
+      }).join('')}</div>`
+    : '';
   const seriesNote = sBars
     ? (sBars.e.members
-      ? `<div class="bi-series">${seriesBars(b, true)}<span>이 시리즈는 모두 <b>${sBars.e.total}권</b> — 은우 <b>${sBars.e.read}권</b> · 지우 <b>${sBars.j.read}권</b> 읽음</span></div>`
+      ? `<div class="bi-series">${seriesBars(b, true)}<span>이 시리즈는 모두 <b>${sBars.e.total}권</b> — 은우 <b>${sBars.e.read}권</b> · 지우 <b>${sBars.j.read}권</b> 읽음</span></div>${sMembersHtml}`
       : `<div class="bi-series">${seriesBars(b, true)}<span>개별 권수가 목록에 없어 읽은 비율은 알 수 없어요 — 읽은 시리즈는 <b>일부 읽음</b>으로만 표시합니다.</span></div>`)
     : '';
 
@@ -1400,6 +1417,7 @@ function openBookInfo(idOrBook) {
 
   $('#modal').hidden = false;
   $('#dClose').onclick = closeDetail;
+  $$('#sheet .sm-row').forEach(el => { el.onclick = () => openDetail(el.dataset.mid); });
 }
 
 /* 도서 정보 시트 표지 — 못 불러오면 📕 자리 표시로 바꾼다(빈 칸이 남지 않게) */
