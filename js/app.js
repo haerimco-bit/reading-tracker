@@ -385,16 +385,18 @@ function inCat(b, cat) {
 }
 
 /* 책나무 칩 순서 — 한글책은 위클리·베스트, 영어책은 나머지 (2026-12-11)
-   '우리집책장' 칩은 세 번째에 둔다 (2026-12-12) */
+   '우리집책장' 칩은 맨 끝(전체 칩 바로 앞)에 둔다 (2026-12-21) */
 function libCatOrder() {
+  /* 우리집책장 탭은 맨 끝(전체 칩 바로 앞)으로 (2026-12-21).
+     영어책의 옛 분류 '영책베스트 J1-J5' 도 순서를 정해 두어야 그 뒤로 밀려나지 않는다. */
   if (ui.libLang === 'en') {
-    return ['그림책 베스트', '지식책 베스트', '우리집책장 영어책', '그림책같은리더스 베스트', '리더스 베스트', '챕터북 베스트', '소설 베스트'];
+    return ['그림책 베스트', '지식책 베스트', '그림책같은리더스 베스트', '리더스 베스트', '챕터북 베스트', '소설 베스트', '영책베스트 J1-J5', '우리집책장 영어책'];
   }
-  const order = ['위클리 1학년', '위클리 2학년', '우리집책장 한글책'];
+  const order = ['위클리 1학년', '위클리 2학년'];
   for (let g = 3; g <= 6; g++) order.push(`위클리 ${g}학년`);
   order.push('중등 위클리', '중3이상 위클리');
   for (let g = 1; g <= 6; g++) order.push(`베스트 ${g}학년`);
-  order.push('중등 베스트', '중3이상 베스트');
+  order.push('중등 베스트', '중3이상 베스트', '우리집책장 한글책');
   return order;
 }
 
@@ -1268,10 +1270,40 @@ function shortCat(c) {
   if (c === '직접 등록') return '직접 등록';
   return labelOfCat(c);
 }
-function coverImg(b, cls) {
-  if (b.cover) return `<img loading="lazy" src="${b.cover}" alt="" onerror="this.style.visibility='hidden'">`;
-  return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#c8c8c8">📕</div>`;
+/* 표지 없는 책 — 빨간 책 이모지 대신 제목이 바로 보이는 텍스트 표지 카드 (2026-12-21).
+   제목이 `~ 시리즈` 면 '시리즈' 꼬리표를, `제목 (시리즈명)` 이면 괄호 안을 작은 줄로 나눠 담는다. */
+function coverTitleParts(title) {
+  let t = String(title == null ? '' : title).trim();
+  let sub = '', tag = false;
+  if (/\s*시리즈\s*$/.test(t)) {
+    t = t.replace(/\s*시리즈\s*$/, '').trim(); sub = '시리즈'; tag = true;
+  } else {
+    const m = t.match(/^(.*?)\s*\(([^()]+)\)\s*$/);
+    if (m && m[1].trim()) { t = m[1].trim(); sub = m[2].trim(); }
+  }
+  return { t: t || sub || '제목 없음', sub, tag };
 }
+function textCoverHtml(b, cls) {
+  const p = coverTitleParts(b && b.title);
+  const sub = !p.sub ? '' : (p.tag
+    ? '<span class="tcov-s tcov-tag">시리즈</span>'
+    : `<span class="tcov-s">${esc(p.sub)}</span>`);
+  return `<div class="tcov${p.tag ? ' is-series' : ''}${cls ? ' ' + cls : ''}" aria-hidden="true"><span class="tcov-in">` +
+    `<span class="tcov-t">${esc(p.t)}</span>${sub}</span></div>`;
+}
+function coverImg(b, cls) {
+  if (b.cover) return `<img loading="lazy" src="${b.cover}" alt="" data-bid="${esc(b.id || '')}"${cls ? ` data-cls="${esc(cls)}"` : ''} onerror="onBookCoverError(this)">`;
+  return textCoverHtml(b, cls);
+}
+/* 표지를 불러오지 못한 책도 제목 텍스트 표지로 바꾼다 */
+window.onBookCoverError = function (img) {
+  const b = bookOf(img.dataset.bid || '');
+  const d = document.createElement('div');
+  d.innerHTML = textCoverHtml(b || { title: '' }, img.dataset.cls || '');
+  const tc = d.firstElementChild;
+  if (tc && img.parentNode) img.parentNode.replaceChild(tc, img);
+  else img.style.visibility = 'hidden';
+};
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -1472,16 +1504,17 @@ function openBookInfo(idOrBook, opts) {
   }
 }
 
-/* 도서 정보 시트 표지 — 못 불러오면 📕 자리 표시로 바꾼다(빈 칸이 남지 않게) */
+/* 도서 정보 시트 표지 — 못 불러오면 제목 텍스트 표지로 바꾼다(빈 칸이 남지 않게) */
 window.onInfoCoverError = function (img) {
+  const b = bookOf(img.dataset.bid || '');
   const d = document.createElement('div');
-  d.className = 'info-cov-ph';
-  d.textContent = '📕';
-  if (img.parentNode) img.parentNode.replaceChild(d, img);
+  d.innerHTML = textCoverHtml(b || { title: '' }, 'big');
+  const tc = d.firstElementChild;
+  if (tc && img.parentNode) img.parentNode.replaceChild(tc, img);
 };
 function infoCover(b) {
-  if (b.cover) return `<img loading="lazy" src="${esc(b.cover)}" alt="" onerror="onInfoCoverError(this)">`;
-  return '<div class="info-cov-ph">📕</div>';
+  if (b.cover) return `<img loading="lazy" src="${esc(b.cover)}" alt="" data-bid="${esc(b.id || '')}" onerror="onInfoCoverError(this)">`;
+  return textCoverHtml(b, 'big');
 }
 
 function closeDetail() { $('#modal').hidden = true; }
@@ -2913,7 +2946,7 @@ function showResult(book, opt) {
     box.innerHTML = `
       <h2 class="card-title">${api ? '잠수네 목록에 없는 책' : '정보를 찾지 못했어요'}</h2>
       <div class="result-head" style="margin-top:10px">
-        ${api && api.cover ? `<img src="${esc(api.cover)}" alt="">` : `<div style="width:96px;height:132px;border-radius:10px;background:#f6f1e9;display:flex;align-items:center;justify-content:center;font-size:26px">📕</div>`}
+        ${api && api.cover ? `<img src="${esc(api.cover)}" alt="" onerror="onResultCoverError(this)">` : textCoverHtml({ title: api ? api.title : 'ISBN ' + opt.isbn }, 'big')}
         <div>
           <div class="t">${esc(api ? api.title : 'ISBN ' + opt.isbn)}</div>
           <div class="a">${esc(api ? (api.author || '저자 미상') + ' · ' + api.source : '')}</div>
@@ -5514,17 +5547,24 @@ async function fetchOnlineInto(key, q, isEng) {
   renderOnlineSection();
 }
 
-/* 온라인 결과 표지가 없으면 회색 상자 대신 📕 로 바꾼다 */
+/* 온라인 결과 표지가 없으면 제목 텍스트 표지로 바꾼다 */
 window.onOnlineCoverError = function (img) {
-  img.style.display = 'none';
-  if (img.parentNode) img.parentNode.classList.add('cov-ph');
+  const t = img.getAttribute('data-title') || '';
+  if (img.parentNode) img.parentNode.innerHTML = textCoverHtml({ title: t });
+};
+window.onResultCoverError = function (img) {
+  const box = img.parentNode;
+  const title = box ? (box.querySelector('.t') ? box.querySelector('.t').textContent : '') : '';
+  const d = document.createElement('div');
+  d.innerHTML = textCoverHtml({ title: title }, 'big');
+  if (d.firstElementChild && img.parentNode) img.parentNode.replaceChild(d.firstElementChild, img);
 };
 
 function onlineItemHtml(it, idx) {
   const sub = [it.author, it.publisher, it.pages ? `${it.pages}쪽` : ''].filter(Boolean).map(esc).join(' · ');
   const cov = it.cover
-    ? `<img src="${esc(it.cover)}" alt="" loading="lazy" onerror="onOnlineCoverError(this)">`
-    : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:18px;color:#c8c8c8">📕</div>';
+    ? `<img src="${esc(it.cover)}" alt="" loading="lazy" data-title="${esc(it.title || '')}" onerror="onOnlineCoverError(this)">`
+    : textCoverHtml({ title: it.title });
   return `<button type="button" class="bug-res-item online-item" data-idx="${idx}" onclick="pickOnlineResult(${idx})">
       <span class="bug-res-cov">${cov}</span>
       <span class="bug-res-info">

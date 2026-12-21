@@ -3014,12 +3014,63 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#dfd6c7
   font-size:10px; font-weight:700; color:#fff; background:#887d70;
   border-radius:8px; padding:1px 6px; line-height:1.5; white-space:nowrap;
 }
-/* 표지가 없거나 불러오지 못한 온라인 결과 */
-.bug-online-sec .bug-res-cov.cov-ph{
-  display:flex; align-items:center; justify-content:center;
-  background:#f6f1e9; font-size:16px; color:#c8c8c8;
+/* ---------- 표지 없는 책: 제목 텍스트 표지 카드 (2026-12-21) ----------
+   빨간 책 이모지 자리표시자 대신, 크림·베이지 종이 바탕에 제목을 가운데로 담는다.
+   상자는 부모(책나무 그리드·썸네일·정보 시트)를 그대로 채우고, 글자 크기는
+   컨테이너 폭(cqw)에 맞춰 따라 커지고 작아진다. */
+.tcov{
+  position:relative; display:block; width:100%; height:100%; overflow:hidden;
+  container-type:size; border-radius:inherit; text-align:center;
+  background:
+    radial-gradient(120% 85% at 18% 0%, #fffdf7 0%, rgba(255,253,247,0) 62%),
+    linear-gradient(160deg, #fcf7ea 0%, #f4ebd8 56%, #ecdfc4 100%);
+  box-shadow:inset 0 0 0 1px rgba(176,146,96,.34), inset 0 -16px 22px -18px rgba(120,90,40,.20);
 }
-.bug-online-sec .bug-res-cov.cov-ph::after{content:'📕'}
+.tcov::before{ /* 왼쪽 책등(초록) */
+  content:''; position:absolute; left:0; top:0; bottom:0; width:5%; min-width:1.5px;
+  background:linear-gradient(180deg, #2f6b47 0%, #3c7d56 100%); opacity:.92;
+}
+.tcov::after{ /* 은은한 종이 결 */
+  content:''; position:absolute; inset:0; pointer-events:none; opacity:.55;
+  background:repeating-linear-gradient(0deg, rgba(130,104,60,.05) 0 1px, transparent 1px 4px);
+}
+.tcov-in{
+  position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:.28em; padding:8% 7% 8% 13%; overflow:hidden;
+  font-size:clamp(5.5px, 15cqw, 17px);
+}
+.tcov-t{
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden;
+  max-width:100%; font-weight:800; line-height:1.26; letter-spacing:-.045em; color:#24382e;
+  word-break:keep-all; overflow-wrap:anywhere;
+}
+.tcov-s{
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:1; overflow:hidden;
+  max-width:100%; padding-top:.32em; border-top:1px solid rgba(120,97,56,.22);
+  font-size:.72em; font-weight:700; line-height:1.24; letter-spacing:-.04em; color:#77836f;
+}
+.tcov-s.tcov-tag{
+  display:inline-block; max-width:none; padding:.12em .5em; border:0; border-radius:999px;
+  background:#2f6b47; color:#fffdf6; font-size:.62em; font-weight:800; letter-spacing:.02em;
+}
+.tcov.is-series .tcov-t{color:#1f3329}
+/* 큰 카드(도서 정보 시트·상세) */
+.tcov.big{width:96px; height:132px; flex:none; border-radius:10px}
+.tcov.big .tcov-in{font-size:clamp(11px, 14.5cqw, 17px); padding:9% 8% 9% 13%}
+.tcov.big .tcov-t{-webkit-line-clamp:5}
+.tcov.big .tcov-s{-webkit-line-clamp:2}
+/* 목록의 작은 표지(책나무 그리드·책벌레 목록·온라인 결과) */
+.mini-item > .tcov{flex:0 0 40px; width:40px; height:56px; border-radius:6px}
+@container (max-width: 60px){
+  .tcov-in{padding:6% 6% 6% 13%; gap:.2em}
+  .tcov-t{-webkit-line-clamp:3}
+  .tcov-s.tcov-tag{display:none}
+}
+@container (max-width: 36px){
+  .tcov-in{padding:5% 5% 5% 13%}
+  .tcov-t{-webkit-line-clamp:3; line-height:1.2}
+  .tcov-s{display:none}
+}
 
 /* 책나무 탭 — 로컬 목록 아래 🌐 온라인 도서 검색 (조회 전용) */
 .lib-online-sec{
