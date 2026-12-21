@@ -174,6 +174,8 @@ const ui = {
   statCat: 'english',      // english | korean | listen | stream — 통계 구분 탭
   listenYear: String(CUR_YEAR),
   pageStatYear: String(CUR_YEAR),
+  statMatrixYear: '',       // 단계별 보기(월×단계) 연도
+  statKindPeriod: 'all',    // 종류별 보기 기간 — 'all' | '01'~'12'
   timeStatYear: String(CUR_YEAR),
   wkPlan: 1,
   wkMonth: null,
@@ -1545,6 +1547,8 @@ function renderStats() {
   if (lu) lu.hidden = !listen;
   if (bu) bu.hidden = listen || pagesMode;
   if (pu) pu.hidden = listen || !pagesMode;
+  const ana = $('#statAnalysis');
+  if (ana) ana.hidden = listen || !(ui.statCat === 'english' || ui.statCat === 'korean');
   if (listen) { renderListenStats(); return; }
   if (pagesMode) { renderPageStats(); return; }
 
@@ -1562,6 +1566,7 @@ function renderStats() {
   renderMonthChart(dated);
   renderWeekChart(dated);
   renderStageChart();
+  renderStatAnalysis(rs);
   if (ui.period) {
     renderPeriodBooks(ui.period);
   } else {
@@ -1803,6 +1808,7 @@ function renderPageStats() {
   renderPageMonthChart(dated);
   renderPageWeekChart(dated);
   renderPageStageChart();
+  renderStatAnalysis(rs);
   if (ui.period) {
     renderPagePeriodBooks(ui.period);
   } else {
@@ -1957,6 +1963,250 @@ function renderPagePeriodBooks(p) {
     wrap.appendChild(el);
   }
   box.appendChild(wrap);
+}
+
+/* ============================================================ 단계별 보기 · 종류별 보기
+   잠수네 통계처럼 책 종류와 단계를 함께 보여 주는 분석표.
+   - 단계별 보기: 선택한 연도의 월(1~12월) × 단계 표 (날짜 있는 기록만)
+   - 종류별 보기: 기간(전체·1~12월)별 단계 × 책 종류 분석표 + 가로 누적 분포 막대
+   권수·쪽수 단위(ui.statUnit)와 아이(ui.who)·구분(영어책/한글책)을 그대로 따른다. */
+const STAT_KIND_ORDER = {
+  english: ['그림책', '그림책같은리더스', '리더스', '챕터북', '지식책', '소설', '기타'],
+  korean: ['그림책', '문학', '지식책', '기타']
+};
+const STAT_KIND_COLOR = {
+  '그림책': '#e1514f', '그림책같은리더스': '#e8a321', '리더스': '#58a83a',
+  '챕터북': '#1ba3b8', '문학': '#58a83a', '지식책': '#8a5cc7',
+  '소설': '#3b6fe0', '기타': '#9ca3af'
+};
+
+/* 책 한 권의 종류 — 영어책은 kind(비어 있으면 category에서 추론),
+   한글책은 kind·field 기준. 이름이 조금 다르면 통일한다 */
+function statKindOf(b) {
+  if (!b) return '기타';
+  const ko = isKoBook(b);
+  let k = String(b.kind || '').replace(/\s+/g, '');
+  if (/^그림책같은리더스(북)?$/.test(k)) k = '그림책같은리더스';
+  else if (/^리더스(북)?$/.test(k)) k = '리더스';
+  if (!ko) {
+    if (STAT_KIND_ORDER.english.includes(k)) return k;
+    const c = String(b.category || '').replace(/\s+/g, '');
+    if (c.includes('그림책같은리더스')) return '그림책같은리더스';
+    if (c.includes('리더스')) return '리더스';
+    if (c.includes('챕터북')) return '챕터북';
+    if (c.includes('지식책')) return '지식책';
+    if (c.includes('소설')) return '소설';
+    if (c.includes('그림책')) return '그림책';
+    return '기타';
+  }
+  if (k === '그림책') return '그림책';
+  if (k === '동화' || k === '소설' || k === '문학') return '문학';
+  if (k === '지식책') return '지식책';
+  const f = String(b.field || '').split('/')[0].trim();
+  if (f === '그림책') return '그림책';
+  if (f === '문학') return '문학';
+  if (['과학', '사회', '수학', '학습', '예체능', '지식'].includes(f)) return '지식책';
+  return '기타';
+}
+
+/* 단계 — 비어 있거나 'JK-'처럼 숫자가 없으면 '단계 미정' */
+function statStageOf(b) {
+  const lv = String((b && b.level) || '').trim();
+  return /^(?:JK|J)\d+$/.test(lv) ? lv : '단계 미정';
+}
+
+/* 높은 단계 → 낮은 단계, '단계 미정'은 맨 아래 */
+function statStageSortDesc(a, b) {
+  const rank = s => s === '단계 미정' ? -1 : +((s.match(/\d+/) || [0])[0]);
+  const ra = rank(a), rb = rank(b);
+  if (ra !== rb) return rb - ra;
+  return b.localeCompare(a);
+}
+
+/* 한 기록의 값 — 권수면 1, 쪽수면 읽은 쪽수 */
+function statValOf(r) {
+  return ui.statUnit === 'pages' ? readPagesNum(r) : 1;
+}
+function statUnitWord() { return ui.statUnit === 'pages' ? '쪽' : '권'; }
+function statPct(n, d) { return d > 0 ? Math.round(n / d * 100) + '%' : '-'; }
+
+function renderStatAnalysis(rs) {
+  const box = $('#statAnalysis');
+  if (!box) return;
+  const on = ui.statCat === 'english' || ui.statCat === 'korean';
+  box.hidden = !on;
+  if (!on) return;
+  renderStatMatrix(rs);
+  renderStatKindView(rs);
+}
+
+/* ---------- ① 단계별 보기 — 월 × 단계 표 ---------- */
+function renderStatMatrix(rs) {
+  const title = $('#statMatrixTitle'), sel = $('#statMatrixYear'), wrap = $('#statMatrixWrap'), note = $('#statMatrixNote');
+  if (!wrap) return;
+  const catLabel = ui.statCat === 'korean' ? '한글책' : '영어책';
+  if (title) title.textContent = catLabel + ' 단계별 보기';
+  const dated = rs.filter(r => r.date);
+  const years = [...new Set(dated.map(r => r.date.slice(0, 4)))].sort().reverse();
+  if (!years.includes(ui.statMatrixYear)) ui.statMatrixYear = years[0] || String(CUR_YEAR);
+  if (sel) {
+    sel.innerHTML = (years.length ? years : [String(CUR_YEAR)])
+      .map(y => `<option value="${y}"${y === ui.statMatrixYear ? ' selected' : ''}>${y}년</option>`).join('');
+  }
+  const grid = new Map();   // 단계 -> 12개월 값
+  for (const r of dated) {
+    if (r.date.slice(0, 4) !== ui.statMatrixYear) continue;
+    const b = bookOf(r.bid); if (!b) continue;
+    const v = statValOf(r);
+    if (!(v > 0)) continue;
+    const st = statStageOf(b);
+    if (!grid.has(st)) grid.set(st, Array(12).fill(0));
+    grid.get(st)[+r.date.slice(5, 7) - 1] += v;
+  }
+  const stages = [...grid.keys()].sort(statStageSortDesc);
+  const undated = rs.filter(r => !r.date).length;
+  if (!stages.length) {
+    wrap.innerHTML = `<p class="hint">${ui.statMatrixYear}년에 기록이 없어요.</p>`;
+    if (note) note.textContent = undated
+      ? `날짜 없는 기존 읽음 표시 ${undated.toLocaleString()}건은 월별 표에 넣지 않아요.` : '';
+    return;
+  }
+  const totals = Array(12).fill(0);
+  const colMax = Array(12).fill(0);
+  for (const st of stages) {
+    const arr = grid.get(st);
+    for (let i = 0; i < 12; i++) {
+      totals[i] += arr[i];
+      if (arr[i] > colMax[i]) colMax[i] = arr[i];
+    }
+  }
+  let html = `<div class="stat-matrix-scroll"><table class="stat-matrix unit-${ui.statUnit}"><thead><tr><th class="sm-corner">단계</th>`;
+  for (let i = 0; i < 12; i++) html += `<th>${i + 1}월</th>`;
+  html += '</tr></thead><tbody>';
+  for (const st of stages) {
+    const arr = grid.get(st);
+    html += `<tr><th class="sm-corner">${esc(st)}</th>`;
+    for (let i = 0; i < 12; i++) {
+      const v = arr[i];
+      if (!v) { html += '<td class="sm-z">-</td>'; continue; }
+      html += `<td${v === colMax[i] ? ' class="sm-mx"' : ''}>${v.toLocaleString()}</td>`;
+    }
+    html += '</tr>';
+  }
+  html += '</tbody><tfoot><tr class="sm-total"><th class="sm-corner">계</th>';
+  for (let i = 0; i < 12; i++) {
+    html += totals[i] ? `<td>${totals[i].toLocaleString()}</td>` : '<td class="sm-z">-</td>';
+  }
+  html += '</tr></tfoot></table></div>';
+  wrap.innerHTML = html;
+  if (note) {
+    note.innerHTML = `${statUnitWord()} 기준 · 각 월에서 가장 큰 단계를 <b>강조</b>했어요` +
+      (undated ? ` · 날짜 없는 기존 읽음 표시 ${undated.toLocaleString()}건은 월별에 넣지 않았어요.` : '.');
+  }
+}
+
+/* ---------- ② 종류별 보기 — 기간 탭 + 단계 × 종류 분석표 + 가로 분포 막대 ---------- */
+function renderStatKindView(rs) {
+  const title = $('#statKindTitle'), tabs = $('#statKindTabs'), wrap = $('#statKindTableWrap');
+  const bar = $('#statKindBar'), legend = $('#statKindLegend'), hint = $('#statKindHint');
+  if (!wrap) return;
+  const ko = ui.statCat === 'korean';
+  const catLabel = ko ? '한글책' : '영어책';
+  if (title) title.textContent = catLabel + ' 종류별 보기';
+  const year = ui.statMatrixYear || String(CUR_YEAR);
+  const allowed = ['all', ...Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'))];
+  if (!allowed.includes(ui.statKindPeriod)) ui.statKindPeriod = 'all';
+  if (tabs) {
+    const prevLeft = tabs.scrollLeft;
+    let th = `<button type="button" data-per="all" role="tab" aria-selected="${ui.statKindPeriod === 'all'}" class="${ui.statKindPeriod === 'all' ? 'on' : ''}">전체</button>`;
+    for (let i = 1; i <= 12; i++) {
+      const mm = String(i).padStart(2, '0');
+      const on = ui.statKindPeriod === mm;
+      th += `<button type="button" data-per="${mm}" role="tab" aria-selected="${on}" class="${on ? 'on' : ''}">${i}월</button>`;
+    }
+    tabs.innerHTML = th;
+    tabs.scrollLeft = prevLeft;
+  }
+  const per = ui.statKindPeriod;
+  const filtered = per === 'all'
+    ? rs
+    : rs.filter(r => r.date && r.date.slice(0, 4) === year && r.date.slice(5, 7) === per);
+
+  const cells = new Map();       // 단계 -> Map(종류 -> 값)
+  const stageTotal = new Map();
+  const kindTotal = new Map();
+  let grand = 0;
+  for (const r of filtered) {
+    const b = bookOf(r.bid); if (!b) continue;
+    const v = statValOf(r); if (!(v > 0)) continue;
+    const st = statStageOf(b), k = statKindOf(b);
+    if (!cells.has(st)) cells.set(st, new Map());
+    const mk = cells.get(st);
+    mk.set(k, (mk.get(k) || 0) + v);
+    stageTotal.set(st, (stageTotal.get(st) || 0) + v);
+    kindTotal.set(k, (kindTotal.get(k) || 0) + v);
+    grand += v;
+  }
+  if (!grand) {
+    wrap.innerHTML = `<p class="hint">${per === 'all' ? '아직 기록이 없어요.' : `${year}년 ${+per}월에 기록이 없어요.`}</p>`;
+    if (bar) { bar.hidden = true; bar.innerHTML = ''; }
+    if (legend) legend.innerHTML = '';
+    if (hint) hint.textContent = '';
+    return;
+  }
+  const w = statUnitWord();
+  const order = STAT_KIND_ORDER[ko ? 'korean' : 'english'];
+  const stages = [...cells.keys()].sort(statStageSortDesc);
+  const kinds = order.filter(k => (kindTotal.get(k) || 0) > 0);
+  const colMax = {};
+  let maxTotal = 0;
+  for (const k of kinds) {
+    let m = 0;
+    for (const st of stages) m = Math.max(m, cells.get(st).get(k) || 0);
+    colMax[k] = m;
+  }
+  for (const st of stages) maxTotal = Math.max(maxTotal, stageTotal.get(st));
+
+  let html = `<div class="stat-matrix-scroll"><table class="stat-kind-table unit-${ui.statUnit}"><thead><tr><th class="sm-corner">단계</th><th>계(${w})</th>`;
+  for (const k of kinds) html += `<th>${esc(k)}</th>`;
+  html += '</tr></thead><tbody>';
+  for (const st of stages) {
+    const mk = cells.get(st);
+    const tot = stageTotal.get(st);
+    html += `<tr><th class="sm-corner">${esc(st)}</th>`;
+    html += `<td class="kt-cell${tot === maxTotal ? ' sm-mx' : ''}"><b>${tot.toLocaleString()}</b><i>${statPct(tot, grand)}</i></td>`;
+    for (const k of kinds) {
+      const v = mk.get(k) || 0;
+      if (!v) { html += '<td class="kt-cell sm-z"><b>-</b><i></i></td>'; continue; }
+      html += `<td class="kt-cell${v === colMax[k] ? ' sm-mx' : ''}"><b>${v.toLocaleString()}</b><i>${statPct(v, kindTotal.get(k))}</i></td>`;
+    }
+    html += '</tr>';
+  }
+  html += '</tbody><tfoot><tr class="sm-total"><th class="sm-corner">계</th>';
+  html += `<td class="kt-cell"><b>${grand.toLocaleString()}</b><i>100%</i></td>`;
+  for (const k of kinds) html += `<td class="kt-cell"><b>${kindTotal.get(k).toLocaleString()}</b><i>100%</i></td>`;
+  html += '</tr></tfoot></table></div>';
+  wrap.innerHTML = html;
+
+  const byDesc = kinds.slice().sort((a, b) => kindTotal.get(b) - kindTotal.get(a));
+  if (bar) {
+    bar.hidden = false;
+    bar.innerHTML = byDesc.map(k => {
+      const pct = kindTotal.get(k) / grand * 100;
+      return `<span class="kb-seg" style="width:${pct.toFixed(2)}%;background:${STAT_KIND_COLOR[k] || '#9ca3af'}" title="${esc(k)} ${pct.toFixed(1)}%"></span>`;
+    }).join('');
+  }
+  if (legend) {
+    legend.innerHTML = byDesc.map(k => {
+      const v = kindTotal.get(k);
+      return `<div class="kl-item"><i style="background:${STAT_KIND_COLOR[k] || '#9ca3af'}"></i><span><b>${esc(k)}</b> (${v.toLocaleString()}${w} / ${statPct(v, grand)})</span></div>`;
+    }).join('');
+  }
+  if (hint) {
+    hint.textContent = per === 'all'
+      ? `전체 기간 누적(날짜 없는 기존 읽음 표시 포함) · 퍼센트는 각 종류·계 합계에서 차지하는 비율이에요.`
+      : `${year}년 ${+per}월 기록 · 퍼센트는 각 종류·계 합계에서 차지하는 비율이에요.`;
+  }
 }
 
 /* ============================================================ 집중듣기 · 흘려듣기 통계 */
@@ -7805,11 +8055,30 @@ function wire() {
       if (cat === ui.statCat) return;
       ui.statCat = cat;
       ui.period = null;          // 기간 선택은 구분마다 뜻이 달라서 초기화
+      ui.statKindPeriod = 'all';
+      const kindTabsEl = $('#statKindTabs');
+      if (kindTabsEl) kindTabsEl.scrollLeft = 0;
       syncStatCatSwitch();
       syncStatUnits();
       renderStats();
       saveUiMemory();
     };
+  });
+
+  // 단계별 보기 연도 선택
+  const matrixYearSel = $('#statMatrixYear');
+  if (matrixYearSel) matrixYearSel.onchange = (e) => {
+    ui.statMatrixYear = e.target.value;
+    renderStats();
+  };
+
+  // 종류별 보기 기간 탭 (전체 · 1월~12월)
+  const kindTabs = $('#statKindTabs');
+  if (kindTabs) kindTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-per]');
+    if (!btn || btn.dataset.per === ui.statKindPeriod) return;
+    ui.statKindPeriod = btn.dataset.per;
+    renderStatKindView(statsReads());
   });
 
   // 집중듣기 · 흘려듣기 통계의 연도 선택

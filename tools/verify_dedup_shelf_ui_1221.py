@@ -45,27 +45,29 @@ def check(name, ok, detail=''):
 STYLE_JS = r"""(sel) => {
   const inner = document.querySelector(sel.inner), input = document.querySelector(sel.input);
   const sbtn = document.querySelector(sel.sbtn), bbtn = document.querySelector(sel.bbtn);
+  const wrap = sel.sticky ? document.querySelector(sel.sticky) : inner;
   const cs = e => e ? getComputedStyle(e) : null;
-  const c = cs(inner), ci = cs(input), csp = cs(sbtn), cb = cs(bbtn);
+  const c = cs(inner), cic = cs(wrap), ci = cs(input), csp = cs(sbtn), cb = cs(bbtn);
   const ph = input ? getComputedStyle(input, '::placeholder') : null;
-  const before = inner ? getComputedStyle(inner, '::before') : null;
+  const before = wrap ? getComputedStyle(wrap, '::before') : null;
   const r = inner ? inner.getBoundingClientRect() : null;
   return {
     inner: c && {borderRadius:c.borderRadius, backgroundColor:c.backgroundColor, borderTopWidth:c.borderTopWidth,
       borderTopColor:c.borderTopColor, paddingTop:c.paddingTop, paddingRight:c.paddingRight,
-      paddingBottom:c.paddingBottom, paddingLeft:c.paddingLeft, boxShadow:c.boxShadow, position:c.position,
-      top:c.top, height:+r.height.toFixed(2), width:+r.width.toFixed(2)},
+      paddingBottom:c.paddingBottom, paddingLeft:c.paddingLeft, boxShadow:c.boxShadow,
+      height:+r.height.toFixed(2), width:+r.width.toFixed(2)},
+    sticky: cic && {position:cic.position, top:cic.top, zIndex:cic.zIndex},
     input: ci && {fontSize:ci.fontSize, color:ci.color, outlineStyle:ci.outlineStyle},
     placeholder: ph && {fontSize:ph.fontSize, color:ph.color, text: input.placeholder},
     sbtn: csp && {color:csp.color, fontSize:csp.fontSize},
     bbtn: cb && {color:cb.color, borderLeftWidth:cb.borderLeftWidth, borderLeftColor:cb.borderLeftColor},
-    before: before && {content: before.content, position: before.position},
+    before: before && {content: before.content, position: before.position, background: before.backgroundColor},
   };
 }"""
 
 BUG_SEL = {'inner': '#bugBookSection .bug-search-inner', 'input': '#bugSearchInput',
            'sbtn': '#btnBugSearch', 'bbtn': '#btnBugBarcode'}
-LIB_SEL = {'inner': '#view-library > .search-row', 'input': '#q',
+LIB_SEL = {'inner': '#view-library .search-row', 'sticky': '#view-library .search-sticky', 'input': '#q',
            'sbtn': '#btnLibSearch', 'bbtn': '#btnLibBarcode'}
 
 with sync_playwright() as p:
@@ -139,7 +141,7 @@ with sync_playwright() as p:
     page.click('.tabbar button[data-view="library"]')
     page.wait_for_timeout(1200)
     lib = page.evaluate(STYLE_JS, LIB_SEL)
-    page.locator('#view-library > .search-row').screenshot(path=f'{SHOT}/searchbar-lib-{TAG}.png')
+    page.locator('#view-library .search-row').screenshot(path=f'{SHOT}/searchbar-lib-{TAG}.png')
     page.screenshot(path=f'{SHOT}/dedup-library-{TAG}.png')
 
     for label, s in [('책벌레', bug), ('책나무', lib)]:
@@ -163,8 +165,8 @@ with sync_playwright() as p:
         check(f'{label} placeholder 13.5px·#8c8c8c',
               s['placeholder']['fontSize'] == '13.5px' and s['placeholder']['color'] == 'rgb(140, 140, 140)', s['placeholder'])
         check(f'{label} 입력칸 13.5px', s['input']['fontSize'] == '13.5px', s['input']['fontSize'])
-    check('책나무 검색줄 sticky 유지', lib['inner']['position'] == 'sticky', lib['inner']['position'])
-    check('책나무 검색줄 ::before 덮개 유지', lib['before']['content'] not in ('none', 'normal'), lib['before'])
+    check('책나무 검색줄 sticky 유지', lib['sticky'] and lib['sticky']['position'] == 'sticky', lib['sticky'])
+    check('책나무 검색줄 ::before 덮개 유지', lib['before']['content'] not in ('none', 'normal') and lib['before']['background'] == 'rgb(246, 246, 243)', lib['before'])
     VIS = lambda s: ({k: v for k, v in s['inner'].items() if k not in ('position', 'top', 'width', 'height')}, s['input'], {k: v for k, v in s['placeholder'].items() if k != 'text'}, s['sbtn'], s['bbtn'])
     check('두 검색창 스타일 동일(모양·아이콘·입력칸)', VIS(bug) == VIS(lib),
           f"책벌레={VIS(bug)} / 책나무={VIS(lib)}")

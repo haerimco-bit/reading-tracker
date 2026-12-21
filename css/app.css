@@ -250,16 +250,19 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   padding:6px 14px 6px 18px; box-shadow:0 2px 8px rgba(17,17,17,.06); width:100%;
 }
 /* 책나무 검색줄은 스크롤해도 상단 헤더(.topbar) 바로 아래에 고정 (2026-12-21)
-   ::before 가 페이지 배경색으로 양옆·위아래를 덮어 목록 글자가 검색줄 뒤로 비치지 않는다. */
-#view-library > .search-row{
+   바깥 .search-sticky 가 고정과 배경 덮개(::before, z-index:-1)를 맡는다.
+   .search-row 자체가 sticky+stacking context 였을 때는 ::before(z-index:-1)가
+   .search-row 의 흰 배경·테두리·그림자 위에 그려져 알약이 평평해 보였으므로
+   바깥 래퍼로 옮겼다. ::before 는 래퍼의 negative layer, .search-row 는 그 위 in-flow 로 그려진다. */
+.search-sticky{
   position:sticky; top:var(--topbar-h, 50px); z-index:25; margin:0 0 9px;
 }
-#view-library > .search-row::before{
+.search-sticky::before{
   content:""; position:absolute; z-index:-1; pointer-events:none;
   left:-14px; right:-14px; top:-9px; bottom:-9px; background:var(--bg);
 }
 @media (min-width:760px){
-  #view-library > .search-row::before{left:-20px; right:-20px}
+  .search-sticky::before{left:-20px; right:-20px}
 }
 .search-row .input{
   flex:1; min-width:0; width:100%; border:0; outline:none; box-shadow:none; background:transparent;
@@ -640,6 +643,90 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   background:#ffffff; color:#111111; font-weight:900; box-shadow:0 0 0 1.5px var(--green), 0 1px 3px rgba(17,17,17,.08);
 }
 .stat-cat-switch button:active{transform:translateY(1px)}
+
+/* ---------- 통계: 단계별 보기 · 종류별 보기 (2026-12-21) ---------- */
+.stat-kind-tabs{
+  display:flex; gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch;
+  padding:2px 2px 8px; margin:0 -2px; scrollbar-width:none;
+}
+.stat-kind-tabs::-webkit-scrollbar{display:none}
+.stat-kind-tabs button{
+  flex:0 0 auto; border:1px solid #ece7de; background:#ffffff; color:#333333;
+  padding:6px 12px; border-radius:999px; font-size:12.5px; font-weight:700;
+  white-space:nowrap; line-height:1.15; font-family:inherit; cursor:pointer;
+  -webkit-appearance:none; appearance:none;
+}
+.stat-kind-tabs button.on{background:var(--green); border-color:var(--green); color:#ffffff; font-weight:800}
+.stat-kind-tabs button:active{transform:translateY(1px)}
+
+.stat-sub-title{
+  display:flex; align-items:center; gap:6px; margin:12px 0 7px;
+  font-size:13px; font-weight:900; color:#111111; letter-spacing:-.01em;
+}
+.stat-sub-title::before{content:''; width:7px; height:7px; border-radius:2px; background:var(--green); flex:0 0 auto}
+#statKindTableTitle{margin-top:2px}
+
+.stat-matrix-scroll{
+  overflow-x:auto; -webkit-overflow-scrolling:touch;
+  border:1px solid #ece7de; border-radius:12px; background:#ffffff;
+}
+.stat-matrix, .stat-kind-table{
+  width:100%; min-width:620px; border-collapse:separate; border-spacing:0;
+  font-size:12px; color:#111111; font-variant-numeric:tabular-nums;
+}
+.stat-kind-table{min-width:560px}
+.stat-matrix thead th, .stat-kind-table thead th{
+  background:#f8f7f3; color:#3f3b36; font-size:11.5px; font-weight:800;
+  padding:7px 6px; text-align:center; white-space:nowrap; border-bottom:1px solid #ece7de;
+}
+.stat-matrix tbody td, .stat-kind-table tbody td{
+  padding:7px 6px; text-align:center; white-space:nowrap; border-bottom:1px solid #f3eee6;
+  font-size:12px; font-weight:700; color:#2a2a2a;
+}
+.stat-matrix tbody tr:last-child td, .stat-matrix tbody tr:last-child th,
+.stat-kind-table tbody tr:last-child td, .stat-kind-table tbody tr:last-child th{border-bottom:0}
+
+/* 첫 번째 '단계' 열 고정 — 가로로 밀어도 단계가 보인다 */
+.stat-matrix th.sm-corner, .stat-kind-table th.sm-corner{
+  position:sticky; left:0; z-index:2; background:var(--card); text-align:left;
+  font-weight:800; color:#2a2a2a; padding:7px 9px; white-space:nowrap;
+  border-right:1px solid #ece7de; box-shadow:5px 0 5px -5px rgba(0,0,0,.10);
+}
+.stat-matrix thead th.sm-corner, .stat-kind-table thead th.sm-corner{
+  z-index:3; background:#f8f7f3; font-size:11px; color:var(--muted);
+}
+.stat-matrix tfoot tr.sm-total td, .stat-kind-table tfoot tr.sm-total td{
+  background:#f6f4ef; font-weight:900; color:#111111; padding:8px 6px; text-align:center;
+  border-top:1px solid #e6ddd0; white-space:nowrap;
+}
+.stat-matrix tfoot tr.sm-total th.sm-corner, .stat-kind-table tfoot tr.sm-total th.sm-corner{
+  background:#f0ede6; font-weight:900; color:#111111;
+}
+.stat-matrix td.sm-z, .stat-kind-table td.sm-z{color:#c9c1b5; font-weight:600}
+.stat-matrix td.sm-mx{font-weight:900}
+.stat-matrix.unit-books td.sm-mx, .stat-kind-table.unit-books td.sm-mx b{color:#2f6fed}
+.stat-matrix.unit-pages td.sm-mx, .stat-kind-table.unit-pages td.sm-mx b{color:#c2255c}
+.stat-kind-table td.kt-cell b{font-size:12.5px; font-weight:800; color:#2a2a2a}
+.stat-kind-table td.kt-cell i{
+  display:inline-block; font-style:normal; font-size:10.5px; font-weight:700;
+  color:#8c857b; margin-left:4px; min-width:26px; text-align:right;
+}
+.stat-kind-table td.kt-cell.sm-z b{color:#c9c1b5}
+.stat-kind-table tfoot tr.sm-total td.kt-cell b{font-size:12.5px}
+.stat-kind-table tfoot tr.sm-total td.kt-cell i{color:#6f6a63}
+
+.kind-bar{
+  display:flex; width:100%; height:20px; border-radius:7px; overflow:hidden;
+  background:#f0ece4; margin:2px 0 12px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.04);
+}
+.kind-bar[hidden]{display:none}
+.kind-bar .kb-seg{display:block; height:100%; min-width:2px}
+.kind-legend{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:7px 12px}
+.kind-legend:empty{display:none}
+.kind-legend .kl-item{display:flex; align-items:flex-start; gap:6px; min-width:0; font-size:11.5px; line-height:1.45; color:#2a2a2a}
+.kind-legend .kl-item i{flex:0 0 auto; width:9px; height:9px; border-radius:2px; margin-top:4px}
+.kind-legend .kl-item b{font-weight:800}
+@media (max-width:340px){ .kind-legend{grid-template-columns:1fr} }
 
 /* ---------- 통계: 오른쪽 위 권수 | 쪽수 단위 탭 — 책나무 위클리 칩(.chip)과 같은 스타일 (2026-12-12) ---------- */
 .topbar-units{

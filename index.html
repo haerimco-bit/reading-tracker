@@ -9,7 +9,7 @@
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202612211733';
+  var BUILD = '202612211742';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -34,11 +34,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="css/app.css?v=202612211733">
+<link rel="stylesheet" href="css/app.css?v=202612211742">
 <!-- 도서 데이터는 암호화 번들(data/bundle.enc.json)로만 받는다.
      js/auth.js 가 비밀번호를 확인해 복호화한 뒤 js/app.js 를 불러온다. -->
-<script src="js/store.js?v=202612211733"></script>
-<script src="js/auth.js?v=202612211733" defer></script>
+<script src="js/store.js?v=202612211742"></script>
+<script src="js/auth.js?v=202612211742" defer></script>
 </head>
 <body class="view-scan auth-locked">
 
@@ -369,11 +369,14 @@
 
   <!-- ================= 서재 ================= -->
   <section class="view" id="view-library" hidden>
-    <!-- 검색줄은 .filters 바깥에 두어야 책 목록을 스크롤하는 동안에도 헤더 바로 아래에 고정된다 (2026-12-21) -->
-    <div class="search-row">
-      <input id="q" class="input" type="search" placeholder="제목·저자·ISBN 검색" autocomplete="off">
-      <button class="search-ico-btn" id="btnLibSearch" type="button" title="검색" aria-label="검색"><svg class="search-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 20.5 20.5"/></svg></button>
-      <button class="barcode-ico-btn" id="btnLibBarcode" type="button" title="바코드 스캔" aria-label="바코드 스캔"><svg class="bar-svg" viewBox="0 0 24 18" aria-hidden="true" fill="currentColor"><rect x="1" y="1.5" width="2" height="15" rx=".35"/><rect x="3.9" y="1.5" width="1.1" height="15" rx=".35"/><rect x="5.9" y="1.5" width="1.9" height="15" rx=".35"/><rect x="8.7" y="1.5" width="1.2" height="15" rx=".35"/><rect x="10.8" y="1.5" width="2.2" height="15" rx=".35"/><rect x="13.9" y="1.5" width="1.1" height="15" rx=".35"/><rect x="15.9" y="1.5" width="1.9" height="15" rx=".35"/><rect x="18.7" y="1.5" width="1.2" height="15" rx=".35"/><rect x="20.8" y="1.5" width="2.2" height="15" rx=".35"/></svg></button>
+    <!-- 검색줄은 .filters 바깥에 두어 책 목록을 스크롤하는 동안에도 헤더 바로 아래에 고정된다 (2026-12-21)
+         바깥 .search-sticky 가 고정·배경 덮개(::before)를 맡고 흰 알약 모양은 안쪽 .search-row 가 그린다 -->
+    <div class="search-sticky">
+      <div class="search-row">
+        <input id="q" class="input" type="search" placeholder="제목·저자·ISBN 검색" autocomplete="off">
+        <button class="search-ico-btn" id="btnLibSearch" type="button" title="검색" aria-label="검색"><svg class="search-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 20.5 20.5"/></svg></button>
+        <button class="barcode-ico-btn" id="btnLibBarcode" type="button" title="바코드 스캔" aria-label="바코드 스캔"><svg class="bar-svg" viewBox="0 0 24 18" aria-hidden="true" fill="currentColor"><rect x="1" y="1.5" width="2" height="15" rx=".35"/><rect x="3.9" y="1.5" width="1.1" height="15" rx=".35"/><rect x="5.9" y="1.5" width="1.9" height="15" rx=".35"/><rect x="8.7" y="1.5" width="1.2" height="15" rx=".35"/><rect x="10.8" y="1.5" width="2.2" height="15" rx=".35"/><rect x="13.9" y="1.5" width="1.1" height="15" rx=".35"/><rect x="15.9" y="1.5" width="1.9" height="15" rx=".35"/><rect x="18.7" y="1.5" width="1.2" height="15" rx=".35"/><rect x="20.8" y="1.5" width="2.2" height="15" rx=".35"/></svg></button>
+      </div>
     </div>
     <div class="filters">
       <!-- 바코드 스캔 (책나무 = 정보 조회용) -->
@@ -661,6 +664,31 @@
       <div class="card">
         <h2 class="card-title" id="listenPeriodTitle">선택한 기간의 기록</h2>
         <div class="mini-list time-detail-list" id="listenPeriodList"><p class="muted">막대를 누르면 그 기간의 기록이 나옵니다.</p></div>
+      </div>
+    </div>
+
+    <!-- 단계별 보기 · 종류별 보기 (영어책 · 한글책 공통 분석, 권수·쪽수 단위에 맞춰 계산) -->
+    <div id="statAnalysis" hidden>
+      <div class="card" id="statMatrixCard">
+        <div class="card-head">
+          <h2 class="card-title" id="statMatrixTitle">단계별 보기</h2>
+          <select id="statMatrixYear" class="select small" aria-label="단계별 보기 연도"></select>
+        </div>
+        <div id="statMatrixWrap"></div>
+        <p class="hint" id="statMatrixNote"></p>
+      </div>
+
+      <div class="card" id="statKindCard">
+        <div class="card-head">
+          <h2 class="card-title" id="statKindTitle">종류별 보기</h2>
+        </div>
+        <div class="stat-kind-tabs" id="statKindTabs" role="tablist" aria-label="종류별 보기 기간"></div>
+        <div class="stat-sub-title" id="statKindTableTitle">종류별 분석표</div>
+        <div id="statKindTableWrap"></div>
+        <div class="stat-sub-title" id="statKindBarTitle">종류별 분포</div>
+        <div class="kind-bar" id="statKindBar" hidden></div>
+        <div class="kind-legend" id="statKindLegend"></div>
+        <p class="hint" id="statKindHint"></p>
       </div>
     </div>
     </div>
