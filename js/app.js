@@ -952,6 +952,30 @@ function seriesMembers(b) {
   return SERIES_MEMBERS.get(b.id) || [];
 }
 
+/* 책이 속한 시리즈 머리 찾기 — books.json 의 series 로 직접 연결됐거나,
+   제목이 시리즈 앞글자로 시작해 seriesMembers 에 들어간 책 (2026-12-21). */
+let SERIES_HEAD_OF = null;
+function seriesHeadOf(b) {
+  if (!b) return null;
+  if (b.series) { const h = bookOf(b.series); if (h) return h; }
+  if (!SERIES_HEAD_OF) {
+    SERIES_HEAD_OF = new Map();
+    for (const h of allBooks()) {
+      if (!isSeriesEntry(h)) continue;
+      for (const id of seriesMembers(h)) if (!SERIES_HEAD_OF.has(id)) SERIES_HEAD_OF.set(id, h.id);
+    }
+  }
+  const hid = SERIES_HEAD_OF.get(b.id);
+  return hid ? bookOf(hid) : null;
+}
+
+/* 책 정보 시트 제목 아래 — 시리즈에 속한 책이면 시리즈 이름 버튼을 눌러 시리즈 목록으로 간다 */
+function seriesLinkHtml(b, head) {
+  if (!head || head.id === b.id) return '';
+  return `<button type="button" class="bi-series-link" id="biSeriesLink" data-head="${esc(head.id)}">` +
+    `<span class="bsl-ico">📚</span><span class="bsl-name">${esc(head.title)}</span><span class="bsl-go">전체 보기 ›</span></button>`;
+}
+
 /* 한 아이의 시리즈 진행률 { members, read, total, pct } */
 function seriesProgress(b, who) {
   const members = seriesMembers(b);
@@ -1249,6 +1273,7 @@ function openDetail(id) {
     </div>`;
   const apps = (b.appearances || []).length > 1
     ? `<p class="hint">이 책은 ${b.appearances.map(a => esc(a.category)).filter((v, i, a) => a.indexOf(v) === i).join(', ')} 에 들어 있습니다.</p>` : '';
+  const sHead = seriesHeadOf(b);
 
   $('#sheet').innerHTML = `
     <div class="result-head">
@@ -1261,6 +1286,7 @@ function openDetail(id) {
         ${b.isbn13 ? `<div class="stage-line" style="color:#8a8a8a">ISBN ${esc(b.isbn13)}</div>` : ''}
       </div>
     </div>
+    ${seriesLinkHtml(b, sHead)}
     ${apps}
     <div class="read-form">
       <div class="who-row">
@@ -1313,6 +1339,8 @@ function openDetail(id) {
   $$('#sheet .rm').forEach(b2 => {
     b2.onclick = (e) => { e.stopPropagation(); removeRead(b2.dataset.rid); refreshAfterChange(); openDetail(id); };
   });
+  const dl1 = $('#biSeriesLink');
+  if (dl1) dl1.onclick = () => openBookInfo(dl1.dataset.head);
   $('#dClose').onclick = closeDetail;
 }
 /* 책나무·통계용 도서 정보 시트 — 조회 전용(표지·제목·단계·저자·출판사·쪽수·코스/주차·읽은 여부) */
@@ -1326,6 +1354,7 @@ function openBookInfo(idOrBook) {
   const cats = [...new Set([b.category, ...apps.map(a => a.category)].filter(Boolean))];
   const subs = [...new Set([b.substage, ...apps.map(a => a.substage)].filter(Boolean))];
   const sBars = isSeriesEntry(b) ? { e: seriesProgress(b, 'eunwoo'), j: seriesProgress(b, 'jiu') } : null;
+  const sHead = seriesHeadOf(b);
 
   const statusHtml = ['eunwoo', 'jiu'].map(w => {
     const list = rs.filter(r => r.who === w).sort(cmpReadDesc);
@@ -1401,6 +1430,7 @@ function openBookInfo(idOrBook) {
         ${isShelfHeld(b) ? `<div class="bi-shelf">${shelfBadgeHtml(b)}</div>` : ''}
       </div>
     </div>
+    ${seriesLinkHtml(b, sHead)}
     ${rows.length ? `<div class="bi-table">${rows.map(([k, v]) =>
       `<div class="bi-row"><span class="bi-k">${k}</span><span class="bi-v">${esc(v)}</span></div>`).join('')}</div>` : ''}
     <div class="bi-read">
@@ -1417,6 +1447,8 @@ function openBookInfo(idOrBook) {
 
   $('#modal').hidden = false;
   $('#dClose').onclick = closeDetail;
+  const sl = $('#biSeriesLink');
+  if (sl) sl.onclick = () => openDetail(sl.dataset.head);
   $$('#sheet .sm-row').forEach(el => { el.onclick = () => openDetail(el.dataset.mid); });
 }
 
