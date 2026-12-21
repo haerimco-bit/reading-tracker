@@ -243,10 +243,11 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 
 /* ---------- filters ---------- */
 .filters{display:flex; flex-direction:column; gap:9px; margin-bottom:12px}
-/* 책나무 검색줄 — 입력 + 바코드 스캔 버튼 */
+/* 책나무 검색줄 — 입력 + 바코드 스캔 버튼 (책벌레 검색창 body.view-scan .bug-search-inner와 동일 모양, 2026-12-21) */
 .search-row{
-  display:flex; align-items:center; gap:4px;
-  border:1px solid #ece7de; background:#ffffff; border-radius:12px; padding-right:2px;
+  display:flex; align-items:center;
+  background:#ffffff; border:1px solid #ece7de; border-radius:14px;
+  padding:5px 10px; box-shadow:var(--shadow); width:100%;
 }
 /* 책나무 검색줄은 스크롤해도 상단 헤더(.topbar) 바로 아래에 고정 (2026-12-21)
    ::before 가 페이지 배경색으로 양옆·위아래를 덮어 목록 글자가 검색줄 뒤로 비치지 않는다. */
@@ -260,19 +261,23 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 @media (min-width:760px){
   #view-library > .search-row::before{left:-20px; right:-20px}
 }
-.search-row .input{border:0; box-shadow:none; background:transparent; flex:1; min-width:0}
-.search-row .barcode-ico-btn{
-  flex:0 0 auto; margin:0; padding:8px 10px; font-size:14px;
-  border-left:1px solid var(--line); color:var(--green);
+.search-row .input{
+  flex:1; min-width:0; width:100%; border:0; outline:none; box-shadow:none; background:transparent;
+  font-size:13.5px; padding:6px 4px; color:var(--ink);
 }
-/* 책나무 검색줄 돋보기 — 책벌레 검색창(#btnBugSearch)과 같은 둥근 SVG 버튼을 같은 크기·색으로 (2026-12-11) */
+.search-row .input::placeholder{font-size:12.5px; color:#8c8c8c}
+/* 돋보기·바코드 버튼 — 책벌레 검색창(.search-ico-btn/.barcode-ico-btn + body.view-scan)과 같은 크기·색·패딩·구분선 */
 .search-row .search-ico-btn{
-  flex:0 0 auto; margin:0; padding:7px 8px; color:#52525b;
-  display:flex; align-items:center; justify-content:center;
+  flex:0 0 auto; background:none; border:0; margin:0; padding:4px 6px;
+  font-size:15px; color:var(--green); cursor:pointer;
 }
 .search-row .search-ico-btn svg.search-svg{display:block; width:18px; height:18px}
-/* 바코드 버튼의 왼쪽 구분선 앞 — 돋보기와의 간격만 살짝 남기고 당긴다 */
-.search-row .search-ico-btn + .barcode-ico-btn{margin-left:0}
+.search-row .barcode-ico-btn{
+  flex:0 0 auto; background:none; border:0; border-left:1px solid var(--line);
+  margin:0 0 0 4px; padding:4px 6px 4px 8px;
+  font-size:16px; font-weight:700; letter-spacing:-1px; color:var(--green); cursor:pointer;
+}
+.search-row .barcode-ico-btn svg.bar-svg{display:block; width:21px; height:auto}
 .lib-cam{margin-bottom:0}
 .lib-scan-msg{
   display:flex; align-items:center; gap:7px; flex-wrap:wrap;

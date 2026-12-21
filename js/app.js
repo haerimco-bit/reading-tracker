@@ -4300,7 +4300,7 @@ function renderBugBookTab() {
 
   const searchInput = $('#bugSearchInput');
   if (searchInput) {
-    searchInput.placeholder = isEng ? '영어 원서 제목 또는 ISBN (음성인식가능)' : '책제목 또는 ISBN 입력 (음성인식가능)';
+    searchInput.placeholder = isEng ? '영어 원서 제목 또는 ISBN' : '책제목 또는 ISBN 입력';
   }
 
   renderBugReadingBox();
