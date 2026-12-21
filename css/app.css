@@ -243,11 +243,11 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 
 /* ---------- filters ---------- */
 .filters{display:flex; flex-direction:column; gap:9px; margin-bottom:12px}
-/* 책나무 검색줄 — 입력 + 바코드 스캔 버튼 (책벌레 검색창 body.view-scan .bug-search-inner와 동일 모양, 2026-12-21) */
+/* 책나무 검색줄 — 입력 + 돋보기·바코드 버튼 (책벌레 검색창 body.view-scan .bug-search-inner와 동일한 알약 모양, 2026-12-21) */
 .search-row{
   display:flex; align-items:center;
-  background:#ffffff; border:1px solid #ece7de; border-radius:14px;
-  padding:5px 10px; box-shadow:var(--shadow); width:100%;
+  background:#ffffff; border:1px solid #ece7de; border-radius:999px;
+  padding:6px 14px 6px 18px; box-shadow:0 2px 8px rgba(17,17,17,.06); width:100%;
 }
 /* 책나무 검색줄은 스크롤해도 상단 헤더(.topbar) 바로 아래에 고정 (2026-12-21)
    ::before 가 페이지 배경색으로 양옆·위아래를 덮어 목록 글자가 검색줄 뒤로 비치지 않는다. */
@@ -265,17 +265,17 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   flex:1; min-width:0; width:100%; border:0; outline:none; box-shadow:none; background:transparent;
   font-size:13.5px; padding:6px 4px; color:var(--ink);
 }
-.search-row .input::placeholder{font-size:12.5px; color:#8c8c8c}
+.search-row .input::placeholder{font-size:13.5px; color:#8c8c8c}
 /* 돋보기·바코드 버튼 — 책벌레 검색창(.search-ico-btn/.barcode-ico-btn + body.view-scan)과 같은 크기·색·패딩·구분선 */
 .search-row .search-ico-btn{
   flex:0 0 auto; background:none; border:0; margin:0; padding:4px 6px;
-  font-size:15px; color:var(--green); cursor:pointer;
+  font-size:15px; color:#4a4a4e; cursor:pointer;
 }
 .search-row .search-ico-btn svg.search-svg{display:block; width:18px; height:18px}
 .search-row .barcode-ico-btn{
-  flex:0 0 auto; background:none; border:0; border-left:1px solid var(--line);
+  flex:0 0 auto; background:none; border:0; border-left:1px solid #e6e1d6;
   margin:0 0 0 4px; padding:4px 6px 4px 8px;
-  font-size:16px; font-weight:700; letter-spacing:-1px; color:var(--green); cursor:pointer;
+  font-size:16px; font-weight:700; letter-spacing:-1px; color:#4a4a4e; cursor:pointer;
 }
 .search-row .barcode-ico-btn svg.bar-svg{display:block; width:21px; height:auto}
 .lib-cam{margin-bottom:0}
@@ -932,25 +932,26 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 .bug-search-inner {
   display: flex;
   align-items: center;
-  background: #fffdf9;
-  border-radius: 24px;
-  padding: 4px 12px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  background: #ffffff;
+  border: 1px solid #ece7de;
+  border-radius: 999px;
+  padding: 6px 14px 6px 18px;
+  box-shadow: 0 2px 8px rgba(17,17,17,.06);
 }
 
 .bug-search-input {
   flex: 1;
   border: none;
   outline: none;
-  font-size: 14px;
+  font-size: 13.5px;
   padding: 6px 4px;
   background: transparent;
   color: #111111;
 }
 
 .bug-search-input::placeholder {
-  color: #ab9e8c;
-  font-size: 13px;
+  color: #8c8c8c;
+  font-size: 13.5px;
 }
 
 .search-ico-btn, .barcode-ico-btn {
@@ -959,19 +960,19 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   font-size: 16px;
   cursor: pointer;
   padding: 4px 6px;
-  color: #52525b;
+  color: #4a4a4e;
 }
 
 /* 돋보기 아이콘 — 이모지(🔍) 대신 탭바·바코드와 같은 굵기 2.2의 둥근 SVG (2026-12-11) */
 .search-ico-btn svg.search-svg{display:block; width:18px; height:18px}
 
 .barcode-ico-btn {
-  border-left: 1px solid #efe9de;
+  border-left: 1px solid #e6e1d6;
   margin-left: 4px;
   padding-left: 8px;
   font-weight: 700;
   letter-spacing: -1px;
-  color: #52525b;
+  color: #4a4a4e;
 }
 /* 바코드 아이콘 — 텍스트 기호(▌║▌║) 대신 촘촘한 세로줄 SVG (2026-12-11) */
 .barcode-ico-btn svg.bar-svg{display:block; width:21px; height:auto}
@@ -2408,15 +2409,15 @@ body.view-scan .bug-action-btn.cam-btn{
 
 body.view-scan .bug-search-box{background:transparent; padding:0; border-radius:0; margin-bottom:12px}
 body.view-scan .bug-search-inner{
-  background:#ffffff; border:1px solid #ece7de; border-radius:14px;
-  padding:5px 10px; box-shadow:var(--shadow); width:100%;
+  background:#ffffff; border:1px solid #ece7de; border-radius:999px;
+  padding:6px 14px 6px 18px; box-shadow:0 2px 8px rgba(17,17,17,.06); width:100%;
 }
 body.view-scan .bug-search-input{
   min-width:0; width:100%; font-size:13.5px; padding:6px 4px; color:var(--ink);
 }
-body.view-scan .bug-search-input::placeholder{font-size:12.5px; color:#8c8c8c}
-body.view-scan .search-ico-btn{color:var(--green); font-size:15px}
-body.view-scan .barcode-ico-btn{color:var(--green); border-left:1px solid var(--line)}
+body.view-scan .bug-search-input::placeholder{font-size:13.5px; color:#8c8c8c}
+body.view-scan .search-ico-btn{color:#4a4a4e; font-size:15px}
+body.view-scan .barcode-ico-btn{color:#4a4a4e; border-left:1px solid #e6e1d6}
 
 body.view-scan .bug-reading-card{
   background:#fffdf9; border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow);

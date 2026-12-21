@@ -652,13 +652,14 @@ function unifiedSearchGroups() {
     else (isKo ? ko : en).push(b);
   }
   const vids = allVideos().filter(v => matchesVideoQuery(v, q));
+  /* 우리집 책장 보유 책은 별도 묶음 없이 한글책·영어책 묶음 안에 앞쪽으로 바로 넣는다 (2026-12-21) */
+  const koItems = [...heldKo, ...ko], enItems = [...heldEn, ...en];
   const groups = [
-    { label: '우리집 책장', unit: '권', items: [...heldKo, ...heldEn].map(b => ({ type: 'book', b })) },
-    { label: '한글책', unit: '권', items: ko.map(b => ({ type: 'book', b })) },
-    { label: '영어책', unit: '권', items: en.map(b => ({ type: 'book', b })) },
+    { label: '한글책', unit: '권', items: koItems.map(b => ({ type: 'book', b })) },
+    { label: '영어책', unit: '권', items: enItems.map(b => ({ type: 'book', b })) },
     { label: '영어영상', unit: '편', items: vids.map(v => ({ type: 'video', v })) }
   ].filter(g => g.items.length);
-  return { groups, books: [...heldKo, ...heldEn, ...ko, ...en] };
+  return { groups, books: [...koItems, ...enItems] };
 }
 
 let currentUnified = null;
@@ -1247,16 +1248,14 @@ function renderBest(reset) {
     `${Math.min(to * 5, total).toLocaleString()}권 표시`;
 }
 
-/* opts.mark — 통합 검색 카드: 우리집 책장 보유 표시와 종류·영역까지 한 줄 더 보여 준다 */
+/* opts.mark — 통합 검색 카드: 종류·영역까지 한 줄 더 보여 준다 (우리집 책장 🏠 표시는 2026-12-21 제거) */
 function bookCard(b, opts) {
   const el = document.createElement('button');
   el.className = 'book';
   el.onclick = () => openDetail(b.id);
-  const held = opts && opts.mark && isShelfHeld(b);
-  const mark = held ? '<span class="shelf-mark" title="우리집 책장">🏠</span>' : '';
   const extra = opts && opts.mark ? [b.kind, b.field].filter(Boolean).join(' · ') : '';
   el.innerHTML = `
-    <div class="cov">${coverImg(b)}${mark}${wkDots(b)}</div>
+    <div class="cov">${coverImg(b)}${wkDots(b)}</div>
     <div class="tt">${esc(b.title)}</div>
     <div class="lv">${esc(formatLevel(b.level) || '')}${b.level && b.category ? ' · ' : ''}${esc(shortCat(b.category))}</div>
     ${extra ? `<div class="lv lv2">${esc(extra)}</div>` : ''}`;
@@ -1439,7 +1438,6 @@ function openBookInfo(idOrBook, opts) {
           : `<div class="t">${esc(b.title)}</div>`}
         <div class="a">${esc(b.author || '저자 미상')}${b.publisher ? ' · ' + esc(b.publisher) : ''}</div>
         <div class="badge">${b.onlineSource ? `🌐 ${esc(b.onlineSource)}` : esc(shortCat(b.category))}</div>
-        ${isShelfHeld(b) ? `<div class="bi-shelf">${shelfBadgeHtml(b)}</div>` : ''}
       </div>
     </div>
     ${seriesLinkHtml(b, sHead)}
@@ -4478,7 +4476,6 @@ function renderBookDetail() {
           <div class="sd-vtitle${tapCls}"${canTapSeries ? ' role="button" tabindex="0"' : ''}>${b.level ? `<span class="badge-level">${esc(b.level)}</span> ` : ''}<b>${esc(b.title)}</b></div>
           <div class="sd-meta">${esc(meta1)}</div>
           ${meta2 ? `<div class="sd-meta">${esc(meta2)}</div>` : ''}
-          ${isShelfHeld(b) ? `<div class="sd-shelf">${shelfBadgeHtml(b)}</div>` : ''}
         </div>
       </div>
 
@@ -4800,12 +4797,10 @@ function weeklyLeafHtml(b) {
   return `<span class="wk-leaf" title="위클리 수록 도서" aria-label="위클리 수록 도서"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span>`;
 }
 
-/* '🏠 우리집 책장 보유' 배지 — 보유하지 않은 책은 빈 문자열 */
+/* '🏠 우리집 책장 보유' 배지 — 2026-12-21 화면에서 없앰 (분류·보유 정보는 books.json appearances에 그대로 남는다).
+   호출부가 남아 있어도 아무것도 그리지 않도록 빈 문자열을 돌려준다. */
 function shelfBadgeHtml(b, extraCls) {
-  const owners = shelfOwners(b);
-  if (!owners.length) return '';
-  const names = owners.length >= 2 ? '' : ` · ${whoName(owners[0])}`;
-  return `<span class="shelf-badge${extraCls ? ' ' + extraCls : ''}" title="우리집책장 목록에 있는 책">🏠 우리집 책장 보유${names}</span>`;
+  return '';
 }
 
 /* ---------- 책벌레 검색 결과 목록 (책을 누르면 읽은책 입력 카드) ---------- */
