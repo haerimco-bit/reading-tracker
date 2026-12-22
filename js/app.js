@@ -166,6 +166,37 @@ function seedInitialReads() {
   Store.save();
 }
 
+/* ============================================================ 읽은 날짜 시드 (books.json readLogs)
+   잠수네 읽은목록에서 옮긴 날짜별 기록. 기기에 이미 시드된 읽음 표시(날짜 없음)가 있으면
+   그 표시 하나를 날짜 있는 기록으로 바꾸고, 더 있는 날짜는 새 기록으로 쌓는다.
+   한 번 반영한 기록은 state.logSeeded 에 남겨, 사용자가 지운 뒤 다시 살아나지 않게 한다. */
+function seedReadLogs() {
+  const applied = (Store.state.logSeeded && typeof Store.state.logSeeded === 'object') ? Store.state.logSeeded : {};
+  let changed = false;
+  for (const b of BOOKS) {
+    const logs = b.readLogs;
+    if (!Array.isArray(logs) || !logs.length) continue;
+    for (const lg of logs) {
+      if (!lg || !lg.who || !lg.date) continue;
+      const key = b.id + '|' + lg.who + '|' + lg.date;
+      if (applied[key]) continue;
+      const rs = Store.state.reads.filter(r => r.bid === b.id && r.who === lg.who);
+      const already = rs.find(r => r.date === lg.date);
+      if (!already) {
+        const seed = rs.find(r => r.seed && !r.date);
+        if (seed) { seed.date = lg.date; seed.seed = false; }
+        else {
+          Store.state.reads.push({ rid: 's_' + b.id + '_' + lg.who + '_' + lg.date.replace(/-/g, ''), bid: b.id, who: lg.who, date: lg.date, rating: 0, memo: '', ts: 0, seed: false });
+        }
+      }
+      applied[key] = 1;
+      changed = true;
+    }
+  }
+  Store.state.logSeeded = applied;
+  if (changed) { reindex(); Store.save(); }
+}
+
 /* ============================================================ UI 상태 */
 const ui = {
   view: 'scan',
@@ -8628,6 +8659,7 @@ function init() {
   cleanupNetflixVideoOnce();
   seedInitialReads();
   reindex();
+  seedReadLogs();
   wire();
   buildCatChips();
   buildLevelOptions();
