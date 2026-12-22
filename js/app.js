@@ -452,23 +452,31 @@ function libCatOrder() {
   return order;
 }
 
-/* 한글책 학년 칩 도우미 — 분류이름에서 학년(1~6) 또는 'mid' 를 얻는다 (2026-12-22) */
+/* 한글책 학년 칩 도우미 — 분류이름에서 학년(1~6) 또는 'mid'(중등) · 'mid3'(중3이상) 를 얻는다 (2026-12-22) */
 function koGradeOfCat(cat) {
   const m = (cat || '').match(/^(?:위클리|베스트) (\d)학년$/);
   if (m) return +m[1];
-  if ((cat || '').startsWith('중등') || (cat || '').startsWith('중3이상')) return 'mid';
+  if ((cat || '').startsWith('중3이상')) return 'mid3';
+  if ((cat || '').startsWith('중등')) return 'mid';
   return null;
 }
-/* 한글책 — 초N 학년을 고르면 바로 아래에 나오는 '초N 위클리 | 초N 베스트' 서브탭 */
+/* 학년 칩 하나에 해당하는 위클리·베스트 분류와 서브탭 이름 (초N · 중등 · 중3이상) */
+function koGradeCats(g) {
+  if (g === 'mid') return { weekly: '중등 위클리', best: '중등 베스트', labels: ['중등 위클리', '중등 베스트'] };
+  if (g === 'mid3') return { weekly: '중3이상 위클리', best: '중3이상 베스트', labels: ['중3이상 위클리', '중3이상 베스트'] };
+  return { weekly: `위클리 ${g}학년`, best: `베스트 ${g}학년`, labels: [`초${g} 위클리`, `초${g} 베스트`] };
+}
+/* 한글책 — 학년 칩(초N·중등·중3이상)을 고르면 바로 아래에 나오는 '위클리 | 베스트' 서브탭 */
 function buildKoSubTabs() {
   const box = $('#koSubTabs');
   if (!box) return;
   const g = koGradeOfCat(ui.cat);
-  if (ui.libLang !== 'ko' || ui.catAll || typeof g !== 'number') { box.hidden = true; box.innerHTML = ''; return; }
-  const sub = (ui.cat || '').indexOf('베스트') === 0 ? 'best' : 'weekly';
+  if (ui.libLang !== 'ko' || ui.catAll || g === null) { box.hidden = true; box.innerHTML = ''; return; }
+  const cats = koGradeCats(g);
+  const sub = /베스트/.test(ui.cat || '') ? 'best' : 'weekly';
   box.hidden = false;
   box.innerHTML = '';
-  [['weekly', `초${g} 위클리`], ['best', `초${g} 베스트`]].forEach(([k, label]) => {
+  [['weekly', cats.labels[0]], ['best', cats.labels[1]]].forEach(([k, label]) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'ko-subtab' + (sub === k ? ' on' : '');
@@ -478,7 +486,7 @@ function buildKoSubTabs() {
     b.textContent = label;
     b.onclick = () => {
       if (koGradeOfCat(ui.cat) !== g) return;
-      const next = k === 'best' ? `베스트 ${g}학년` : `위클리 ${g}학년`;
+      const next = k === 'best' ? cats.best : cats.weekly;
       if (ui.cat === next && !ui.catAll) return;
       ui.cat = next; ui.catAll = false; ui.wkPlan = 1; ui.wkMonth = null;
       buildCatChips(); buildLevelOptions(); renderLibrary(true);
@@ -550,21 +558,20 @@ function buildCatChips() {
     /* 병합한 책은 대표 분류가 베스트이고 '우리집책장'은 appearances 에만 있어도 칩에 잡히게 한다 */
     for (const c of bookCats(b)) counts.set(c, (counts.get(c) || 0) + 1);
   }
-  /* 한글책 칩은 초1~초6·중등·전체가 한 줄에 다 보이도록 살짝 좁에 그린다 */
+  /* 한글책 칩은 초1~초6·중등·중3이상·전체 9개가 한 줄에 다 보이도록 살짝 좁게 그린다 */
   box.classList.toggle('ko-chips', ko);
 
-  /* 한글책 — 초1~초6 · 중등 · 전체 칩. 학년을 고르면 아래에 '초N 위클리 | 초N 베스트' 서브탭 (2026-12-22) */
+  /* 한글책 — 초1~초6 · 중등 · 중3이상 · 전체 칩. 학년을 고르면 아래에 '초N 위클리 | 초N 베스트' 서브탭 (2026-12-22) */
   if (ko) {
-    const valid = new Set(['중등 베스트']);
+    const valid = new Set(['중등 위클리', '중등 베스트', '중3이상 위클리', '중3이상 베스트']);
     for (let g = 1; g <= 6; g++) { valid.add(`위클리 ${g}학년`); valid.add(`베스트 ${g}학년`); }
     /* 기본 선택은 그 아이의 학년 위클리. 예전 분류(중등 위클리·중3이상 …)는 새 칩에 맞게 옮긴다. */
     if (!ui.catAll && (!ui.cat || !valid.has(ui.cat))) {
       const g = koGradeOfCat(ui.cat);
-      if (g === 'mid') ui.cat = '중등 베스트';
-      else if (typeof g === 'number') ui.cat = /베스트/.test(ui.cat) ? `베스트 ${g}학년` : `위클리 ${g}학년`;
+      if (g !== null) ui.cat = koGradeCats(g).weekly;
       else {
         const want = weeklyCatFor(ui.who);
-        ui.cat = valid.has(want) ? want : '중등 베스트';
+        ui.cat = valid.has(want) ? want : '위클리 1학년';
       }
     }
     META.categories = [...valid].map(name => ({ name, count: counts.get(name) || 0 }));
@@ -573,14 +580,12 @@ function buildCatChips() {
       const el = document.createElement('button');
       el.className = 'chip' + (on ? ' on' : '');
       el.textContent = label;
+      el.dataset.grade = g;
       el.onclick = () => {
-        if (g === 'mid') {
-          if (ui.catAll || ui.cat !== '중등 베스트') { ui.wkPlan = 1; ui.wkMonth = null; }
-          ui.cat = '중등 베스트'; ui.catAll = false;
-        } else if (ui.catAll || koGradeOfCat(ui.cat) !== g) {
+        if (ui.catAll || koGradeOfCat(ui.cat) !== g) {
           /* 학년을 새로 고르면 기본은 그 학년의 '위클리' — 이미 이 학년을 보고 있으면 서브탭 그대로 */
           ui.wkPlan = 1; ui.wkMonth = null;
-          ui.cat = `위클리 ${g}학년`; ui.catAll = false;
+          ui.cat = koGradeCats(g).weekly; ui.catAll = false;
         }
         buildCatChips(); buildLevelOptions(); renderLibrary(true);
       };
@@ -588,6 +593,7 @@ function buildCatChips() {
     };
     for (let g = 1; g <= 6; g++) mkGrade(g, `초${g}`);
     mkGrade('mid', '중등');
+    mkGrade('mid3', '중3이상');
     const allEl = document.createElement('button');
     allEl.className = 'chip' + (ui.catAll ? ' on' : '');
     allEl.textContent = '전체';
