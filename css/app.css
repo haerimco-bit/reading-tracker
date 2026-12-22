@@ -389,6 +389,27 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   padding:2px 7px; line-height:1.4;
 }
 .math-sec-head .msh-count{margin-left:auto; font-size:11.5px; font-weight:700; color:#8c8c8c}
+/* 수학문제집 — 단계(구역)마다 위클리 카드 모양 하나씩: 표지 가로 줄 + 단계 배지·제목·출판사 목록 (2026-12-22) */
+.grid .math-sec-card{grid-column:1 / -1; padding:12px 12px 4px}
+.math-card-head{align-items:center; flex-wrap:wrap; gap:5px; margin-bottom:8px}
+.math-card-head .msh-step{font-size:16px}
+.math-covers .wk-cover{width:58px; height:80px}
+.math-covers .wk-cover .dots{top:3px; right:3px; gap:2px}
+.math-covers .wk-cover .dot{width:7px; height:7px}
+.math-row{gap:8px}
+.math-badge{
+  flex:0 0 auto; font-size:10.5px; font-weight:800; color:#3f3f46; background:#f1efe8;
+  border:1px solid #e7e2d7; border-radius:999px; padding:2px 7px; line-height:1.4; white-space:nowrap;
+}
+.math-row .wk-title{font-size:13px; min-width:0; overflow-wrap:anywhere}
+.math-pub{
+  flex:0 0 auto; max-width:36%; font-size:11px; font-weight:700; color:#8a8578;
+  text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+@media (min-width:720px){
+  .math-row .wk-title{font-size:14.5px}
+  .math-pub{font-size:12px}
+}
 /* 책나무 통합 검색 — 결과 묶음 머리글·보유 표시 (2026-12-12) */
 .search-group{
   grid-column:1 / -1; display:flex; align-items:baseline; gap:6px;

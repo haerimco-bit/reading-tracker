@@ -225,6 +225,8 @@ const ui = {
   timeStatYear: String(CUR_YEAR),
   wkPlan: 1,
   wkMonth: null,
+  enSub: 'best',            // 영어책 서브탭: best(베스트) | stage(단계별) (2026-12-22)
+  enStage: '',              // 영어책 단계별에서 고른 J단계 ('' = 전체)
   noteWho: 'eunwoo',
   noteDate: todayStr(),
   calYear: CUR_YEAR,
@@ -491,6 +493,8 @@ function buildCatChips() {
   box.classList.remove('ko-chips');
   const subBox = $('#koSubTabs');
   if (subBox) { subBox.hidden = true; subBox.innerHTML = ''; }
+  const enStageBox = $('#enStageChips');
+  if (enStageBox) { enStageBox.hidden = true; enStageBox.innerHTML = ''; }
   const mk = (val, label) => {
     const el = document.createElement('button');
     el.className = 'chip' + (ui.cat === val ? ' on' : '');
@@ -498,6 +502,7 @@ function buildCatChips() {
     el.onclick = () => {
       const whole = val === '';
       if (ui.cat !== val || ui.catAll !== whole) { ui.wkPlan = 1; ui.wkMonth = null; }
+      if (ui.libLang === 'en' && (ui.cat !== val || ui.catAll !== whole)) ui.enStage = '';
       ui.cat = val; ui.catAll = whole;
       buildCatChips(); buildLevelOptions(); renderLibrary(true);
     };
@@ -604,6 +609,70 @@ function buildCatChips() {
   if (!ui.catAll && (!ui.cat || cats.indexOf(ui.cat) < 0)) ui.cat = cats[0] || '';
   for (const c of META.categories) mk(c.name, labelOfCat(c.name));
   mk('', '전체');
+  buildEnSubTabs();
+}
+
+/* 영어책 — 베스트 카테고리를 고르면 바로 아래에 나오는 '베스트 | 단계별' 서브탭 (2026-12-22)
+   베스트: 기존 카테고리 전체 목록(베스트는 5권씩 카드), 단계별: J0·J1·J2… 단계 칩으로 골라 보기 */
+const EN_SUB_CATS = ['그림책 베스트', '지식책 베스트', '그림책같은리더스 베스트', '리더스 베스트', '챕터북 베스트', '소설 베스트'];
+function enSubScopeOk() {
+  if (ui.libLang !== 'en') return false;
+  return ui.catAll || EN_SUB_CATS.indexOf(ui.cat) >= 0;
+}
+function buildEnSubTabs() {
+  const box = $('#koSubTabs');
+  if (!box) return;
+  if (!enSubScopeOk()) { box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false; box.innerHTML = '';
+  [['best', '베스트'], ['stage', '단계별']].forEach(([k, label]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ko-subtab' + (ui.enSub === k ? ' on' : '');
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', ui.enSub === k ? 'true' : 'false');
+    b.dataset.sub = k;
+    b.textContent = label;
+    b.onclick = () => {
+      if (ui.enSub === k) return;
+      ui.enSub = k; ui.enStage = '';
+      buildCatChips(); buildLevelOptions(); renderLibrary(true);
+    };
+    box.appendChild(b);
+  });
+  if (ui.enSub === 'stage') buildEnStageChips($('#enStageChips'));
+}
+function enScopeBooks() {
+  const out = [];
+  for (const b of allBooks()) {
+    if (isKoBook(b)) continue;
+    if (ui.cat && !ui.catAll && !inCat(b, ui.cat)) continue;
+    out.push(b);
+  }
+  return out;
+}
+function buildEnStageChips(box) {
+  if (!box) return;
+  const set = new Set();
+  for (const b of enScopeBooks()) if (b.level) set.add(b.level);
+  const levels = [...set].sort(cmpLevel);
+  if (ui.enStage && levels.indexOf(ui.enStage) < 0) ui.enStage = '';
+  box.hidden = false; box.innerHTML = '';
+  const mk = (val, label) => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'chip' + (ui.enStage === val ? ' on' : '');
+    el.textContent = label;
+    el.dataset.stage = val;
+    el.setAttribute('role', 'tab');
+    el.setAttribute('aria-selected', ui.enStage === val ? 'true' : 'false');
+    el.onclick = () => {
+      if (ui.enStage === val) return;
+      ui.enStage = val; buildEnStageChips(box); renderLibrary(true);
+    };
+    box.appendChild(el);
+  };
+  mk('', '전체');
+  for (const l of levels) mk(l, l);
 }
 
 /* 책나무 한글책 ↔ 영어책 ↔ 영어영상 ↔ 수학문제집 전환 */
@@ -613,6 +682,7 @@ function setLibLang(lang) {
   ui.level = '';
   ui.wkPlan = 1;
   ui.wkMonth = null;
+  ui.enSub = 'best'; ui.enStage = '';
   ui.cat = next === 'ko' ? weeklyCatFor(ui.who) : '';
   ui.catAll = false;
   /* 검색어는 어느 탭을 바꿔도 그대로 둔다 — 검색 중에는 탭과 상관없이
@@ -720,6 +790,7 @@ function filteredBooks() {
     if (ui.cat) { if (!inCat(b, ui.cat)) continue; }
     else if (isKoBook(b) !== ko) continue;
     if (ui.level && b.level !== ui.level) continue;
+    if (ui.libLang === 'en' && ui.enSub === 'stage' && ui.enStage && b.level !== ui.enStage) continue;
     if (ui.read) {
       const e = hasRead(b.id, 'eunwoo'), j = hasRead(b.id, 'jiu');
       if (ui.read === 'read' && !e && !j) continue;
@@ -745,8 +816,9 @@ function renderLibrary(reset) {
   const video = isVideoLib();
   const math = isMathLib();
   const searching = !!(ui.q && ui.q.trim());
+  const enStageView = !video && !math && !searching && enSubScopeOk() && ui.enSub === 'stage';
   const weekly = !video && !math && !searching && weeklyMode();
-  const best = !video && !math && !searching && !weekly && bestMode();
+  const best = !video && !math && !searching && !weekly && !enStageView && bestMode();
   const panel = $('#wkPanel'), weeks = $('#wkWeeks'), grid = $('#bookGrid');
   const moreWrap = document.querySelector('.more-wrap');
   if (panel) panel.hidden = !weekly;
@@ -776,7 +848,12 @@ function renderLibrary(reset) {
   grid.appendChild(frag);
   ui.shown += slice.length;
   $('#btnMore').hidden = ui.shown >= currentList.length;
-  $('#libCount').textContent = `${currentList.length.toLocaleString()}권 중 ${Math.min(ui.shown, currentList.length).toLocaleString()}권 표시`;
+  if (enStageView) {
+    const scope = (ui.cat && !ui.catAll) ? labelOfCat(ui.cat) : '영어책 전체';
+    $('#libCount').textContent = `${scope}${ui.enStage ? ' · ' + ui.enStage : ''} — ${currentList.length.toLocaleString()}권 중 ${Math.min(ui.shown, currentList.length).toLocaleString()}권 표시`;
+  } else {
+    $('#libCount').textContent = `${currentList.length.toLocaleString()}권 중 ${Math.min(ui.shown, currentList.length).toLocaleString()}권 표시`;
+  }
   /* 목록에 없는 책은 책벌레처럼 온라인에서도 찾아본다 — 조회 전용(도서 정보 시트) */
   scheduleOnlineSearch(ui.q || '', false, 'libOnlineSec', 'lib', currentList);
 }
@@ -1054,27 +1131,62 @@ function renderLibMath(reset) {
     /* 검색 중에는 구역 없이 검색 결과만 그리드로 */
     for (const m of currentMathList) frag.appendChild(mathCard(m));
   } else {
-    /* 초등/중등/고등 탭 — 주신 PDF 화면처럼 단계별 구역 헤더로 나눠 보여 준다 (PDF 의 실제 단계 순서 = sec) */
-    const showSchool = !ui.cat;   // '전체'에서는 어느 학교급 구역인지도 함께
-    const counts = new Map();
-    for (const m of currentMathList) { const o = mathSecInfo(m).order; counts.set(o, (counts.get(o) || 0) + 1); }
-    let lastKey = null;
+    /* 초등/중등/고등 — 단계(구역)마다 위클리 카드(.wk-week) 모양 하나로 묶는다 (2026-12-22)
+       카드 위쪽에 표지 썸네일 가로 줄, 아래에 단계 배지 · 제목 · 출판사 한 줄씩 */
+    const showSchool = !ui.cat;
+    const groups = [];
+    const gmap = new Map();
     for (const m of currentMathList) {
       const si = mathSecInfo(m);
-      if (si.order !== lastKey) {
-        const head = document.createElement('div');
-        head.className = 'math-sec-head';
-        head.dataset.sec = String(si.order);
-        head.dataset.area = si.area;
-        head.dataset.step = si.step;
-        head.innerHTML = (showSchool ? `<span class="msh-school">${esc(si.school)}</span>` : '') +
-          (si.area ? `<span class="msh-area">${esc(si.area)}</span>` : '') +
-          `<span class="msh-step">${esc(si.step)}</span>` +
-          `<span class="msh-count">${(counts.get(si.order) || 0)}권</span>`;
-        frag.appendChild(head);
-        lastKey = si.order;
+      let g = gmap.get(si.order);
+      if (!g) { g = { si, items: [] }; gmap.set(si.order, g); groups.push(g); }
+      g.items.push(m);
+    }
+    for (const g of groups) {
+      const si = g.si;
+      const card = document.createElement('div');
+      card.className = 'wk-week math-sec-card';
+      card.dataset.sec = String(si.order);
+      card.dataset.area = si.area;
+      card.dataset.step = si.step;
+
+      const head = document.createElement('div');
+      head.className = 'wk-week-head math-card-head';
+      head.innerHTML = (showSchool ? `<span class="msh-school">${esc(si.school)}</span>` : '') +
+        (si.area ? `<span class="msh-area">${esc(si.area)}</span>` : '') +
+        `<span class="msh-step">${esc(si.step)}</span>` +
+        `<span class="wk-count">${g.items.length}권</span>`;
+      card.appendChild(head);
+
+      const covers = document.createElement('div');
+      covers.className = 'wk-covers math-covers';
+      for (const m of g.items) {
+        const cb = document.createElement('button');
+        cb.type = 'button';
+        cb.className = 'wk-cover';
+        cb.title = m.title;
+        cb.innerHTML = mathCoverHtml(m) + mathDots(m);
+        cb.onclick = () => openMathInfo(m);
+        covers.appendChild(cb);
       }
-      frag.appendChild(mathCard(m));
+      card.appendChild(covers);
+
+      const rows = document.createElement('div');
+      rows.className = 'wk-rows math-rows';
+      for (const m of g.items) {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'wk-row math-row';
+        row.dataset.mid = m.id || '';
+        const badge = si.area ? `${si.area} ${si.step}` : si.step;
+        row.innerHTML = `<span class="math-badge">${esc(badge)}</span>` +
+          `<span class="wk-title">${esc(m.title)}${mathDots(m)}</span>` +
+          `<span class="math-pub">${esc(m.publisher || '')}</span>`;
+        row.onclick = () => openMathInfo(m);
+        rows.appendChild(row);
+      }
+      card.appendChild(rows);
+      frag.appendChild(card);
     }
   }
   grid.appendChild(frag);
