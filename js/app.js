@@ -612,8 +612,8 @@ function buildCatChips() {
   buildEnSubTabs();
 }
 
-/* 영어책 — 베스트 카테고리를 고르면 바로 아래에 나오는 '베스트 | 단계별' 서브탭 (2026-12-22)
-   베스트: 기존 카테고리 전체 목록(베스트는 5권씩 카드), 단계별: J0·J1·J2… 단계 칩으로 골라 보기 */
+/* 영어책 — 베스트 카테고리를 고르면 바로 아래에 나오는 '단계별 | 베스트' 서브탭 (2026-12-22, 단계별을 왼쪽으로)
+   베스트(기본 선택): 기존 카테고리 전체 목록(베스트는 5권씩 카드), 단계별: J0·J1·J2… 단계 칩으로 골라 보기 */
 const EN_SUB_CATS = ['그림책 베스트', '지식책 베스트', '그림책같은리더스 베스트', '리더스 베스트', '챕터북 베스트', '소설 베스트'];
 function enSubScopeOk() {
   if (ui.libLang !== 'en') return false;
@@ -624,7 +624,7 @@ function buildEnSubTabs() {
   if (!box) return;
   if (!enSubScopeOk()) { box.hidden = true; box.innerHTML = ''; return; }
   box.hidden = false; box.innerHTML = '';
-  [['best', '베스트'], ['stage', '단계별']].forEach(([k, label]) => {
+  [['stage', '단계별'], ['best', '베스트']].forEach(([k, label]) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'ko-subtab' + (ui.enSub === k ? ' on' : '');
