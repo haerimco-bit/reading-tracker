@@ -221,6 +221,7 @@ const ui = {
   listenYear: String(CUR_YEAR),
   pageStatYear: String(CUR_YEAR),
   statMatrixYear: '',       // 단계별 보기(월×단계) 연도
+  statKindYear: '',         // 종류별 보기 연도 — '' = 최신 연도 자동, 'all' = 전체 기간 누적, 'YYYY'
   statKindPeriod: curMonthStr(),    // 종류별 보기 기간 — 'all' | '01'~'12' (기본: 오늘 기준 현재 월)
   timeStatYear: String(CUR_YEAR),
   wkPlan: 1,
@@ -2525,15 +2526,36 @@ function renderStatMatrix(rs) {
   }
 }
 
-/* ---------- ② 종류별 보기 — 기간 탭 + 단계 × 종류 분석표 + 가로 분포 막대 ---------- */
+/* ---------- ② 종류별 보기 — 연도 선택 · 기간 탭 + 단계 × 종류 분석표 + 가로 분포 막대 ----------
+   연도 선택(오른쪽 위): 실제 읽음 기록이 있는 연도들(최신순) + '전체'(전체 기간 누적). 기본은 최신 연도.
+   아래 월 칩(전체·1~12월)과 함께 동작한다.
+   - 연도 전체 + 월 전체 → 전체 기간 누적(날짜 없는 기존 읽음 표시 포함)
+   - 연도 전체 + N월    → 모든 연도의 N월 기록(날짜 있는 기록만)
+   - 특정 연도 + 전체   → 그 연도의 전체 달(날짜 있는 기록만)
+   - 특정 연도 + N월    → 그 연도의 N월 기록 */
 function renderStatKindView(rs) {
-  const title = $('#statKindTitle'), tabs = $('#statKindTabs'), wrap = $('#statKindTableWrap');
+  const title = $('#statKindTitle'), yearSel = $('#statKindYear'), tabs = $('#statKindTabs'), wrap = $('#statKindTableWrap');
   const bar = $('#statKindBar'), legend = $('#statKindLegend'), hint = $('#statKindHint');
   if (!wrap) return;
   const ko = ui.statCat === 'korean';
   const catLabel = ko ? '한글책' : '영어책';
   if (title) title.textContent = catLabel + ' 종류별 보기';
-  const year = ui.statMatrixYear || String(CUR_YEAR);
+
+  /* 연도 선택 — 실제 읽음 기록이 있는 연도들(최신순) + 전체 */
+  const dated = rs.filter(r => r.date);
+  const years = [...new Set(dated.map(r => r.date.slice(0, 4)))].sort().reverse();
+  const latest = years[0] || String(CUR_YEAR);
+  if (ui.statKindYear !== 'all' && !years.includes(ui.statKindYear)) ui.statKindYear = latest;
+  const year = ui.statKindYear;
+  if (yearSel) {
+    const yOpts = (years.length ? years : [latest])
+      .map(y => `<option value="${y}">${y}년</option>`).join('') +
+      `<option value="all">전체</option>`;
+    if (yearSel.innerHTML !== yOpts) yearSel.innerHTML = yOpts;
+    yearSel.value = year;
+    yearSel.setAttribute('aria-label', catLabel + ' 종류별 보기 연도');
+  }
+
   const allowed = ['all', ...Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'))];
   if (!allowed.includes(ui.statKindPeriod)) ui.statKindPeriod = curMonthStr();
   if (tabs) {
@@ -2555,9 +2577,17 @@ function renderStatKindView(rs) {
     }
   }
   const per = ui.statKindPeriod;
-  const filtered = per === 'all'
-    ? rs
-    : rs.filter(r => r.date && r.date.slice(0, 4) === year && r.date.slice(5, 7) === per);
+  let filtered;
+  if (year === 'all') {
+    filtered = per === 'all' ? rs : dated.filter(r => r.date.slice(5, 7) === per);
+  } else {
+    filtered = per === 'all'
+      ? dated.filter(r => r.date.slice(0, 4) === year)
+      : dated.filter(r => r.date.slice(0, 4) === year && r.date.slice(5, 7) === per);
+  }
+  const periodLabel = year === 'all'
+    ? (per === 'all' ? '전체 기간' : `전체 기간 ${+per}월`)
+    : (per === 'all' ? `${year}년` : `${year}년 ${+per}월`);
 
   const cells = new Map();       // 단계 -> Map(종류 -> 값)
   const stageTotal = new Map();
@@ -2575,7 +2605,8 @@ function renderStatKindView(rs) {
     grand += v;
   }
   if (!grand) {
-    wrap.innerHTML = `<p class="hint">${per === 'all' ? '아직 기록이 없어요.' : `${year}년 ${+per}월에 기록이 없어요.`}</p>`;
+    const emptyTxt = (year === 'all' && per === 'all') ? '아직 기록이 없어요.' : `${periodLabel}에 기록이 없어요.`;
+    wrap.innerHTML = `<p class="hint">${emptyTxt}</p>`;
     if (bar) { bar.hidden = true; bar.innerHTML = ''; }
     if (legend) legend.innerHTML = '';
     if (hint) hint.textContent = '';
@@ -2631,9 +2662,13 @@ function renderStatKindView(rs) {
     }).join('');
   }
   if (hint) {
-    hint.textContent = per === 'all'
-      ? `전체 기간 누적(날짜 없는 기존 읽음 표시 포함) · 퍼센트는 각 종류·계 합계에서 차지하는 비율이에요.`
-      : `${year}년 ${+per}월 기록 · 퍼센트는 각 종류·계 합계에서 차지하는 비율이에요.`;
+    if (year === 'all' && per === 'all') {
+      hint.textContent = `전체 기간 누적(날짜 없는 기존 읽음 표시 포함) · 퍼센트는 각 종류·계 합계에서 차지하는 비율이에요.`;
+    } else if (year === 'all') {
+      hint.textContent = `${periodLabel} 누적(모든 연도, 날짜 있는 기록만) · 퍼센트는 각 종류·계 합계에서 차지하는 비율이에요.`;
+    } else {
+      hint.textContent = `${periodLabel} 기록 · 퍼센트는 각 종류·계 합계에서 차지하는 비율이에요.`;
+    }
   }
 }
 
@@ -8538,6 +8573,13 @@ function wire() {
   if (matrixYearSel) matrixYearSel.onchange = (e) => {
     ui.statMatrixYear = e.target.value;
     renderStats();
+  };
+
+  // 종류별 보기 연도 선택 (연도별 · 전체 기간)
+  const kindYearSel = $('#statKindYear');
+  if (kindYearSel) kindYearSel.onchange = (e) => {
+    ui.statKindYear = e.target.value;
+    renderStatKindView(statsReads());
   };
 
   // 종류별 보기 기간 탭 (전체 · 1월~12월)
