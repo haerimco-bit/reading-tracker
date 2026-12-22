@@ -33,13 +33,25 @@ function normTitle(t) {
   return s.toLowerCase().replace(/^(the|a|an)\s+/, '').replace(/[^0-9a-z가-힣]+/g, '');
 }
 const normLoose = t => (t || '').toLowerCase().replace(/\s+/g, '');
+/* 검색어를 공백으로 나눠, 단어 순서와 상관없이 모든 단어가 들어 있는지 본다 (2026-12-22) */
+const queryTokens = q => String(q == null ? '' : q).toLowerCase().split(/\s+/).map(t => normLoose(t.replace(/[-‐‑–]/g, ''))).filter(Boolean);
+function hasAllTokens(fields, tokens) {
+  if (!tokens.length) return true;
+  const hay = normLoose(fields.filter(Boolean).join(' ').replace(/[-‐‑–]/g, ''));
+  return tokens.every(t => hay.includes(t));
+}
+
+/* 잠수네 책벌레 QR코드 문자열을 찾기용 키로 — 대소문자·공백 차이를 없앤다 (2026-12-22) */
+const qrKeyOf = raw => String(raw == null ? '' : raw).toLowerCase().replace(/\s+/g, ' ').trim();
 
 const byId = new Map();
 const byIsbn = new Map();
+const byQr = new Map();
 const byNorm = new Map();
 for (const b of BOOKS) {
   byId.set(b.id, b);
   if (b.isbn13) byIsbn.set(b.isbn13, b);
+  if (b.qr) { const qk = qrKeyOf(b.qr); if (qk && !byQr.has(qk)) byQr.set(qk, b); }
   const k = normTitle(b.title);
   if (k) {
     if (!byNorm.has(k)) byNorm.set(k, []);
@@ -406,9 +418,46 @@ function libCatOrder() {
   return order;
 }
 
+/* 한글책 학년 칩 도우미 — 분류이름에서 학년(1~6) 또는 'mid' 를 얻는다 (2026-12-22) */
+function koGradeOfCat(cat) {
+  const m = (cat || '').match(/^(?:위클리|베스트) (\d)학년$/);
+  if (m) return +m[1];
+  if ((cat || '').startsWith('중등') || (cat || '').startsWith('중3이상')) return 'mid';
+  return null;
+}
+/* 한글책 — 초N 학년을 고르면 바로 아래에 나오는 '초N 위클리 | 초N 베스트' 서브탭 */
+function buildKoSubTabs() {
+  const box = $('#koSubTabs');
+  if (!box) return;
+  const g = koGradeOfCat(ui.cat);
+  if (ui.libLang !== 'ko' || ui.catAll || typeof g !== 'number') { box.hidden = true; box.innerHTML = ''; return; }
+  const sub = (ui.cat || '').indexOf('베스트') === 0 ? 'best' : 'weekly';
+  box.hidden = false;
+  box.innerHTML = '';
+  [['weekly', `초${g} 위클리`], ['best', `초${g} 베스트`]].forEach(([k, label]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ko-subtab' + (sub === k ? ' on' : '');
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', sub === k ? 'true' : 'false');
+    b.dataset.sub = k;
+    b.textContent = label;
+    b.onclick = () => {
+      if (koGradeOfCat(ui.cat) !== g) return;
+      const next = k === 'best' ? `베스트 ${g}학년` : `위클리 ${g}학년`;
+      if (ui.cat === next && !ui.catAll) return;
+      ui.cat = next; ui.catAll = false; ui.wkPlan = 1; ui.wkMonth = null;
+      buildCatChips(); buildLevelOptions(); renderLibrary(true);
+    };
+    box.appendChild(b);
+  });
+}
+
 function buildCatChips() {
   const box = $('#catChips');
   box.innerHTML = '';
+  const subBox = $('#koSubTabs');
+  if (subBox) { subBox.hidden = true; subBox.innerHTML = ''; }
   const mk = (val, label) => {
     const el = document.createElement('button');
     el.className = 'chip' + (ui.cat === val ? ' on' : '');
@@ -463,23 +512,61 @@ function buildCatChips() {
     /* 병합한 책은 대표 분류가 베스트이고 '우리집책장'은 appearances 에만 있어도 칩에 잡히게 한다 */
     for (const c of bookCats(b)) counts.set(c, (counts.get(c) || 0) + 1);
   }
-  /* 우리집책장 칩은 숨긴다 (2026-12-22) — 책 데이터는 그대로 두고 통합 검색·통계·읽음 기록에서 계속 쓰인다 */
-  const cats = libCatOrder().filter(c => counts.has(c) && !isHiddenLibCat(c));
-  /* 순서에 없는 분류(직접 등록한 책 등)도 칩으로 남겨 숨겨지지 않게 한다 */
-  for (const c of [...counts.keys()].sort()) if (c && !isHiddenLibCat(c) && cats.indexOf(c) < 0) cats.push(c);
-  META.categories = cats.map(name => ({ name, count: counts.get(name) }));
 
-  /* 기본 선택은 그 아이의 학년 위클리(한글책) / 첫 분류(영어책).
-     맨 마지막 '전체' 칩(ui.catAll)을 고른 빈 분류는 그대로 둔다 (2026-12-19). */
-  if (!ui.catAll) {
-    if (ui.libLang !== 'en' && (!ui.cat || cats.indexOf(ui.cat) < 0)) {
-      const want = weeklyCatFor(ui.who);
-      ui.cat = cats.indexOf(want) >= 0 ? want : (cats[0] || '');
-    } else if (ui.libLang === 'en' && (!ui.cat || cats.indexOf(ui.cat) < 0)) {
-      ui.cat = cats[0] || '';
+  /* 한글책 — 초1~초6 · 중등 · 전체 칩. 학년을 고르면 아래에 '초N 위클리 | 초N 베스트' 서브탭 (2026-12-22) */
+  if (ko) {
+    const valid = new Set(['중등 베스트']);
+    for (let g = 1; g <= 6; g++) { valid.add(`위클리 ${g}학년`); valid.add(`베스트 ${g}학년`); }
+    /* 기본 선택은 그 아이의 학년 위클리. 예전 분류(중등 위클리·중3이상 …)는 새 칩에 맞게 옮긴다. */
+    if (!ui.catAll && (!ui.cat || !valid.has(ui.cat))) {
+      const g = koGradeOfCat(ui.cat);
+      if (g === 'mid') ui.cat = '중등 베스트';
+      else if (typeof g === 'number') ui.cat = /베스트/.test(ui.cat) ? `베스트 ${g}학년` : `위클리 ${g}학년`;
+      else {
+        const want = weeklyCatFor(ui.who);
+        ui.cat = valid.has(want) ? want : '중등 베스트';
+      }
     }
+    META.categories = [...valid].map(name => ({ name, count: counts.get(name) || 0 }));
+    const mkGrade = (g, label) => {
+      const on = !ui.catAll && koGradeOfCat(ui.cat) === g;
+      const el = document.createElement('button');
+      el.className = 'chip' + (on ? ' on' : '');
+      el.textContent = label;
+      el.onclick = () => {
+        if (g === 'mid') {
+          if (ui.catAll || ui.cat !== '중등 베스트') { ui.wkPlan = 1; ui.wkMonth = null; }
+          ui.cat = '중등 베스트'; ui.catAll = false;
+        } else if (ui.catAll || koGradeOfCat(ui.cat) !== g) {
+          /* 학년을 새로 고르면 기본은 그 학년의 '위클리' — 이미 이 학년을 보고 있으면 서브탭 그대로 */
+          ui.wkPlan = 1; ui.wkMonth = null;
+          ui.cat = `위클리 ${g}학년`; ui.catAll = false;
+        }
+        buildCatChips(); buildLevelOptions(); renderLibrary(true);
+      };
+      box.appendChild(el);
+    };
+    for (let g = 1; g <= 6; g++) mkGrade(g, `초${g}`);
+    mkGrade('mid', '중등');
+    const allEl = document.createElement('button');
+    allEl.className = 'chip' + (ui.catAll ? ' on' : '');
+    allEl.textContent = '전체';
+    allEl.onclick = () => {
+      if (!ui.catAll) { ui.wkPlan = 1; ui.wkMonth = null; }
+      ui.cat = ''; ui.catAll = true;
+      buildCatChips(); buildLevelOptions(); renderLibrary(true);
+    };
+    box.appendChild(allEl);
+    buildKoSubTabs();
+    return;
   }
 
+  /* 영어책 칩 — libCatOrder 순서 + 순서에 없는 분류(직접 등록한 책 등)도 남긴다.
+     우리집책장 칩은 숨긴다 (2026-12-22) — 책 데이터는 그대로 두고 통합 검색·통계·읽음 기록에서 계속 쓰인다 */
+  const cats = libCatOrder().filter(c => counts.has(c) && !isHiddenLibCat(c));
+  for (const c of [...counts.keys()].sort()) if (c && !isHiddenLibCat(c) && cats.indexOf(c) < 0) cats.push(c);
+  META.categories = cats.map(name => ({ name, count: counts.get(name) }));
+  if (!ui.catAll && (!ui.cat || cats.indexOf(ui.cat) < 0)) ui.cat = cats[0] || '';
   for (const c of META.categories) mk(c.name, labelOfCat(c.name));
   mk('', '전체');
 }
@@ -505,8 +592,8 @@ function setLibLang(lang) {
 }
 window.setLibLang = setLibLang;
 function labelOfCat(c) {
-  let m = c.match(/^위클리 (\d)학년$/); if (m) return `${m[1]}학년 위클리`;
-  m = c.match(/^베스트 (\d)학년$/); if (m) return `${m[1]}학년 베스트`;
+  let m = c.match(/^위클리 (\d)학년$/); if (m) return `초${m[1]} 위클리`;
+  m = c.match(/^베스트 (\d)학년$/); if (m) return `초${m[1]} 베스트`;
   if (c.startsWith('중등') || c.startsWith('중3이상')) return c;
   return c.replace(' 베스트', '');
 }
@@ -591,7 +678,7 @@ function cmpLevel(a, b) {
 }
 
 function filteredBooks() {
-  const q = normLoose(ui.q);
+  const q = queryTokens(ui.q);
   const ko = ui.libLang !== 'en';
   const out = [];
   for (const b of allBooks()) {
@@ -606,8 +693,7 @@ function filteredBooks() {
       if (ui.read === 'jiu' && !j) continue;
       if (ui.read === 'both' && !(e && j)) continue;
     }
-    if (q && !(normLoose(b.title).includes(q) || normLoose(b.author).includes(q)
-      || normLoose(b.titleEn || '').includes(q) || normLoose(b.koTitle || '').includes(q))) continue;
+    if (q.length && !hasAllTokens([b.title, b.author, b.titleEn, b.koTitle, b.isbn13], q)) continue;
     out.push(b);
   }
   if (ui.sort === 'title') out.sort((a, b) => a.title.localeCompare(b.title, 'ko'));
@@ -664,31 +750,30 @@ function renderLibrary(reset) {
    검색어가 있으면 보고 있는 탭(한글책·영어책·영어영상)이나 칩과 상관없이 모든 로컬 도서(BOOKS)·
    영상(VIDEOS + 직접 등록)·수학문제집(MATHBOOKS)을 찾는다. 순서는 한글책 → 영어책 →
    영어영상 → 수학문제집이고, 그 아래에 온라인 검색(카카오·Google Books·Open Library)이 이어진다. */
+/* 통합 검색 매칭 — 검색어를 공백으로 나눠 단어 순서와 상관없이 모든 단어가 든 항목을 찾는다 (2026-12-22) */
 function matchesBookQuery(b, q) {
-  return normLoose(b.title).includes(q) || normLoose(b.author || '').includes(q)
-    || normLoose(b.titleEn || '').includes(q) || normLoose(b.koTitle || '').includes(q);
+  const tokens = Array.isArray(q) ? q : queryTokens(q);
+  return hasAllTokens([b.title, b.author, b.titleEn, b.koTitle, b.isbn13], tokens);
 }
 function matchesVideoQuery(v, q) {
-  return normLoose(v.title).includes(q) || normLoose(v.titleEn || '').includes(q)
-    || normLoose(v.titleKo || '').includes(q)
-    || (v.categories || []).some(c => normLoose(c).includes(q));
+  const tokens = Array.isArray(q) ? q : queryTokens(q);
+  return hasAllTokens([v.title, v.titleEn, v.titleKo, (v.categories || []).join(' ')], tokens);
 }
 function matchesMathQuery(m, q) {
-  return normLoose(m.title).includes(q) || normLoose(m.publisher || '').includes(q)
-    || normLoose(m.path || '').includes(q) || normLoose(m.area || '').includes(q)
-    || normLoose(m.step || '').includes(q);
+  const tokens = Array.isArray(q) ? q : queryTokens(q);
+  return hasAllTokens([m.title, m.publisher, m.path, m.area, m.step, m.school], tokens);
 }
 function unifiedSearchGroups() {
-  const q = normLoose(ui.q);
+  const tokens = queryTokens(ui.q);
   const heldKo = [], heldEn = [], ko = [], en = [];
   for (const b of allBooks()) {
-    if (!matchesBookQuery(b, q)) continue;
+    if (!matchesBookQuery(b, tokens)) continue;
     const isKo = isKoBook(b);
     if (isShelfHeld(b)) (isKo ? heldKo : heldEn).push(b);
     else (isKo ? ko : en).push(b);
   }
-  const vids = allVideos().filter(v => matchesVideoQuery(v, q));
-  const mathHits = MATHBOOKS.filter(m => matchesMathQuery(m, q));
+  const vids = allVideos().filter(v => matchesVideoQuery(v, tokens));
+  const mathHits = MATHBOOKS.filter(m => matchesMathQuery(m, tokens));
   /* 우리집 책장 보유 책은 별도 묶음 없이 한글책·영어책 묶음 안에 앞쪽으로 바로 넣는다 (2026-12-21) */
   const koItems = [...heldKo, ...ko], enItems = [...heldEn, ...en];
   const groups = [
@@ -747,14 +832,12 @@ function renderUnifiedSearch(reset) {
 function allVideos() { return VIDEOS.concat(customVideos()); }
 
 function filteredVideos() {
-  const q = normLoose(ui.q);
+  const q = queryTokens(ui.q);
   const out = [];
   for (const v of allVideos()) {
     /* 단계 칩은 목록을 거르고, 검색어를 넣으면 고른 단계와 상관없이 전체 영상에서 찾는다 */
-    if (!q && ui.cat && (v.stage || '') !== ui.cat) continue;
-    if (q && !(normLoose(v.title).includes(q) || normLoose(v.titleEn || '').includes(q)
-      || normLoose(v.titleKo || '').includes(q)
-      || (v.categories || []).some(c => normLoose(c).includes(q)))) continue;
+    if (!q.length && ui.cat && (v.stage || '') !== ui.cat) continue;
+    if (q.length && !matchesVideoQuery(v, q)) continue;
     out.push(v);
   }
   return out;
@@ -862,12 +945,12 @@ function mathSchoolOf(m) { return (m && (m.school || m.scope)) || ''; }
 function mathAreaOf(m) { return (m && m.area) || ''; }
 
 function filteredMathBooks() {
-  const q = normLoose(ui.q);
+  const q = queryTokens(ui.q);
   const out = [];
   for (const m of MATHBOOKS) {
     /* 검색어가 있으면 고른 학교급과 상관없이 전체 문제집에서 찾는다 */
-    if (!q && ui.cat && mathSchoolOf(m) !== ui.cat) continue;
-    if (q && !matchesMathQuery(m, q)) continue;
+    if (!q.length && ui.cat && mathSchoolOf(m) !== ui.cat) continue;
+    if (q.length && !matchesMathQuery(m, q)) continue;
     out.push(m);
   }
   return out;
@@ -908,26 +991,64 @@ function mathCard(m) {
   return el;
 }
 
+/* 수학문제집 구역(단계) 정보 — math.json 의 section(예: '1단계'·'연산/1단계'·'개념/1단계')과 sec(PDF 순서) (2026-12-22) */
+function mathSecInfo(m) {
+  const school = mathSchoolOf(m) || '';
+  let sec = m && m.section;
+  if (!sec) {
+    const path = (m && m.path) || '';
+    sec = (school && path.indexOf(school + '/') === 0) ? path.slice(school.length + 1) : ((m && m.step) || '');
+  }
+  const parts = String(sec).split('/');
+  return {
+    order: (m && typeof m.sec === 'number') ? m.sec : 999,
+    school,
+    area: parts.length > 1 ? parts[0] : '',
+    step: parts[parts.length - 1] || (m && m.step) || ''
+  };
+}
+
 let currentMathList = [];
 function renderLibMath(reset) {
   const grid = $('#bookGrid');
   if (!grid) return;
-  if (reset) { ui.shown = 0; currentMathList = filteredMathBooks(); grid.innerHTML = ''; }
-  const slice = currentMathList.slice(ui.shown, ui.shown + ui.pageSize);
-  const frag = document.createDocumentFragment();
-  for (const m of slice) frag.appendChild(mathCard(m));
-  grid.appendChild(frag);
-  ui.shown += slice.length;
-  $('#btnMore').hidden = ui.shown >= currentMathList.length;
-  const shown = Math.min(ui.shown, currentMathList.length);
   const q = ui.q && ui.q.trim();
+  if (reset) { ui.shown = 0; currentMathList = filteredMathBooks(); grid.innerHTML = ''; }
+  const frag = document.createDocumentFragment();
   if (q) {
-    $('#libCount').textContent = `‘${q}’ 수학문제집 검색 — ${currentMathList.length.toLocaleString()}권 중 ${shown.toLocaleString()}권 표시`;
-  } else if (ui.cat) {
-    $('#libCount').textContent = `${ui.cat} 수학문제집 ${currentMathList.length.toLocaleString()}권 중 ${shown.toLocaleString()}권 표시`;
+    /* 검색 중에는 구역 없이 검색 결과만 그리드로 */
+    for (const m of currentMathList) frag.appendChild(mathCard(m));
   } else {
-    $('#libCount').textContent = `수학문제집 ${MATHBOOKS.length.toLocaleString()}권 중 ${shown.toLocaleString()}권 표시`;
+    /* 초등/중등/고등 탭 — 주신 PDF 화면처럼 단계별 구역 헤더로 나눠 보여 준다 (PDF 의 실제 단계 순서 = sec) */
+    const showSchool = !ui.cat;   // '전체'에서는 어느 학교급 구역인지도 함께
+    const counts = new Map();
+    for (const m of currentMathList) { const o = mathSecInfo(m).order; counts.set(o, (counts.get(o) || 0) + 1); }
+    let lastKey = null;
+    for (const m of currentMathList) {
+      const si = mathSecInfo(m);
+      if (si.order !== lastKey) {
+        const head = document.createElement('div');
+        head.className = 'math-sec-head';
+        head.dataset.sec = String(si.order);
+        head.dataset.area = si.area;
+        head.dataset.step = si.step;
+        head.innerHTML = (showSchool ? `<span class="msh-school">${esc(si.school)}</span>` : '') +
+          (si.area ? `<span class="msh-area">${esc(si.area)}</span>` : '') +
+          `<span class="msh-step">${esc(si.step)}</span>` +
+          `<span class="msh-count">${(counts.get(si.order) || 0)}권</span>`;
+        frag.appendChild(head);
+        lastKey = si.order;
+      }
+      frag.appendChild(mathCard(m));
+    }
   }
+  grid.appendChild(frag);
+  ui.shown = currentMathList.length;
+  $('#btnMore').hidden = true;
+  const n = currentMathList.length;
+  if (q) $('#libCount').textContent = `‘${q}’ 수학문제집 검색 — ${n.toLocaleString()}권`;
+  else if (ui.cat) $('#libCount').textContent = `${ui.cat} 수학문제집 ${n.toLocaleString()}권`;
+  else $('#libCount').textContent = `수학문제집 ${n.toLocaleString()}권`;
 }
 
 function mathReadStateHtml(m) {
@@ -2861,7 +2982,7 @@ async function startCamera(ctx) {
   const root = camRootEl();
   if (!root) return;
   const video = root.querySelector('video');
-  camHint('바코드를 사각형 안에 비춰주세요');
+  camHint('바코드·QR코드를 사각형 안에 비춰 주세요');
   try {
     camStream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false
@@ -2902,7 +3023,8 @@ async function runDetection() {
   if ('BarcodeDetector' in window) {
     try {
       const formats = await BarcodeDetector.getSupportedFormats();
-      const want = ['ean_13', 'ean_8', 'upc_a', 'code_128'].filter(f => formats.includes(f));
+      /* QR코드(잠수네 책벌레 QR)도 같이 인식한다 (2026-12-22) */
+      const want = ['ean_13', 'ean_8', 'upc_a', 'code_128', 'qr_code'].filter(f => formats.includes(f));
       if (want.length) {
         const det = new BarcodeDetector({ formats: want });
         const loop = async () => {
@@ -2914,13 +3036,13 @@ async function runDetection() {
           setTimeout(loop, 260);
         };
         loop();
-        camHint('바코드를 사각형 안에 맞춰 주세요.');
+        camHint('바코드·QR코드를 사각형 안에 맞춰 주세요.');
         return;
       }
     } catch (e) { console.warn(e); }
   }
-  // 폴백: html5-qrcode (CDN)
-  camHint('바코드 인식 모듈을 불러오는 중…');
+  // 폴백: html5-qrcode (CDN) — QR코드와 ISBN 바코드를 둘 다 읽는다
+  camHint('바코드·QR 인식 모듈을 불러오는 중…');
   try {
     await loadScript('https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js');
     stopCameraSilentVideo();
@@ -2932,12 +3054,14 @@ async function runDetection() {
     holder.style.cssText = 'position:absolute;inset:0;';
     vp2.appendChild(holder);
     html5qr = new Html5Qrcode('qrReader', false);
-    await html5qr.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 260, height: 140 } },
+    /* 사각형 QR코드도 ISBN 바코드도 들어오는 정사각형 스캔 영역 */
+    const qb = Math.max(120, Math.min(vp2.clientWidth || 300, vp2.clientHeight || 220) - 24);
+    await html5qr.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: qb, height: qb } },
       (text) => onCode(text), () => {});
-    camHint('바코드를 사각형 안에 맞춰 주세요.');
+    camHint('바코드·QR코드를 사각형 안에 맞춰 주세요.');
   } catch (e) {
     console.warn(e);
-    camHint('이 브라우저에서는 카메라 스캔이 어려워요. ISBN 검색창 입력을 사용해 주세요.');
+    camHint('이 브라우저에서는 카메라 스캔이 어려워요. 검색창 입력을 사용해 주세요.');
   }
 }
 function stopCameraSilentVideo() {
@@ -2956,18 +3080,47 @@ function loadScript(src) {
   });
 }
 
+/* 잠수네 책벌레 QR코드로 책 찾기 — QR 원문은 책마다 달라 대소문자·공백만 맞춰 비교한다 (2026-12-22) */
+function findBookByQr(raw) {
+  const k = qrKeyOf(raw);
+  if (!k) return null;
+  const b = byQr.get(k);
+  if (b) return b;
+  return (Store.state.custom || []).find(x => x.qr && qrKeyOf(x.qr) === k) || null;
+}
+
 function onCode(raw) {
-  const isbn = cleanIsbn(raw);
-  if (!isbn) return;
+  const text = String(raw == null ? '' : raw).trim();
+  if (!text) return;
+  const qrBook = findBookByQr(text);
+  const isbn = qrBook ? '' : cleanIsbn(text);
+  if (!qrBook && !isbn) return;
+  const key = qrBook ? 'qr:' + qrBook.id : isbn;
   const now = Date.now();
-  if (isbn === lastCode && now - lastCodeAt < 3000) return;
-  lastCode = isbn; lastCodeAt = now;
+  if (key === lastCode && now - lastCodeAt < 3000) return;
+  lastCode = key; lastCodeAt = now;
   if (navigator.vibrate) navigator.vibrate(40);
   const ctx = camCtx;
   const wrap = camWrapEl(ctx);
   if (wrap) wrap.hidden = true;
   if ($('#bugCamWrap')) $('#bugCamWrap').hidden = true;
   stopCamera();
+  if (qrBook) {
+    /* 잠수네 책벌레 QR코드 — 찍은 QR이 ORT 등 목록의 책과 맞으면 그 책을 바로 연다 */
+    if (ctx === 'lib') {
+      libScanMsg(`${esc(qrBook.title)} — QR코드로 목록에서 찾았어요.`, 'ok');
+      openBookInfo(qrBook.id);
+    } else if (ctx === 'listen') {
+      const qEl = $('#bugListenQ');
+      if (qEl) qEl.value = '';
+      renderListenSearchResults();
+      openListenPick(qrBook.id);
+      toast(`${qrBook.title} — 몇 분 들었는지 적어 주세요`, 2400);
+    } else {
+      showResult(qrBook, { via: 'QR코드로 찾음' });
+    }
+    return;
+  }
   if (ctx === 'lib') handleLibIsbn(isbn);
   else if (ctx === 'listen') handleListenIsbn(isbn);
   else handleIsbn(isbn);
@@ -3064,9 +3217,10 @@ async function lookupByIsbn(isbn) {
 
 async function searchBooks(q) {
   const out = [];
-  const localQ = normLoose(q);
+  const tokens = queryTokens(q);
+  if (!tokens.length) return out;
   for (const b of allBooks()) {
-    if (normLoose(b.title).includes(localQ) || normLoose(b.author).includes(localQ)) out.push(b);
+    if (hasAllTokens([b.title, b.author, b.titleEn, b.koTitle, b.isbn13], tokens)) out.push(b);
     if (out.length > 30) break;
   }
   return out;
@@ -4905,7 +5059,10 @@ function renderBookDetail() {
   if (!d || !b) { box.hidden = true; box.innerHTML = ''; return; }
 
   const stats = bookReadStats(b.id, ui.bugWho);
-  const statTxt = stats.recent ? `(올해 ${stats.year}회, 최근 ${fmtDot(stats.recent)})` : '';
+  /* '올해 N회'만 읽은책 입력 제목과 같은 크기·보통 굵기·책벌레 탭 노란색 바탕 (2026-12-22) */
+  const statTxt = stats.recent
+    ? `(<span class="sd-year">올해 ${stats.year}회</span><span class="sd-recent">, 최근 ${fmtDot(stats.recent)})</span>`
+    : '';
   const pagesNum = bookPagesNum(b);
   const pageHint = (d.resumeId && d.prevEnd)
     ? `앞서 ${d.prevEnd}쪽까지 읽었어요. ${d.start}쪽부터 이어서 적어 주세요.`
@@ -4925,7 +5082,7 @@ function renderBookDetail() {
   box.innerHTML = `
     <div class="bug-title-row sd-head">
       <div class="bug-title"><span class="teal-sq">■</span> <b>읽은책 입력</b></div>
-      <div class="sd-stats">책벌레기록 총 <b>${stats.total}회</b>${statTxt ? ` <span>${esc(statTxt)}</span>` : ''}</div>
+      <div class="sd-stats">책벌레기록 총 <b>${stats.total}회</b>${statTxt ? ` ${statTxt}` : ''}</div>
     </div>
 
     <div class="card sd-card bd-card">
@@ -5277,17 +5434,14 @@ function renderBookSearchResults() {
   const isEng = ui.bugTab === 'english';
   const moreKey = (isEng ? 'en|' : 'ko|') + rawQ;
   if (moreKey !== bugSearchMoreKey) { bugSearchMoreKey = moreKey; bugSearchMore = false; }
-  const qFlat = normLoose(q);
+  /* 검색어를 공백으로 나눠 단어 순서와 상관없이 모든 단어가 든 책을 찾는다 (2026-12-22) —
+     '가방 들어주는 아이' ↔ '가방 들어 주는 아이', '마법 천자문' 같은 검색 */
+  const tokens = queryTokens(rawQ);
   const localMatch = allBooks().filter(b => {
     const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책')) ||
                  (b.level && b.level.startsWith('JK'));
     if (isEng ? isKo : !isKo) return false;
-    const hit = (b.title && b.title.toLowerCase().includes(q)) ||
-           (b.author && b.author.toLowerCase().includes(q)) ||
-           (b.isbn && b.isbn.includes(q)) ||
-           (b.isbn13 && String(b.isbn13).includes(q));
-    /* 띄어쓰기가 달라도 찾는다 — '가방 들어주는 아이' ↔ '가방 들어 주는 아이' */
-    return hit || (!!qFlat && normLoose(b.title).includes(qFlat));
+    return hasAllTokens([b.title, b.author, b.titleEn, b.koTitle, b.isbn, b.isbn13], tokens);
   });
   const hits = bugSearchMore ? localMatch : localMatch.slice(0, 10);
   const moreN = localMatch.length - hits.length;
