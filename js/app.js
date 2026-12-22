@@ -456,6 +456,7 @@ function buildKoSubTabs() {
 function buildCatChips() {
   const box = $('#catChips');
   box.innerHTML = '';
+  box.classList.remove('ko-chips');
   const subBox = $('#koSubTabs');
   if (subBox) { subBox.hidden = true; subBox.innerHTML = ''; }
   const mk = (val, label) => {
@@ -512,6 +513,8 @@ function buildCatChips() {
     /* 병합한 책은 대표 분류가 베스트이고 '우리집책장'은 appearances 에만 있어도 칩에 잡히게 한다 */
     for (const c of bookCats(b)) counts.set(c, (counts.get(c) || 0) + 1);
   }
+  /* 한글책 칩은 초1~초6·중등·전체가 한 줄에 다 보이도록 살짝 좁에 그린다 */
+  box.classList.toggle('ko-chips', ko);
 
   /* 한글책 — 초1~초6 · 중등 · 전체 칩. 학년을 고르면 아래에 '초N 위클리 | 초N 베스트' 서브탭 (2026-12-22) */
   if (ko) {

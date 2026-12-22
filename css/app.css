@@ -333,6 +333,13 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 }
 .ko-subtab.on{background:#ffffff; color:#111111; font-weight:900; box-shadow:0 0 0 1.5px var(--green), 0 1px 3px rgba(17,17,17,.08)}
 .ko-subtab:active{transform:translateY(1px)}
+/* 한글책 칩 8개(초1~초6·중등·전체)가 390px 폭에서도 한 줄에 다 들어오도록 좁히기 */
+.chips.ko-chips{gap:4px}
+.chips.ko-chips .chip{padding:7px 9px}
+@media (max-width:360px){
+  .chips.ko-chips{gap:4px}
+  .chips.ko-chips .chip{padding:7px 7px; font-size:12px}
+}
 /* 목록에 없는 책 등록 — 단계 칩 (2026-12-11) */
 .lvl-pick{display:flex; flex-direction:column; gap:8px}
 .lvl-group{display:flex; align-items:flex-start; gap:8px}
