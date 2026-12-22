@@ -744,6 +744,11 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 .stat-matrix tfoot tr.sm-total th.sm-corner, .stat-kind-table tfoot tr.sm-total th.sm-corner{
   background:#f0ede6; font-weight:900; color:#111111;
 }
+.stat-matrix th.sm-sum, .stat-matrix td.sm-sum{
+  border-left:1px solid #e6ddd0; background:#fbfaf7; font-weight:900; color:#111111;
+}
+.stat-matrix thead th.sm-sum{background:#f3f0e9; color:#3f3b36; font-weight:800}
+.stat-matrix tfoot tr.sm-total td.sm-sum{background:#f0ede6; font-weight:900; color:#111111}
 .stat-matrix td.sm-z, .stat-kind-table td.sm-z{color:#c9c1b5; font-weight:600}
 .stat-matrix td.sm-mx{font-weight:900}
 .stat-matrix.unit-books td.sm-mx, .stat-kind-table.unit-books td.sm-mx b{color:#2f6fed}

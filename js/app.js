@@ -198,6 +198,7 @@ function seedReadLogs() {
 }
 
 /* ============================================================ UI 상태 */
+function curMonthStr() { return String(new Date().getMonth() + 1).padStart(2, '0'); }
 const ui = {
   view: 'scan',
   who: 'eunwoo',           // eunwoo | jiu
@@ -215,12 +216,12 @@ const ui = {
   stageMode: 'level',
   period: null,
   statKind: 'books',       // books | time
-  statUnit: 'books',       // books(권수) | pages(쪽수) — 통계 오른쪽 위 탭
+  statUnit: 'pages',       // books(권수) | pages(쪽수) — 통계 오른쪽 위 탭 (2026-12-22 기본 쪽수)
   statCat: 'english',      // english | korean | listen | stream — 통계 구분 탭
   listenYear: String(CUR_YEAR),
   pageStatYear: String(CUR_YEAR),
   statMatrixYear: '',       // 단계별 보기(월×단계) 연도
-  statKindPeriod: 'all',    // 종류별 보기 기간 — 'all' | '01'~'12'
+  statKindPeriod: curMonthStr(),    // 종류별 보기 기간 — 'all' | '01'~'12' (기본: 오늘 기준 현재 월)
   timeStatYear: String(CUR_YEAR),
   wkPlan: 1,
   wkMonth: null,
@@ -347,7 +348,7 @@ function saveUiMemory() {
     localStorage.setItem(LAST_VIEW_KEY, JSON.stringify({
       view: ui.view, who: ui.who || 'eunwoo',
       bugTab: ui.bugTab || 'korean', statCat: ui.statCat || 'english',
-      statKind: ui.statKind || 'books', statUnit: ui.statUnit || 'books',
+      statKind: ui.statKind || 'books', statUnit: ui.statUnit || 'pages', unitV: 'pages',
       pfMode: ui.pfMode || 'write',
       libLang: normLibLang(ui.libLang)
     }));
@@ -433,8 +434,8 @@ function inCat(b, cat) {
 }
 
 /* 책나무 칩 순서 — 한글책은 위클리·베스트, 영어책은 나머지 (2026-12-11)
-   '우리집책장' 칩은 2026-12-22 요청으로 책나무 칩 목록에서 숨긴다(도서 데이터·검색·통계는 그대로). */
-const HIDDEN_LIB_CATS = new Set(['우리집책장 한글책', '우리집책장 영어책']);
+   '우리집책장'·'영책베스트 J1-J5' 칩은 2026-12-22 요청으로 책나무 칩 목록에서 숨긴다(도서 데이터·검색·통계는 그대로). */
+const HIDDEN_LIB_CATS = new Set(['우리집책장 한글책', '우리집책장 영어책', '영책베스트 J1-J5']);
 const isHiddenLibCat = c => c.indexOf('우리집책장') >= 0 || HIDDEN_LIB_CATS.has(c);
 function libCatOrder() {
   /* 영어책의 옛 분류 '영책베스트 J1-J5' 도 순서를 정해 두어야 그 뒤로 밀려나지 않는다. */
@@ -2239,6 +2240,8 @@ function renderPageMonthChart(dated) {
 }
 
 function renderPageWeekChart(dated) {
+  const box = $('#chartPageWeek');
+  if (!box) return;
   const byWeek = new Map();
   for (const r of dated) {
     const w = weekStartOf(r.date);
@@ -2252,7 +2255,6 @@ function renderPageWeekChart(dated) {
   }
   const vals = weeks.map(w => byWeek.get(w) || 0);
   const max = Math.max(1, ...vals);
-  const box = $('#chartPageWeek');
   box.innerHTML = '';
   weeks.forEach((w, i) => {
     const d = parseDate(w);
@@ -2265,6 +2267,8 @@ function renderPageWeekChart(dated) {
 }
 
 function renderPageStageChart() {
+  const box = $('#chartPageStage');
+  if (!box) return;
   const mode = ui.stageMode;
   const rs = statsReads();
   const groups = new Map();
@@ -2276,7 +2280,6 @@ function renderPageStageChart() {
   const keys = [...groups.keys()].filter(k => groups.get(k) > 0)
     .sort((a, b) => mode === 'level' ? cmpLevel(a, b) : groups.get(b) - groups.get(a));
   const max = Math.max(1, ...groups.values());
-  const box = $('#chartPageStage');
   box.innerHTML = '';
   const note = $('#pageStageNote');
   if (note) {
@@ -2437,16 +2440,22 @@ function renderStatMatrix(rs) {
   }
   const totals = Array(12).fill(0);
   const colMax = Array(12).fill(0);
+  const stageSum = new Map();
+  let grand = 0;
   for (const st of stages) {
     const arr = grid.get(st);
+    let rowSum = 0;
     for (let i = 0; i < 12; i++) {
       totals[i] += arr[i];
+      rowSum += arr[i];
       if (arr[i] > colMax[i]) colMax[i] = arr[i];
     }
+    stageSum.set(st, rowSum);
+    grand += rowSum;
   }
   let html = `<div class="stat-matrix-scroll"><table class="stat-matrix unit-${ui.statUnit}"><thead><tr><th class="sm-corner">단계</th>`;
   for (let i = 0; i < 12; i++) html += `<th>${i + 1}월</th>`;
-  html += '</tr></thead><tbody>';
+  html += '<th class="sm-sum">계</th></tr></thead><tbody>';
   for (const st of stages) {
     const arr = grid.get(st);
     html += `<tr><th class="sm-corner">${esc(st)}</th>`;
@@ -2455,12 +2464,15 @@ function renderStatMatrix(rs) {
       if (!v) { html += '<td class="sm-z">-</td>'; continue; }
       html += `<td${v === colMax[i] ? ' class="sm-mx"' : ''}>${v.toLocaleString()}</td>`;
     }
+    const rs0 = stageSum.get(st) || 0;
+    html += `<td class="sm-sum">${rs0 ? rs0.toLocaleString() : '-'}</td>`;
     html += '</tr>';
   }
-  html += '</tbody><tfoot><tr class="sm-total"><th class="sm-corner">계</th>';
+  html += '</tbody><tfoot><tr class="sm-total"><th class="sm-corner">총합</th>';
   for (let i = 0; i < 12; i++) {
     html += totals[i] ? `<td>${totals[i].toLocaleString()}</td>` : '<td class="sm-z">-</td>';
   }
+  html += `<td class="sm-sum">${grand ? grand.toLocaleString() : '-'}</td>`;
   html += '</tr></tfoot></table></div>';
   wrap.innerHTML = html;
   if (note) {
@@ -2479,7 +2491,7 @@ function renderStatKindView(rs) {
   if (title) title.textContent = catLabel + ' 종류별 보기';
   const year = ui.statMatrixYear || String(CUR_YEAR);
   const allowed = ['all', ...Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'))];
-  if (!allowed.includes(ui.statKindPeriod)) ui.statKindPeriod = 'all';
+  if (!allowed.includes(ui.statKindPeriod)) ui.statKindPeriod = curMonthStr();
   if (tabs) {
     const prevLeft = tabs.scrollLeft;
     let th = `<button type="button" data-per="all" role="tab" aria-selected="${ui.statKindPeriod === 'all'}" class="${ui.statKindPeriod === 'all' ? 'on' : ''}">전체</button>`;
@@ -2490,6 +2502,13 @@ function renderStatKindView(rs) {
     }
     tabs.innerHTML = th;
     tabs.scrollLeft = prevLeft;
+    /* 선택된(기본: 이번 달) 탭이 가로 스크롤 밖으로 잘리면 보이도록 맞춘다 */
+    const onBtn = tabs.querySelector('button.on');
+    if (onBtn) {
+      const l = onBtn.offsetLeft, r = l + onBtn.offsetWidth;
+      const vl = tabs.scrollLeft, vr = vl + tabs.clientWidth;
+      if (l < vl || r > vr) tabs.scrollLeft = Math.max(0, l - Math.floor((tabs.clientWidth - onBtn.offsetWidth) / 2));
+    }
   }
   const per = ui.statKindPeriod;
   const filtered = per === 'all'
@@ -8459,7 +8478,7 @@ function wire() {
       if (cat === ui.statCat) return;
       ui.statCat = cat;
       ui.period = null;          // 기간 선택은 구분마다 뜻이 달라서 초기화
-      ui.statKindPeriod = 'all';
+      ui.statKindPeriod = curMonthStr();
       const kindTabsEl = $('#statKindTabs');
       if (kindTabsEl) kindTabsEl.scrollLeft = 0;
       syncStatCatSwitch();
@@ -8681,7 +8700,7 @@ function init() {
     if (['korean', 'english', 'listen', 'stream'].indexOf(mem.bugTab) >= 0) ui.bugTab = mem.bugTab;
     if (['english', 'korean', 'listen', 'stream'].indexOf(mem.statCat) >= 0) ui.statCat = mem.statCat;
     if (mem.statKind === 'books' || mem.statKind === 'time') ui.statKind = mem.statKind;
-    if (mem.statUnit === 'books' || mem.statUnit === 'pages') ui.statUnit = mem.statUnit;
+    if (mem.unitV === 'pages' && (mem.statUnit === 'books' || mem.statUnit === 'pages')) ui.statUnit = mem.statUnit;
     if (mem.pfMode === 'write' || mem.pfMode === 'view') ui.pfMode = mem.pfMode;
     if (mem.libLang === 'ko' || mem.libLang === 'en' || mem.libLang === 'video' || mem.libLang === 'math') ui.libLang = mem.libLang;
   }
