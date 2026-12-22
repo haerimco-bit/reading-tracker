@@ -298,16 +298,19 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 .bi-shelf{margin-top:6px}
 .sd-shelf{margin-top:1px}
 .chips{display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none}
-/* 책나무 — 한글책(위클리·베스트) | 영어책(나머지) 2분할 스위치 (2026-12-11) */
+/* 책나무 — 한글책 | 영어책 | 영어영상 | 수학문제집 스위치 (2026-12-11 · 2026-12-22 수학문제집 추가) */
 .lib-lang-switch{
   display:flex; gap:2px; background:#f8f7f3; border:1px solid #ece7de;
   padding:6px; border-radius:14px; margin:0 0 10px; box-shadow:var(--shadow);
 }
 .lib-lang-switch button{
-  flex:1 1 0; min-width:0; border:0; padding:7px 4px; border-radius:10px; font-family:inherit;
-  font-weight:800; font-size:12.5px; letter-spacing:-.02em; color:#333333;
+  flex:1 1 0; min-width:0; border:0; padding:7px 3px; border-radius:10px; font-family:inherit;
+  font-weight:800; font-size:12.5px; letter-spacing:-.03em; color:#333333;
   background:transparent; cursor:pointer; -webkit-appearance:none; appearance:none;
   text-align:center; white-space:nowrap;
+}
+@media (max-width:360px){
+  .lib-lang-switch button{padding:7px 2px; font-size:11.5px}
 }
 .lib-lang-switch button.on{background:#ffffff; color:#111111; font-weight:900; box-shadow:0 0 0 1.5px var(--green), 0 1px 3px rgba(17,17,17,.08)}
 .lib-lang-switch button:active{transform:translateY(1px)}

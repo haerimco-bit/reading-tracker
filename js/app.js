@@ -16,6 +16,8 @@ const VDATA = window.__VIDEOS || { videos: [], stages: {} };
 const VIDEOS = VDATA.videos || [];
 const MDATA = window.__MATH || { problemBooks: [] };
 const MATHBOOKS = MDATA.problemBooks || [];
+const MATH_BY_ID = new Map();
+for (const m of MATHBOOKS) if (m && m.id) MATH_BY_ID.set(m.id, m);
 const META = { categories: [], levels: {} };
 
 const $ = (s, el) => (el || document).querySelector(s);
@@ -158,7 +160,7 @@ const ui = {
   who: 'eunwoo',           // eunwoo | jiu
   cat: '',
   catAll: false,           // 책나무 칩 맨 마지막 '전체'를 골라 그 탭 전체를 보는 중 (2026-12-19)
-  libLang: 'ko',           // ko(한글책: 위클리·베스트) | en(영어책: 나머지) | video(영어영상) — 책나무 상단 스위치
+  libLang: 'ko',           // ko(한글책: 위클리·베스트) | en(영어책: 나머지) | video(영어영상) | math(수학문제집) — 책나무 상단 스위치
   level: '',
   read: '',
   q: '',
@@ -228,11 +230,12 @@ function syncChildSwitches() {
   $$('.top-kid').forEach(b => b.setAttribute('aria-pressed', b.dataset.who === ui.who ? 'true' : 'false'));
 }
 
-/* 책나무 상단 스위치 상태 — 한글책 | 영어책 | 영어영상 */
+/* 책나무 상단 스위치 상태 — 한글책 | 영어책 | 영어영상 | 수학문제집 */
 function normLibLang(lang) {
-  return lang === 'en' ? 'en' : lang === 'video' ? 'video' : 'ko';
+  return lang === 'en' ? 'en' : lang === 'video' ? 'video' : lang === 'math' ? 'math' : 'ko';
 }
 function isVideoLib() { return ui.libLang === 'video'; }
+function isMathLib() { return ui.libLang === 'math'; }
 
 function syncLibLangSwitch() {
   const cur = normLibLang(ui.libLang);
@@ -254,12 +257,14 @@ function selectChild(who) {
   syncChildSwitches();
   saveUiMemory();
   /* 책나무 분류 칩을 그 아이의 학년 위클리로 맞춘다 (직접 고른 칩은 그대로 두고, 아이를 누를 때만)
-     지금 영어영상 탭을 보고 있으면 그 탭에 그대로 머문다. */
-  const stayedVideo = isVideoLib();
-  ui.libLang = stayedVideo ? 'video' : 'ko';
+     지금 영어영상·수학문제집 탭을 보고 있으면 그 탭에 그대로 머문다. */
+  const prevLang = normLibLang(ui.libLang);
+  const stayedLang = (prevLang === 'video' || prevLang === 'math') ? prevLang : 'ko';
+  ui.libLang = stayedLang;
   syncLibLangSwitch();
-  ui.cat = stayedVideo ? '' : weeklyCatFor(who);
-  ui.catAll = false;
+  if (stayedLang === 'ko') { ui.cat = weeklyCatFor(who); ui.catAll = false; }
+  else if (stayedLang === 'video') { ui.cat = ''; ui.catAll = false; }
+  /* 수학문제집은 학교급 칩(초등/중등/고등/전체)을 그대로 둔다 */
   buildCatChips();
   if (ui.view === 'library') {
     /* 읽음 필터(ui.read)는 사용자가 고른 값을 그대로 둔다 — 아이 선택은 학년 위클리만 바꾼다 */
@@ -385,18 +390,19 @@ function inCat(b, cat) {
 }
 
 /* 책나무 칩 순서 — 한글책은 위클리·베스트, 영어책은 나머지 (2026-12-11)
-   '우리집책장' 칩은 맨 끝(전체 칩 바로 앞)에 둔다 (2026-12-21) */
+   '우리집책장' 칩은 2026-12-22 요청으로 책나무 칩 목록에서 숨긴다(도서 데이터·검색·통계는 그대로). */
+const HIDDEN_LIB_CATS = new Set(['우리집책장 한글책', '우리집책장 영어책']);
+const isHiddenLibCat = c => c.indexOf('우리집책장') >= 0 || HIDDEN_LIB_CATS.has(c);
 function libCatOrder() {
-  /* 우리집책장 탭은 맨 끝(전체 칩 바로 앞)으로 (2026-12-21).
-     영어책의 옛 분류 '영책베스트 J1-J5' 도 순서를 정해 두어야 그 뒤로 밀려나지 않는다. */
+  /* 영어책의 옛 분류 '영책베스트 J1-J5' 도 순서를 정해 두어야 그 뒤로 밀려나지 않는다. */
   if (ui.libLang === 'en') {
-    return ['그림책 베스트', '지식책 베스트', '그림책같은리더스 베스트', '리더스 베스트', '챕터북 베스트', '소설 베스트', '영책베스트 J1-J5', '우리집책장 영어책'];
+    return ['그림책 베스트', '지식책 베스트', '그림책같은리더스 베스트', '리더스 베스트', '챕터북 베스트', '소설 베스트', '영책베스트 J1-J5'];
   }
   const order = ['위클리 1학년', '위클리 2학년'];
   for (let g = 3; g <= 6; g++) order.push(`위클리 ${g}학년`);
   order.push('중등 위클리', '중3이상 위클리');
   for (let g = 1; g <= 6; g++) order.push(`베스트 ${g}학년`);
-  order.push('중등 베스트', '중3이상 베스트', '우리집책장 한글책');
+  order.push('중등 베스트', '중3이상 베스트');
   return order;
 }
 
@@ -433,6 +439,23 @@ function buildCatChips() {
     return;
   }
 
+  /* 수학문제집 — 초·중·고 학교급 칩 + 맨 마지막에 '전체' */
+  if (isMathLib()) {
+    const schools = ['초등', '중등', '고등'];
+    const mcounts = new Map();
+    for (const m of MATHBOOKS) {
+      const s = (m && (m.school || m.scope)) || '';
+      if (s) mcounts.set(s, (mcounts.get(s) || 0) + 1);
+    }
+    const list = schools.filter(s => mcounts.has(s));
+    /* 고른 학교급이 없으면 첫 학교급(초등)으로. '전체'(ui.catAll)를 고른 빈 값은 그대로 둔다. */
+    if (!ui.catAll && (!ui.cat || !mcounts.has(ui.cat))) ui.cat = list[0] || '';
+    META.categories = list.map(name => ({ name, count: mcounts.get(name) }));
+    for (const s of list) mk(s, s);
+    mk('', '전체');
+    return;
+  }
+
   const ko = ui.libLang !== 'en';
   const counts = new Map();
   for (const b of BOOKS) {
@@ -440,9 +463,10 @@ function buildCatChips() {
     /* 병합한 책은 대표 분류가 베스트이고 '우리집책장'은 appearances 에만 있어도 칩에 잡히게 한다 */
     for (const c of bookCats(b)) counts.set(c, (counts.get(c) || 0) + 1);
   }
-  const cats = libCatOrder().filter(c => counts.has(c));
+  /* 우리집책장 칩은 숨긴다 (2026-12-22) — 책 데이터는 그대로 두고 통합 검색·통계·읽음 기록에서 계속 쓰인다 */
+  const cats = libCatOrder().filter(c => counts.has(c) && !isHiddenLibCat(c));
   /* 순서에 없는 분류(직접 등록한 책 등)도 칩으로 남겨 숨겨지지 않게 한다 */
-  for (const c of [...counts.keys()].sort()) if (c && cats.indexOf(c) < 0) cats.push(c);
+  for (const c of [...counts.keys()].sort()) if (c && !isHiddenLibCat(c) && cats.indexOf(c) < 0) cats.push(c);
   META.categories = cats.map(name => ({ name, count: counts.get(name) }));
 
   /* 기본 선택은 그 아이의 학년 위클리(한글책) / 첫 분류(영어책).
@@ -460,7 +484,7 @@ function buildCatChips() {
   mk('', '전체');
 }
 
-/* 책나무 한글책 ↔ 영어책 ↔ 영어영상 전환 */
+/* 책나무 한글책 ↔ 영어책 ↔ 영어영상 ↔ 수학문제집 전환 */
 function setLibLang(lang) {
   const next = normLibLang(lang);
   ui.libLang = next;
@@ -469,8 +493,9 @@ function setLibLang(lang) {
   ui.wkMonth = null;
   ui.cat = next === 'ko' ? weeklyCatFor(ui.who) : '';
   ui.catAll = false;
-  /* 검색어는 한글책·영어책·영어영상 탭을 바꿔도 그대로 둔다 — 검색 중에는 탭과 상관없이
-     모든 책·영상을 한 번에 보여 주는 통합 검색이라 탭을 눌러도 검색 결과가 유지된다 (2026-12-21) */
+  /* 검색어는 어느 탭을 바꿔도 그대로 둔다 — 검색 중에는 탭과 상관없이
+     모든 책·영상을 한 번에 보여 주는 통합 검색이라 탭을 눌러도 검색 결과가 유지된다 (2026-12-21).
+     수학문제집 탭은 그 탭 안에서 수학 목록만 검색한다. */
   syncLibLangSwitch();
   saveUiMemory();
   buildCatChips();
@@ -597,27 +622,29 @@ function filteredBooks() {
 let currentList = [];
 function renderLibrary(reset) {
   const video = isVideoLib();
+  const math = isMathLib();
   const searching = !!(ui.q && ui.q.trim());
-  const weekly = !video && !searching && weeklyMode();
-  const best = !video && !searching && !weekly && bestMode();
+  const weekly = !video && !math && !searching && weeklyMode();
+  const best = !video && !math && !searching && !weekly && bestMode();
   const panel = $('#wkPanel'), weeks = $('#wkWeeks'), grid = $('#bookGrid');
   const moreWrap = document.querySelector('.more-wrap');
   if (panel) panel.hidden = !weekly;
   if (weeks) weeks.hidden = !(weekly || best);
   if (grid) grid.hidden = weekly || best;
   if (moreWrap) moreWrap.hidden = weekly;
-  /* 위클리·베스트 보기와 영어영상 탭에서는 책 전용 칸을 내려 둔다 (통합 검색 중에는 그 아래 온라인 결과까지 쓴다) */
+  /* 위클리·베스트 보기와 영어영상·수학문제집 탭에서는 책 전용 칸을 내려 둔다 (통합 검색 중에는 그 아래 온라인 결과까지 쓴다) */
   const libOnline = $('#libOnlineSec');
-  if (libOnline && !searching && (weekly || best || video)) { libOnline.hidden = true; libOnline.innerHTML = ''; }
+  if (libOnline && (math || (!searching && (weekly || best || video)))) { libOnline.hidden = true; libOnline.innerHTML = ''; }
   const legend = $('#libLegend');
-  if (legend) legend.hidden = video && !searching;
+  if (legend) legend.hidden = math || (video && !searching);
   const libBar = $('#btnLibBarcode');
-  if (libBar) libBar.hidden = video;
+  if (libBar) libBar.hidden = video || math;
   const qEl = $('#q');
-  if (qEl) qEl.placeholder = video ? '영상·책 제목 검색' : '제목·저자·ISBN 검색';
-  /* 검색어가 있으면 지금 탭·칩과 상관없이 모든 책·영상을 한 번에 찾는다 (2026-12-12) */
-  if (searching) { renderUnifiedSearch(reset); return; }
+  if (qEl) qEl.placeholder = math ? '수학 문제집·출판사 검색' : video ? '영상·책 제목 검색' : '제목·저자·ISBN 검색';
+  /* 수학문제집 탭은 이 탭 안에서 수학 목록만 검색한다 */
+  if (searching && !math) { renderUnifiedSearch(reset); return; }
   currentUnified = null;
+  if (math) { renderLibMath(reset); return; }
   if (video) { renderLibVideos(reset); return; }
   if (weekly) { renderWeeklyPlan(); return; }
   if (best) { renderBest(reset); return; }
@@ -634,9 +661,9 @@ function renderLibrary(reset) {
 }
 
 /* ============================================================ 책나무 · 통합 검색 (2026-12-12)
-   검색어가 있으면 보고 있는 탭(한글책·영어책·영어영상)이나 칩과 상관없이 모든 로컬 도서(BOOKS)와
-   영상(VIDEOS + 직접 등록)을 찾는다. 순서는 우리집 책장 보유 책(한글책 → 영어책) → 한글책 →
-   영어책 → 영어영상이고, 그 아래에 온라인 검색(카카오·Google Books·Open Library)이 이어진다. */
+   검색어가 있으면 보고 있는 탭(한글책·영어책·영어영상)이나 칩과 상관없이 모든 로컬 도서(BOOKS)·
+   영상(VIDEOS + 직접 등록)·수학문제집(MATHBOOKS)을 찾는다. 순서는 한글책 → 영어책 →
+   영어영상 → 수학문제집이고, 그 아래에 온라인 검색(카카오·Google Books·Open Library)이 이어진다. */
 function matchesBookQuery(b, q) {
   return normLoose(b.title).includes(q) || normLoose(b.author || '').includes(q)
     || normLoose(b.titleEn || '').includes(q) || normLoose(b.koTitle || '').includes(q);
@@ -645,6 +672,11 @@ function matchesVideoQuery(v, q) {
   return normLoose(v.title).includes(q) || normLoose(v.titleEn || '').includes(q)
     || normLoose(v.titleKo || '').includes(q)
     || (v.categories || []).some(c => normLoose(c).includes(q));
+}
+function matchesMathQuery(m, q) {
+  return normLoose(m.title).includes(q) || normLoose(m.publisher || '').includes(q)
+    || normLoose(m.path || '').includes(q) || normLoose(m.area || '').includes(q)
+    || normLoose(m.step || '').includes(q);
 }
 function unifiedSearchGroups() {
   const q = normLoose(ui.q);
@@ -656,14 +688,16 @@ function unifiedSearchGroups() {
     else (isKo ? ko : en).push(b);
   }
   const vids = allVideos().filter(v => matchesVideoQuery(v, q));
+  const mathHits = MATHBOOKS.filter(m => matchesMathQuery(m, q));
   /* 우리집 책장 보유 책은 별도 묶음 없이 한글책·영어책 묶음 안에 앞쪽으로 바로 넣는다 (2026-12-21) */
   const koItems = [...heldKo, ...ko], enItems = [...heldEn, ...en];
   const groups = [
     { label: '한글책', unit: '권', items: koItems.map(b => ({ type: 'book', b })) },
     { label: '영어책', unit: '권', items: enItems.map(b => ({ type: 'book', b })) },
-    { label: '영어영상', unit: '편', items: vids.map(v => ({ type: 'video', v })) }
+    { label: '영어영상', unit: '편', items: vids.map(v => ({ type: 'video', v })) },
+    { label: '수학문제집', unit: '권', items: mathHits.map(m => ({ type: 'math', m })) }
   ].filter(g => g.items.length);
-  return { groups, books: [...koItems, ...enItems] };
+  return { groups, books: [...koItems, ...enItems], mathCount: mathHits.length };
 }
 
 let currentUnified = null;
@@ -671,7 +705,7 @@ function renderUnifiedSearch(reset) {
   const grid = $('#bookGrid');
   if (!grid) return;
   if (reset || !currentUnified) { ui.shown = 0; currentUnified = unifiedSearchGroups(); grid.innerHTML = ''; }
-  const { groups, books } = currentUnified;
+  const { groups, books, mathCount } = currentUnified;
   const total = groups.reduce((n, g) => n + g.items.length, 0);
   const end = ui.shown + ui.pageSize;
   const frag = document.createDocumentFragment();
@@ -686,7 +720,8 @@ function renderUnifiedSearch(reset) {
     frag.appendChild(head);
     for (let i = Math.max(gStart, ui.shown); i < Math.min(gEnd, end); i++) {
       const it = g.items[i - gStart];
-      frag.appendChild(it.type === 'video' ? videoCard(it.v, { mark: true }) : bookCard(it.b, { mark: true }));
+      frag.appendChild(it.type === 'video' ? videoCard(it.v, { mark: true })
+        : it.type === 'math' ? mathCard(it.m) : bookCard(it.b, { mark: true }));
       drawn++;
     }
   }
@@ -699,8 +734,9 @@ function renderUnifiedSearch(reset) {
   grid.appendChild(frag);
   ui.shown += drawn;
   $('#btnMore').hidden = ui.shown >= total;
-  const nBook = books.length, nVid = total - nBook;
-  $('#libCount').textContent = `‘${ui.q.trim()}’ 통합 검색 — 책 ${nBook.toLocaleString()}권 · 영상 ${nVid.toLocaleString()}편`;
+  const nMath = mathCount || 0, nBook = books.length, nVid = total - nBook - nMath;
+  $('#libCount').textContent = `‘${ui.q.trim()}’ 통합 검색 — 책 ${nBook.toLocaleString()}권 · 영상 ${nVid.toLocaleString()}편` +
+    (nMath ? ` · 수학문제집 ${nMath.toLocaleString()}권` : '');
   /* 목록에 없는 책은 온라인(카카오 · Google Books · Open Library)에서도 찾아 맨 아래에 잇는다 */
   scheduleOnlineSearch(ui.q || '', ui.libLang === 'en', 'libOnlineSec', 'lib', books);
 }
@@ -815,6 +851,146 @@ function goRecordStream(vid) {
   ui.streamDetail = streamDetailFrom(v);
   showView('scan');
   try { window.scrollTo({ top: 0 }); } catch (e) {}
+}
+
+/* ============================================================ 책나무 · 수학문제집 탭 (2026-12-22)
+   잠수네 수학문제집 단계표(MATHBOOKS, 초·중·고 281권)를 책과 같은 4열 그리드로 본다.
+   칩은 초등·중등·고등·전체, 검색은 이 탭 안에서 수학 목록만 찾는다.
+   카드를 누르면 문제집 정보 시트(openMathInfo)가 열리고, 풀이 기록은 책벌레와 같은
+   읽음 기록 저장소(Store.state.reads, bid=m####)에 남겨 카드·시트의 빨강·초록 점으로 보인다. */
+function mathSchoolOf(m) { return (m && (m.school || m.scope)) || ''; }
+function mathAreaOf(m) { return (m && m.area) || ''; }
+
+function filteredMathBooks() {
+  const q = normLoose(ui.q);
+  const out = [];
+  for (const m of MATHBOOKS) {
+    /* 검색어가 있으면 고른 학교급과 상관없이 전체 문제집에서 찾는다 */
+    if (!q && ui.cat && mathSchoolOf(m) !== ui.cat) continue;
+    if (q && !matchesMathQuery(m, q)) continue;
+    out.push(m);
+  }
+  return out;
+}
+
+function mathTextCoverHtml(m, cls) {
+  return textCoverHtml({ title: m ? m.title : '' }, cls);
+}
+function mathCoverHtml(m, cls) {
+  if (m && m.cover) return `<img loading="lazy" src="${esc(m.cover)}" alt="" data-mid="${esc(m.id || '')}"${cls ? ` data-cls="${esc(cls)}"` : ''} onerror="onMathCoverError(this)">`;
+  return mathTextCoverHtml(m, cls);
+}
+window.onMathCoverError = function (img) {
+  const m = MATH_BY_ID.get(img.dataset.mid || '');
+  const d = document.createElement('div');
+  d.innerHTML = mathTextCoverHtml(m || { title: '' }, img.dataset.cls || '');
+  const tc = d.firstElementChild;
+  if (tc && img.parentNode) img.parentNode.replaceChild(tc, img);
+  else img.style.visibility = 'hidden';
+};
+function mathDots(m) {
+  const e = hasRead(m.id, 'eunwoo'), j = hasRead(m.id, 'jiu');
+  if (!e && !j) return '';
+  return `<span class="dots">${e ? '<span class="dot eon"></span>' : ''}${j ? '<span class="dot jiu"></span>' : ''}</span>`;
+}
+function mathCard(m) {
+  const el = document.createElement('button');
+  el.className = 'book math';
+  el.dataset.mid = m.id || '';
+  el.onclick = () => openMathInfo(m);
+  const area = mathAreaOf(m);
+  const meta = [mathSchoolOf(m), area && area !== '기본' ? area : '', m.step || ''].filter(Boolean).join(' · ');
+  el.innerHTML = `
+    <div class="cov">${mathCoverHtml(m)}${mathDots(m)}</div>
+    <div class="tt">${esc(m.title)}</div>
+    <div class="lv">${esc(meta)}</div>
+    <div class="lv lv2">${esc(m.publisher || '')}</div>`;
+  return el;
+}
+
+let currentMathList = [];
+function renderLibMath(reset) {
+  const grid = $('#bookGrid');
+  if (!grid) return;
+  if (reset) { ui.shown = 0; currentMathList = filteredMathBooks(); grid.innerHTML = ''; }
+  const slice = currentMathList.slice(ui.shown, ui.shown + ui.pageSize);
+  const frag = document.createDocumentFragment();
+  for (const m of slice) frag.appendChild(mathCard(m));
+  grid.appendChild(frag);
+  ui.shown += slice.length;
+  $('#btnMore').hidden = ui.shown >= currentMathList.length;
+  const shown = Math.min(ui.shown, currentMathList.length);
+  const q = ui.q && ui.q.trim();
+  if (q) {
+    $('#libCount').textContent = `‘${q}’ 수학문제집 검색 — ${currentMathList.length.toLocaleString()}권 중 ${shown.toLocaleString()}권 표시`;
+  } else if (ui.cat) {
+    $('#libCount').textContent = `${ui.cat} 수학문제집 ${currentMathList.length.toLocaleString()}권 중 ${shown.toLocaleString()}권 표시`;
+  } else {
+    $('#libCount').textContent = `수학문제집 ${MATHBOOKS.length.toLocaleString()}권 중 ${shown.toLocaleString()}권 표시`;
+  }
+}
+
+function mathReadStateHtml(m) {
+  const rs = (m.id ? readsOf(m.id) : []).slice().sort(cmpReadDesc);
+  return ['eunwoo', 'jiu'].map(w => {
+    const list = rs.filter(r => r.who === w);
+    const last = list.find(r => r.date);
+    return `<div class="bi-child${list.length ? ' on' : ''}">
+      <span class="bi-who ${w === 'eunwoo' ? 'eon' : 'jiu'}">${whoName(w)}</span>
+      <span class="bi-state">${list.length ? `풀이 ${list.length}회` : '아직 기록 없음'}</span>
+      ${last ? `<span class="bi-last">최근 ${fmtDate(last.date)}</span>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function openMathInfo(m) {
+  if (!m) return;
+  const id = m.id || '';
+  const school = mathSchoolOf(m), area = mathAreaOf(m);
+  const rows = [
+    ['학교급', school ? `${school} 수학문제집` : ''],
+    ['영역', area],
+    ['단계', m.step || ''],
+    ['분류', m.path || ''],
+    ['출판사', m.publisher || ''],
+    ['ISBN', m.isbn13 || '']
+  ].filter(r => r[1]);
+  $('#sheet').innerHTML = `
+    <div class="result-head">
+      ${mathCoverHtml(m, 'big')}
+      <div>
+        <div class="t">${esc(m.title)}</div>
+        <div class="a">${esc(m.publisher || '')}${area ? ' · ' + esc(area) : ''}</div>
+        <div class="badge">${esc(school || '수학')} 수학문제집${m.step ? ' · ' + esc(m.step) : ''}</div>
+      </div>
+    </div>
+    ${rows.length ? `<div class="bi-table">${rows.map(([k, val]) =>
+      `<div class="bi-row"><span class="bi-k">${k}</span><span class="bi-v">${esc(val)}</span></div>`).join('')}</div>` : ''}
+    <div class="bi-read">
+      <div class="bi-read-title">풀이 기록</div>
+      ${mathReadStateHtml(m)}
+    </div>
+    <p class="bi-note">잠수네 수학문제집 단계표 기준이에요. 풀이 기록은 책벌레의 읽음 기록과 같은 기록함에 남겨요.</p>
+    <div class="row gap" style="margin-top:14px">
+      <button class="btn primary" id="mSolveE" style="flex:1">은우 풀이</button>
+      <button class="btn primary" id="mSolveJ" style="flex:1">지우 풀이</button>
+    </div>
+    <div class="row gap" style="margin-top:8px">
+      <button class="btn" id="dClose" style="flex:1">닫기</button>
+    </div>`;
+  $('#modal').hidden = false;
+  const sheetEl = $('#sheet'); if (sheetEl) sheetEl.scrollTop = 0;
+  $('#dClose').onclick = closeDetail;
+  const mark = (who) => {
+    if (!id) return;
+    const res = addRead(id, who, todayStr());
+    toast(res.dup ? `${whoName(who)} 오늘 ${m.title} 풀이 기록이 이미 있어요`
+      : `${whoName(who)} ${m.title} 풀이 기록을 남겼어요`);
+    refreshAfterChange();
+    openMathInfo(m);
+  };
+  $('#mSolveE').onclick = () => mark('eunwoo');
+  $('#mSolveJ').onclick = () => mark('jiu');
 }
 
 /* ---------- 책나무 바코드 스캔 (조회 전용) ----------
@@ -2497,7 +2673,7 @@ function renderSettings() {
   const enCnt = ab.length - koCnt;
   const vidCnt = allVideos().length;
   $('#dataInfo').innerHTML =
-    `한글책 ${koCnt.toLocaleString()}권 · 영어책 ${enCnt.toLocaleString()}권 · 영어영상 ${vidCnt.toLocaleString()}편<br>` +
+    `한글책 ${koCnt.toLocaleString()}권 · 영어책 ${enCnt.toLocaleString()}권 · 영어영상 ${vidCnt.toLocaleString()}편 · 수학문제집 ${MATHBOOKS.length.toLocaleString()}권<br>` +
     `도서 ${ab.length.toLocaleString()}권 (기본 ${BOOKS.length.toLocaleString()}권 + 직접 등록 ${custom}권)<br>` +
     `읽은 기록 ${reads.toLocaleString()}건 (날짜 있는 기록 ${dated.toLocaleString()}건)<br>` +
     `데이터 기준일 ${esc(DATA.generated || '')}`;
@@ -8176,15 +8352,15 @@ function wire() {
   $('#q').addEventListener('input', (e) => {
     const v = e.target.value.trim();
     clearTimeout(qTimer);
-    /* 영어영상 탭에는 ISBN 조회가 없다 — 숫자도 그냥 영상 검색어로 본다 */
-    const isbn = isVideoLib() ? null : libQIsbn(v);
+    /* 영어영상·수학문제집 탭에는 ISBN 조회가 없다 — 숫자도 그냥 검색어로 본다 */
+    const isbn = (isVideoLib() || isMathLib()) ? null : libQIsbn(v);
     if (isbn) { qTimer = setTimeout(() => handleLibIsbn(isbn), 220); return; }
     libScanMsg('');
     qTimer = setTimeout(() => { ui.q = v; renderLibrary(true); }, 200);
   });
   $('#q').addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
-    const isbn = isVideoLib() ? null : libQIsbn(e.target.value.trim());
+    const isbn = (isVideoLib() || isMathLib()) ? null : libQIsbn(e.target.value.trim());
     if (isbn) { e.preventDefault(); clearTimeout(qTimer); handleLibIsbn(isbn); }
   });
   /* 책나무 — 돋보기 버튼: 지금 #q 값으로 바로 검색 (ISBN이면 도서 정보 시트) */
@@ -8194,7 +8370,7 @@ function wire() {
     const v = el.value.trim();
     if (!v) { el.focus(); return; }
     clearTimeout(qTimer);
-    const isbn = isVideoLib() ? null : libQIsbn(v);
+    const isbn = (isVideoLib() || isMathLib()) ? null : libQIsbn(v);
     if (isbn) { handleLibIsbn(isbn); return; }
     libScanMsg('');
     ui.q = v;
@@ -8318,9 +8494,9 @@ function init() {
     if (mem.statKind === 'books' || mem.statKind === 'time') ui.statKind = mem.statKind;
     if (mem.statUnit === 'books' || mem.statUnit === 'pages') ui.statUnit = mem.statUnit;
     if (mem.pfMode === 'write' || mem.pfMode === 'view') ui.pfMode = mem.pfMode;
-    if (mem.libLang === 'ko' || mem.libLang === 'en' || mem.libLang === 'video') ui.libLang = mem.libLang;
+    if (mem.libLang === 'ko' || mem.libLang === 'en' || mem.libLang === 'video' || mem.libLang === 'math') ui.libLang = mem.libLang;
   }
-  /* 한글책이면 그 아이의 학년 위클리, 영어책이면 첫 분류, 영어영상이면 첫 단계(JD1) */
+  /* 한글책이면 그 아이의 학년 위클리, 영어책이면 첫 분류, 영어영상이면 첫 단계(JD1), 수학문제집이면 첫 학교급(초등) */
   ui.cat = normLibLang(ui.libLang) === 'ko' ? weeklyCatFor(ui.who) : '';
   ui.catAll = false;
   buildCatChips();
