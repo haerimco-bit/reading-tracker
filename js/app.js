@@ -2038,13 +2038,6 @@ function renderStats() {
 
   const rs = statsReads();
   const dated = rs.filter(r => r.date);
-  const books = new Set(rs.map(r => r.bid));
-  const thisMonth = dated.filter(r => r.date.slice(0, 7) === todayStr().slice(0, 7));
-
-  $('#kpis').innerHTML = `
-    <div class="kpi"><div class="v">${rs.length.toLocaleString()}</div><div class="k">읽은 횟수</div></div>
-    <div class="kpi"><div class="v">${books.size.toLocaleString()}</div><div class="k">읽은 책 수</div></div>
-    <div class="kpi"><div class="v">${thisMonth.length.toLocaleString()}</div><div class="k">이번 달</div></div>`;
 
   renderYearChart(rs, dated);
   renderMonthChart(dated);
@@ -2249,46 +2242,10 @@ function pageFmt(v) { return v.toLocaleString(); }
 function renderPageStats() {
   const rs = statsReads();
   const dated = rs.filter(r => r.date);
-  const today = todayStr();
-  const yearKey = today.slice(0, 4);
-  const monthKey = today.slice(0, 7);
-  let total = 0, yearP = 0, monthP = 0, todayP = 0, koP = 0, enP = 0;
-  const knownBooks = new Set(), allBooks = new Set();
-  for (const r of rs) {
-    const n = readPagesNum(r);
-    total += n;
-    if (r.date) {
-      if (r.date.slice(0, 4) === yearKey) yearP += n;
-      if (r.date.slice(0, 7) === monthKey) monthP += n;
-      if (r.date === today) todayP += n;
-    }
-    if (r.bid) {
-      allBooks.add(r.bid);
-      if (n > 0) knownBooks.add(r.bid);
-    }
-    if (n > 0) {
-      if (isKoBook(bookOf(r.bid))) koP += n; else enP += n;
-    }
-  }
-  const kpis = $('#pageKpis');
+  /* 2026-12-22: 상단 요약 카드(총 읽은 쪽수 ~ 오늘 쪽수 · 영어책/한글책 칩 · 쪽수 안내)와
+     연도별 읽은 쪽수 카드를 없애 쪽수 통계는 월별 읽은 쪽수부터 바로 보인다. */
   const psm = $('#pageStageMode');
   if (psm) psm.value = ui.stageMode;
-  if (kpis) kpis.innerHTML = `
-    <div class="kpi"><div class="v">${total.toLocaleString()}</div><div class="k">총 읽은 쪽수</div></div>
-    <div class="kpi"><div class="v">${yearP.toLocaleString()}</div><div class="k">올해 쪽수</div></div>
-    <div class="kpi"><div class="v">${monthP.toLocaleString()}</div><div class="k">이번 달 쪽수</div></div>
-    <div class="kpi"><div class="v">${todayP.toLocaleString()}</div><div class="k">오늘 쪽수</div></div>`;
-  const chips = $('#pageSummary');
-  if (chips) chips.innerHTML =
-    (ui.statCat === 'english' ? '' : `<span class="ps-chip">한글책 <b>${koP.toLocaleString()}</b>쪽</span>`) +
-    (ui.statCat === 'korean' ? '' : `<span class="ps-chip">영어책 <b>${enP.toLocaleString()}</b>쪽</span>`);
-  const note = $('#pageNote');
-  if (note) {
-    note.textContent = allBooks.size
-      ? `쪽수가 기록된 책 ${knownBooks.size.toLocaleString()}권 기준(전체 ${allBooks.size.toLocaleString()}권) · 쪽수 미기록은 0쪽으로 계산`
-      : '아직 읽은 기록이 없어요. 책을 읽고 쪽수(시작~끝)를 남기면 쪽수 통계가 채워져요.';
-  }
-  renderPageYearChart(rs, dated);
   renderPageMonthChart(dated);
   renderPageWeekChart(dated);
   renderPageStageChart();
@@ -2300,38 +2257,6 @@ function renderPageStats() {
     if (t) t.textContent = '선택한 기간의 책';
     const box = $('#pagePeriodBooks');
     if (box) box.innerHTML = '<p class="muted">막대를 누르면 그 기간에 읽은 책이 나옵니다.</p>';
-  }
-}
-
-function renderPageYearChart(rs, dated) {
-  const sums = new Map();
-  for (const r of dated) {
-    const y = r.date.slice(0, 4);
-    sums.set(y, (sums.get(y) || 0) + readPagesNum(r));
-  }
-  const undated = rs.filter(r => !r.date);
-  const years = [...sums.keys()].sort();
-  const max = Math.max(1, ...sums.values());
-  const box = $('#chartPageYear');
-  if (!box) return;
-  box.innerHTML = '';
-  if (!years.length) {
-    box.innerHTML = '<p class="hint">아직 날짜가 있는 기록이 없어요. 책을 스캔해 읽음을 남겨 보세요.</p>';
-  } else {
-    for (const y of years) {
-      const el = barEl(y + '년', sums.get(y), max,
-        ui.period && ui.period.kind === 'year' && ui.period.key === y, 'pgs', pageFmt);
-      el.onclick = () => { ui.period = { kind: 'year', key: y, label: y + '년' }; renderStats(); };
-      box.appendChild(el);
-    }
-  }
-  const note = $('#pageYearNote');
-  if (note) {
-    note.innerHTML = undated.length
-      ? `<button class="linklike" id="pageSeedLink">스캔 전 읽음 표시 ${undated.length.toLocaleString()}권</button> — 날짜가 없어 연도 통계에서 뺐습니다. 단계별 통계에는 포함됩니다.`
-      : '';
-    const sl = $('#pageSeedLink');
-    if (sl) sl.onclick = () => { ui.period = { kind: 'seed', key: '', label: '스캔 전 읽음 표시' }; renderStats(); };
   }
 }
 
@@ -2669,24 +2594,25 @@ function renderStatKindView(rs) {
   }
   for (const st of stages) maxTotal = Math.max(maxTotal, stageTotal.get(st));
 
-  let html = `<div class="stat-matrix-scroll"><table class="stat-kind-table unit-${ui.statUnit}"><thead><tr><th class="sm-corner">단계</th><th>계(${w})</th>`;
+  /* 세로 '계' 열은 맨 오른쪽 끝으로 (2026-12-22) — 단계 | 종류… | 계 */
+  let html = `<div class="stat-matrix-scroll"><table class="stat-kind-table unit-${ui.statUnit}"><thead><tr><th class="sm-corner">단계</th>`;
   for (const k of kinds) html += `<th>${esc(k)}</th>`;
-  html += '</tr></thead><tbody>';
+  html += `<th>계(${w})</th></tr></thead><tbody>`;
   for (const st of stages) {
     const mk = cells.get(st);
     const tot = stageTotal.get(st);
     html += `<tr><th class="sm-corner">${esc(st)}</th>`;
-    html += `<td class="kt-cell${tot === maxTotal ? ' sm-mx' : ''}"><b>${tot.toLocaleString()}</b><i>${statPct(tot, grand)}</i></td>`;
     for (const k of kinds) {
       const v = mk.get(k) || 0;
       if (!v) { html += '<td class="kt-cell sm-z"><b>-</b><i></i></td>'; continue; }
       html += `<td class="kt-cell${v === colMax[k] ? ' sm-mx' : ''}"><b>${v.toLocaleString()}</b><i>${statPct(v, kindTotal.get(k))}</i></td>`;
     }
+    html += `<td class="kt-cell${tot === maxTotal ? ' sm-mx' : ''}"><b>${tot.toLocaleString()}</b><i>${statPct(tot, grand)}</i></td>`;
     html += '</tr>';
   }
   html += '</tbody><tfoot><tr class="sm-total"><th class="sm-corner">계</th>';
-  html += `<td class="kt-cell"><b>${grand.toLocaleString()}</b><i>100%</i></td>`;
   for (const k of kinds) html += `<td class="kt-cell"><b>${kindTotal.get(k).toLocaleString()}</b><i>100%</i></td>`;
+  html += `<td class="kt-cell"><b>${grand.toLocaleString()}</b><i>100%</i></td>`;
   html += '</tr></tfoot></table></div>';
   wrap.innerHTML = html;
 
