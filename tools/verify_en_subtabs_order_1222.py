@@ -93,7 +93,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(700)
     st2 = subtab_state(page)
     check('단계별 클릭 시 선택이 단계별로 바뀜', st2['on'] == '단계별' and st2['selected'] == ['stage'], (st2['on'], st2['selected']))
-    check('단계 칩 열림 (전체 + J단계)', (not st2['stageHidden']) and st2['stageChips'][0] == '전체' and any(c.startswith('J') for c in st2['stageChips']), st2['stageChips'])
+    check('단계 칩 열림 (J단계 + 맨 끝 전체)', (not st2['stageHidden']) and st2['stageChips'][-1] == '전체' and any(c.startswith('J') for c in st2['stageChips']), st2['stageChips'])
     check('단계별 카운트 문구 — 범위 · J칩 형식', ('—' in st2['count']) and st2['count'].endswith('권 표시'), st2['count'])
     page.screenshot(path=f'{SHOT}/en-subtab-{TAG}-02-stage.png')
 
