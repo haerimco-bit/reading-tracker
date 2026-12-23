@@ -197,6 +197,107 @@ function seedReadLogs() {
   if (changed) { reindex(); Store.save(); }
 }
 
+/* ============================================================ 학습노트 시드 (books.json notes)
+   잠수네 집듣·흘듣 목록에서 옮긴 날짜별 기록을 학습노트에 반영한다.
+   기기에 이미 있는 노트(사용자가 직접 적은 기록)는 보존하고 겹치지 않는 책·영상 기록만 더한다.
+   반영한 시드는 state.noteSeeded 에 남겨, 사용자가 지운 기록이 다시 살아나지 않게 한다. */
+function seedNotes() {
+  const seeds = Array.isArray(DATA.notes) ? DATA.notes : [];
+  if (!seeds.length) return;
+  const applied = (Store.state.noteSeeded && typeof Store.state.noteSeeded === 'object') ? Store.state.noteSeeded : {};
+  const nk = s => String(s || '').toLowerCase().replace(/[\s\W_]+/g, '');
+  let changed = false;
+  for (const sd of seeds) {
+    if (!sd || !sd.who || !sd.date || !sd.items) continue;
+    const ls = sd.items.listen, ss = sd.items.stream;
+    const key = [sd.who, sd.date,
+      ls ? ((ls.min || 0) + ':' + ((ls.books || []).length)) : '-',
+      ss ? ((ss.min || 0) + ':' + ((ss.logs || []).length)) : '-' ].join('|');
+    if (applied[key]) continue;
+    let note = Store.state.notes.find(n => n.who === sd.who && n.date === sd.date);
+    if (!note) {
+      note = { id: 'n_' + sd.who + '_' + sd.date, who: sd.who, date: sd.date, items: {}, pfItems: {}, draftItems: null, ts: Date.now() };
+      for (const k of Store.NOTE_KEYS) note.items[k] = { min: 0, memo: '' };
+      Store.state.notes.push(note);
+    }
+    if (!note.items) note.items = {};
+    let touched = false;
+
+    /* 집중듣기 — 같은 날 같은 책은 합산해 한 줄로, 이미 그 책이 있는 날은 건너뛴다 */
+    if (ls && Array.isArray(ls.books) && ls.books.length) {
+      const cur = (note.items.listen && typeof note.items.listen === 'object') ? note.items.listen : { min: 0, memo: '', books: [] };
+      const books = Array.isArray(cur.books) ? cur.books.slice() : [];
+      const curSum = books.reduce((s, b) => s + (+b.min || 0), 0);
+      const leftover = Math.max(0, (+cur.min || 0) - curSum);
+      const memos = String(cur.memo || '').split(',').map(s => s.trim()).filter(Boolean);
+      let added = 0;
+      for (const sb of ls.books) {
+        const m = +sb.min || 0;
+        if (!(m > 0)) continue;
+        if (books.some(b => (sb.id && b.id === sb.id) || nk(b.title) === nk(sb.title))) continue;
+        books.push({ id: sb.id || '', title: sb.title || '', level: sb.level || '', cover: sb.cover || null, min: m, lastMin: m });
+        added += m;
+        if (sb.title && memos.indexOf(sb.title) < 0) memos.push(sb.title);
+      }
+      if (added > 0) {
+        cur.books = books;
+        cur.min = leftover + books.reduce((s, b) => s + (+b.min || 0), 0);
+        cur.memo = memos.join(', ');
+        note.items.listen = cur;
+        touched = true;
+      }
+    }
+
+    /* 흘려듣기 — 시드 로그 한 줄 = 목록 한 행. 사용자가 같은 날 같은 제목·같은 시간을 이미 적었으면 건너뛴다 */
+    if (ss && Array.isArray(ss.logs) && ss.logs.length) {
+      const cur = (note.items.stream && typeof note.items.stream === 'object') ? note.items.stream : { min: 0, memo: '', videos: [], logs: [] };
+      const logs = Array.isArray(cur.logs) ? cur.logs.slice() : [];
+      const videos = Array.isArray(cur.videos) ? cur.videos.slice() : [];
+      const logsSum = logs.reduce((s, l) => s + (+l.min || 0), 0);
+      let leftover = logs.length ? Math.max(0, (+cur.min || 0) - logsSum) : (+cur.min || 0);
+      if (!logs.length && leftover > 0) {
+        logs.push({ rid: 'ss_' + sd.who + '_' + sd.date.replace(/-/g, '') + '_prev', date: sd.date, id: '', title: cur.memo || '흘려듣기', stage: '', cover: '', min: leftover, rate: 0, ts: 0 });
+        leftover = 0;
+      }
+      const avail = new Map();
+      for (const l of logs) {
+        const k = nk(l.title) + '|' + (+l.min || 0) + '|' + (l.date || sd.date);
+        avail.set(k, (avail.get(k) || 0) + 1);
+      }
+      const memos = String(cur.memo || '').split(',').map(s => s.trim()).filter(Boolean);
+      let added = 0;
+      for (const sl of ss.logs) {
+        const m = +sl.min || 0;
+        if (!(m > 0)) continue;
+        if (sl.rid && logs.some(l => l.rid === sl.rid)) continue;
+        const d = sl.date || sd.date;
+        const k = nk(sl.title) + '|' + m + '|' + d;
+        if ((avail.get(k) || 0) > 0) { avail.set(k, avail.get(k) - 1); continue; }
+        logs.push({ rid: sl.rid || ('ss_' + sd.who + '_' + d.replace(/-/g, '') + '_' + logs.length), date: d, id: sl.id || '', title: sl.title || '흘려듣기', stage: sl.stage || '', cover: sl.cover || '', min: m, rate: +sl.rate || 0, ts: 0 });
+        added += m;
+        const v = videos.find(x => (sl.id && x.id === sl.id) || nk(x.title) === nk(sl.title));
+        if (v) { v.min = (+v.min || 0) + m; v.lastMin = m; if (!v.cover) v.cover = sl.cover || ''; }
+        else videos.push({ id: sl.id || '', title: sl.title || '흘려듣기', stage: sl.stage || '', cover: sl.cover || '', min: m, lastMin: m, rate: +sl.rate || 0 });
+        const label = (sl.stage ? '[' + sl.stage + '] ' : '') + (sl.title || '흘려듣기');
+        if (memos.indexOf(label) < 0) memos.push(label);
+      }
+      if (added > 0) {
+        cur.logs = logs;
+        cur.videos = videos;
+        cur.min = leftover + logs.reduce((s, l) => s + (+l.min || 0), 0);
+        cur.memo = memos.join(', ');
+        note.items.stream = cur;
+        touched = true;
+      }
+    }
+
+    applied[key] = 1;
+    changed = true;
+    if (touched) note.ts = Date.now();
+  }
+  if (changed) { Store.state.noteSeeded = applied; Store.save(); }
+}
+
 /* ============================================================ UI 상태 */
 function curMonthStr() { return String(new Date().getMonth() + 1).padStart(2, '0'); }
 const ui = {
@@ -8766,6 +8867,7 @@ function init() {
   seedInitialReads();
   reindex();
   seedReadLogs();
+  seedNotes();
   wire();
   buildCatChips();
   buildLevelOptions();
