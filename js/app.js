@@ -6805,6 +6805,43 @@ window.removeCustomVideo = function(id) {
   toast(`'${title}' 영상을 삭제했어요`);
 };
 
+/* 2026-12-24 요청: 영상 목록에서 뺀 v0645(Gabby's Dollhouse: Makers and Bakers Holiday)가
+   이미 기기에 시드된 학습노트·최근 흘려듣기에 남아 있으면 한 번만 정리한다. 다른 영상·도서 기록은 그대로 둔다. */
+function cleanupRemovedVideoV0645Once() {
+  const KEY = 'chaeknamu.cleanup.v0645.v1';
+  try { if (localStorage.getItem(KEY)) return; } catch (e) { return; }
+  const VID = 'v0645';
+  const TITLE = "Gabby's Dollhouse: Makers and Bakers Holiday 시리즈 (개비의 매직 하우스: 만들고 굽는 신나는 홀리데이 시리즈)";
+  const MEMO = '[JD-] ' + TITLE;
+  const hitId = (x) => !!x && (x.id === VID || x.title === TITLE);
+  let changed = false;
+  for (const n of (Store.state.notes || [])) {
+    const st = n.items && n.items.stream;
+    if (!st) continue;
+    const logs = Array.isArray(st.logs) ? st.logs : [];
+    const vids = Array.isArray(st.videos) ? st.videos : [];
+    const dropLogs = logs.filter(hitId), dropVids = vids.filter(hitId);
+    if (!dropLogs.length && !dropVids.length) continue;
+    const dropMin = dropLogs.length ? dropLogs.reduce((s, l) => s + (+l.min || 0), 0)
+                                    : dropVids.reduce((s, v) => s + (+v.min || 0), 0);
+    st.logs = logs.filter(x => !hitId(x));
+    st.videos = vids.filter(x => !hitId(x));
+    st.min = Math.max(0, (+st.min || 0) - dropMin);
+    st.memo = String(st.memo || '').split(',').map(s => s.trim())
+      .filter(s => s && s !== MEMO && s.indexOf(TITLE) < 0).join(', ');
+    if (!st.logs.length && !st.videos.length && !(st.min > 0) && !st.memo) delete n.items.stream;
+    changed = true;
+  }
+  const rv = Store.state.recentVideos || {};
+  for (const who of Object.keys(rv)) {
+    const arr = rv[who] || [];
+    const left = arr.filter(x => !hitId(x));
+    if (left.length !== arr.length) { rv[who] = left; changed = true; }
+  }
+  if (changed) Store.save();
+  try { localStorage.setItem(KEY, '1'); } catch (e) {}
+}
+
 /* 2026-12-03 요청: '새 영상 등록'으로 잘못 올린 '넷플릭스'를 한 번만 정리한다. */
 function cleanupNetflixVideoOnce() {
   const KEY = 'chaeknamu.cleanup.netflix.v1';
@@ -8868,6 +8905,7 @@ function init() {
   reindex();
   seedReadLogs();
   seedNotes();
+  cleanupRemovedVideoV0645Once();
   wire();
   buildCatChips();
   buildLevelOptions();
