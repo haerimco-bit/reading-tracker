@@ -3179,6 +3179,9 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#dfd6c7
 .bi-row-en{background:#eef6ec}
 .bi-row-en .bi-k{color:#3f7d4e}
 .bi-row-en .bi-v{color:#1f5c2e; font-weight:800}
+.bi-row-ko{background:#fdf3e2}
+.bi-row-ko .bi-k{color:#9a6a28}
+.bi-row-ko .bi-v{color:#7a4e12; font-weight:800}
 .bi-read{margin-top:14px}
 .bi-read-title{font-size:13px; font-weight:800; color:#2a2a2a; margin-bottom:7px}
 .bi-child{display:flex; align-items:center; gap:8px; padding:8px 12px; margin-bottom:6px;

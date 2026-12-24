@@ -2006,9 +2006,10 @@ function openBookInfo(idOrBook, opts) {
       : `<div class="bi-series">${seriesBars(b, true)}<span>개별 권수가 목록에 없어 읽은 비율은 알 수 없어요 — 읽은 시리즈는 <b>일부 읽음</b>으로만 표시합니다.</span></div>`)
     : '';
 
-  /* 한글책의 영어 원서 제목(titleEn, 영어책 열) — 상세 정보 맨 위에 눈에 띄게 표시 (2026-12-24) */
+  /* 한글책의 영어 원서 제목(titleEn, 영어책 열)·영어책의 한글 번역 제목(koTitle, 번역서 열)을 상세 정보 맨 위에 눈에 띄게 표시 (2026-12-24) */
   const titleEnTxt = b.titleEn ? ((b.levelEn ? `[${b.levelEn}] ` : '') + b.titleEn) : '';
   const rows = [
+    ['한글책', b.koTitle || ''],
     ['영어책', titleEnTxt],
     ['단계', b.level ? formatLevel(b.level) : ''],
     ['종류', b.kind || cats.map(shortCat).join(', ')],
@@ -2032,7 +2033,7 @@ function openBookInfo(idOrBook, opts) {
     </div>
     ${seriesLinkHtml(b, sHead)}
     ${rows.length ? `<div class="bi-table">${rows.map(([k, v]) =>
-      `<div class="bi-row${k === '영어책' ? ' bi-row-en' : ''}"><span class="bi-k">${k}</span><span class="bi-v">${esc(v)}</span></div>`).join('')}</div>` : ''}
+      `<div class="bi-row${k === '영어책' ? ' bi-row-en' : (k === '한글책' ? ' bi-row-ko' : '')}"><span class="bi-k">${k}</span><span class="bi-v">${esc(v)}</span></div>`).join('')}</div>` : ''}
     <div class="bi-read">
       <div class="bi-read-title">읽은 기록</div>
       ${statusHtml}
