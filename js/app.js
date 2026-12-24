@@ -933,6 +933,11 @@ function renderLibrary(reset) {
   if (panel) panel.hidden = !weekly;
   if (weeks) weeks.hidden = !(weekly || best);
   if (grid) grid.hidden = weekly || best;
+  /* 검색 결과와 영어영상 탭은 한 줄에 5권씩 (2026-12-24) — 한글책·영어책 일반 목록 그리드는 그대로 4열 */
+  if (grid) {
+    grid.classList.toggle('search-grid', searching);
+    grid.classList.toggle('video-grid', video && !searching);
+  }
   if (moreWrap) moreWrap.hidden = weekly;
   /* 위클리·베스트 보기와 영어영상·수학문제집 탭에서는 책 전용 칸을 내려 둔다 (통합 검색 중에는 그 아래 온라인 결과까지 쓴다) */
   const libOnline = $('#libOnlineSec');

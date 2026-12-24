@@ -424,6 +424,36 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   background:rgba(255,253,249,.92); border-radius:999px; padding:2px 4px; box-shadow:0 0 0 1px rgba(17,17,17,.08)}
 .book .lv2{color:#8a8578}
 
+/* ---------- 검색 결과 · 영어영상 탭: 한 줄에 5권 (2026-12-24) ----------
+   폰 390px·360px에서도 한 줄에 5권이 들어가도록 간격·표지 모서리·제목/단계 글자 크기를 줄이고,
+   제목은 두 줄 말줄임, 단계·분류 줄은 한 줄 말줄임으로 가로 넘침을 막는다.
+   책나무의 한글책·영어책 일반 목록 그리드(.grid)는 그대로 4열이다. */
+.grid.search-grid, .grid.video-grid{grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px 6px}
+.grid.search-grid .book, .grid.video-grid .book{min-width:0}
+.grid.search-grid .book .cov, .grid.video-grid .book .cov{border-radius:8px}
+.grid.search-grid .book .tt, .grid.video-grid .book .tt{
+  font-size:10.5px; line-height:1.28; margin-top:4px; letter-spacing:-.03em;
+  overflow-wrap:anywhere;
+}
+.grid.search-grid .book .lv, .grid.video-grid .book .lv{
+  font-size:9px; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.grid.search-grid .dots, .grid.video-grid .dots{top:4px; right:4px; gap:2px}
+.grid.search-grid .dot, .grid.video-grid .dot{width:7px; height:7px}
+@media (max-width:360px){
+  .grid.search-grid, .grid.video-grid{gap:10px 5px}
+  .grid.search-grid .book .tt, .grid.video-grid .book .tt{font-size:10px}
+  .grid.search-grid .book .lv, .grid.video-grid .book .lv{font-size:8.5px}
+}
+@media (min-width:760px){
+  .grid.search-grid, .grid.video-grid{grid-template-columns:repeat(5,minmax(0,1fr)); gap:18px 14px}
+  .grid.search-grid .book .cov, .grid.video-grid .book .cov{border-radius:10px}
+  .grid.search-grid .book .tt, .grid.video-grid .book .tt{
+    font-size:12px; line-height:1.32; margin-top:5px; letter-spacing:-.02em;
+  }
+  .grid.search-grid .book .lv, .grid.video-grid .book .lv{font-size:10.5px; margin-top:2px}
+}
+
 /* ---------- 책나무 · 위클리 Plan/월/주차 보기 ---------- */
 .wk-panel{margin-bottom:12px}
 .wk-plans{display:flex; gap:2px; background:#f8f7f3; border:1px solid #ece7de; padding:6px; border-radius:14px; margin-bottom:0}
