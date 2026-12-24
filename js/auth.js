@@ -15,8 +15,8 @@
   'use strict';
 
   var AUTH_KEY = 'chaeknamu.auth.v1';
-  var BUNDLE_URL = 'data/bundle.enc.json?v=202612241218';
-  var APP_URL = 'js/app.js?v=202612241218';
+  var BUNDLE_URL = 'data/bundle.enc.json?v=202612241621';
+  var APP_URL = 'js/app.js?v=202612241621';
   var WRONG_PW = '비밀번호가 맞지 않습니다';
 
   var gate, form, input, btn, errBox, chk, eye;
