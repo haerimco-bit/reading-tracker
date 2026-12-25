@@ -1,7 +1,18 @@
 
+/* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
+   우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
+   data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
+const COVER_VER = '202612251918';
+function coverUrl(u) {
+  if (!u) return u;
+  const s = String(u);
+  if (s.startsWith('data:') || /^(https?:)?\/\//i.test(s)) return s;
+  return s + (s.includes('?') ? '&' : '?') + 'v=' + COVER_VER;
+}
+
 function videoCoverImg(v) {
   if (v && v.cover) {
-    return `<img src="${esc(v.cover)}" alt="${esc(v.title)}" loading="lazy">`;
+    return `<img src="${esc(coverUrl(v.cover))}" alt="${esc(v.title)}" loading="lazy">`;
   }
   return `<div class="cov-ph">🎬</div>`;
 }
@@ -1101,7 +1112,7 @@ function renderLibVideos(reset) {
 
 /* 영상 시트 포스터 — 못 불러오면 🎬 자리 표시로 바꾼다 */
 function infoVideoCover(v) {
-  if (v && v.cover) return `<img loading="lazy" src="${esc(v.cover)}" alt="" onerror="onInfoCoverError(this)">`;
+  if (v && v.cover) return `<img loading="lazy" src="${esc(coverUrl(v.cover))}" alt="" onerror="onInfoCoverError(this)">`;
   return '<div class="info-cov-ph">🎬</div>';
 }
 
@@ -1186,7 +1197,7 @@ function mathTextCoverHtml(m, cls) {
   return textCoverHtml({ title: m ? m.title : '' }, cls);
 }
 function mathCoverHtml(m, cls) {
-  if (m && m.cover) return `<img loading="lazy" src="${esc(m.cover)}" alt="" data-mid="${esc(m.id || '')}"${cls ? ` data-cls="${esc(cls)}"` : ''} onerror="onMathCoverError(this)">`;
+  if (m && m.cover) return `<img loading="lazy" src="${esc(coverUrl(m.cover))}" alt="" data-mid="${esc(m.id || '')}"${cls ? ` data-cls="${esc(cls)}"` : ''} onerror="onMathCoverError(this)">`;
   return mathTextCoverHtml(m, cls);
 }
 window.onMathCoverError = function (img) {
@@ -1850,7 +1861,7 @@ function textCoverHtml(b, cls) {
     `<span class="tcov-t">${esc(p.t)}</span>${sub}</span></div>`;
 }
 function coverImg(b, cls) {
-  if (b.cover) return `<img loading="lazy" src="${b.cover}" alt="" data-bid="${esc(b.id || '')}"${cls ? ` data-cls="${esc(cls)}"` : ''} onerror="onBookCoverError(this)">`;
+  if (b.cover) return `<img loading="lazy" src="${esc(coverUrl(b.cover))}" alt="" data-bid="${esc(b.id || '')}"${cls ? ` data-cls="${esc(cls)}"` : ''} onerror="onBookCoverError(this)">`;
   return textCoverHtml(b, cls);
 }
 /* 표지를 불러오지 못한 책도 제목 텍스트 표지로 바꾼다 */
@@ -2075,7 +2086,7 @@ window.onInfoCoverError = function (img) {
   if (tc && img.parentNode) img.parentNode.replaceChild(tc, img);
 };
 function infoCover(b) {
-  if (b.cover) return `<img loading="lazy" src="${esc(b.cover)}" alt="" data-bid="${esc(b.id || '')}" onerror="onInfoCoverError(this)">`;
+  if (b.cover) return `<img loading="lazy" src="${esc(coverUrl(b.cover))}" alt="" data-bid="${esc(b.id || '')}" onerror="onInfoCoverError(this)">`;
   return textCoverHtml(b, 'big');
 }
 
@@ -3985,7 +3996,7 @@ function renderVideoResults(q, box) {
   }
   box.innerHTML = list.map(v => `
     <button class="vp-item" data-vid="${v.id}">
-      <div class="vp-cov">${v.cover ? `<img loading="lazy" src="${v.cover}" alt="">` : '🎬'}</div>
+      <div class="vp-cov">${v.cover ? `<img loading="lazy" src="${esc(coverUrl(v.cover))}" alt="">` : '🎬'}</div>
       <div class="vp-info">
         <div class="vp-title">${esc(v.title)}</div>
         <div class="vp-meta"><span class="vp-badge">${esc(v.stage)}</span>
