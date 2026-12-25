@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202612252121';
+const COVER_VER = '202612252303';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -1000,6 +1000,13 @@ function matchesMathQuery(m, q) {
   const tokens = Array.isArray(q) ? q : queryTokens(q);
   return hasAllTokens([m.title, m.publisher, m.path, m.area, m.step, m.school], tokens);
 }
+/* 검색 결과에서 시리즈 대표(isSeriesEntry)를 낱권보다 맨 앞에 둔다 (2026-12-25)
+   — 요청: "내가 검색을 하면 시리즈가 맨위로 나오게해줘 / 낱권들보다". 나머지 상대 순서는 유지. */
+function seriesEntriesFirst(list) {
+  const ser = [], rest = [];
+  for (const b of list) (isSeriesEntry(b) ? ser : rest).push(b);
+  return ser.concat(rest);
+}
 function unifiedSearchGroups() {
   const tokens = queryTokens(ui.q);
   const heldKo = [], heldEn = [], ko = [], en = [];
@@ -1011,8 +1018,9 @@ function unifiedSearchGroups() {
   }
   const vids = allVideos().filter(v => matchesVideoQuery(v, tokens));
   const mathHits = MATHBOOKS.filter(m => matchesMathQuery(m, tokens));
-  /* 우리집 책장 보유 책은 별도 묶음 없이 한글책·영어책 묶음 안에 앞쪽으로 바로 넣는다 (2026-12-21) */
-  const koItems = [...heldKo, ...ko], enItems = [...heldEn, ...en];
+  /* 우리집 책장 보유 책은 별도 묶음 없이 한글책·영어책 묶음 안에 앞쪽으로 바로 넣는다 (2026-12-21)
+     시리즈 대표는 그 앞, 묶음 맨 위에 둔다 (2026-12-25) */
+  const koItems = seriesEntriesFirst([...heldKo, ...ko]), enItems = seriesEntriesFirst([...heldEn, ...en]);
   const groups = [
     { label: '한글책', unit: '권', items: koItems.map(b => ({ type: 'book', b })) },
     { label: '영어책', unit: '권', items: enItems.map(b => ({ type: 'book', b })) },
@@ -5691,12 +5699,14 @@ function renderBookSearchResults() {
   /* 검색어를 공백으로 나눠 단어 순서와 상관없이 모든 단어가 든 책을 찾는다 (2026-12-22) —
      '가방 들어주는 아이' ↔ '가방 들어 주는 아이', '마법 천자문' 같은 검색 */
   const tokens = queryTokens(rawQ);
-  const localMatch = allBooks().filter(b => {
+  const localFound = allBooks().filter(b => {
     const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책')) ||
                  (b.level && b.level.startsWith('JK'));
     if (isEng ? isKo : !isKo) return false;
     return hasAllTokens([b.title, b.author, b.titleEn, b.koTitle, b.isbn, b.isbn13], tokens);
   });
+  /* 시리즈 대표를 낱권보다 먼저 — 10건 자르기 전에 맨 위에 오게 (2026-12-25) */
+  const localMatch = seriesEntriesFirst(localFound);
   const hits = bugSearchMore ? localMatch : localMatch.slice(0, 10);
   const moreN = localMatch.length - hits.length;
 
