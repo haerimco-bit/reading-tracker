@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202612272326';
+const COVER_VER = '202612272339';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -1007,6 +1007,12 @@ function seriesEntriesFirst(list) {
   for (const b of list) (isSeriesEntry(b) ? ser : rest).push(b);
   return ser.concat(rest);
 }
+/* 영어영상도 검색 결과에서 시리즈 대표(isSeries)를 개별 편보다 맨 앞에 둔다 (2026-12-27) */
+function videoSeriesEntriesFirst(list) {
+  const ser = [], rest = [];
+  for (const v of list) (isVideoSeriesEntry(v) ? ser : rest).push(v);
+  return ser.concat(rest);
+}
 function unifiedSearchGroups() {
   const tokens = queryTokens(ui.q);
   const heldKo = [], heldEn = [], ko = [], en = [];
@@ -1016,7 +1022,7 @@ function unifiedSearchGroups() {
     if (isShelfHeld(b)) (isKo ? heldKo : heldEn).push(b);
     else (isKo ? ko : en).push(b);
   }
-  const vids = allVideos().filter(v => matchesVideoQuery(v, tokens));
+  const vids = videoSeriesEntriesFirst(allVideos().filter(v => matchesVideoQuery(v, tokens)));
   const mathHits = MATHBOOKS.filter(m => matchesMathQuery(m, tokens));
   /* 우리집 책장 보유 책은 별도 묶음 없이 한글책·영어책 묶음 안에 앞쪽으로 바로 넣는다 (2026-12-21)
      시리즈 대표는 그 앞, 묶음 맨 위에 둔다 (2026-12-25) */
@@ -1076,10 +1082,107 @@ function renderUnifiedSearch(reset) {
    카드를 누르면 도서 정보 시트와 같은 조회 전용 시트가 열리고, 거기서 책벌레 흘려듣기로 바로 갈 수 있다. */
 function allVideos() { return VIDEOS.concat(customVideos()); }
 
+/* ============================================================ 영어영상 시리즈 (2026-12-27)
+   Home Alone 시리즈처럼 videos.json 에 isSeries:true 대표(v0278)가 있고 개별 편이 series:"<대표 id>"로
+   묶인 영상을 책 시리즈처럼 다룬다. 영어영상 탭 기본 목록에서는 개별 편을 대표 카드 안으로 숨기고
+   (통합검색에서는 개별 편도 찾는다), 대표를 누르면 상세 시트에 개별 영상 목록과 은우·지우 시청 현황을 보여 준다. */
+function isVideoSeriesEntry(v) { return !!(v && v.isSeries && v.id); }
+let VIDEO_SERIES_MEMBERS = null;
+function videoSeriesMembers(v) {
+  if (!v || !v.id) return [];
+  if (!VIDEO_SERIES_MEMBERS) {
+    VIDEO_SERIES_MEMBERS = new Map();
+    for (const x of allVideos()) {
+      if (!x || !x.series) continue;
+      const arr = VIDEO_SERIES_MEMBERS.get(x.series) || [];
+      arr.push(x);
+      VIDEO_SERIES_MEMBERS.set(x.series, arr);
+    }
+  }
+  return VIDEO_SERIES_MEMBERS.get(v.id) || [];
+}
+let VIDEO_SERIES_HEAD_IDS = null;
+function isVideoSeriesMember(v) {
+  if (!VIDEO_SERIES_HEAD_IDS) {
+    VIDEO_SERIES_HEAD_IDS = new Set(allVideos().filter(isVideoSeriesEntry).map(x => x.id));
+  }
+  return !!(v && v.series && VIDEO_SERIES_HEAD_IDS.has(v.series));
+}
+function videoSeriesHeadOf(v) {
+  if (!v || !v.series) return null;
+  const h = VIDEOS.find(x => x.id === v.series);
+  return (h && isVideoSeriesEntry(h)) ? h : null;
+}
+/* 이 아이가 이 영상을 본 흘려듣기 기록 — 로그(id 또는 제목 일치), 로그가 없던 옛 기록(videos 합계)도 찾는다.
+   기존 v0278 에 직접 남긴 기록(id v0278 · 제목 'Home Alone 시리즈(나홀로 집에)')도 그대로 찾아진다. */
+function videoStreamLogs(who, v) {
+  const out = [];
+  if (!v) return out;
+  const key = normTitle(v.title);
+  const hit = e => !!e && ((e.id && e.id === v.id) || (key && normTitle(e.title) === key));
+  for (const n of (Store.state.notes || [])) {
+    if (who && n.who !== who) continue;
+    const st = n.items && n.items.stream;
+    if (!st) continue;
+    const logs = Array.isArray(st.logs) ? st.logs : [];
+    if (logs.length) {
+      for (const lg of logs) if (hit(lg)) out.push({ who: n.who, date: lg.date || n.date, min: +lg.min || 0, rate: +lg.rate || 0, title: lg.title || '', rid: lg.rid || '' });
+    } else if (Array.isArray(st.videos)) {
+      for (const vv of st.videos) if (hit(vv)) out.push({ who: n.who, date: n.date, min: +vv.min || 0, rate: +vv.rate || 0, title: vv.title || '', rid: '' });
+    }
+  }
+  out.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  return out;
+}
+/* 한 아이의 시리즈 시청률 { members, read, total, pct } — 시리즈 자체(v0278)에만 남은 예전 기록도
+   1편으로 치고(책 시리즈와 같은 규칙), 개별 편을 새로 기록하면 그만큼 더해진다 (최대 전체 편수) */
+function videoSeriesProgress(v, who) {
+  const members = videoSeriesMembers(v);
+  if (members.length) {
+    const total = members.length;
+    let read = members.filter(m => videoStreamLogs(who, m).length > 0).length;
+    if (videoStreamLogs(who, v).length > 0) read = Math.min(total, read + 1);
+    const pct = read === 0 ? 0 : Math.max(12, Math.min(100, Math.round(read / total * 100)));
+    return { members: true, read, total, pct };
+  }
+  const read = videoStreamLogs(who, v).length > 0 ? 1 : 0;
+  return { members: false, read, total: 0, pct: read ? 28 : 0 };
+}
+function videoSeriesBars(v, inline) {
+  const e = videoSeriesProgress(v, 'eunwoo'), j = videoSeriesProgress(v, 'jiu');
+  const label = w => (w.members ? `${w.read}/${w.total}편` : (w.read ? '일부 시청' : '아직 안 봄'));
+  const tip = `은우 ${label(e)} · 지우 ${label(j)} (시리즈)`;
+  const track = (pct, cls) => `<span class="sb-track ${cls}"><i style="height:${pct}%"></i></span>`;
+  return `<span class="sbars${inline ? ' inline' : ''}" role="img" title="${esc(tip)}" aria-label="${esc(tip)}">` +
+    track(e.pct, 'eon') + track(j.pct, 'jiu') + '</span>';
+}
+/* 시리즈 개별 영상 목록(.sm-list) 안의 줄들 — 도서 시리즈의 개별 책 줄과 같은 모양 */
+function videoSeriesMemberRowsHtml(members) {
+  return members.map(m => {
+    const e = videoStreamLogs('eunwoo', m).length > 0, j = videoStreamLogs('jiu', m).length > 0;
+    return `<button type="button" class="sm-row" data-vid="${esc(m.id)}">
+      <span class="sm-cov">${videoCoverImg(m)}</span>
+      <span class="sm-main">
+        <span class="sm-tt">${esc(m.title)}</span>
+        <span class="sm-lv">${esc([m.stage || '', m.year ? m.year + '년' : '', m.minutes ? m.minutes + '분' : ''].filter(Boolean).join(' · '))}</span>
+      </span>
+      <span class="sm-read">${e ? '<span class="sm-dot eon" title="은우 시청"></span>' : ''}${j ? '<span class="sm-dot jiu" title="지우 시청"></span>' : ''}</span>
+    </button>`;
+  }).join('');
+}
+/* 영상 시트 제목 아래 — 시리즈에 속한 영상이면 시리즈 대표(전체 보기)로 가는 버튼 */
+function videoSeriesLinkHtml(v, head) {
+  if (!head || head.id === v.id) return '';
+  return `<button type="button" class="bi-series-link" id="biVideoSeriesLink" data-head="${esc(head.id)}">` +
+    `<span class="bsl-ico">🎬</span><span class="bsl-name">${esc(head.title)}</span><span class="bsl-go">전체 보기 ›</span></button>`;
+}
+
 function filteredVideos() {
   const q = queryTokens(ui.q);
   const out = [];
   for (const v of allVideos()) {
+    /* 시리즈 개별 편은 기본 목록에서 빼고 대표 카드 안에 보여 준다 (검색어가 있으면 통합검색에서 그대로 찾는다) */
+    if (!q.length && isVideoSeriesMember(v)) continue;
     /* 단계 칩은 목록을 거르고, 검색어를 넣으면 고른 단계와 상관없이 전체 영상에서 찾는다 */
     if (!q.length && ui.cat && (v.stage || '') !== ui.cat) continue;
     if (q.length && !matchesVideoQuery(v, q)) continue;
@@ -1124,8 +1227,66 @@ function infoVideoCover(v) {
   return '<div class="info-cov-ph">🎬</div>';
 }
 
-function openVideoInfo(v) {
+function openVideoInfo(v, opts) {
   if (!v) return;
+  const isSeries = isVideoSeriesEntry(v);
+  const members = isSeries ? videoSeriesMembers(v) : [];
+  const canTapSeries = members.length > 0;
+  const head = videoSeriesHeadOf(v);
+  const sBars = isSeries ? { e: videoSeriesProgress(v, 'eunwoo'), j: videoSeriesProgress(v, 'jiu') } : null;
+  const logsBy = { eunwoo: videoStreamLogs('eunwoo', v), jiu: videoStreamLogs('jiu', v) };
+  const latestOf = (w) => {
+    let best = (logsBy[w][0] || {}).date || '';
+    if (canTapSeries) {
+      for (const m of members) {
+        const l = videoStreamLogs(w, m)[0];
+        if (l && String(l.date) > String(best)) best = l.date;
+      }
+    }
+    return best;
+  };
+
+  /* 은우·지우 시청 현황 — 시리즈 대표는 편수(N/6편), 개별 영상은 본 횟수 */
+  const statusHtml = ['eunwoo', 'jiu'].map(w => {
+    const list = logsBy[w];
+    const s = sBars ? (w === 'eunwoo' ? sBars.e : sBars.j) : null;
+    let state;
+    if (s) {
+      state = s.members ? `시청 ${s.read}/${s.total}편` : (s.read ? '일부 시청 (시리즈)' : '아직 안 봄');
+    } else {
+      state = list.length ? `시청 ${list.length}회` : '아직 안 봄';
+    }
+    const recent = latestOf(w);
+    const hasAny = list.length > 0 || !!(s && s.read);
+    return `<div class="bi-child${hasAny ? ' on' : ''}">
+      <span class="bi-who ${w === 'eunwoo' ? 'eon' : 'jiu'}">${whoName(w)}</span>
+      <span class="bi-state">${state}</span>
+      ${recent ? `<span class="bi-last">최근 ${fmtDate(recent)}</span>` : ''}
+    </div>`;
+  }).join('');
+
+  /* 이 영상 자체에 남긴 흘려듣기 기록(기존 v0278 직접 기록 포함) — 날짜 · 본 시간 · 별점 */
+  const allLogs = [...logsBy.eunwoo, ...logsBy.jiu].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const logHtml = allLogs.length
+    ? '<div class="log-items">' + allLogs.map(r => `
+      <div class="log-item">
+        <span class="w ${r.who === 'eunwoo' ? 'eon' : 'jiu'}">${whoName(r.who)}</span>
+        <span>${fmtDate(r.date)} (${String(r.date).slice(0, 4)})</span>
+        <span>${r.min ? r.min + '분' : ''}</span>
+        <span style="color:#8a8a8a">${r.rate ? '★'.repeat(r.rate) : ''}</span>
+      </div>`).join('') + '</div>'
+    : (canTapSeries ? '' : '<p class="hint">아직 시청 기록이 없어요.</p>');
+
+  /* 시리즈 대표 — 개별 영상 목록과 시리즈 전체 시청 현황(책 시리즈 상세 시트와 같은 모양) */
+  const sMemberHtml = canTapSeries
+    ? `<div id="biSeriesMembers" class="sm-wrap"><div class="sm-head">시리즈 개별 영상 <b>${members.length}편</b></div><div class="sm-list">${videoSeriesMemberRowsHtml(members)}</div></div>`
+    : '';
+  const seriesNote = sBars
+    ? (sBars.e.members
+      ? `<div class="bi-series">${videoSeriesBars(v, true)}<span>이 시리즈는 모두 <b>${sBars.e.total}편</b> — 은우 <b>${sBars.e.read}편</b> · 지우 <b>${sBars.j.read}편</b> 시청</span></div>${sMemberHtml}`
+      : `<div class="bi-series">${videoSeriesBars(v, true)}<span>개별 편 목록이 없어 시청 비율은 알 수 없어요.</span></div>`)
+    : '';
+
   const rows = [
     ['단계', v.stage || ''],
     ['추천 시간', v.minutes ? `${v.minutes}분` : ''],
@@ -1136,23 +1297,43 @@ function openVideoInfo(v) {
   const sub = v.titleKo && v.titleKo !== v.title ? v.titleKo : '';
   $('#sheet').innerHTML = `
     <div class="result-head">
-      ${infoVideoCover(v)}
+      ${canTapSeries ? `<button type="button" class="bi-tap-cover" id="biSeriesTapCover" aria-label="시리즈 개별 영상 목록 보기">${infoVideoCover(v)}</button>` : infoVideoCover(v)}
       <div>
-        <div class="t">${esc(v.title)}</div>
+        ${canTapSeries
+          ? `<button type="button" class="t bi-tap-title" id="biSeriesTapTitle" aria-label="${esc(v.title)} — 시리즈 개별 영상 목록 보기">${esc(v.title)}</button>`
+          : `<div class="t">${esc(v.title)}</div>`}
         ${sub ? `<div class="a">${esc(sub)}</div>` : ''}
         <div class="badge">${esc([v.stage || '단계 없음', v.minutes ? `${v.minutes}분` : ''].filter(Boolean).join(' · '))}</div>
       </div>
     </div>
+    ${videoSeriesLinkHtml(v, head)}
     ${rows.length ? `<div class="bi-table">${rows.map(([k, val]) =>
       `<div class="bi-row"><span class="bi-k">${k}</span><span class="bi-v">${esc(val)}</span></div>`).join('')}</div>` : ''}
+    <div class="bi-read">
+      <div class="bi-read-title">시청 기록</div>
+      ${statusHtml}
+      ${seriesNote}
+      ${logHtml}
+    </div>
     <p class="bi-note">잠수네 영어영상 정보예요. 본 시간은 <b>책벌레 > 흘려듣기</b>에서 남길 수 있어요.</p>
     <div class="row gap" style="margin-top:16px">
       <button class="btn primary" id="dStreamGo" style="flex:2">흘려듣기에서 기록</button>
       <button class="btn" id="dClose" style="flex:1">닫기</button>
     </div>`;
   $('#modal').hidden = false;
+  const sheetEl = $('#sheet'); if (sheetEl) sheetEl.scrollTop = 0;
   $('#dClose').onclick = closeDetail;
   $('#dStreamGo').onclick = () => goRecordStream(v.id);
+  const vsl = $('#sheet #biVideoSeriesLink');
+  if (vsl) vsl.onclick = () => { const h = VIDEOS.find(x => x.id === vsl.dataset.head); if (h) openVideoInfo(h, { scrollSeries: true }); };
+  $$('#sheet .sm-row').forEach(el => { el.onclick = () => { const m = VIDEOS.find(x => x.id === el.dataset.vid); if (m) openVideoInfo(m); }; });
+  /* 시리즈 대표 영상: 표지나 제목을 다시 누르면 아래의 개별 영상 목록으로 스크롤 */
+  if (canTapSeries) {
+    const tapSeries = () => scrollSheetToSeries(true);
+    const tc = $('#sheet #biSeriesTapCover'); if (tc) tc.onclick = tapSeries;
+    const tt = $('#sheet #biSeriesTapTitle'); if (tt) tt.onclick = tapSeries;
+    if (opts && opts.scrollSeries) requestAnimationFrame(() => scrollSheetToSeries(true));
+  }
 }
 
 /* 영상 시트에서 바로 책벌레 > 흘려듣기 기록 카드로 이동 */
