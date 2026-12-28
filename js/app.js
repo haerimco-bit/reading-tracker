@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202612272339';
+const COVER_VER = '202612280944';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -1674,7 +1674,10 @@ function seriesMembers(b) {
     const list = allBooks();
     const entries = list.filter(isSeriesEntry).map(s => ({
       id: s.id,
-      base: normLoose(String(s.title).replace(SERIES_TAIL_RE, ''))
+      base: normLoose(String(s.title).replace(SERIES_TAIL_RE, '')),
+      /* seriesExact: 제목 앞글자 매칭 없이 series 로 직접 연결된 책만 그 시리즈 권으로 본다 (2026-12-28)
+         — '해리포터 시리즈'(b19984)에 같은 앞글자의 다른 책 '해리포터 사이언스'(b08810)가 딸려 들어가지 않게 */
+      exact: !!s.seriesExact
     })).filter(e => e.base && e.base.length >= 2);
     for (const e of entries) SERIES_MEMBERS.set(e.id, []);
     /* 같은 앞 두 글자를 가진 시리즈만 비교해서 빠르게 찾는다 */
@@ -1695,6 +1698,7 @@ function seriesMembers(b) {
       if (!cands) continue;
       let best = null;
       for (const e of cands) {
+        if (e.exact) continue;
         if (e.base.length > t.length || !t.startsWith(e.base)) continue;
         if (!best || e.base.length > best.base.length) best = e;
       }
