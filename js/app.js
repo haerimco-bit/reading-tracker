@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202612281358';
+const COVER_VER = '202612281413';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -1193,13 +1193,18 @@ function filteredVideos() {
 
 function videoCard(v, opts) {
   const el = document.createElement('button');
-  el.className = 'book vid';
+  /* 영상 시리즈 대표(Home Alone·Harry Potter 등)도 최대 3편 포스터를 계단식으로 겹쳐 보여 준다 */
+  const isVS = isVideoSeriesEntry(v) && !!v.cover;
+  el.className = 'book vid' + (isVS ? ' is-series' : '');
   el.onclick = () => openVideoInfo(v);
   const meta = [v.stage || '', v.minutes ? `${v.minutes}분` : ''].filter(Boolean).join(' · ');
   /* opts.mark — 통합 검색 카드: 장르까지 한 줄 더 */
   const extra = opts && opts.mark ? (v.categories || []).join(' · ') : '';
+  const covHtml = isVS
+    ? seriesStackHtml(v.cover, videoSeriesBackCovers(v), seriesBadgeLabel(videoSeriesMembers(v).length, '편'), '')
+    : `<div class="cov">${videoCoverImg(v)}</div>`;
   el.innerHTML = `
-    <div class="cov">${videoCoverImg(v)}</div>
+    ${covHtml}
     <div class="tt">${esc(v.title)}</div>
     <div class="lv">${esc(meta || '영어영상')}</div>
     ${extra ? `<div class="lv lv2">${esc(extra)}</div>` : ''}`;
@@ -1794,6 +1799,79 @@ function wkDots(b, inline) {
   return `<span class="dots">${e ? '<span class="dot eon"></span>' : ''}${j ? '<span class="dot jiu"></span>' : ''}</span>`;
 }
 
+/* ============================================================ 시리즈 카드 표지 — 최대 3권 계단식 겹침 + `시리즈 · N권` 배지 (2026-12-28)
+   preview2 시안: 1권 표지가 왼쪽 위(front), 2·3권 표지가 오른쪽 아래로 계단식(back1·back2)으로 겹쳐 보인다.
+   배지(.series-badge)는 왼쪽 위, 은우·지우 표시(.sbars/.dots)는 오른쪽 위에 두어 서로 겹치지 않게 한다. */
+function seriesBadgeLabel(count, unit) {
+  return count > 0 ? `시리즈 · ${count}${unit}` : '시리즈';
+}
+function stackImgHtml(cover) {
+  if (!cover) return '';
+  return `<img loading="lazy" src="${esc(coverUrl(cover))}" alt="" onerror="this.style.visibility='hidden'">`;
+}
+function seriesStackHtml(frontCover, backCovers, badge, marks) {
+  const b1 = (backCovers && backCovers[0]) || '';
+  const b2 = (backCovers && backCovers[1]) || '';
+  return `<div class="cov-stack">` +
+    (b2 ? `<div class="cov-layer back2">${stackImgHtml(b2)}</div>` : '') +
+    (b1 ? `<div class="cov-layer back1">${stackImgHtml(b1)}</div>` : '') +
+    `<div class="cov-layer front">${stackImgHtml(frontCover)}</div>` +
+    `<span class="series-badge">${esc(badge)}</span>` + (marks || '') +
+    `</div>`;
+}
+/* 구성원 제목이 `#NN` 번호를 달고 그중 #01 이 있으면 1권부터 번호순 — 대표 표지(첫 고화질 구성원)가 1권이 된다 */
+const SERIES_NUM_RE = /#\s*0*(\d+)/;
+function seriesOrderedMembers(b) {
+  const ids = seriesMembers(b);
+  if (ids.length < 2) return ids;
+  const nums = ids.map(id => {
+    const m = bookOf(id);
+    const mm = (m && m.title) ? SERIES_NUM_RE.exec(String(m.title)) : null;
+    return mm ? +mm[1] : null;
+  });
+  if (nums.indexOf(1) === -1) return ids;
+  return ids.map((id, i) => [nums[i] == null ? 9999 : nums[i], i, id])
+    .sort((a, b2) => a[0] - b2[0] || a[1] - b2[1]).map(x => x[2]);
+}
+/* 대표 표지가 1권(첫 고화질 구성원) 표지이므로, 뒤에 겹칠 2·3권은 그다음 구성원에서 고른다 */
+function seriesBackCovers(b) {
+  const out = [];
+  let skippedFront = false;
+  for (const id of seriesOrderedMembers(b)) {
+    const m = bookOf(id);
+    if (!m || !m.cover) continue;
+    if (!skippedFront) { skippedFront = true; continue; }
+    if (out.indexOf(m.cover) === -1) out.push(m.cover);
+    if (out.length >= 2) break;
+  }
+  return out;
+}
+function videoSeriesBackCovers(v) {
+  const out = [];
+  const ms = videoSeriesMembers(v);
+  for (let i = 1; i < ms.length && out.length < 2; i++) {
+    const m = ms[i];
+    if (m && m.cover && out.indexOf(m.cover) === -1) out.push(m.cover);
+  }
+  return out;
+}
+/* .book 카드(책나무 목록·통합검색·영어영상): 시리즈면 .cov 대신 3권 겹침 .cov-stack */
+function bookCoverHtml(b) {
+  if (isSeriesEntry(b) && b.cover) {
+    return { series: true, html: seriesStackHtml(b.cover, seriesBackCovers(b),
+      seriesBadgeLabel(seriesMembers(b).length, '권'), wkDots(b)) };
+  }
+  return { series: false, html: `<div class="cov">${coverImg(b)}${wkDots(b)}</div>` };
+}
+/* 위클리·베스트 카드 안 작은 표지(.wk-cover) */
+function wkCoverHtml(b) {
+  if (isSeriesEntry(b) && b.cover) {
+    return { series: true, html: seriesStackHtml(b.cover, seriesBackCovers(b),
+      seriesBadgeLabel(seriesMembers(b).length, '권'), wkDots(b)) };
+  }
+  return { series: false, html: coverImg(b) + wkDots(b) };
+}
+
 function renderWeeklyPlan() {
   const cat = ui.cat;
   const all = weeklyIndex().get(cat) || [];
@@ -1882,9 +1960,10 @@ function renderWeeklyPlan() {
     covers.className = 'wk-covers';
     for (const e of list) {
       const cb = document.createElement('button');
-      cb.className = 'wk-cover';
+      const cv = wkCoverHtml(e.book);
+      cb.className = 'wk-cover' + (cv.series ? ' is-series' : '');
       cb.title = e.book.title;
-      cb.innerHTML = coverImg(e.book) + wkDots(e.book);
+      cb.innerHTML = cv.html;
       cb.onclick = () => openDetail(e.book.id);
       covers.appendChild(cb);
     }
@@ -1955,9 +2034,10 @@ function bestCard(items, g, idx) {
   covers.className = 'wk-covers bst-covers';
   for (const b of items) {
     const cb = document.createElement('button');
-    cb.className = 'wk-cover';
+    const cv = wkCoverHtml(b);
+    cb.className = 'wk-cover' + (cv.series ? ' is-series' : '');
     cb.title = b.title;
-    cb.innerHTML = coverImg(b) + wkDots(b);
+    cb.innerHTML = cv.html;
     cb.onclick = () => openDetail(b.id);
     covers.appendChild(cb);
   }
@@ -2017,11 +2097,12 @@ function renderBest(reset) {
 /* opts.mark — 통합 검색 카드: 종류·영역까지 한 줄 더 보여 준다 (우리집 책장 🏠 표시는 2026-12-21 제거) */
 function bookCard(b, opts) {
   const el = document.createElement('button');
-  el.className = 'book';
+  const cov = bookCoverHtml(b);
+  el.className = 'book' + (cov.series ? ' is-series' : '');
   el.onclick = () => openDetail(b.id);
   const extra = opts && opts.mark ? [b.kind, b.field].filter(Boolean).join(' · ') : '';
   el.innerHTML = `
-    <div class="cov">${coverImg(b)}${wkDots(b)}</div>
+    ${cov.html}
     <div class="tt">${esc(b.title)}</div>
     <div class="lv">${esc(formatLevel(b.level) || '')}${b.level && b.category ? ' · ' : ''}${esc(shortCat(b.category))}</div>
     ${extra ? `<div class="lv lv2">${esc(extra)}</div>` : ''}`;

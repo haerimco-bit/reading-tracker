@@ -358,15 +358,39 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 .legend .dot + .dot{margin-left:8px}
 
 /* ---------- grid ---------- */
-.grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px 8px}
-.book{background:transparent; border:0; padding:0; text-align:left}
+.grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px 8px; align-items:start}
+.book{background:transparent; border:0; padding:0; text-align:left;
+  display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start}
 .book .cov{position:relative; border-radius:10px; overflow:hidden; background:transparent;
   aspect-ratio:132/180; border:0; box-shadow:none}
 .book .cov img{width:100%; height:100%; object-fit:cover; transform:scale(1.06); background:transparent}
+/* 제목이 1줄이어도 2줄 높이를 잡아 두어 카드 아래쪽 단계·분류(.lv)와 다음 행이 나란히 선다 (2026-12-28) */
 .book .tt{font-size:11.5px; font-weight:700; line-height:1.32; margin-top:5px;
   display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
-  letter-spacing:-.02em; word-break:keep-all}
+  letter-spacing:-.02em; word-break:keep-all; min-height:calc(2 * 1.32em)}
 .book .lv{font-size:10px; color:var(--muted); margin-top:2px; letter-spacing:-.02em}
+
+/* ---------- 시리즈 카드 표지: 최대 3권 계단식 겹침 + `시리즈 · N권` 배지 (2026-12-28, preview2.html 시안) ----------
+   front(1권) 왼쪽 위 → back1(2권) 9% → back2(3권) 오른쪽 아래. 배지는 왼쪽 위, 은우·지우 표시(.sbars/.dots)는 오른쪽 위. */
+.cov-stack{position:relative; width:100%; aspect-ratio:132/180; --cov-gap:var(--bg); --cov-r:10px}
+.cov-layer{position:absolute; width:82%; height:82%; border-radius:var(--cov-r); overflow:hidden;
+  border:1.5px solid var(--cov-gap); background:#eae5da; box-shadow:0 2px 5px rgba(0,0,0,.16)}
+.cov-layer img{width:100%; height:100%; object-fit:cover; display:block; transform:scale(1.06); background:transparent}
+.cov-layer.back2{left:auto; top:auto; right:0; bottom:0; z-index:1; opacity:.92}
+.cov-layer.back1{left:9%; top:9%; z-index:2}
+.cov-layer.front{left:0; top:0; z-index:3; box-shadow:2px 3px 8px rgba(0,0,0,.22)}
+.series-badge{position:absolute; top:5px; left:5px; z-index:4; max-width:calc(100% - 10px);
+  background:rgba(28,30,28,.84); color:#fff; font-size:9.5px; font-weight:700; line-height:1.25;
+  padding:2px 5px; border-radius:999px; letter-spacing:-.2px; white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis; box-shadow:0 1px 3px rgba(0,0,0,.25); pointer-events:none}
+.cov-stack > .dots, .cov-stack > .sbars{z-index:4}
+/* 폰 4열 카드(작은 표지)는 배지 글자를 줄여 오른쪽 위 은우·지우 막대(.sbars)와 겹치지 않게 한다 */
+@media (max-width:759px){
+  .book .series-badge{font-size:7.5px; top:4px; left:4px; padding:1.5px 4px; max-width:calc(100% - 8px)}
+}
+@media (max-width:360px){
+  .book .series-badge{font-size:7px; padding:1px 3px; max-width:calc(100% - 6px)}
+}
 .dots{position:absolute; top:6px; right:6px; display:flex; gap:3px}
 .dot{width:9px; height:9px; border-radius:50%; box-shadow:0 0 0 1.5px #fffdf9}
 .dot.eon{background:var(--red)}
@@ -431,9 +455,11 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 .grid.search-grid, .grid.video-grid{grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px 6px}
 .grid.search-grid .book, .grid.video-grid .book{min-width:0}
 .grid.search-grid .book .cov, .grid.video-grid .book .cov{border-radius:8px}
+.grid.search-grid .cov-stack, .grid.video-grid .cov-stack{--cov-r:8px}
+.grid.search-grid .series-badge, .grid.video-grid .series-badge{font-size:6px; top:3px; left:3px; padding:1px 4px; max-width:calc(100% - 6px)}
 .grid.search-grid .book .tt, .grid.video-grid .book .tt{
   font-size:10.5px; line-height:1.28; margin-top:4px; letter-spacing:-.03em;
-  overflow-wrap:anywhere;
+  overflow-wrap:anywhere; min-height:calc(2 * 1.28em);
 }
 .grid.search-grid .book .lv, .grid.video-grid .book .lv{
   font-size:9px; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
@@ -444,12 +470,16 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   .grid.search-grid, .grid.video-grid{gap:10px 5px}
   .grid.search-grid .book .tt, .grid.video-grid .book .tt{font-size:10px}
   .grid.search-grid .book .lv, .grid.video-grid .book .lv{font-size:8.5px}
+  .grid.search-grid .series-badge, .grid.video-grid .series-badge{font-size:5.5px; left:2px; top:2px; padding:1px 3px}
 }
 @media (min-width:760px){
   .grid.search-grid, .grid.video-grid{grid-template-columns:repeat(5,minmax(0,1fr)); gap:18px 14px}
   .grid.search-grid .book .cov, .grid.video-grid .book .cov{border-radius:10px}
+  .grid.search-grid .cov-stack, .grid.video-grid .cov-stack{--cov-r:10px}
+  .grid.search-grid .series-badge, .grid.video-grid .series-badge{font-size:8.5px; top:4px; left:4px; padding:1.5px 5px}
   .grid.search-grid .book .tt, .grid.video-grid .book .tt{
     font-size:12px; line-height:1.32; margin-top:5px; letter-spacing:-.02em;
+    min-height:calc(2 * 1.32em);
   }
   .grid.search-grid .book .lv, .grid.video-grid .book .lv{font-size:10.5px; margin-top:2px}
 }
@@ -511,6 +541,13 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 .wk-cover img{display:block; width:100%; height:100%; object-fit:cover; transform:scale(1.06); border-radius:0; background:transparent}
 .wk-cover .dots{top:3px; right:3px; gap:2px}
 .wk-cover .dot{width:7px; height:7px}
+/* 시리즈 표지는 3권 겹침 .cov-stack — 바깥 .wk-cover 가 둥근 모서리를 자르지 않게 열어 둔다 */
+.wk-cover.is-series{overflow:visible; border-radius:0; background:transparent; box-shadow:none}
+.wk-cover .cov-stack{width:100%; height:100%; --cov-gap:#fffdf9; --cov-r:6px}
+.wk-cover .series-badge{top:2px; left:2px; font-size:6px; padding:1px 3px; max-width:calc(100% - 4px); letter-spacing:-.3px; box-shadow:0 1px 2px rgba(0,0,0,.3)}
+@media (max-width:360px){
+  .wk-cover .series-badge{font-size:5.5px; left:1.5px; top:1.5px; padding:1px 2.5px}
+}
 
 .wk-rows{display:flex; flex-direction:column}
 .wk-row{
@@ -540,6 +577,7 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 @media (min-width:720px){
   .bst-covers{justify-content:center}
   .bst-covers .wk-cover{flex:0 1 112px; width:112px}
+  .bst-covers .wk-cover .series-badge{font-size:8.5px; top:4px; left:4px; padding:1.5px 5px}
   .bst-row .wk-meta{width:150px}
   .bst-row .wk-title{font-size:14.5px}
   .bst-head{margin-bottom:10px}
