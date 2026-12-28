@@ -289,7 +289,7 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 }
 .lib-scan-msg.ok{background:#f4f4f5; border-color:#dfd6c7; color:#3f3f46}
 .lib-scan-msg.warn{background:#fff6e8; border-color:#f3dcb0; color:#a56a00}
-/* 🏠 우리집 책장 보유 배지 */
+/* 예전 책장 보유 배지 (미사용) */
 .shelf-badge{
   display:inline-flex; align-items:center; gap:5px;
   font-size:11.5px; font-weight:800; padding:4px 9px; border-radius:999px;
@@ -1655,7 +1655,7 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   border-color: #ffc9c9;
 }
 
-/* 우리집책장 그리드 */
+/* 예전 책장 그리드 (미사용) */
 .shelf-book-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
@@ -3113,7 +3113,7 @@ body.view-scan .bug-res-more:active{background:#f2ede3}
 .bd-reading:active{background:#ede7dc}
 body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#dfd6c7; box-shadow:0 0 0 3px rgba(82,82,91,.10)}
 
-/* 우리집책장 — 올린 책 표시 */
+/* 예전 책장 — 올린 책 표시 (미사용) */
 .shelf-cov{position:relative}
 .shelf-own{
   position:absolute; right:3px; bottom:3px; height:16px; padding:0 5px; border-radius:6px;

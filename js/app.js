@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202612282024';
+const COVER_VER = '202612282039';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -541,7 +541,7 @@ function bookCats(b) {
   }
   return out;
 }
-/* 분류 칩 필터 — 대표 분류가 베스트여도 appearances 에 '우리집책장'이 있으면 그 칩에도 나오게 한다 */
+/* 분류 칩 필터 — 대표 분류가 베스트여도 appearances 에 다른 분류가 있으면 그 칩에도 나오게 한다 */
 function inCat(b, cat) {
   if (!b) return false;
   if (b.category === cat) return true;
@@ -549,9 +549,9 @@ function inCat(b, cat) {
 }
 
 /* 책나무 칩 순서 — 한글책은 위클리·베스트, 영어책은 나머지 (2026-12-11)
-   '우리집책장'·'영책베스트 J1-J5' 칩은 2026-12-22 요청으로 책나무 칩 목록에서 숨긴다(도서 데이터·검색·통계는 그대로). */
-const HIDDEN_LIB_CATS = new Set(['우리집책장 한글책', '우리집책장 영어책', '영책베스트 J1-J5']);
-const isHiddenLibCat = c => c.indexOf('우리집책장') >= 0 || HIDDEN_LIB_CATS.has(c);
+   칩으로 내지 않는 옛 분류(영책베스트 J1-J5)와 언어만 나타내는 분류(한글책·영어책)는 칩 목록에서 숨긴다. */
+const HIDDEN_LIB_CATS = new Set(['영책베스트 J1-J5', '한글책', '영어책']);
+const isHiddenLibCat = c => HIDDEN_LIB_CATS.has(c);
 function libCatOrder() {
   /* 영어책의 옛 분류 '영책베스트 J1-J5' 도 순서를 정해 두어야 그 뒤로 밀려나지 않는다. */
   if (ui.libLang === 'en') {
@@ -668,7 +668,7 @@ function buildCatChips() {
   const counts = new Map();
   for (const b of BOOKS) {
     if (isKoBook(b) !== ko) continue;
-    /* 병합한 책은 대표 분류가 베스트이고 '우리집책장'은 appearances 에만 있어도 칩에 잡히게 한다 */
+    /* 병합한 책은 대표 분류가 베스트이고 다른 분류는 appearances 에만 있어도 칩에 잡히게 한다 */
     for (const c of bookCats(b)) counts.set(c, (counts.get(c) || 0) + 1);
   }
   /* 한글책 칩은 초1~초6·중등·중3이상·전체 9개가 한 줄에 다 보이도록 살짝 좁게 그린다 */
@@ -721,7 +721,7 @@ function buildCatChips() {
   }
 
   /* 영어책 칩 — libCatOrder 순서 + 순서에 없는 분류(직접 등록한 책 등)도 남긴다.
-     우리집책장 칩은 숨긴다 (2026-12-22) — 책 데이터는 그대로 두고 통합 검색·통계·읽음 기록에서 계속 쓰인다 */
+     한글책·영어책 같은 언어 분류와 옛 영책베스트 J1-J5 칩은 숨긴다 — 책은 '전체'·'단계별' 보기와 검색·통계에 그대로 나온다 */
   const cats = libCatOrder().filter(c => counts.has(c) && !isHiddenLibCat(c));
   for (const c of [...counts.keys()].sort()) if (c && !isHiddenLibCat(c) && cats.indexOf(c) < 0) cats.push(c);
   META.categories = cats.map(name => ({ name, count: counts.get(name) }));
@@ -1015,18 +1015,15 @@ function videoSeriesEntriesFirst(list) {
 }
 function unifiedSearchGroups() {
   const tokens = queryTokens(ui.q);
-  const heldKo = [], heldEn = [], ko = [], en = [];
+  const ko = [], en = [];
   for (const b of allBooks()) {
     if (!matchesBookQuery(b, tokens)) continue;
-    const isKo = isKoBook(b);
-    if (isShelfHeld(b)) (isKo ? heldKo : heldEn).push(b);
-    else (isKo ? ko : en).push(b);
+    (isKoBook(b) ? ko : en).push(b);
   }
   const vids = videoSeriesEntriesFirst(allVideos().filter(v => matchesVideoQuery(v, tokens)));
   const mathHits = MATHBOOKS.filter(m => matchesMathQuery(m, tokens));
-  /* 우리집 책장 보유 책은 별도 묶음 없이 한글책·영어책 묶음 안에 앞쪽으로 바로 넣는다 (2026-12-21)
-     시리즈 대표는 그 앞, 묶음 맨 위에 둔다 (2026-12-25) */
-  const koItems = seriesEntriesFirst([...heldKo, ...ko]), enItems = seriesEntriesFirst([...heldEn, ...en]);
+  /* 시리즈 대표는 묶음 맨 위에 둔다 (2026-12-25) */
+  const koItems = seriesEntriesFirst(ko), enItems = seriesEntriesFirst(en);
   const groups = [
     { label: '한글책', unit: '권', items: koItems.map(b => ({ type: 'book', b })) },
     { label: '영어책', unit: '권', items: enItems.map(b => ({ type: 'book', b })) },
@@ -2094,7 +2091,7 @@ function renderBest(reset) {
     `${Math.min(to * 5, total).toLocaleString()}권 표시`;
 }
 
-/* opts.mark — 통합 검색 카드: 종류·영역까지 한 줄 더 보여 준다 (우리집 책장 🏠 표시는 2026-12-21 제거) */
+/* opts.mark — 통합 검색 카드: 종류·영역까지 한 줄 더 보여 준다 */
 function bookCard(b, opts) {
   const el = document.createElement('button');
   const cov = bookCoverHtml(b);
@@ -4010,7 +4007,7 @@ function getNoteBooks(who, date) {
   for (const r of reads) {
     const b = bookOf(r.bid);
     if (!b) continue;
-    const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책')) ||
+    const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책' || b.category === '한글책')) ||
                  (b.level && b.level.startsWith('JK'));
     if (isKo) ko.push(b);
     else eng.push(b);
@@ -4892,7 +4889,7 @@ function renderBugChallenge() {
 function renderBug() {
   ui.bugWho = ui.bugWho || (ui.who === 'jiu' ? 'jiu' : 'eunwoo');
   ui.bugTab = ui.bugTab || 'korean';
-  /* 은우·지우의 우리집책장 탭은 없앴다 — 저장돼 있던 상태는 한글책으로 되돌린다 */
+  /* 예전에 저장돼 있던 탭 상태는 한글책으로 되돌린다 */
   if (ui.bugTab === 'shelf') ui.bugTab = 'korean';
 
   // 1. 아이 스위치
@@ -4984,8 +4981,8 @@ const HIST_PER_PAGE = 20;
 function isKoBook(b) {
   if (!b) return false;
   const c = b.category || '';
-  if (c === '새 영어책') return false;
-  if (c === '새 한글책' || c === '직접 등록') return true;
+  if (c === '새 영어책' || c === '영어책') return false;
+  if (c === '새 한글책' || c === '직접 등록' || c === '한글책') return true;
   if (/^J\d+$/.test(b.level || '')) return false;
   return true;
 }
@@ -5808,8 +5805,8 @@ window.closeBookPick = function() {
   try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
 };
 
-/* 1권 다 읽음 · 우리집책장 +1권 다 읽음 */
-window.saveBookRead = function(alsoShelf) {
+/* 1권 다 읽음 */
+window.saveBookRead = function() {
   const d = ui.bookDetail;
   if (!d) return;
   const b = bookOf(d.bid);
@@ -5841,7 +5838,6 @@ window.saveBookRead = function(alsoShelf) {
   const beforeLen = Store.state.reading.length;
   Store.state.reading = Store.state.reading.filter(r => !(r.bid === d.bid && r.who === ui.bugWho));
   if (Store.state.reading.length !== beforeLen) Store.save();
-  if (alsoShelf) markShelfOwned(d.bid, ui.bugWho);
   reindex();
   ui.bookDetail = null;
   renderBugBookTab();
@@ -5852,7 +5848,7 @@ window.saveBookRead = function(alsoShelf) {
   const bits = [who, dateTxt];
   if (pages) bits.push(`${pages}쪽`);
   const head = res.dup ? '이미 기록이 있어요' : (res.converted ? '읽음 표시에 날짜를 넣었어요' : '1권 다 읽음');
-  toast(`📚 ${head} · ${bits.join(' · ')}${alsoShelf ? ' · 우리집책장 +1권' : ''}`, 3200);
+  toast(`📚 ${head} · ${bits.join(' · ')}`, 3200);
   try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
 };
 
@@ -5880,32 +5876,6 @@ window.saveBookReading = function() {
   try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
 };
 
-/* 우리집책장에 올린 책 (읽음 기록과 별도로 표시) */
-function markShelfOwned(bid, who) {
-  Store.state.owned = Store.state.owned || [];
-  const ex = Store.state.owned.find(x => x.bid === bid && x.who === who);
-  if (ex) ex.ts = Date.now();
-  else Store.state.owned.push({ bid, who, ts: Date.now() });
-  Store.save();
-}
-const isShelfOwned = (bid, who) => (Store.state.owned || []).some(x => x.bid === bid && x.who === who);
-
-/* 우리집책장 보유 판정 — books.json 의 '우리집책장 한글책·영어책' 목록에 있거나,
-   예전에 아이 책장에 담아 둔 기록(Store.state.owned)이 있는 책.
-   (은우·지우 책벌레의 우리집책장 탭은 없앴고, 여기서는 보유 여부만 보여 준다) */
-function shelfCatsOf(b) {
-  if (!b) return [];
-  return [b.category, ...((b.appearances || []).map(a => a && a.category))].filter(Boolean);
-}
-function isShelfListed(b) { return shelfCatsOf(b).some(c => c.indexOf('우리집책장') >= 0); }
-function shelfOwners(b) {
-  const id = b && b.id;
-  const ws = id ? ['eunwoo', 'jiu'].filter(w => isShelfOwned(id, w)) : [];
-  if (!ws.length && isShelfListed(b)) return ['eunwoo', 'jiu'];
-  return ws;
-}
-const isShelfHeld = b => shelfOwners(b).length > 0;
-
 /* '🍃 위클리 수록' 판정 — 카테고리·등장 목록에 '위클리'가 있거나,
    같은 제목·ISBN 의 위클리 책이 목록에 있으면 위클리 책으로 본다. */
 let _wkTitleKeys = null, _wkIsbnSet = null;
@@ -5919,7 +5889,7 @@ function weeklyCatalogIndex() {
   _wkTitleKeys = new Set();
   _wkIsbnSet = new Set();
   for (const b of BOOKS) {
-    if (!shelfCatsOf(b).some(c => String(c).indexOf('위클리') >= 0)) continue;
+    if (!bookCats(b).some(c => String(c).indexOf('위클리') >= 0)) continue;
     const k = weeklyTitleKey(b.title);
     if (k) _wkTitleKeys.add(k);
     if (b.isbn13) _wkIsbnSet.add(String(b.isbn13));
@@ -5928,7 +5898,7 @@ function weeklyCatalogIndex() {
 }
 function isWeeklyBook(b) {
   if (!b) return false;
-  if (shelfCatsOf(b).some(c => String(c).indexOf('위클리') >= 0)) return true;
+  if (bookCats(b).some(c => String(c).indexOf('위클리') >= 0)) return true;
   weeklyCatalogIndex();
   if (b.isbn13 && _wkIsbnSet.has(String(b.isbn13))) return true;
   if (b.isbn && _wkIsbnSet.has(String(b.isbn))) return true;
@@ -5939,12 +5909,6 @@ function isWeeklyBook(b) {
 function weeklyLeafHtml(b) {
   if (!isWeeklyBook(b)) return '';
   return `<span class="wk-leaf" title="위클리 수록 도서" aria-label="위클리 수록 도서"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span>`;
-}
-
-/* '🏠 우리집 책장 보유' 배지 — 2026-12-21 화면에서 없앰 (분류·보유 정보는 books.json appearances에 그대로 남는다).
-   호출부가 남아 있어도 아무것도 그리지 않도록 빈 문자열을 돌려준다. */
-function shelfBadgeHtml(b, extraCls) {
-  return '';
 }
 
 /* ---------- 책벌레 검색 결과 목록 (책을 누르면 읽은책 입력 카드) ---------- */
@@ -5966,7 +5930,7 @@ function renderBookSearchResults() {
      '가방 들어주는 아이' ↔ '가방 들어 주는 아이', '마법 천자문' 같은 검색 */
   const tokens = queryTokens(rawQ);
   const localFound = allBooks().filter(b => {
-    const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책')) ||
+    const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책' || b.category === '한글책')) ||
                  (b.level && b.level.startsWith('JK'));
     if (isEng ? isKo : !isKo) return false;
     return hasAllTokens([b.title, b.author, b.titleEn, b.koTitle, b.isbn, b.isbn13], tokens);
@@ -6775,7 +6739,7 @@ function renderListenSearchResults() {
   res.hidden = false;
 
   const hits = allBooks().filter(b => {
-    const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책')) ||
+    const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책' || b.category === '한글책')) ||
                  (b.level && b.level.startsWith('JK'));
     if (isKo) return false;
     return (b.title && b.title.toLowerCase().includes(q)) ||
@@ -7143,7 +7107,7 @@ function cleanupRemovedVideoV0645Once() {
    (b15534·b10779·b03125·b10371)은 series 를 비워 낱권으로 남겼다.
    이미 기기에 시드된 localStorage 에 삭제된 ID 의 읽음 표시·기록이 남아 있으면,
    그 낱권에 같은 아이 읽음이 없을 때만 낱권으로 옮기고 이미 있으면 삭제된 ID 쪽만 지운다.
-   기기 상태에 남은 삭제 ID 참조(읽는 중·집중듣기·우리집책장·쪽수 기억·직접 등록)도 함께 정리한다. */
+   기기 상태에 남은 삭제 ID 참조(읽는 중·집중듣기·쪽수 기억·직접 등록)도 함께 정리한다. */
 function cleanupRemovedSeriesBooksOnce() {
   const KEY = 'chaeknamu.cleanup.removedSeries1225.v1';
   try { if (localStorage.getItem(KEY)) return; } catch (e) { return; }
@@ -9429,7 +9393,7 @@ window.finishReadingBook = function(id) {
   Store.save();
   renderBug();
   updateBookshelfCounts();
-  toast('완독했습니다! 우리집책장에 등록되었어요.');
+  toast('완독했습니다! 읽은 기록에 등록되었어요.');
 };
 
 window.editReadingPage = function(id) {
