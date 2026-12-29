@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202612291015';
+const COVER_VER = '202612291234';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -9236,6 +9236,38 @@ function syncTopbarHeightVar() {
   if (h > 0) document.documentElement.style.setProperty('--topbar-h', h + 'px');
 }
 
+/* 2026-12-29 요청: 솔루토이 위인·미니 3권(b09711·b09788·b09756)을 도서 목록에서 지웠다.
+   이미 기기에 시드된 localStorage 에 삭제된 ID 참조가 남아 있으면 한 번만 정리한다. */
+function cleanupDeletedSoluBooksOnce() {
+  const KEY = 'chaeknamu.cleanup.deletedSolu1229.v1';
+  try { if (localStorage.getItem(KEY)) return; } catch (e) { return; }
+  const DEL = { b09711: 1, b09788: 1, b09756: 1 };
+  const hit = x => !!x && (DEL[x.bid] || DEL[x.id]);
+  let changed = false;
+  for (const k of ['reads', 'reading', 'listening', 'owned']) {
+    const arr = Store.state[k];
+    if (!Array.isArray(arr)) continue;
+    const left = arr.filter(x => !hit(x));
+    if (left.length !== arr.length) { Store.state[k] = left; changed = true; }
+  }
+  if (Store.state.bookPages && typeof Store.state.bookPages === 'object') {
+    for (const id in DEL) {
+      if (Object.prototype.hasOwnProperty.call(Store.state.bookPages, id)) { delete Store.state.bookPages[id]; changed = true; }
+    }
+  }
+  if (Array.isArray(Store.state.custom)) {
+    const left = Store.state.custom.filter(c => !(c && DEL[c.id]));
+    if (left.length !== Store.state.custom.length) { Store.state.custom = left; changed = true; }
+  }
+  if (Store.state.levelFix && typeof Store.state.levelFix === 'object') {
+    for (const id in DEL) {
+      if (Object.prototype.hasOwnProperty.call(Store.state.levelFix, id)) { delete Store.state.levelFix[id]; changed = true; }
+    }
+  }
+  if (changed) { reindex(); Store.save(); }
+  try { localStorage.setItem(KEY, '1'); } catch (e) {}
+}
+
 function init() {
   Store.load();
   cleanupNetflixVideoOnce();
@@ -9245,6 +9277,7 @@ function init() {
   seedNotes();
   cleanupRemovedVideoV0645Once();
   cleanupRemovedSeriesBooksOnce();
+  cleanupDeletedSoluBooksOnce();
   wire();
   buildCatChips();
   buildLevelOptions();
