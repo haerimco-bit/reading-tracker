@@ -652,7 +652,9 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   body{padding-bottom:0}
   main{padding:20px 20px 110px; max-width:1040px}
   .topbar{padding-left:max(20px, calc(50vw - 500px)); padding-right:max(20px, calc(50vw - 500px))}
-  .tabbar{position:sticky; bottom:0; max-width:980px; margin:0 auto; border:1px solid var(--line);
+  /* PC: 내용이 짧은 화면(책벌레 등)에서도 항상 뷰포트 맨 아래에 고정 (2026-12-29) */
+  .tabbar{position:fixed; left:50%; right:auto; bottom:0; transform:translateX(-50%);
+    width:min(980px, calc(100% - 40px)); max-width:980px; margin:0; border:1px solid var(--line);
     border-radius:16px 16px 0 0; box-shadow:0 -6px 20px rgba(0,0,0,.06)}
   /* PC(760px 이상): 책나무·검색·영어영상 모두 한 줄 6열 (카드 폭 ~155px)로 균형 (2026-12-29) */
   .grid{grid-template-columns:repeat(6,minmax(0,1fr)); gap:18px 14px}
@@ -661,6 +663,10 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   .grid .series-badge{font-size:8.5px; top:4px; left:4px; padding:1.5px 5px}
   .grid .dots{top:5px; right:5px; gap:3px}
   .grid .dot{width:10px; height:10px}
+  /* PC(760px 이상): 위클리 12개월이 한 줄에 다 들어오므로 가운데 정렬 + 좌우 fade mask 없음 (2026-12-29) */
+  .wk-months{justify-content:center; overflow-x:visible; -webkit-mask-image:none; mask-image:none}
+  .wk-month{padding:7px 10px 5px}
+  .wk-month-arrow{display:none}
   /* PC(760px 이상): 위클리·수학 표지 가로 줄을 크게 (58×80 → 96×131) (2026-12-29) */
   .wk-covers{gap:8px}
   .wk-covers .wk-cover, .math-covers .wk-cover{width:96px; height:131px; border-radius:9px}
