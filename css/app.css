@@ -558,6 +558,11 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 .wk-meta{flex:0 0 auto; width:104px; font-size:11px; font-weight:800; color:#878787; line-height:1.35}
 .wk-title{flex:1; font-size:13.5px; font-weight:700; color:var(--ink); line-height:1.35}
 .wk-title .dots{position:static; display:inline-flex; margin-left:6px; vertical-align:middle}
+/* 위클리·베스트 행 공통: 단계 칸 96px, 제목 2줄 말줄임, 읽음 점은 제목 바깥 오른쪽 (2026-12-29 베스트와 통일) */
+.wk-row:not(.math-row) .wk-meta{width:96px}
+.wk-row:not(.math-row) .wk-title{-webkit-line-clamp:2; -webkit-box-orient:vertical; display:-webkit-box; overflow:hidden}
+.wk-row .dots{position:static; flex:0 0 auto; margin-left:8px; box-shadow:none}
+.wk-row .dot{box-shadow:0 0 0 1.5px #fffdf9}
 .wk-empty{font-size:13px; color:var(--muted); padding:14px 4px 16px; text-align:center}
 
 /* ---------- 책나무 · 베스트 5권씩 표지+목록 보기 ---------- */
@@ -667,14 +672,20 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   .wk-months{justify-content:center; overflow-x:visible; -webkit-mask-image:none; mask-image:none}
   .wk-month{padding:7px 10px 5px}
   .wk-month-arrow{display:none}
-  /* PC(760px 이상): 위클리·수학 표지 가로 줄을 크게 (58×80 → 96×131) (2026-12-29) */
-  .wk-covers{gap:8px}
-  .wk-covers .wk-cover, .math-covers .wk-cover{width:96px; height:131px; border-radius:9px}
-  .wk-covers .wk-cover .cov-stack, .math-covers .wk-cover .cov-stack{--cov-r:8px}
-  .wk-covers .wk-cover .series-badge, .math-covers .wk-cover .series-badge{
+  /* PC(760px 이상): 위클리 표지 줄을 베스트(.bst-covers)와 똑같이 112×153·가운데 정렬·줄바꿈 (2026-12-29) */
+  .wk-covers:not(.math-covers){gap:8px; justify-content:center; flex-wrap:wrap; overflow:visible; margin-bottom:2px}
+  .wk-covers:not(.math-covers) .wk-cover{flex:0 1 112px; width:112px; height:auto; aspect-ratio:132/180; padding:0}
+  .wk-covers:not(.math-covers) .wk-cover .series-badge{font-size:8.5px; top:4px; left:4px; padding:1.5px 5px}
+  /* PC: 위클리 목록 행 글씨 크기·단계 칸도 베스트 행과 같게 */
+  .wk-row:not(.math-row) .wk-meta{width:150px}
+  .wk-row:not(.math-row) .wk-title{font-size:14.5px}
+  /* 수학 표지 가로 줄은 기존 크기(96×131) 유지 */
+  .math-covers .wk-cover{width:96px; height:131px; border-radius:9px}
+  .math-covers .wk-cover .cov-stack{--cov-r:8px}
+  .math-covers .wk-cover .series-badge{
     font-size:8px; top:3px; left:3px; padding:1.5px 5px; max-width:calc(100% - 6px); letter-spacing:-.2px}
-  .wk-covers .wk-cover .dots, .math-covers .wk-cover .dots{top:4px; right:4px; gap:2.5px}
-  .wk-covers .wk-cover .dot, .math-covers .wk-cover .dot{width:9px; height:9px}
+  .math-covers .wk-cover .dots{top:4px; right:4px; gap:2.5px}
+  .math-covers .wk-cover .dot{width:9px; height:9px}
   .modal{align-items:center}
   .sheet{border-radius:20px; max-height:86vh}
 }
@@ -3312,7 +3323,7 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#dfd6c7
   vertical-align:-2px; margin:0 .5px; background:rgba(255,253,249,.5)}
 .legend-series .lg-bar.eon{background:#dc2626; border-color:#dc2626}
 .legend-series .lg-bar.jiu{background:#16a34a; border-color:#16a34a}
-.bst-row .sbars.inline{margin-left:8px; align-self:center}
+.wk-row .sbars.inline{margin-left:8px; align-self:center}
 .bi-series{margin-top:8px; padding:8px 10px; border-radius:9px; background:#f9f6ef; font-size:12.5px;
   color:#444444; line-height:1.5; display:flex; align-items:center; gap:8px}
 .bi-series .sbars.inline{margin-left:0}

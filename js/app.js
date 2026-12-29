@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202612291500';
+const COVER_VER = '202612291555';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -2006,7 +2006,7 @@ function renderWeeklyPlan() {
       row.className = 'wk-row';
       const meta = [b.level || '', b.field || ''].filter(Boolean).join(' ');
       row.innerHTML = `<span class="wk-meta">${esc(meta || '단계 미정')}</span>` +
-        `<span class="wk-title">${esc(b.title)}${wkDots(b, true)}</span>`;
+        `<span class="wk-title">${esc(b.title)}</span>` + wkDots(b, true);
       row.onclick = () => openDetail(b.id);
       rows.appendChild(row);
     }
