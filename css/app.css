@@ -473,12 +473,12 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   .grid.search-grid .series-badge, .grid.video-grid .series-badge{font-size:5.5px; left:2px; top:2px; padding:1px 3px}
 }
 @media (min-width:760px){
-  .grid.search-grid, .grid.video-grid{grid-template-columns:repeat(5,minmax(0,1fr)); gap:18px 14px}
+  .grid.search-grid, .grid.video-grid{grid-template-columns:repeat(6,minmax(0,1fr)); gap:18px 14px}
   .grid.search-grid .book .cov, .grid.video-grid .book .cov{border-radius:10px}
   .grid.search-grid .cov-stack, .grid.video-grid .cov-stack{--cov-r:10px}
   .grid.search-grid .series-badge, .grid.video-grid .series-badge{font-size:8.5px; top:4px; left:4px; padding:1.5px 5px}
   .grid.search-grid .book .tt, .grid.video-grid .book .tt{
-    font-size:12px; line-height:1.32; margin-top:5px; letter-spacing:-.02em;
+    font-size:12.5px; line-height:1.32; margin-top:5px; letter-spacing:-.02em;
     min-height:calc(2 * 1.32em);
   }
   .grid.search-grid .book .lv, .grid.video-grid .book .lv{font-size:10.5px; margin-top:2px}
@@ -654,7 +654,21 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   .topbar{padding-left:max(20px, calc(50vw - 500px)); padding-right:max(20px, calc(50vw - 500px))}
   .tabbar{position:sticky; bottom:0; max-width:980px; margin:0 auto; border:1px solid var(--line);
     border-radius:16px 16px 0 0; box-shadow:0 -6px 20px rgba(0,0,0,.06)}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+  /* PC(760px 이상): 책나무·검색·영어영상 모두 한 줄 6열 (카드 폭 ~155px)로 균형 (2026-12-29) */
+  .grid{grid-template-columns:repeat(6,minmax(0,1fr)); gap:18px 14px}
+  .grid .book .tt{font-size:12.5px}
+  .grid .book .lv{font-size:10.5px}
+  .grid .series-badge{font-size:8.5px; top:4px; left:4px; padding:1.5px 5px}
+  .grid .dots{top:5px; right:5px; gap:3px}
+  .grid .dot{width:10px; height:10px}
+  /* PC(760px 이상): 위클리·수학 표지 가로 줄을 크게 (58×80 → 96×131) (2026-12-29) */
+  .wk-covers{gap:8px}
+  .wk-covers .wk-cover, .math-covers .wk-cover{width:96px; height:131px; border-radius:9px}
+  .wk-covers .wk-cover .cov-stack, .math-covers .wk-cover .cov-stack{--cov-r:8px}
+  .wk-covers .wk-cover .series-badge, .math-covers .wk-cover .series-badge{
+    font-size:8px; top:3px; left:3px; padding:1.5px 5px; max-width:calc(100% - 6px); letter-spacing:-.2px}
+  .wk-covers .wk-cover .dots, .math-covers .wk-cover .dots{top:4px; right:4px; gap:2.5px}
+  .wk-covers .wk-cover .dot, .math-covers .wk-cover .dot{width:9px; height:9px}
   .modal{align-items:center}
   .sheet{border-radius:20px; max-height:86vh}
 }
