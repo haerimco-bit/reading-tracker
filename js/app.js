@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202612291235';
+const COVER_VER = '202612291316';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -1095,6 +1095,8 @@ function videoSeriesMembers(v) {
       arr.push(x);
       VIDEO_SERIES_MEMBERS.set(x.series, arr);
     }
+    /* 구성원 정렬 (2026-12-29): 제목 속 편 번호(1, Part 1 …) 오름차순 → 없으면 한국어 자연 정렬 */
+    for (const arr of VIDEO_SERIES_MEMBERS.values()) arr.sort(compareSeriesItems);
   }
   return VIDEO_SERIES_MEMBERS.get(v.id) || [];
 }
@@ -1669,6 +1671,34 @@ function isSeriesEntry(b) {
   return /시리즈\s*:/.test(t.replace(/\s*[\(（].*$/, ''));
 }
 
+/* 시리즈 구성원 정렬 (2026-12-29) — 제목 속 권/편 번호(#01, 01권, 1편, Part 1, Vol.1, Book 1)를
+   뽑아 숫자 오름차순으로 먼저 정렬하고, 번호가 없으면 한국어 자연 정렬(localeCompare numeric)한다. */
+function seriesOrderNum(title) {
+  const t = String(title || '');
+  const m = t.match(/#\s*0*(\d+)/) ||
+    t.match(/(?:^|[\s:])0*(\d{1,2})\s*[:\-–—(]/) ||
+    t.match(/(?:^|[\s(,\[])(\d+)\s*(?:권|편|부)(?:[\s),\]·:]|$)/) ||
+    t.match(/\bPart\s*0*(\d+)/i) || t.match(/\bVol(?:ume)?\.?\s*0*(\d+)/i) || t.match(/\bBook\s*0*(\d+)/i);
+  return m ? parseInt(m[1], 10) : null;
+}
+function compareSeriesItems(a, b) {
+  const ta = String((a && a.title) || ''), tb = String((b && b.title) || '');
+  const na = seriesOrderNum(ta), nb = seriesOrderNum(tb);
+  if (na !== null || nb !== null) {
+    if (na === null) return 1;
+    if (nb === null) return -1;
+    if (na !== nb) return na - nb;
+  }
+  return ta.localeCompare(tb, 'ko', { numeric: true, sensitivity: 'base' });
+}
+function sortSeriesBookIds(ids) {
+  return ids.slice().sort((ia, ib) => {
+    const a = (typeof bookOf === 'function' && bookOf(ia)) || { title: String(ia) };
+    const b = (typeof bookOf === 'function' && bookOf(ib)) || { title: String(ib) };
+    return compareSeriesItems(a, b);
+  });
+}
+
 let SERIES_MEMBERS = null;   // 시리즈 책 id -> 개별 권 id 배열
 function seriesMembers(b) {
   if (!SERIES_MEMBERS) {
@@ -1712,6 +1742,8 @@ function seriesMembers(b) {
       const arr = SERIES_MEMBERS.get(x.series);
       if (arr.indexOf(x.id) === -1) arr.push(x.id);
     }
+    /* 구성원 순서 정렬 (2026-12-29) */
+    for (const [k, arr] of SERIES_MEMBERS) SERIES_MEMBERS.set(k, sortSeriesBookIds(arr));
   }
   return SERIES_MEMBERS.get(b.id) || [];
 }
