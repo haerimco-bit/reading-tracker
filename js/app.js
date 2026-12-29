@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202612291316';
+const COVER_VER = '202612291425';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -9300,6 +9300,79 @@ function cleanupDeletedSoluBooksOnce() {
   try { localStorage.setItem(KEY, '1'); } catch (e) {}
 }
 
+/* 2026-12-29 요청: 중복 항목 2권을 기존 책으로 병합했다 — b02742(얘야, 아무개야, 거시기야! : 삼백이의 칠일장 1 · 위클리 3학년) → b16537,
+   b21472(Pickles to Pittsburgh: Cloudy with a Chance of Meatballs 2) → b06207.
+   이미 기기에 시드된 localStorage 에 남은 삭제 ID 참조를 기존 책 ID 로 옮기고 한 번만 정리한다. */
+function cleanupMergedBooks1229Once() {
+  const KEY = 'chaeknamu.cleanup.mergedBooks1229.v1';
+  try { if (localStorage.getItem(KEY)) return; } catch (e) { return; }
+  const MOVE = { b02742: 'b16537', b21472: 'b06207' };
+  let changed = false;
+
+  /* 읽음 기록 — 기존 책에 같은 아이 읽음이 없으면 옮기고, 있으면 삭제된 ID 쪽만 지운다 */
+  const reads = Array.isArray(Store.state.reads) ? Store.state.reads : [];
+  const hasWho = (list, bid, who) => list.some(x => x && x.bid === bid && x.who === who);
+  const nextReads = [];
+  for (const r of reads) {
+    if (!r || !MOVE[r.bid]) { nextReads.push(r); continue; }
+    changed = true;
+    const to = MOVE[r.bid];
+    if (hasWho(nextReads, to, r.who) || hasWho(reads, to, r.who)) continue;
+    nextReads.push(Object.assign({}, r, { bid: to }));
+  }
+  if (changed) Store.state.reads = nextReads;
+
+  /* 목록형 상태에서 삭제된 ID 를 기존 책 ID 로 바꾼다 (같은 항목이 이미 있으면 뺀다) */
+  const fixList = (arr, same) => {
+    if (!Array.isArray(arr) || !arr.some(x => x && MOVE[x.bid])) return arr;
+    const out = [];
+    for (const x of arr) {
+      if (!x || !MOVE[x.bid]) { out.push(x); continue; }
+      changed = true;
+      const to = MOVE[x.bid];
+      if (same && arr.some(y => y && y.bid === to && same(x, y))) continue;
+      out.push(Object.assign({}, x, { bid: to }));
+    }
+    return out;
+  };
+  Store.state.reading = fixList(Store.state.reading, (x, y) => x.who === y.who);
+  Store.state.listening = fixList(Store.state.listening, (x, y) => x.who === y.who && (x.date || '') === (y.date || ''));
+  Store.state.owned = fixList(Store.state.owned, (x, y) => x.who === y.who);
+
+  /* 쪽수 기억 — 삭제된 ID 키를 기존 책으로 옮긴다 */
+  if (Store.state.bookPages && typeof Store.state.bookPages === 'object') {
+    for (const old in MOVE) {
+      if (!Object.prototype.hasOwnProperty.call(Store.state.bookPages, old)) continue;
+      const to = MOVE[old];
+      if (!Object.prototype.hasOwnProperty.call(Store.state.bookPages, to)) Store.state.bookPages[to] = Store.state.bookPages[old];
+      delete Store.state.bookPages[old];
+      changed = true;
+    }
+  }
+
+  /* 직접 등록한 책에 남은 삭제 ID 시리즈 연결은 기존 책으로 바꾼다 */
+  for (const c of (Store.state.custom || [])) {
+    if (c && c.series && MOVE[c.series]) { c.series = MOVE[c.series]; changed = true; }
+  }
+
+  /* 집중듣기 목록에 삭제된 ID 가 남아 있으면 기존 책 정보로 바꾼다 */
+  for (const n of (Store.state.notes || [])) {
+    const list = n && n.items && n.items.listen && Array.isArray(n.items.listen.books) ? n.items.listen.books : null;
+    if (!list) continue;
+    for (const bk of list) {
+      if (!bk || !MOVE[bk.id]) continue;
+      const to = MOVE[bk.id];
+      const dest = typeof bookOf === 'function' ? bookOf(to) : null;
+      bk.id = to;
+      if (dest) { bk.title = dest.title || bk.title; bk.level = dest.level || ''; bk.cover = dest.cover || null; }
+      changed = true;
+    }
+  }
+
+  if (changed) { reindex(); Store.save(); }
+  try { localStorage.setItem(KEY, '1'); } catch (e) {}
+}
+
 function init() {
   Store.load();
   cleanupNetflixVideoOnce();
@@ -9310,6 +9383,7 @@ function init() {
   cleanupRemovedVideoV0645Once();
   cleanupRemovedSeriesBooksOnce();
   cleanupDeletedSoluBooksOnce();
+  cleanupMergedBooks1229Once();
   wire();
   buildCatChips();
   buildLevelOptions();
