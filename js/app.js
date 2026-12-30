@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202612301127';
+const COVER_VER = '202612301135';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -1192,15 +1192,18 @@ function filteredVideos() {
 
 function videoCard(v, opts) {
   const el = document.createElement('button');
-  /* 영상 시리즈 대표(Home Alone·Harry Potter 등)도 최대 3편 포스터를 계단식으로 겹쳐 보여 준다 */
-  const isVS = isVideoSeriesEntry(v) && !!v.cover;
+  /* 영상 시리즈 대표(Home Alone·Harry Potter 등)도 최대 3편 포스터를 계단식으로 겹쳐 보여 준다.
+     앞표지·겹침 포스터는 시리즈 상세 목차(videoSeriesMembers 순서)의 1·2·3번째 영상 포스터를 쓰고,
+     구성원에 포스터가 없을 때만 대표 자신의 v.cover 로 폴백한다 (2026-12-30). */
+  const vsFront = isVideoSeriesEntry(v) ? videoSeriesFrontCover(v) : '';
+  const isVS = !!vsFront;
   el.className = 'book vid' + (isVS ? ' is-series' : '');
   el.onclick = () => openVideoInfo(v);
   const meta = [v.stage || '', v.minutes ? `${v.minutes}분` : ''].filter(Boolean).join(' · ');
   /* opts.mark — 통합 검색 카드: 장르까지 한 줄 더 */
   const extra = opts && opts.mark ? (v.categories || []).join(' · ') : '';
   const covHtml = isVS
-    ? seriesStackHtml(v.cover, videoSeriesBackCovers(v), seriesBadgeLabel(videoSeriesMembers(v).length, '편'), '')
+    ? seriesStackHtml(vsFront, videoSeriesBackCovers(v), seriesBadgeLabel(videoSeriesMembers(v).length, '편'), '')
     : `<div class="cov">${videoCoverImg(v)}</div>`;
   el.innerHTML = `
     ${covHtml}
@@ -1227,7 +1230,9 @@ function renderLibVideos(reset) {
 
 /* 영상 시트 포스터 — 못 불러오면 🎬 자리 표시로 바꾼다 */
 function infoVideoCover(v) {
-  if (v && v.cover) return `<img loading="lazy" src="${esc(coverUrl(v.cover))}" alt="" onerror="onInfoCoverError(this)">`;
+  /* 시리즈 대표 상세 시트도 카드와 같은 목차 첫 편 포스터를 쓴다 (없으면 v.cover 폴백) */
+  const c = isVideoSeriesEntry(v) ? videoSeriesFrontCover(v) : (v && v.cover);
+  if (c) return `<img loading="lazy" src="${esc(coverUrl(c))}" alt="" onerror="onInfoCoverError(this)">`;
   return '<div class="info-cov-ph">🎬</div>';
 }
 
@@ -1848,55 +1853,68 @@ function seriesStackHtml(frontCover, backCovers, badge, marks) {
     `<span class="series-badge">${esc(badge)}</span>` + (marks || '') +
     `</div>`;
 }
-/* 구성원 제목이 `#NN` 번호를 달고 그중 #01 이 있으면 1권부터 번호순 — 대표 표지(첫 고화질 구성원)가 1권이 된다 */
-const SERIES_NUM_RE = /#\s*0*(\d+)/;
-function seriesOrderedMembers(b) {
-  const ids = seriesMembers(b);
-  if (ids.length < 2) return ids;
-  const nums = ids.map(id => {
+/* 시리즈 대표 표지 (2026-12-30) — 상세 시트의 시리즈 목차(seriesMemberRowsHtml)와 같은 seriesMembers(b) 순서에서
+   표지가 있는 첫 번째 책(m.cover)을 앞표지로 쓴다. 구성원에 표지가 하나도 없을 때만 대표 자신의 b.cover 로 폴백. */
+function seriesFrontCover(b) {
+  if (!b) return '';
+  if (!isSeriesEntry(b)) return b.cover || '';
+  for (const id of seriesMembers(b)) {
     const m = bookOf(id);
-    const mm = (m && m.title) ? SERIES_NUM_RE.exec(String(m.title)) : null;
-    return mm ? +mm[1] : null;
-  });
-  if (nums.indexOf(1) === -1) return ids;
-  return ids.map((id, i) => [nums[i] == null ? 9999 : nums[i], i, id])
-    .sort((a, b2) => a[0] - b2[0] || a[1] - b2[1]).map(x => x[2]);
+    if (m && m.cover) return m.cover;
+  }
+  return b.cover || '';
 }
-/* 대표 표지가 1권(첫 고화질 구성원) 표지이므로, 뒤에 겹칠 2·3권은 그다음 구성원에서 고른다 */
+/* 뒤에 겹칠 2·3권 — 같은 목차 순서에서 앞표지 다음으로 표지가 있는 책들 */
 function seriesBackCovers(b) {
   const out = [];
-  let skippedFront = false;
-  for (const id of seriesOrderedMembers(b)) {
+  const front = seriesFrontCover(b);
+  for (const id of seriesMembers(b)) {
     const m = bookOf(id);
-    if (!m || !m.cover) continue;
-    if (!skippedFront) { skippedFront = true; continue; }
+    if (!m || !m.cover || m.cover === front) continue;
     if (out.indexOf(m.cover) === -1) out.push(m.cover);
     if (out.length >= 2) break;
   }
   return out;
 }
+/* 영어영상 시리즈 앞포스터 — 상세 시트 목차(videoSeriesMembers 순서)의 첫 번째 포스터 있는 편, 없으면 v.cover 폴백 */
+function videoSeriesFrontCover(v) {
+  if (!v) return '';
+  if (!isVideoSeriesEntry(v)) return v.cover || '';
+  for (const m of videoSeriesMembers(v)) {
+    if (m && m.cover) return m.cover;
+  }
+  return v.cover || '';
+}
 function videoSeriesBackCovers(v) {
   const out = [];
-  const ms = videoSeriesMembers(v);
-  for (let i = 1; i < ms.length && out.length < 2; i++) {
-    const m = ms[i];
-    if (m && m.cover && out.indexOf(m.cover) === -1) out.push(m.cover);
+  const front = videoSeriesFrontCover(v);
+  for (const m of videoSeriesMembers(v)) {
+    if (!m || !m.cover || m.cover === front) continue;
+    if (out.indexOf(m.cover) === -1) out.push(m.cover);
+    if (out.length >= 2) break;
   }
   return out;
 }
-/* .book 카드(책나무 목록·통합검색·영어영상): 시리즈면 .cov 대신 3권 겹침 .cov-stack */
+/* .book 카드(책나무 목록·통합검색·영어영상): 시리즈면 .cov 대신 3권 겹침 .cov-stack
+   대표 자신에 cover 가 없어도 구성원 표지가 있으면 겹침 카드로 보여 준다 */
 function bookCoverHtml(b) {
-  if (isSeriesEntry(b) && b.cover) {
-    return { series: true, html: seriesStackHtml(b.cover, seriesBackCovers(b),
-      seriesBadgeLabel(seriesMembers(b).length, '권'), wkDots(b)) };
+  if (isSeriesEntry(b)) {
+    const front = seriesFrontCover(b);
+    if (front) {
+      return { series: true, html: seriesStackHtml(front, seriesBackCovers(b),
+        seriesBadgeLabel(seriesMembers(b).length, '권'), wkDots(b)) };
+    }
   }
   return { series: false, html: `<div class="cov">${coverImg(b)}${wkDots(b)}</div>` };
 }
 /* 위클리·베스트 카드 안 작은 표지(.wk-cover) */
 function wkCoverHtml(b) {
-  if (isSeriesEntry(b) && b.cover) {
-    return { series: true, html: seriesStackHtml(b.cover, seriesBackCovers(b),
-      seriesBadgeLabel(seriesMembers(b).length, '권'), wkDots(b)) };
+  if (isSeriesEntry(b)) {
+    const front = seriesFrontCover(b);
+    if (front) {
+      return { series: true, html: seriesStackHtml(front, seriesBackCovers(b),
+        seriesBadgeLabel(seriesMembers(b).length, '권'), wkDots(b)) };
+    }
   }
   return { series: false, html: coverImg(b) + wkDots(b) };
 }
@@ -2164,7 +2182,9 @@ function textCoverHtml(b, cls) {
     `<span class="tcov-t">${esc(p.t)}</span>${sub}</span></div>`;
 }
 function coverImg(b, cls) {
-  if (b.cover) return `<img loading="lazy" src="${esc(coverUrl(b.cover))}" alt="" data-bid="${esc(b.id || '')}"${cls ? ` data-cls="${esc(cls)}"` : ''} onerror="onBookCoverError(this)">`;
+  /* 시리즈 대표는 어디에 보여도 시리즈 목차 첫 책 표지(없으면 b.cover 폴백) — bookCoverHtml·infoCover 와 같은 규칙 (2026-12-30) */
+  const c = (b && isSeriesEntry(b)) ? seriesFrontCover(b) : (b && b.cover);
+  if (c) return `<img loading="lazy" src="${esc(coverUrl(c))}" alt="" data-bid="${esc(b.id || '')}"${cls ? ` data-cls="${esc(cls)}"` : ''} onerror="onBookCoverError(this)">`;
   return textCoverHtml(b, cls);
 }
 /* 표지를 불러오지 못한 책도 제목 텍스트 표지로 바꾼다 */
@@ -2389,7 +2409,9 @@ window.onInfoCoverError = function (img) {
   if (tc && img.parentNode) img.parentNode.replaceChild(tc, img);
 };
 function infoCover(b) {
-  if (b.cover) return `<img loading="lazy" src="${esc(coverUrl(b.cover))}" alt="" data-bid="${esc(b.id || '')}" onerror="onInfoCoverError(this)">`;
+  /* 시리즈 대표 상세 시트 표지도 카드와 같은 목차 첫 책 표지(없으면 b.cover 폴백)로 통일 */
+  const c = isSeriesEntry(b) ? seriesFrontCover(b) : (b && b.cover);
+  if (c) return `<img loading="lazy" src="${esc(coverUrl(c))}" alt="" data-bid="${esc(b.id || '')}" onerror="onInfoCoverError(this)">`;
   return textCoverHtml(b, 'big');
 }
 
