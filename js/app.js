@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202612301247';
+const COVER_VER = '202612301330';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -44,6 +44,83 @@ function normTitle(t) {
   return s.toLowerCase().replace(/^(the|a|an)\s+/, '').replace(/[^0-9a-z가-힣]+/g, '');
 }
 const normLoose = t => (t || '').toLowerCase().replace(/\s+/g, '');
+
+/* ============================================================ 영·한 연결 도서 (2026-12-30)
+   한글책의 titleEn(영어책 열)·영어책의 koTitle(한글책 열)에 적힌 제목으로 실제 목록(allBooks)에 있는
+   반대 언어 책을 찾는다. 상세 시트에서 영어책·한글책 제목을 누르면 그 책의 상세로 넘어간다. */
+const LINK_TRUNC_RE = /(…|\.\.\.)\s*$/;
+let LANG_LINK_CACHE = null;
+function linkStripLeadNum(t) {
+  let s = String(t == null ? '' : t).trim();
+  s = s.replace(/^#\s*\d+\s*[.\):：\-–—]?\s*/, '').replace(/^\d{1,3}\s*[.\):：]\s*/, '');
+  return s;
+}
+const normLinkTitle = t => normTitle(linkStripLeadNum(t));
+function langLinkItems() {
+  const total = BOOKS.length + ((Store.state && Store.state.custom) || []).length;
+  if (LANG_LINK_CACHE && LANG_LINK_CACHE.total === total) return LANG_LINK_CACHE.items;
+  const items = allBooks().map(x => ({
+    book: x, ko: isKoBook(x),
+    t: normTitle(x.title), t2: normLinkTitle(x.title),
+    te: normLinkTitle(x.titleEn || ''), kt: normTitle(x.koTitle || ''),
+    series: isSeriesEntry(x)
+  }));
+  LANG_LINK_CACHE = { total, items };
+  return items;
+}
+/* b의 반대 언어 책 찾기 — lang 'en'(한글책→영어책) / 'ko'(영어책→한글책).
+   1) 정확 일치: 제목 정규화(괄호·기호 제거, 앞 번호 제거) 또는 서로의 연결 제목이 맞을 때
+   2) 잘린 제목(… 붙은 titleEn·koTitle)은 앞부분 일치
+   시리즈 대표는 낱권보다 뒤로, levelEn이 같으면 가점. 못 찾으면 null(일반 텍스트로 보여 준다). */
+function findLinkedLanguageBook(b, lang) {
+  if (!b) return null;
+  const wantEn = lang === 'en';
+  if (wantEn !== isKoBook(b)) return null;
+  const raw = wantEn ? b.titleEn : b.koTitle;
+  if (!raw) return null;
+  const items = langLinkItems();
+  const key = wantEn ? normLinkTitle(raw) : normTitle(raw);
+  const keyFull = normTitle(raw);
+  const otherTitle = wantEn ? normTitle(b.title) : normLinkTitle(b.title);
+  const otherFull = wantEn ? '' : normTitle(b.title);
+  let pre = '';
+  if (LINK_TRUNC_RE.test(raw)) {
+    const p = wantEn ? normLinkTitle(raw.replace(LINK_TRUNC_RE, '')) : normTitle(raw.replace(LINK_TRUNC_RE, ''));
+    if (p.length >= 4) pre = p;
+  }
+  if (!key && !pre) return null;
+  let best = null, bestSc = -1e9;
+  for (const x of items) {
+    if (x.ko === wantEn) continue;            // 한글책→영어책이면 영어책만, 영어책→한글책이면 한글책만
+    if (x.book.id === b.id) continue;
+    let sc = -1;
+    if (wantEn) {
+      const exact = !!key && (x.t === key || x.t2 === key || x.t === keyFull);
+      const mutual = !!x.kt && x.kt === otherTitle;
+      if (exact || mutual) sc = (exact ? 100 : 0) + (mutual ? 100 : 0);
+      else if (pre && (x.t.startsWith(pre) || x.t2.startsWith(pre))) sc = 60;
+    } else {
+      const exact = !!key && (x.t === key || x.t2 === key);
+      const mutual = !!x.te && (x.te === otherTitle || x.te === otherFull);
+      if (exact || mutual) sc = (exact ? 100 : 0) + (mutual ? 100 : 0);
+      else if (pre && (x.t.startsWith(pre) || x.t2.startsWith(pre))) sc = 60;
+    }
+    if (sc < 0) continue;
+    if (x.series) sc -= 60;
+    const otherLv = wantEn ? b.levelEn : b.level;
+    const candLv = wantEn ? x.book.level : x.book.levelEn;
+    if (otherLv && candLv) sc += (candLv === otherLv ? 25 : -8);
+    if (wantEn) {
+      if (x.book.koTitle) sc += 5;
+      if (x.book.category === '영어책') sc += 8;
+    } else {
+      if (x.book.titleEn) sc += 5;
+      if (x.book.category === '한글책') sc += 8;
+    }
+    if (sc > bestSc) { bestSc = sc; best = x.book; }
+  }
+  return best;
+}
 /* 검색어를 공백으로 나눠, 단어 순서와 상관없이 모든 단어가 들어 있는지 본다 (2026-12-22) */
 const queryTokens = q => String(q == null ? '' : q).toLowerCase().split(/\s+/).map(t => normLoose(t.replace(/[-‐‑–]/g, ''))).filter(Boolean);
 function hasAllTokens(fields, tokens) {
@@ -2352,6 +2429,9 @@ function openBookInfo(idOrBook, opts) {
 
   /* 한글책의 영어 원서 제목(titleEn, 영어책 열)·영어책의 한글 번역 제목(koTitle, 번역서 열)을 상세 정보 맨 위에 눈에 띄게 표시 (2026-12-24) */
   const titleEnTxt = b.titleEn ? ((b.levelEn ? `[${b.levelEn}] ` : '') + b.titleEn) : '';
+  /* 연결된 반대 언어 책이 목록에 있으면 제목을 눌러 그 책 정보로 넘어갈 수 있게 한다 (2026-12-30) */
+  const linkKoBook = (b.koTitle && !isKoBook(b)) ? findLinkedLanguageBook(b, 'ko') : null;
+  const linkEnBook = (b.titleEn && isKoBook(b)) ? findLinkedLanguageBook(b, 'en') : null;
   const rows = [
     ['한글책', b.koTitle || ''],
     ['영어책', titleEnTxt],
@@ -2376,8 +2456,13 @@ function openBookInfo(idOrBook, opts) {
       </div>
     </div>
     ${seriesLinkHtml(b, sHead)}
-    ${rows.length ? `<div class="bi-table">${rows.map(([k, v]) =>
-      `<div class="bi-row${k === '영어책' ? ' bi-row-en' : (k === '한글책' ? ' bi-row-ko' : '')}"><span class="bi-k">${k}</span><span class="bi-v">${esc(v)}</span></div>`).join('')}</div>` : ''}
+    ${rows.length ? `<div class="bi-table">${rows.map(([k, v]) => {
+      const linked = k === '영어책' ? linkEnBook : (k === '한글책' ? linkKoBook : null);
+      const valHtml = linked
+        ? `<button type="button" class="bi-link-book" data-link="${esc(linked.id)}" aria-label="${esc(v)} — ${k === '영어책' ? '영어책' : '한글책'} 상세 보기"><span class="blb-t">${esc(v)}</span><span class="blb-go" aria-hidden="true">›</span></button>`
+        : esc(v);
+      return `<div class="bi-row${k === '영어책' ? ' bi-row-en' : (k === '한글책' ? ' bi-row-ko' : '')}"><span class="bi-k">${k}</span><span class="bi-v">${valHtml}</span></div>`;
+    }).join('')}</div>` : ''}
     <div class="bi-read">
       <div class="bi-read-title">읽은 기록</div>
       ${statusHtml}
@@ -2396,6 +2481,7 @@ function openBookInfo(idOrBook, opts) {
   const sl = $('#sheet #biSeriesLink');
   if (sl) sl.onclick = () => openBookInfo(sl.dataset.head, { scrollSeries: true });
   $$('#sheet .sm-row').forEach(el => { el.onclick = () => openBookInfo(el.dataset.mid); });
+  $$('#sheet .bi-link-book').forEach(el => { el.onclick = () => openBookInfo(el.dataset.link); });
   /* 시리즈 대표 책: 표지나 제목을 다시 누르면 아래의 시리즈 개별 책 목록으로 스크롤 (2026-12-21) */
   if (canTapSeries) {
     const tapSeries = () => scrollSheetToSeries(true);

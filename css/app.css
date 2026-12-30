@@ -3305,6 +3305,17 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#dfd6c7
 .bi-row-ko{background:#fdf3e2}
 .bi-row-ko .bi-k{color:#9a6a28}
 .bi-row-ko .bi-v{color:#7a4e12; font-weight:800}
+/* 한글책↔영어책 연결 도서 — 제목을 누르면 그 책의 정보 시트로 이동 (2026-12-30) */
+.bi-link-book{display:inline-block; max-width:100%; vertical-align:top; margin:0; padding:0; border:0; background:none;
+  font:inherit; font-weight:inherit; color:inherit; text-align:left; cursor:pointer;
+  word-break:break-word; overflow-wrap:anywhere;
+  text-decoration:underline; text-underline-offset:2.5px; text-decoration-thickness:1px;
+  text-decoration-color:rgba(63,125,78,.45)}
+.bi-row-ko .bi-link-book{text-decoration-color:rgba(154,106,40,.45)}
+.bi-link-book:active{opacity:.6}
+.bi-link-book:focus-visible{outline:2px solid var(--green); outline-offset:2px; border-radius:4px}
+.bi-link-book .blb-go{display:inline-block; margin-left:3px; font-weight:900; color:var(--green); text-decoration:none}
+.bi-row-ko .bi-link-book .blb-go{color:#b07a2a}
 .bi-read{margin-top:14px}
 .bi-read-title{font-size:13px; font-weight:800; color:#2a2a2a; margin-bottom:7px}
 .bi-child{display:flex; align-items:center; gap:8px; padding:8px 12px; margin-bottom:6px;
