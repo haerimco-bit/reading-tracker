@@ -3258,6 +3258,13 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#dfd6c7
 .tcov.big .tcov-in{font-size:clamp(11px, 14.5cqw, 17px); padding:9% 8% 9% 13%}
 .tcov.big .tcov-t{-webkit-line-clamp:5}
 .tcov.big .tcov-s{-webkit-line-clamp:2}
+/* 표지 없는 시리즈 대표(2026-12-30): 왼쪽 위 `시리즈 · N권` 배지 자리만큼 텍스트 표지 윗여백을 비워 제목과 겹치지 않게 한다 */
+.book .cov.has-series-badge .tcov-in{padding-top:calc(8% + 20px)}
+.wk-cover:has(> .series-badge) .tcov-in{padding-top:calc(8% + 13px)}
+@media (max-width:759px){
+  .book .cov.has-series-badge .tcov-in{padding-top:calc(6% + 15px)}
+  .wk-cover:has(> .series-badge) .tcov-in{padding-top:calc(6% + 10px)}
+}
 /* 목록의 작은 표지(책나무 그리드·책벌레 목록·온라인 결과) */
 .mini-item > .tcov{flex:0 0 40px; width:40px; height:56px; border-radius:6px}
 @container (max-width: 60px){
