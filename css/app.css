@@ -663,6 +663,18 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   border-radius:20px 20px 0 0; padding:18px 18px calc(20px + env(safe-area-inset-bottom));
 }
 .sheet .close{position:absolute}
+/* 플로팅 뒤로 가기 (2026-12-31) — 하단 탭바 위 왼쪽 모서리, 시트(z-index 50)보다 위에 뜬다 */
+.floating-back-btn{
+  position:fixed; left:14px; bottom:calc(var(--tabbar-h, 64px) + env(safe-area-inset-bottom) + 12px);
+  z-index:9999; width:44px; height:44px; padding:0; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(255,253,249,.94); color:#111111; border:1px solid var(--line);
+  box-shadow:0 2px 10px rgba(0,0,0,.16), 0 1px 2px rgba(0,0,0,.06);
+  -webkit-tap-highlight-color:transparent; transition:transform .12s, box-shadow .15s, background .15s;
+}
+.floating-back-btn svg{display:block; width:22px; height:22px}
+.floating-back-btn:active{transform:scale(.94); background:#fffdf9; box-shadow:0 1px 4px rgba(0,0,0,.18)}
+body.auth-locked .floating-back-btn{display:none !important}
 .toast{
   position:fixed; left:50%; bottom:88px; transform:translateX(-50%) translateY(12px);
   background:#111111; color:#fff; font-size:13px; font-weight:700; padding:11px 16px; border-radius:12px;
@@ -672,6 +684,8 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 
 @media (min-width:760px){
   body{padding-bottom:0}
+  /* PC에서도 플로팅 뒤로 가기는 탭바 위 왼쪽에 그대로 둔다 */
+  .floating-back-btn{left:max(14px, calc(50vw - 490px)); bottom:calc(var(--tabbar-h, 64px) + 14px)}
   main{padding:20px 20px 110px; max-width:1040px}
   .topbar{padding-left:max(20px, calc(50vw - 500px)); padding-right:max(20px, calc(50vw - 500px))}
   /* PC: 내용이 짧은 화면(책벌레 등)에서도 항상 뷰포트 맨 아래에 고정 (2026-12-29) */

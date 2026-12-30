@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202612310008';
+const COVER_VER = '202612310045';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -582,6 +582,7 @@ function showView(name) {
   if (name === 'settings') renderSettings();
   if (name !== 'scan') stopCamera();
   window.scrollTo({ top: 0 });
+  navAfterViewChange(name);
 }
 
 /* 통계 상단 오른쪽 권수 | 쪽수 탭 — 통계 화면의 책 통계(전체·영어책·한글책)일 때만 보인다 */
@@ -811,6 +812,17 @@ function buildCatChips() {
 /* 영어책 — 베스트 카테고리를 고르면 바로 아래에 나오는 '단계별 | 베스트' 서브탭 (2026-12-22, 단계별을 왼쪽으로)
    베스트(기본 선택): 기존 카테고리 전체 목록(베스트는 5권씩 카드), 단계별: J0·J1·J2… 단계 칩 + 맨 끝 '전체' 칩으로 골라 보기 */
 const EN_SUB_CATS = ['그림책 베스트', '지식책 베스트', '그림책같은리더스 베스트', '리더스 베스트', '챕터북 베스트', '소설 베스트'];
+/* 영어책 → 베스트 서브탭 필터 (2026-12-31) — 잠수네 베스트 목록(점수>0 또는 'N위')으로 준 책만 보여 준다.
+   단계별 서브탭·전체 칩·통합 검색에는 모든 책이 그대로 나온다. */
+function hasEnBestEntry(b, cat) {
+  for (const a of (b && b.appearances) || []) {
+    if (!a || a.category !== cat) continue;
+    const sc = a.score;
+    if (sc != null && sc !== '' && +sc > 0) return true;
+    if (/위/.test(a.substage || '')) return true;
+  }
+  return false;
+}
 function enSubScopeOk() {
   if (ui.libLang !== 'en') return false;
   return ui.catAll || EN_SUB_CATS.indexOf(ui.cat) >= 0;
@@ -982,12 +994,15 @@ function cmpLevel(a, b) {
 function filteredBooks() {
   const q = queryTokens(ui.q);
   const ko = ui.libLang !== 'en';
+  const enBestOnly = ui.libLang === 'en' && ui.enSub === 'best' && !q.length && !ui.catAll
+    && !!ui.cat && EN_SUB_CATS.indexOf(ui.cat) >= 0;
   const out = [];
   for (const b of allBooks()) {
     if (ui.cat) { if (!inCat(b, ui.cat)) continue; }
     else if (isKoBook(b) !== ko) continue;
     if (ui.level && b.level !== ui.level) continue;
     if (ui.libLang === 'en' && ui.enSub === 'stage' && ui.enStage && b.level !== ui.enStage) continue;
+    if (enBestOnly && !hasEnBestEntry(b, ui.cat)) continue;
     if (ui.read) {
       const e = hasRead(b.id, 'eunwoo'), j = hasRead(b.id, 'jiu');
       if (ui.read === 'read' && !e && !j) continue;
@@ -1410,6 +1425,7 @@ function openVideoInfo(v, opts) {
   const sheetEl = $('#sheet'); if (sheetEl) sheetEl.scrollTop = 0;
   $('#dClose').onclick = closeDetail;
   $('#dStreamGo').onclick = () => goRecordStream(v.id);
+  navPushSheet('video', v.id, v);
   const vsl = $('#sheet #biVideoSeriesLink');
   if (vsl) vsl.onclick = () => { const h = VIDEOS.find(x => x.id === vsl.dataset.head); if (h) openVideoInfo(h, { scrollSeries: true }); };
   $$('#sheet .sm-row').forEach(el => { el.onclick = () => { const m = VIDEOS.find(x => x.id === el.dataset.vid); if (m) openVideoInfo(m); }; });
@@ -1649,6 +1665,7 @@ function openMathInfo(m) {
   $('#modal').hidden = false;
   const sheetEl = $('#sheet'); if (sheetEl) sheetEl.scrollTop = 0;
   $('#dClose').onclick = closeDetail;
+  navPushSheet('math', id, m);
   const mark = (who) => {
     if (!id) return;
     const res = addRead(id, who, todayStr());
@@ -2344,6 +2361,7 @@ function openDetail(id) {
     </div>`;
 
   $('#modal').hidden = false;
+  navPushSheet('detail', id, b);
 
   let stars = 0;
   $$('#dStars span').forEach(s => {
@@ -2478,6 +2496,7 @@ function openBookInfo(idOrBook, opts) {
   $('#modal').hidden = false;
   const sheetEl = $('#sheet'); if (sheetEl) sheetEl.scrollTop = 0;
   $('#dClose').onclick = closeDetail;
+  navPushSheet('book', id || ('title:' + b.title), b);
   const sl = $('#sheet #biSeriesLink');
   if (sl) sl.onclick = () => openBookInfo(sl.dataset.head, { scrollSeries: true });
   $$('#sheet .sm-row').forEach(el => { el.onclick = () => openBookInfo(el.dataset.mid); });
@@ -2506,8 +2525,103 @@ function infoCover(b) {
   return textCoverHtml(b, 'big');
 }
 
-function closeDetail() { $('#modal').hidden = true; }
+/* ============================================================ 뒤로 가기 (2026-12-31)
+   요청: 시트 안에서 다른 책·영상으로 넘어가거나 탭을 옮길 때마다 히스토리를 쌓아
+   플로팅 ‹ 뒤로 버튼과 안드로이드 폰 뒤로가기(popstate)가 같은 스택으로 되돌아간다.
+   - 시트가 열려 있고 이전 시트가 있으면 → 이전 시트 복귀 (시리즈 대표 ↔ 낱권, 한글책 ↔ 영어책)
+   - 시트가 열려 있고 이전 시트가 없으면 → 시트 닫기
+   - 시트가 닫혀 있고 탭/화면 히스토리가 있으면 → 이전 탭/화면 복귀
+   - 돌아갈 곳이 없으면 플로팅 버튼을 숨긴다. */
+const NAV = { ready: false, stack: [], restoring: false };
+
+function updateBackBtn() {
+  const btn = $('#floatingBackBtn');
+  if (!btn) return;
+  const sheetOpen = !!($('#modal') && !$('#modal').hidden);
+  const show = sheetOpen || (NAV.ready && NAV.stack.length > 1);
+  btn.hidden = !show;
+}
+
+function navPushSheet(type, id, ref) {
+  if (!NAV.ready || NAV.restoring) return;
+  const cur = NAV.stack[NAV.stack.length - 1] || null;
+  const sid = String(id == null ? '' : id);
+  if (cur && cur.sheet && cur.sheet.type === type && cur.sheet.id === sid) { updateBackBtn(); return; }
+  NAV.stack.push({ view: (cur && cur.view) || ui.view, sheet: { type, id: sid, ref } });
+  try { history.pushState({ nj: NAV.stack.length }, ''); } catch (e) {}
+  updateBackBtn();
+}
+
+function navAfterViewChange(name) {
+  if (!NAV.ready || NAV.restoring) return;
+  const cur = NAV.stack[NAV.stack.length - 1] || null;
+  if (!cur) { NAV.stack.push({ view: name, sheet: null }); return; }
+  if (cur.sheet) {
+    /* 시트가 열린 채 다른 화면으로 넘어간 경우(예: 흘려듣기 기록) — 그 화면을 첫 기점으로 다시 쌓는다 */
+    NAV.stack = [{ view: name, sheet: null }];
+    try { history.replaceState({ nj: 1 }, ''); } catch (e) {}
+    updateBackBtn();
+    return;
+  }
+  if (cur.view === name) return;
+  NAV.stack.push({ view: name, sheet: null });
+  try { history.pushState({ nj: NAV.stack.length }, ''); } catch (e) {}
+  updateBackBtn();
+}
+
+function navInitHistory() {
+  try { history.replaceState({ nj: 1 }, ''); } catch (e) {}
+  NAV.stack = [{ view: ui.view, sheet: null }];
+  NAV.ready = true;
+  updateBackBtn();
+}
+
+function hideSheetOnly() { $('#modal').hidden = true; }
+
+function navRestoreLoc(loc) {
+  if (!loc) return;
+  NAV.restoring = true;
+  try {
+    if (loc.view && loc.view !== ui.view) showView(loc.view);
+    const s = loc.sheet;
+    if (!s) { hideSheetOnly(); return; }
+    if (s.type === 'video' && s.ref) openVideoInfo(s.ref);
+    else if (s.type === 'math' && s.ref) openMathInfo(s.ref);
+    else if (s.type === 'detail' && s.ref) openDetail(s.id);
+    else if (s.type === 'book') {
+      const b = s.ref || bookOf(s.id);
+      if (b) openBookInfo(b); else hideSheetOnly();
+    }
+  } finally { NAV.restoring = false; }
+  updateBackBtn();
+}
+
+/* 플로팅 ‹ 뒤로 버튼·안드로이드 뒤로가기 → 같은 동작 */
+function navGoBack() {
+  if (NAV.stack.length > 1) { history.back(); return; }
+  if ($('#modal') && !$('#modal').hidden) closeDetail();
+  updateBackBtn();
+}
+
+window.addEventListener('popstate', () => {
+  if (!NAV.ready) return;
+  if (NAV.stack.length > 1) {
+    NAV.stack.pop();
+    navRestoreLoc(NAV.stack[NAV.stack.length - 1]);
+  } else {
+    hideSheetOnly();
+  }
+  updateBackBtn();
+});
+
+function closeDetail() {
+  hideSheetOnly();
+  /* 닫기 버튼·배경 탭으로 완전히 닫으면 시트 히스토리 스택을 비운다 */
+  while (NAV.stack.length > 1 && NAV.stack[NAV.stack.length - 1].sheet) NAV.stack.pop();
+  updateBackBtn();
+}
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeDetail(); });
+$('#floatingBackBtn') && ($('#floatingBackBtn').onclick = navGoBack);
 
 function refreshAfterChange() {
   reindex();
@@ -9379,6 +9493,11 @@ function syncTopbarHeightVar() {
   if (!tb) return;
   const h = tb.getBoundingClientRect().height;
   if (h > 0) document.documentElement.style.setProperty('--topbar-h', h + 'px');
+  const nav = document.querySelector('.tabbar');
+  if (nav) {
+    const nh = nav.getBoundingClientRect().height;
+    if (nh > 0) document.documentElement.style.setProperty('--tabbar-h', nh + 'px');
+  }
 }
 
 /* 2026-12-29 요청: 솔루토이 위인·미니 3권(b09711·b09788·b09756)을 도서 목록에서 지웠다.
@@ -9606,6 +9725,7 @@ function init() {
   window.addEventListener('resize', syncTopbarHeightVar);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncTopbarHeightVar);
   showView(startView);
+  navInitHistory();
   $('#dataInfo') && (null);
   const s = Store.getSettings();
   if (s.syncKind !== 'local' && s.syncTarget) {
