@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202612311059';
+const COVER_VER = '202612311130';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -9691,6 +9691,26 @@ function cleanupHideAndSeekFix1231Once() {
   try { localStorage.setItem(KEY, '1'); } catch (e) {}
 }
 
+/* 검색창 커스텀 × 지우기 버튼 (2026-12-31) — #q · #bugSearchInput · #bugListenQ · #bugStreamQ
+   입력값이 있을 때만 .show 로 보이고, 누르면 값을 비운 뒤 input 이벤트로 기존 검색을 다시 돌린다. */
+function initSearchClearButtons() {
+  document.querySelectorAll('.search-clear-btn').forEach(btn => {
+    const inp = document.getElementById(btn.getAttribute('data-clear-for') || '');
+    if (!inp) return;
+    const sync = () => btn.classList.toggle('show', !!inp.value);
+    inp.addEventListener('input', sync);
+    inp.addEventListener('change', sync);
+    btn.addEventListener('mousedown', e => e.preventDefault());
+    btn.addEventListener('click', () => {
+      if (!inp.value) { sync(); return; }
+      inp.value = '';
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      try { inp.focus({ preventScroll: true }); } catch (e) { try { inp.focus(); } catch (e2) {} }
+      sync();
+    });
+    sync();
+  });
+}
 function init() {
   Store.load();
   cleanupNetflixVideoOnce();
@@ -9705,6 +9725,7 @@ function init() {
   cleanupMergedBooks1230Once();
   cleanupHideAndSeekFix1231Once();
   wire();
+  initSearchClearButtons();
   buildCatChips();
   buildLevelOptions();
   updateBookshelfCounts();
