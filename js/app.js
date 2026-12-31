@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202612311051';
+const COVER_VER = '202612311059';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -9676,6 +9676,21 @@ function cleanupMergedBooks1230Once() {
   try { localStorage.setItem(KEY, '1'); } catch (e) {}
 }
 
+/* 2026-12-31 정정: Peppa Pig 'Hide and Seek'(b15167) 에 잘못 붙어 시드된 은우 2026-12-17 읽음은
+   Anthony Browne 'Hide and Seek'(b18711) 의 기록이었다. 시드된 기록(logSeeded 에 키가 있는 것)만
+   한 번 걷어 낸다 — b18711 쪽은 seedReadLogs 가 새로 넣는다. */
+function cleanupHideAndSeekFix1231Once() {
+  const KEY = 'chaeknamu.cleanup.hideAndSeekFix1231.v1';
+  try { if (localStorage.getItem(KEY)) return; } catch (e) { return; }
+  const k = 'b15167|eunwoo|2026-12-17';
+  const seeded = !!(Store.state.logSeeded && Store.state.logSeeded[k]);
+  if (seeded && Array.isArray(Store.state.reads)) {
+    const left = Store.state.reads.filter(r => !(r && r.bid === 'b15167' && r.who === 'eunwoo' && r.date === '2026-12-17'));
+    if (left.length !== Store.state.reads.length) { Store.state.reads = left; reindex(); Store.save(); }
+  }
+  try { localStorage.setItem(KEY, '1'); } catch (e) {}
+}
+
 function init() {
   Store.load();
   cleanupNetflixVideoOnce();
@@ -9688,6 +9703,7 @@ function init() {
   cleanupDeletedSoluBooksOnce();
   cleanupMergedBooks1229Once();
   cleanupMergedBooks1230Once();
+  cleanupHideAndSeekFix1231Once();
   wire();
   buildCatChips();
   buildLevelOptions();
