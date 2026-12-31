@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202612311305';
+const COVER_VER = '202612311410';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -3727,6 +3727,13 @@ let camStream = null;
 let scanning = false;
 let lastCode = '';
 let lastCodeAt = 0;
+/* 카메라 기본 확대 (2026-12-31) — 가까운 거리의 바코드를 더 크게 본다.
+   하드웨어 zoom(센서/디지털 줌)을 지원하면 트랙 줌을 쓰고, 없으면 video 를 CSS 로 확대한다. */
+const CAM_ZOOM_PRESETS = [1, 1.8, 3];
+const CAM_ZOOM_DEFAULT = 1.8;
+let camZoom = CAM_ZOOM_DEFAULT;
+let camZoomMode = 'none';
+let camZoomSeq = 0;
 
 const ISBN_RE = /^(97[89]\d{10}|\d{9}[\dXx])$/;
 
@@ -3759,6 +3766,107 @@ function camHint(txt) {
   if (h) h.textContent = txt;
 }
 
+function camZoomLabel(z) { return String(Math.round(z * 10) / 10) + '×'; }
+function camZoomVideos(root) {
+  const vp = root && root.querySelector('.cam-viewport');
+  if (!vp) return [];
+  const all = Array.from(vp.querySelectorAll('video'));
+  const live = all.filter(v => v.srcObject);
+  return live.length ? live : all;
+}
+function camZoomTrack(root) {
+  if (camStream) { const t = camStream.getVideoTracks()[0]; if (t) return t; }
+  const vids = camZoomVideos(root).reverse();
+  for (const v of vids) {
+    const s = v.srcObject;
+    const t = s && s.getVideoTracks && s.getVideoTracks()[0];
+    if (t) return t;
+  }
+  return null;
+}
+function ensureCamZoomBar(root) {
+  const vp = root && root.querySelector('.cam-viewport');
+  if (!vp) return null;
+  let bar = vp.querySelector('.cam-zoom-bar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.className = 'cam-zoom-bar';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', '카메라 배율');
+    CAM_ZOOM_PRESETS.forEach(z => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cam-zoom-btn';
+      btn.dataset.zoom = String(z);
+      btn.textContent = camZoomLabel(z);
+      btn.setAttribute('aria-pressed', 'false');
+      btn.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); setCamZoom(z, root); });
+      bar.appendChild(btn);
+    });
+    vp.appendChild(bar);
+  }
+  return bar;
+}
+function updateCamZoomUI(root) {
+  root = root || camRootEl();
+  const bar = root && root.querySelector('.cam-zoom-bar');
+  if (!bar) return;
+  bar.querySelectorAll('.cam-zoom-btn').forEach(btn => {
+    const on = Math.abs(Number(btn.dataset.zoom) - camZoom) < 0.001;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function setCamZoom(z, root) {
+  root = root || camRootEl();
+  const val = Number(z);
+  camZoom = val > 0 ? val : 1;
+  updateCamZoomUI(root);
+  return applyCamZoom(root);
+}
+/* 하드웨어 줌이 되면 CSS scale 은 1로 두고(중복 확대 방지), 안 되면 video 를 중앙 확대한다 */
+async function applyCamZoom(root) {
+  root = root || camRootEl();
+  if (!root) return 'none';
+  const seq = ++camZoomSeq;
+  const track = camZoomTrack(root);
+  let hwOk = false;
+  if (track && track.readyState !== 'ended' && typeof track.getCapabilities === 'function' && typeof track.applyConstraints === 'function') {
+    let caps = null;
+    try { caps = track.getCapabilities(); } catch (e) {}
+    const zc = caps && caps.zoom;
+    if (zc && typeof zc.min === 'number' && typeof zc.max === 'number' && zc.max > zc.min) {
+      const target = Math.min(zc.max, Math.max(zc.min, camZoom));
+      const adv = { zoom: target };
+      if (Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) adv.focusMode = 'continuous';
+      try {
+        await track.applyConstraints({ advanced: [adv] });
+        hwOk = true;
+      } catch (e) {
+        if (adv.focusMode) {
+          try { await track.applyConstraints({ advanced: [{ zoom: target }] }); hwOk = true; } catch (e2) {}
+        }
+      }
+    }
+  }
+  if (seq !== camZoomSeq) return camZoomMode;   // 더 최신 요청이 있으면 그쪽 결과를 따른다
+  camZoomMode = hwOk ? 'hw' : 'css';
+  root.dataset.camZoomMode = camZoomMode;
+  camZoomVideos(root).forEach(v => {
+    if (hwOk || camZoom === 1) { v.style.transform = ''; v.style.transformOrigin = ''; }
+    else { v.style.transformOrigin = 'center center'; v.style.transform = 'scale(' + camZoom + ')'; }
+  });
+  return camZoomMode;
+}
+function resetCamZoom() {
+  camZoomSeq++;
+  camZoom = CAM_ZOOM_DEFAULT;
+  camZoomMode = 'none';
+  $$('.bug-cam-container').forEach(w => { delete w.dataset.camZoomMode; });
+  $$('.cam-viewport video').forEach(v => { v.style.transform = ''; v.style.transformOrigin = ''; });
+  $$('.cam-zoom-bar .cam-zoom-btn').forEach(btn => { btn.classList.remove('active'); btn.setAttribute('aria-pressed', 'false'); });
+}
+
 async function startCamera(ctx) {
   if (ctx) camCtx = ctx;
   if (scanning) { stopCamera(); return; }
@@ -3766,6 +3874,8 @@ async function startCamera(ctx) {
   if (!root) return;
   const video = root.querySelector('video');
   camHint('바코드·QR코드를 사각형 안에 비춰 주세요');
+  camZoom = CAM_ZOOM_DEFAULT;
+  camZoomMode = 'none';
   try {
     camStream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false
@@ -3780,6 +3890,9 @@ async function startCamera(ctx) {
     const track = camStream.getVideoTracks()[0];
     const torchBtn = root.querySelector('.cam-torch');
     if (torchBtn) torchBtn.hidden = !(track && track.getCapabilities && track.getCapabilities().torch);
+    ensureCamZoomBar(root);
+    updateCamZoomUI(root);
+    await applyCamZoom(root);
     if ($('#btnCam')) $('#btnCam').textContent = '카메라 끄기';
     runDetection();
   } catch (e) {
@@ -3793,6 +3906,7 @@ function stopCamera() {
   if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
   if (html5qr) { try { html5qr.stop().catch(() => {}); } catch (e) {} html5qr = null; }
   $$('.cam-viewport video').forEach(v => { try { v.srcObject = null; } catch (e) {} });
+  resetCamZoom();
   $$('.cam-viewport').forEach(w => w.classList.remove('live'));
   $$('#qrReader').forEach(q => q.remove());
   $$('.cam-torch').forEach(t => { t.hidden = true; });
@@ -3841,6 +3955,10 @@ async function runDetection() {
     const qb = Math.max(120, Math.min(vp2.clientWidth || 300, vp2.clientHeight || 220) - 24);
     await html5qr.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: qb, height: qb } },
       (text) => onCode(text), () => {});
+    /* 폴백 스트림에도 같은 기본 확대·배율 버튼을 적용한다 */
+    ensureCamZoomBar(r2);
+    updateCamZoomUI(r2);
+    await applyCamZoom(r2);
     camHint('바코드·QR코드를 사각형 안에 맞춰 주세요.');
   } catch (e) {
     console.warn(e);
