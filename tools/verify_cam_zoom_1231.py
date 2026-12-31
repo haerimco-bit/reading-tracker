@@ -7,11 +7,11 @@
     ... python3 tools/verify_cam_zoom_1231.py https://haerimco-bit.github.io/reading-tracker/ /workspace/reading-tracker-screenshots/camzoom-live live
 
 검사 항목 (390×844 모바일, 가짜 getUserMedia 스트림):
-  A. BarcodeDetector 경로 + 하드웨어 zoom 지원: 기본 1.8× 트랙 줌 적용, 영상 CSS scale 없음,
-     버튼 1×·1.8×·3× 표시·활성 1.8×, 탭 전환(3×→zoom 3, 1×→zoom 1), 닫기 후 재오픈 시 다시 1.8×
-  B. BarcodeDetector 경로 + 하드웨어 zoom 미지원: CSS scale(1.8) → scale(3) → 1×에서 해제
-  C. html5-qrcode 폴백 + 하드웨어 zoom 지원: 폴백 영상에도 기본 1.8×·버튼 탭 전환 유지
-  D. html5-qrcode 폴백 + zoom 미지원: 폴백 영상에 CSS scale(1.8)
+  A. BarcodeDetector 경로 + 하드웨어 zoom 지원: 기본 2× 트랙 줌 적용, 영상 CSS scale 없음,
+     버튼 1×·2×·3× 표시·활성 2×, 탭 전환(3×→zoom 3, 1×→zoom 1), 닫기 후 재오픈 시 다시 2×
+  B. BarcodeDetector 경로 + 하드웨어 zoom 미지원: CSS scale(2) → scale(3) → 1×에서 해제
+  C. html5-qrcode 폴백 + 하드웨어 zoom 지원: 폴백 영상에도 기본 2×·버튼 탭 전환 유지
+  D. html5-qrcode 폴백 + zoom 미지원: 폴백 영상에 CSS scale(2)
   E. 버튼이 영상·가이드 위에 떠서 실제로 탭 가능(elementFromPoint), getUM 원래 제약(width 1280/height 960) 유지
   F. 콘솔 오류 · 페이지 예외 0
 """
@@ -197,10 +197,10 @@ with sync_playwright() as p:
     a = page.evaluate(STATE_JS, '#bugCamWrap')
     print('  ' + json.dumps({k: a[k] for k in ('bar', 'btns', 'mode', 'transform', 'liveVideos')}, ensure_ascii=False))
     z, adv = last_zoom(a['applied'])
-    check('줌 버튼 3개 표시 (1×·1.8×·3×)', a['bar'] and [b['t'] for b in a['btns']] == ['1×', '1.8×', '3×'] and all(b['visible'] for b in a['btns']), a['btns'])
-    check('기본 활성 1.8×', [b['t'] for b in a['btns'] if b['active']] == ['1.8×'], [b['t'] for b in a['btns'] if b['active']])
+    check('줌 버튼 3개 표시 (1×·2×·3×)', a['bar'] and [b['t'] for b in a['btns']] == ['1×', '2×', '3×'] and all(b['visible'] for b in a['btns']), a['btns'])
+    check('기본 활성 2×', [b['t'] for b in a['btns'] if b['active']] == ['2×'], [b['t'] for b in a['btns'] if b['active']])
     check('하드웨어 zoom 모드(hw)', a['mode'] == 'hw', a['mode'])
-    check('트랙 줌 1.8 즉시 적용', z == 1.8, a['applied'])
+    check('트랙 줌 2 즉시 적용', z == 2, a['applied'])
     check('연속 초점 focusMode 도 함께 요청', adv is not None and adv.get('focusMode') == 'continuous', adv)
     check('하드웨어 줌 시 video CSS scale 없음', a['transform'] == '', a['transform'])
     g0 = a['gumCalls'][0]['video'] if a['gumCalls'] else {}
@@ -213,7 +213,7 @@ with sync_playwright() as p:
     in_vp = hit and all(hit['vp']['x'] <= v['box']['x'] and v['box']['x'] + v['box']['w'] <= hit['vp']['x'] + hit['vp']['w']
                         and hit['vp']['y'] <= v['box']['y'] and v['box']['y'] + v['box']['h'] <= hit['vp']['y'] + hit['vp']['h'] for v in hit['btns'].values())
     check('버튼이 뷰포트 안 (우상단)', in_vp, hit['btns'])
-    shot(page, 'A-hw-default-1.8x')
+    shot(page, 'A-hw-default-2x')
 
     page.click('#bugCamWrap .cam-zoom-btn[data-zoom="3"]')
     page.wait_for_timeout(500)
@@ -229,7 +229,7 @@ with sync_playwright() as p:
     check('1× 탭 → 트랙 줌 1 · 활성 1×', z1 == 1 and [b['t'] for b in a1['btns'] if b['active']] == ['1×'], {'zoom': z1, 'active': [b['t'] for b in a1['btns'] if b['active']]})
     shot(page, 'A-hw-1x')
 
-    # 닫기 → 재오픈 시 기본 1.8× 로 다시 시작
+    # 닫기 → 재오픈 시 기본 2× 로 다시 시작
     page.click('#bugCamWrap .cam-zoom-btn[data-zoom="3"]')
     page.wait_for_timeout(300)
     close_cam()
@@ -240,7 +240,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(1800)
     ar = page.evaluate(STATE_JS, '#bugCamWrap')
     zr, _ = last_zoom(ar['applied'])
-    check('재오픈 → 다시 기본 1.8× 시작', ar['mode'] == 'hw' and zr == 1.8 and [b['t'] for b in ar['btns'] if b['active']] == ['1.8×'], {'mode': ar['mode'], 'zoom': zr, 'active': [b['t'] for b in ar['btns'] if b['active']]})
+    check('재오픈 → 다시 기본 2× 시작', ar['mode'] == 'hw' and zr == 2 and [b['t'] for b in ar['btns'] if b['active']] == ['2×'], {'mode': ar['mode'], 'zoom': zr, 'active': [b['t'] for b in ar['btns'] if b['active']]})
     close_cam()
 
     # ---------- B. 하드웨어 zoom 미지원 → CSS scale ----------
@@ -252,9 +252,9 @@ with sync_playwright() as p:
     b = page.evaluate(STATE_JS, '#bugCamWrap')
     print('  ' + json.dumps({k: b[k] for k in ('mode', 'transform', 'inlineTransformOrigin', 'liveVideos')}, ensure_ascii=False))
     check('CSS 확대 모드(css)', b['mode'] == 'css' and not b['applied'], {'mode': b['mode'], 'applied': b['applied']})
-    check('미리보기 scale(1.8) 중앙 확대', b['transform'] == 'scale(1.8)', b['transform'])
-    check('기본 활성 1.8× (CSS 모드)', [x['t'] for x in b['btns'] if x['active']] == ['1.8×'], b['btns'])
-    shot(page, 'B-css-default-1.8x')
+    check('미리보기 scale(2) 중앙 확대', b['transform'] == 'scale(2)', b['transform'])
+    check('기본 활성 2× (CSS 모드)', [x['t'] for x in b['btns'] if x['active']] == ['2×'], b['btns'])
+    shot(page, 'B-css-default-2x')
     page.click('#bugCamWrap .cam-zoom-btn[data-zoom="3"]')
     page.wait_for_timeout(400)
     b3 = page.evaluate(STATE_JS, '#bugCamWrap')
@@ -280,13 +280,13 @@ with sync_playwright() as p:
     c = page.evaluate(STATE_JS, '#bugCamWrap')
     print('  ' + json.dumps({k: c[k] for k in ('bar', 'mode', 'transform', 'liveVideos', 'videos')}, ensure_ascii=False), '| qrReader:', page.evaluate("() => !!document.querySelector('#qrReader')"))
     check('폴백 전환됨(#qrReader)', page.evaluate("() => !!document.querySelector('#qrReader')"))
-    check('폴백 영상에도 줌 버튼 표시·활성 1.8×', c['bar'] and [x['t'] for x in c['btns'] if x['active']] == ['1.8×'], c['btns'])
+    check('폴백 영상에도 줌 버튼 표시·활성 2×', c['bar'] and [x['t'] for x in c['btns'] if x['active']] == ['2×'], c['btns'])
     zc, _ = last_zoom(c['applied'])
-    check('폴백 스트림 트랙 줌 1.8 적용', c['mode'] == 'hw' and zc == 1.8, {'mode': c['mode'], 'zoom': zc, 'n': zoom_count(c['applied'])})
+    check('폴백 스트림 트랙 줌 2 적용', c['mode'] == 'hw' and zc == 2, {'mode': c['mode'], 'zoom': zc, 'n': zoom_count(c['applied'])})
     check('폴백 하드웨어 줌 시 CSS scale 없음', c['transform'] == '', c['transform'])
     hitc = page.evaluate(HIT_JS)
     check('폴백에서도 버튼이 오버레이 위에서 탭 가능', hitc and all(v['hit'] for v in hitc['btns'].values()), hitc)
-    shot(page, 'C-fallback-hw-1.8x')
+    shot(page, 'C-fallback-hw-2x')
     page.click('#bugCamWrap .cam-zoom-btn[data-zoom="3"]')
     page.wait_for_timeout(500)
     c3 = page.evaluate(STATE_JS, '#bugCamWrap')
@@ -308,8 +308,8 @@ with sync_playwright() as p:
     page.wait_for_timeout(2000)
     d = page.evaluate(STATE_JS, '#bugCamWrap')
     print('  ' + json.dumps({k: d[k] for k in ('mode', 'transform', 'liveVideos', 'videos')}, ensure_ascii=False))
-    check('폴백 CSS 확대 scale(1.8)', d['mode'] == 'css' and d['transform'] == 'scale(1.8)' and d['liveVideos'] == 1, {'mode': d['mode'], 'tr': d['transform'], 'live': d['liveVideos']})
-    shot(page, 'D-fallback-css-1.8x')
+    check('폴백 CSS 확대 scale(2)', d['mode'] == 'css' and d['transform'] == 'scale(2)' and d['liveVideos'] == 1, {'mode': d['mode'], 'tr': d['transform'], 'live': d['liveVideos']})
+    shot(page, 'D-fallback-css-2x')
     close_cam()
 
     # ---------- E. 다른 카메라(책나무)에도 버튼·기본 확대 ----------
@@ -324,8 +324,8 @@ with sync_playwright() as p:
             page.wait_for_selector('#libCamWrap:not([hidden])', timeout=5000)
             page.wait_for_timeout(1800)
             e = page.evaluate(STATE_JS, '#libCamWrap')
-            check('책나무 카메라: 버튼 3개 · 기본 1.8× · CSS scale(1.8)', e['bar'] and [x['t'] for x in e['btns'] if x['active']] == ['1.8×'] and e['mode'] == 'css' and e['transform'] == 'scale(1.8)', {k: e[k] for k in ('bar', 'mode', 'transform')})
-            shot(page, 'E-lib-cam-1.8x')
+            check('책나무 카메라: 버튼 3개 · 기본 2× · CSS scale(2)', e['bar'] and [x['t'] for x in e['btns'] if x['active']] == ['2×'] and e['mode'] == 'css' and e['transform'] == 'scale(2)', {k: e[k] for k in ('bar', 'mode', 'transform')})
+            shot(page, 'E-lib-cam-2x')
             page.click('#btnLibStopCam')
             page.wait_for_timeout(500)
         else:

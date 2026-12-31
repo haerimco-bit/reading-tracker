@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202612311410';
+const COVER_VER = '202612311417';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -3729,8 +3729,8 @@ let lastCode = '';
 let lastCodeAt = 0;
 /* 카메라 기본 확대 (2026-12-31) — 가까운 거리의 바코드를 더 크게 본다.
    하드웨어 zoom(센서/디지털 줌)을 지원하면 트랙 줌을 쓰고, 없으면 video 를 CSS 로 확대한다. */
-const CAM_ZOOM_PRESETS = [1, 1.8, 3];
-const CAM_ZOOM_DEFAULT = 1.8;
+const CAM_ZOOM_PRESETS = [1, 2, 3];
+const CAM_ZOOM_DEFAULT = 2;
 let camZoom = CAM_ZOOM_DEFAULT;
 let camZoomMode = 'none';
 let camZoomSeq = 0;
