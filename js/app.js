@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202612310144';
+const COVER_VER = '202612310918';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -2531,15 +2531,14 @@ function infoCover(b) {
    - 시트가 열려 있고 이전 시트가 있으면 → 이전 시트 복귀 (시리즈 대표 ↔ 낱권, 한글책 ↔ 영어책)
    - 시트가 열려 있고 이전 시트가 없으면 → 시트 닫기
    - 시트가 닫혀 있고 탭/화면 히스토리가 있으면 → 이전 탭/화면 복귀
-   - 돌아갈 곳이 없으면 플로팅 버튼을 숨긴다. */
+   - 돌아갈 곳이 없어도 플로팅 버튼은 첫 화면부터 항상 보인다(2026-12-31 "첫화면부터 보이게해줘").
+     그때 navGoBack()은 아무 일도 하지 않는 안전한 no-op이고, 잠금 화면에서는 CSS가 숨긴다. */
 const NAV = { ready: false, stack: [], restoring: false };
 
 function updateBackBtn() {
   const btn = $('#floatingBackBtn');
   if (!btn) return;
-  const sheetOpen = !!($('#modal') && !$('#modal').hidden);
-  const show = sheetOpen || (NAV.ready && NAV.stack.length > 1);
-  btn.hidden = !show;
+  btn.hidden = false;
 }
 
 function navPushSheet(type, id, ref) {

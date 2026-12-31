@@ -586,7 +586,8 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 .bst-group{padding:12px 12px 4px}
 .bst-head{align-items:center; margin-bottom:7px}
 .bst-range{font-size:12px; font-weight:800; color:#878787; letter-spacing:0}
-.bst-covers{overflow:visible; margin-bottom:2px}
+/* 모바일(<720px): 5권 그룹과 똑같은 5칸 고정 그리드 — 마지막 그룹에 1~4권만 남아도 표지가 가로로 늘어나지 않는다 (2026-12-31) */
+.bst-covers{display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:6px; overflow:visible; margin-bottom:2px}
 .bst-covers .wk-cover{flex:1 1 0; width:auto; height:auto; min-width:0; aspect-ratio:132/180; padding:0}
 .bst-covers .wk-cover img{object-fit:cover; transform:scale(1.06)}
 .bst-rows{margin-top:2px}
@@ -597,7 +598,8 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 .bst-row .dots{position:static; flex:0 0 auto; margin-left:8px; box-shadow:none}
 .bst-row .dot{box-shadow:0 0 0 1.5px #fffdf9}
 @media (min-width:720px){
-  .bst-covers{justify-content:center}
+  /* PC는 기존 flex 가운데 정렬 그대로 — 모바일 그리드가 상속되지 않게 display:flex 명시 */
+  .bst-covers{display:flex; justify-content:center}
   .bst-covers .wk-cover{flex:0 1 112px; width:112px}
   .bst-covers .wk-cover .series-badge{font-size:11px; top:4px; left:4px; padding:2.5px 7px}
   .bst-row .wk-meta{width:150px}
