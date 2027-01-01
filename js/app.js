@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701011955';
+const COVER_VER = '202701012009';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -5604,80 +5604,23 @@ function deleteStreamLog(row, log) {
   return deleteStreamEntry({ kind: 'video', rid: log.rid || '', id: row.id || '', title: row.title || '', noteDate: log.noteDate });
 }
 
-/* 읽은책목록 줄의 삭제 버튼 — 확인 후 그 책의 가장 최근 읽은 기록 1건을 지운다.
-   날짜별로 골라 지우려면 책을 눌러 '읽은책 수정'에서 체크 삭제한다. */
+/* 읽은책목록 줄 — 누르면 그 책의 날짜 체크 수정 화면을 연다. */
 function wireBookHistoryDelete(list) {
   if (!list) return;
   list.onclick = (e) => {
-    const del = e.target.closest('.hist-del');
-    if (!del) {
-      const hit = e.target.closest('.hist-row[data-bid]');
-      if (hit) { ui.histEdit = hit.dataset.bid; renderBugHistory(); window.scrollTo({ top: 0 }); }
-      return;
-    }
-    e.preventDefault();
-    e.stopPropagation();
-    const row = del.closest('.hist-row');
-    if (!row) return;
-    const bid = row.dataset.bid || '';
-    const b = bookOf(bid);
-    const title = (b && b.title) || row.dataset.title || '이 책';
-    const rr = histBookReads(bid, ui.bugWho);
-    if (!rr.length) { toast('지울 읽은 기록이 없어요'); return; }
-    const target = rr.find(r => r.date) || rr[0];
-    const targetTxt = target.date ? `${fmtKDate(target.date)} 기록` : '날짜 미상 기록';
-    const msg = rr.length > 1
-      ? `'${title}' 읽은 기록이 총 ${rr.length}회 있어요.\n가장 최근 ${targetTxt}을(를) 지울까요?\n(날짜를 골라 지우려면 책을 눌러 '읽은책 수정'에서 체크해 주세요.)`
-      : `'${title}' ${targetTxt}을(를) 지울까요?\n지운 기록은 되돌릴 수 없습니다.`;
-    if (!confirm(msg)) return;
-    const rid = target.rid;
-    const before = Store.state.reads.length;
-    Store.state.reads = Store.state.reads.filter(r => r.rid !== rid);
-    if (Store.state.reads.length === before) { toast('지울 기록을 찾지 못했어요'); return; }
-    Store.save();
-    reindex();
-    if (ui.histEdit === bid && !histBookReads(bid, ui.bugWho).length) ui.histEdit = null;
-    renderBug();
-    updateBookshelfCounts();
-    toast(`'${title}' ${targetTxt}을(를) 지웠어요`);
+    const hit = e.target.closest('.hist-row[data-bid]');
+    if (!hit) return;
+    ui.histEdit = hit.dataset.bid; renderBugHistory(); window.scrollTo({ top: 0 });
   };
 }
 
-/* 집중듣기·흘려듣기 목록 줄의 ✕ 삭제 버튼 (목록에 위임) — 확인 후 가장 최근 1건을 지운다.
-   날짜별로 골라 지우려면 항목을 눌러 수정 화면에서 체크 삭제한다. */
+/* 집중듣기·흘려듣기 목록 줄 — 누르면 날짜 체크 수정 화면을 연다. */
 function wireHistTimeList(list) {
   if (!list) return;
   list.onclick = (e) => {
-    const del = e.target.closest('.hist-del');
-    if (!del) {
-      const hit = e.target.closest('.hist-row[data-idx]');
-      const obj = hit ? lastHistSlice[+hit.dataset.idx] : null;
-      if (obj) { ui.histEdit = obj; renderBugHistory(); window.scrollTo({ top: 0 }); }
-      return;
-    }
-    e.preventDefault();
-    e.stopPropagation();
-    const rowEl = del.closest('.hist-row');
-    const row = rowEl ? lastHistSlice[+rowEl.dataset.idx] : null;
-    if (!row) return;
-    const isListen = row.kind === 'listen' || row.kind === 'time';
-    const kindName = isListen ? '집중듣기' : '흘려듣기';
-    const rowTitle = row.title || row.memo || (row.kind === 'audio' ? '오디오 흘려듣기' : kindName);
-    const logs = row.kind === 'time' ? [{ date: row.date, noteDate: row.date, min: row.min }] : (row.logs || []);
-    if (!logs.length) { toast('지울 기록이 없어요'); return; }
-    const target = logs[0];
-    const targetTxt = target.date ? `${fmtKDate(target.date)} 기록` : '날짜 미상 기록';
-    const msg = logs.length > 1
-      ? `'${rowTitle}' ${kindName} 기록이 총 ${logs.length}회 있어요.\n가장 최근 ${targetTxt}을(를) 지울까요?\n(날짜를 골라 지우려면 항목을 눌러 수정 화면에서 체크해 주세요.)`
-      : `'${rowTitle}' ${targetTxt}을(를) 지울까요?\n지운 기록은 되돌릴 수 없습니다.`;
-    if (!confirm(msg)) return;
-    const ok = isListen
-      ? deleteListenLog(row.kind === 'listen' ? (row.bookId || '') : '', row.title || '', target)
-      : deleteStreamLog(row, target);
-    if (!ok) { toast('지울 기록을 찾지 못했어요'); return; }
-    renderBug();
-    updateBookshelfCounts();
-    toast(`'${rowTitle}' ${targetTxt}을(를) 지웠어요`);
+    const hit = e.target.closest('.hist-row[data-idx]');
+    const obj = hit ? lastHistSlice[+hit.dataset.idx] : null;
+    if (obj) { ui.histEdit = obj; renderBugHistory(); window.scrollTo({ top: 0 }); }
   };
 }
 
@@ -5735,7 +5678,7 @@ function fmtKDate(s) {
   return `${y}년 ${m}월 ${d}일`;
 }
 
-let lastHistSlice = [];   /* 읽은책/집중듣기/흘려듣기 목록에 지금 그린 줄들 — ✕ 삭제가 이 줄을 찾는다 */
+let lastHistSlice = [];   /* 읽은책/집중듣기/흘려듣기 목록에 지금 그린 줄들 — 줄을 누르면 이 항목의 수정 화면을 연다 */
 function renderBugHistory() {
   const view = $('#bugHistListView'), edit = $('#bugHistEdit');
   if (!view || !edit) return;
@@ -5785,7 +5728,7 @@ function renderBugHistory() {
   for (let ri = 0; ri < slice.length; ri++) {
     const row = slice[ri];
     if (row.kind === 'stream' || row.kind === 'audio') {
-      /* 흘려듣기 — 영상·오디오 항목별로 묶은 줄 (누르면 날짜 체크 수정 화면, ✕ 는 최근 1건 빠른 삭제) */
+      /* 흘려듣기 — 영상·오디오 항목별로 묶은 줄 (누르면 날짜 체크 수정 화면) */
       const el = document.createElement('div');
       el.className = 'hist-row';
       el.dataset.idx = String(ri);
@@ -5807,14 +5750,13 @@ function renderBugHistory() {
         <div class="hist-right">
           <div class="hist-date">${latest.date ? histDateTxt(latest.date) : ''}</div>
           <div class="hist-times">${row.logs.length > 1 ? `총 ${row.logs.length}회` : fmtHM(row.totalMin || 0)}</div>
-        </div>
-        <button class="hist-del" type="button" title="흘려듣기 기록 삭제" aria-label="흘려듣기 기록 삭제">✕</button>`;
+        </div>`;
       list.appendChild(el);
       continue;
     }
 
     if (row.kind === 'listen') {
-      /* 집중듣기 — 책별로 묶은 줄 (누르면 날짜 체크 수정 화면, ✕ 는 최근 1건 빠른 삭제) */
+      /* 집중듣기 — 책별로 묶은 줄 (누르면 날짜 체크 수정 화면) */
       const el = document.createElement('div');
       el.className = 'hist-row';
       el.dataset.idx = String(ri);
@@ -5830,8 +5772,7 @@ function renderBugHistory() {
         <div class="hist-right">
           <div class="hist-date">${latest.date ? histDateTxt(latest.date) : ''}</div>
           <div class="hist-times">${row.logs.length > 1 ? `총 ${row.logs.length}회` : fmtHM(row.totalMin || 0)}</div>
-        </div>
-        <button class="hist-del" type="button" title="집중듣기 기록 삭제" aria-label="집중듣기 기록 삭제">✕</button>`;
+        </div>`;
       list.appendChild(el);
       continue;
     }
@@ -5846,8 +5787,7 @@ function renderBugHistory() {
           <div class="hist-title"><b>${fmtKDate(row.date)}</b></div>
           <div class="hist-sub">${esc(row.memo || (ui.bugTab === 'listen' ? '집중듣기' : '흘려듣기'))}</div>
         </div>
-        <div class="hist-right"><div class="hist-date">${fmtHM(row.min || 0)}</div></div>
-        <button class="hist-del" type="button" title="집중듣기 기록 삭제" aria-label="집중듣기 기록 삭제">✕</button>`;
+        <div class="hist-right"><div class="hist-date">${fmtHM(row.min || 0)}</div></div>`;
       list.appendChild(el);
       continue;
     }
@@ -5868,8 +5808,7 @@ function renderBugHistory() {
       <div class="hist-right">
         <div class="hist-date">${dateTxt}</div>
         ${row.reads.length > 1 ? `<div class="hist-times">총 ${row.reads.length}회</div>` : ''}
-      </div>
-      <button class="hist-del" type="button" title="읽은 기록 삭제" aria-label="읽은 기록 삭제">✕</button>`;
+      </div>`;
     list.appendChild(el);
   }
 
@@ -8820,10 +8759,10 @@ function pfFlushDraft() {
 
 function pfBookStripFromBooks(books) {
   if (!books || !books.length) return '';
-  return `<div class="read-books-strip pf-strip">${books.map(b => `
-      <div class="mini-book-thumb" title="${esc(b.title)}">
-        <div class="cov">${coverImg(b)}</div>
-        <div class="thumb-t">${b.level ? `[${esc(b.level)}] ` : ''}${esc(b.title)}</div>
+  return `<div class="pf-booklist">${books.map(b => `
+      <div class="pf-bookrow" title="${esc(b.title)}">
+        <div class="pf-bookcov">${coverImg(b)}</div>
+        <div class="pf-bookttl">${b.level ? `<span class="pf-booklv">[${esc(b.level)}]</span> ` : ''}${esc(b.title)}</div>
       </div>`).join('')}</div>`;
 }
 
@@ -8894,10 +8833,10 @@ function pfLockedBlock(s, it, note, nb) {
 
 function pfVideoStrip(videos) {
   if (!videos || !videos.length) return '';
-  return `<div class="read-books-strip pf-strip">${videos.map(v => `
-      <div class="mini-book-thumb" title="${esc(v.title)}">
-        <div class="cov">${videoCoverImg(v)}</div>
-        <div class="thumb-t">${v.stage ? `[${esc(v.stage)}] ` : ''}${esc(v.title)}</div>
+  return `<div class="pf-booklist">${videos.map(v => `
+      <div class="pf-bookrow" title="${esc(v.title)}">
+        <div class="pf-bookcov">${videoCoverImg(v)}</div>
+        <div class="pf-bookttl">${v.stage ? `<span class="pf-booklv">[${esc(v.stage)}]</span> ` : ''}${esc(v.title)}</div>
       </div>`).join('')}</div>`;
 }
 

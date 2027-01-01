@@ -2456,7 +2456,6 @@ body.auth-locked .floating-back-btn{display:none !important}
   background:transparent; line-height:1.5;
 }
 .pf-memo:focus{outline:none; background:#fbf9f4}
-.pf-strip{margin-top:8px}
 .pf-flash{background:#fff8e1; transition:background .3s}
 
 /* 학습노트 보기 */
@@ -2587,7 +2586,6 @@ body.auth-locked .floating-back-btn{display:none !important}
   margin-top:10px; min-height:44px; font-size:13px; color:var(--pf-ink);
 }
 .pf-memo:focus{outline:none; border-color:#dfd6c7; background:#fffdf9}
-.pf-strip{margin-top:10px}
 
 .pf-view-body{background:#fffdf9}
 .pf-table-card{
@@ -3125,14 +3123,8 @@ body.view-scan .sd-card{padding:14px}
 .sd-actions{display:flex; gap:9px; margin-top:14px}
 .sd-actions .btn{flex:1; padding:13px 0; font-size:14.5px; font-weight:900; border-radius:12px}
 
-/* 흘려듣기목록 — 삭제 버튼 · 오디오 줄 */
-body.view-scan .hist-row{position:relative}
+/* 흘려듣기목록 — 오디오 줄 */
 body.view-scan .hist-cov.audio{display:flex; align-items:center; justify-content:center; font-size:18px; background:#f8f3ec}
-body.view-scan .hist-del{
-  flex:0 0 auto; width:28px; height:28px; padding:0; border:1px solid #f3d3cd; background:#fdf5f3;
-  border-radius:8px; color:#c0392b; font-size:11px; font-weight:900; line-height:1;
-}
-body.view-scan .hist-del:active{background:#fbe9e5}
 
 /* 흘려듣기 My기록 */
 body.view-scan .mr-card{padding:6px 0 0; overflow:hidden}
@@ -3628,16 +3620,21 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#dfd6c7
 #view-portfolio .pf-weekly-table th.pf-wk-corner{width:46px; max-width:46px; padding:5px 2px; font-size:8px; text-align:center; white-space:normal}
 #view-portfolio .pf-weekly-table tbody th.pf-wk-name{width:46px; max-width:46px; padding:6px 2px; font-size:9.5px; letter-spacing:-.04em; text-align:center; white-space:normal; line-height:1.15}
 #view-portfolio .pf-weekly-table tbody td.pf-wk-cell{padding:6px 1px; font-size:9.5px; letter-spacing:-.04em}
-/* 표지 썸네일 — 아담하게(세로 62px) */
-#view-portfolio .read-books-strip{gap:7px; padding:4px 0 6px}
-#view-portfolio .mini-book-thumb{width:46px; flex:0 0 46px}
-#view-portfolio .mini-book-thumb .cov{width:46px; height:62px; border-radius:5px}
-/* 제목 — 잘림(-webkit-line-clamp·overflow hidden) 없이 끝까지 줄바꿈 */
-#view-portfolio .mini-book-thumb .thumb-t{
-  display:block; -webkit-line-clamp:unset; -webkit-box-orient:initial; overflow:visible;
-  white-space:normal; word-break:keep-all; overflow-wrap:anywhere;
-  font-size:9.5px; line-height:1.25;
+/* 책·영상 목록 — 한 줄에 하나씩 세로 리스트(왼쪽 작은 표지 + 오른쪽 가로 제목) */
+#view-portfolio .pf-booklist{display:flex; flex-direction:column; gap:8px; margin-top:10px; padding:0; overflow:visible}
+#view-portfolio .pf-bookrow{display:flex; flex-direction:row; align-items:center; gap:10px; width:100%; min-width:0}
+#view-portfolio .pf-bookcov{
+  flex:0 0 40px; width:40px; height:54px; border-radius:5px; overflow:hidden;
+  background:#f4f4f5; box-shadow:0 1px 3px rgba(0,0,0,.12);
 }
+#view-portfolio .pf-bookcov img{display:block; width:100%; height:100%; object-fit:cover}
+#view-portfolio .pf-bookcov .cov-ph{display:flex; align-items:center; justify-content:center; width:100%; height:100%; font-size:17px; color:#c8c8c8; background:#f4f4f5}
+#view-portfolio .pf-bookttl{
+  flex:1; min-width:0; text-align:left;
+  white-space:normal; word-break:keep-all; overflow-wrap:anywhere;
+  font-size:12.5px; font-weight:700; line-height:1.35; color:#1c1c1c;
+}
+#view-portfolio .pf-booklv{font-weight:800; color:#2f7d4f}
 
 /* ============================================================
    책벌레 검색 결과 — 위클리 수록 도서 나뭇잎 (2026-12-10)
