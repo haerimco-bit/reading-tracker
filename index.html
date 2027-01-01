@@ -9,7 +9,7 @@
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202701012328';
+  var BUILD = '202701012357';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -34,11 +34,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="css/app.css?v=202701012328">
+<link rel="stylesheet" href="css/app.css?v=202701012357">
 <!-- 도서 데이터는 암호화 번들(data/bundle.enc.json)로만 받는다.
      js/auth.js 가 비밀번호를 확인해 복호화한 뒤 js/app.js 를 불러온다. -->
-<script src="js/store.js?v=202701012328"></script>
-<script src="js/auth.js?v=202701012328" defer></script>
+<script src="js/store.js?v=202701012357"></script>
+<script src="js/auth.js?v=202701012357" defer></script>
 </head>
 <body class="view-scan auth-locked">
 
@@ -96,7 +96,7 @@
 
       <!-- 2. 민트 서브 탭바 -->
       <div class="bug-nav-bar">
-        <span class="bug-grade-badge" id="bugGradeBadge">초3</span>
+        <span class="bug-grade-badge" id="bugGradeBadge">초4</span>
         <div class="bug-tabs" id="bugTabs">
           <button class="bug-tab on" data-tab="korean">한글책</button>
           <button class="bug-tab" data-tab="english">영어책</button>
@@ -110,7 +110,7 @@
         <button class="bug-sublink on" data-subview="input">입력</button>
         <button class="bug-sublink" data-subview="history">읽은책목록</button>
         <button class="bug-sublink" data-subview="myrecord">My기록</button>
-        <button class="bug-sublink" data-subview="challenge" id="bugChallengeBtn">도전! 한글책</button>
+        <button class="bug-sublink" data-subview="challenge" id="bugChallengeBtn">도전! 영어책</button>
       </div>
 
       <!-- ===== A-1) 읽은책목록 · 읽은책 수정 ===== -->
@@ -129,11 +129,13 @@
       <!-- ===== A-2) 흘려듣기 My기록 ===== -->
       <div id="bugMyRecordSection" class="bug-tab-content" hidden></div>
 
-      <!-- ===== A-3) 도전! 한글책 / 도전! 영어책 ===== -->
-      <div id="bugChallengeSection" class="bug-tab-content" hidden>
-        <div class="bug-title-row">
-          <div class="bug-title"><span class="teal-sq">■</span> <b id="bugChalTitle">도전! 한글책</b></div>
-          <div class="bug-actions"><span class="chal-who" id="bugChalWho">은우</span></div>
+      <!-- ===== A-3) 도전! 영어책 (1000권 나무 · 읽기 분석 · 신청/수정 · My 도전) ===== -->
+      <div id="bugChallengeSection" class="bug-tab-content chal-app" hidden>
+        <div class="chal-head">
+          <div class="chal-head-title" id="bugChalTitle">도전! 영어책</div>
+          <div class="chal-nav" id="chalNav" role="tablist" aria-label="도전! 영어책 메뉴">
+            <button type="button" data-cv="apply" role="tab" aria-selected="false">신청/수정</button><span class="cn-sep">|</span><button type="button" data-cv="list" role="tab" aria-selected="true">My 목록</button><span class="cn-sep">|</span><button type="button" data-cv="mine" role="tab" aria-selected="false">My 도전</button>
+          </div>
         </div>
         <div id="bugChalBody"></div>
       </div>

@@ -3461,71 +3461,129 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#dfd6c7
 .sm-dot.eon{background:var(--eon)}
 .sm-dot.jiu{background:var(--jiu)}
 
-/* ============================================================ 도전! 한글책 · 도전! 영어책 */
-.chal-who{font-size:12px; font-weight:800; color:var(--green); background:var(--green-soft);
-  border-radius:999px; padding:4px 10px; white-space:nowrap}
-.chal-form{background:#fffdf9; border:1px solid var(--line); border-radius:var(--r);
-  box-shadow:var(--shadow); padding:14px 14px 16px; margin-bottom:12px}
-.chal-field{margin-bottom:16px}
-.chal-field:last-of-type{margin-bottom:10px}
-.chal-label{display:flex; align-items:baseline; gap:6px; font-size:13.5px; font-weight:900;
-  color:#111111; margin-bottom:9px}
-.chal-label .chal-bul{color:#52525b; font-size:10px; line-height:1}
-.chal-opt{margin-left:auto; font-size:11px; font-weight:600; color:#8c8c8c}
-.chal-goal-grid{display:grid; grid-template-columns:repeat(6,1fr); border:1px solid #eee8dd;
-  border-radius:8px; overflow:hidden}
-.chal-goal{background:#fffdf9; border:0; border-right:1px solid #f4f4f5; border-bottom:1px solid #f4f4f5;
-  padding:11px 2px; font-size:12.5px; font-weight:800; color:#2a2a2a; white-space:nowrap}
-.chal-goal:nth-child(6n){border-right:0}
-.chal-goal:nth-child(n+7){border-bottom:0}
-.chal-goal.on{background:#e4e4e7; color:#111111}
-.chal-goal:active{background:#f7f2eb}
-.chal-goal-custom{display:flex; align-items:center; gap:6px; margin-top:9px; font-size:12.5px; color:#595550}
-.chal-goal-custom input{width:92px; border:1px solid #eee8dd; border-radius:9px; padding:8px 10px;
-  font-size:14px; font-weight:800; text-align:right; font-family:inherit; color:#111111; background:#fffdf9}
-.chal-period{display:flex; align-items:center; gap:6px}
-.chal-period input{flex:1 1 0; min-width:0; width:100%; border:1px solid #eee8dd; border-radius:8px;
-  padding:10px 8px; font-size:13px; font-weight:700; font-family:inherit; color:#111111; background:#fffdf9}
-.chal-tilde{flex:0 0 auto; color:#8c8c8c; font-weight:800}
-.chal-quick{display:grid; grid-template-columns:repeat(4,1fr); border:1px solid #eee8dd;
-  border-radius:8px; overflow:hidden; margin-top:8px}
-.chal-quick button{background:#fffdf9; border:0; border-right:1px solid #f4f4f5; padding:10px 2px;
-  font-size:13px; font-weight:800; color:#2a2a2a}
-.chal-quick button:last-child{border-right:0}
-.chal-quick button.on{background:#e4e4e7; color:#111111}
-.chal-memo{width:100%; border:1px solid #eee8dd; border-radius:8px; padding:11px 12px;
-  font-size:13.5px; font-family:inherit; color:#111111; background:#fffdf9}
-.chal-save-row{margin-top:4px}
-.chal-save-row .btn{width:100%; padding:13px; font-size:15px; font-weight:900}
-.chal-card{background:#fffdf9; border:1px solid var(--line); border-radius:var(--r);
-  box-shadow:var(--shadow); padding:15px 15px 12px; margin-bottom:12px}
-.chal-card-head{display:flex; align-items:center; gap:8px; margin-bottom:13px}
-.chal-badge{font-size:12px; font-weight:900; color:#111111; background:#e4e4e7; border-radius:7px; padding:5px 10px}
-.chal-dday{margin-left:auto; font-size:12.5px; font-weight:900; color:#c2410c; background:#fff1e6;
-  border-radius:999px; padding:4px 10px; white-space:nowrap}
-.chal-dday.over{color:#878787; background:#f7f3eb}
-.chal-nums{display:flex; align-items:baseline; gap:4px; font-size:14px; font-weight:800; color:#444444}
-.chal-nums b{font-size:30px; font-weight:900; color:#52525b; letter-spacing:-.03em; line-height:1}
-.chal-pct{margin-left:auto; font-size:16px; font-weight:900; color:#52525b}
-.chal-bar{height:12px; border-radius:999px; background:#f6f1e9; overflow:hidden; margin:10px 0 9px}
-.chal-bar i{display:block; height:100%; background:linear-gradient(90deg,#71675c,#52525b);
-  border-radius:999px; transition:width .3s}
-.chal-meta{font-size:12px; color:#595550; line-height:1.6}
-.chal-meta b{color:#2a2a2a}
-.chal-goal-line{margin-top:7px; padding:8px 10px; border-radius:9px; background:#faf7f0;
-  font-size:12.5px; color:#2a2a2a; line-height:1.5}
-.chal-goal-line span{font-weight:800; color:#52525b; margin-right:5px}
-.chal-list{margin-top:12px; border-top:1px dashed #f0eae0; padding-top:10px}
-.chal-list-head{font-size:12px; font-weight:800; color:#444444; margin-bottom:6px}
-.chal-list ul{list-style:none; margin:0; padding:0; max-height:240px; overflow-y:auto}
-.chal-list li{display:flex; gap:8px; align-items:baseline; font-size:12.5px; padding:5px 0;
-  border-bottom:1px solid #f8f3ec}
-.chal-list li:last-child{border-bottom:0}
-.chal-list li b{flex:1; font-weight:700; color:#111111; line-height:1.35; word-break:break-word}
-.chal-list li span{flex:0 0 auto; color:#8c8c8c; font-size:11.5px}
-.chal-empty{margin-top:10px; font-size:12.5px; color:#8c8c8c; line-height:1.5}
-.chal-btns{display:flex; gap:8px; margin-top:13px}
-.chal-btns .btn{flex:1}
+/* ============================================================ 도전! 영어책 (1000권 나무 · 읽기 분석 · My 도전)
+   2027-01-01 — 잠수네 '도전! 영어책' 캡처(39748 · 39750) 그대로 */
+.chal-app{--ch-who:#2563eb; --ch-soft:#eff6ff}
+.chal-app.who-jiu{--ch-who:#ec4899; --ch-soft:#fdf2f8}
+/* 제목 띠 — 풀폭 연초록 + 왼쪽 진초록 5px 선 · 오른쪽 신청/수정 | My 목록 | My 도전 */
+.chal-head{position:relative; display:flex; align-items:center; gap:6px; flex-wrap:wrap; row-gap:6px;
+  margin:0 0 10px; padding:8px 8px 8px 17px; background:#e9f1ea; border:1px solid #cddfd1; border-radius:8px; overflow:hidden}
+.chal-head::before{content:''; position:absolute; left:0; top:0; bottom:0; width:5px; background:#2f7d4f}
+.chal-head-title{font-size:15px; font-weight:900; color:#111111; letter-spacing:-.02em; white-space:nowrap; line-height:1.25}
+.chal-nav{margin-left:auto; display:inline-flex; align-items:center; background:#9b9b9b; border-radius:9px; padding:2px 3px; max-width:100%}
+.chal-nav button{border:0; background:transparent; color:#ffffff; font-family:inherit; font-size:12.5px; font-weight:900;
+  padding:6px 7px; cursor:pointer; white-space:nowrap; line-height:1.2; letter-spacing:-.03em}
+.chal-nav button.on{color:#ffe14d}
+.chal-nav .cn-sep{color:rgba(255,255,255,.7); font-weight:700; font-size:11px; line-height:1}
+@media (max-width:370px){
+  .chal-nav button{font-size:11.5px; padding:6px 5px}
+  .chal-head-title{font-size:14px}
+}
+
+/* My 목록 — 요약 */
+.chal-sum{background:#f4f4f4; border:1px solid #e6e6e6; border-radius:6px; padding:11px 14px 12px; margin-bottom:10px}
+.cs-goal{font-size:16.5px; font-weight:900; color:#111111; letter-spacing:-.02em; line-height:1.3}
+.cs-period{font-size:13.5px; font-weight:800; color:#1f1f1f; margin-top:4px; line-height:1.45}
+.cs-period .cs-tot{color:#7a7a7a; font-weight:700}
+.cs-period .cs-left{color:#e0407a; font-weight:900}
+.cs-period .cs-left.over{color:#6b7280}
+.cs-read{font-size:14.5px; font-weight:800; color:#1f1f1f; margin-top:5px; line-height:1.35}
+.cs-title{font-size:13px; font-weight:700; color:#8a8a8a; margin-top:5px; line-height:1.35}
+
+/* My 목록 — 응원 말풍선 + 나무 (5그루 × N줄) */
+.chal-treebox{border:1px solid #e3e3e3; border-radius:8px; background:#ffffff; padding:0 4px 12px; margin-bottom:14px; overflow:hidden}
+.chal-bubble-row{display:flex; justify-content:center; padding:14px 0 10px}
+.chal-bubble{position:relative; display:inline-block; background:#eceeed; border:1px solid #e0e3e1; color:#111111;
+  font-size:13px; font-weight:900; padding:8px 18px; border-radius:14px; letter-spacing:-.02em; text-align:center; line-height:1.3}
+.chal-bubble::after{content:''; position:absolute; left:50%; bottom:-7px; margin-left:-6px; width:0; height:0;
+  border-left:6px solid transparent; border-right:6px solid transparent; border-top:7px solid #eceeed}
+.chal-forest{display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px 2px; padding:0 2px}
+.chal-tree{display:flex; flex-direction:column; align-items:center; min-width:0}
+.chal-tree-svg{display:block; width:100%; max-width:66px; height:auto}
+.chal-tree-num{font-size:11.5px; font-weight:900; color:#111111; margin-top:1px; line-height:1.2; height:15px; white-space:nowrap}
+
+/* My 목록 — 도전! 영어책 읽기 분석 (통계 종류별 보기 표·막대·범례 재사용, 직각) */
+.chal-analysis{margin-top:4px}
+.chal-an-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:2px 0 8px}
+.chal-an-title{font-size:15px; font-weight:900; color:#7e2a8a; letter-spacing:-.02em; line-height:1.3}
+.chal-an-title::before{content:''; display:inline-block; width:6px; height:6px; background:#7e2a8a; margin-right:5px; vertical-align:2px}
+.chal-an-unit{font-size:12px; font-weight:700; color:#6b7280; white-space:nowrap}
+.chal-app .stat-matrix-scroll{border-radius:0; border-color:#e5e0d6}
+.chal-app .stat-matrix-scroll > table{border-radius:0 !important}
+.chal-app .sg-table{min-width:560px}
+.chal-app .chal-an-table td.sm-mx b, .chal-app .chal-an-table td.sm-mx i{color:var(--ch-who); font-weight:900}
+.chal-app .kind-bar{border-radius:0 !important; height:18px; margin:12px 0 10px}
+.chal-app .kind-bar .kb-seg{border-radius:0 !important}
+.chal-app .kind-legend .kl-item{font-size:12px; align-items:flex-start}
+.chal-app .kind-legend .kl-item i{border-radius:0; width:6px; height:11px; margin-top:2px}
+.chal-empty{padding:22px 12px; text-align:center; color:#7a7a7a; font-size:13px; font-weight:700; line-height:1.6;
+  background:#ffffff; border:1px solid #e5e5e5; border-radius:8px}
+.chal-empty .btn{margin-top:10px}
+
+/* My 도전 — 목록 줄 */
+.chal-mine{border-top:1px solid #d9d9d9}
+.chal-row{display:flex; align-items:stretch; border-bottom:1px solid #d9d9d9; border-left:1px solid #d9d9d9; border-right:1px solid #d9d9d9;
+  background:#ffffff; cursor:pointer}
+.chal-row:active{background:#fafafa}
+.chal-row > div{display:flex; flex-direction:column; justify-content:center; padding:8px 3px; border-right:1px solid #e3e3e3; min-width:0; box-sizing:border-box}
+.chal-row > div:last-child{border-right:0}
+.cr-no{flex:0 0 22px; align-items:center; font-size:13px; font-weight:800; color:#111111}
+.cr-goal{flex:0 0 56px; align-items:center; text-align:center; gap:1px}
+.cr-goal b{font-size:12.5px; font-weight:900; color:#2f7fd4; letter-spacing:-.03em; white-space:nowrap; line-height:1.3}
+.cr-goal span{font-size:11.5px; font-weight:800; color:#111111; white-space:nowrap; line-height:1.3}
+.cr-mid{flex:1 1 auto; padding:8px 7px !important; gap:3px}
+.cr-period{display:flex; align-items:center; gap:4px; flex-wrap:wrap; font-size:12px; font-weight:800; color:#111111; line-height:1.3}
+.cr-date{white-space:nowrap}
+.cr-edit{flex:0 0 auto; border:1px solid #bdbdbd; background:#ffffff; color:#111111; font-family:inherit; font-size:11px; font-weight:800;
+  border-radius:999px; padding:2px 7px; cursor:pointer; white-space:nowrap; line-height:1.35}
+.cr-title{font-size:12px; font-weight:700; color:#8a8a8a; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.3}
+.cr-read{flex:0 0 46px; align-items:center; text-align:center; font-size:12.5px; font-weight:900; color:#111111; white-space:nowrap}
+.cr-st{flex:0 0 50px; align-items:center; gap:5px}
+.cr-badge{font-size:12px; font-weight:900; white-space:nowrap; padding:1px 5px; border-radius:4px; line-height:1.35}
+.cr-badge.st-active{color:var(--ch-who); background:var(--ch-soft)}
+.cr-badge.st-done{color:#1f7a45; background:#e3f3e8}
+.cr-badge.st-fail{color:#b45309; background:#fff1e0}
+.cr-cancel{border:1px solid #bdbdbd; background:#f7f7f7; color:#111111; font-family:inherit; font-size:12px; font-weight:800;
+  padding:3px 9px; border-radius:3px; cursor:pointer; line-height:1.3}
+
+/* 신청/수정 */
+.chal-form-card{background:#fffdf9; border:1px solid var(--line); border-radius:10px; padding:14px 14px 16px}
+.cf-field{margin-bottom:15px}
+.cf-label{display:block; font-size:13px; font-weight:900; color:#111111; margin-bottom:7px}
+.cf-input{width:100%; box-sizing:border-box; border:1px solid #ddd6c9; border-radius:8px; padding:10px 12px;
+  font-family:inherit; font-size:14px; font-weight:700; color:#111111; background:#ffffff}
+.cf-presets{display:grid; grid-template-columns:repeat(4, 1fr); border:1px solid #e5dfd3; border-radius:8px; overflow:hidden}
+.cf-presets button{background:#ffffff; border:0; border-right:1px solid #eee9df; padding:10px 2px; font-family:inherit;
+  font-size:13px; font-weight:800; color:#2a2a2a; cursor:pointer}
+.cf-presets button:last-child{border-right:0}
+.cf-presets button.on{background:#e4e4e7; color:#111111}
+.cf-custom{display:flex; align-items:center; gap:6px; margin-top:8px; font-size:12.5px; color:#595550}
+.cf-custom input{width:96px; border:1px solid #ddd6c9; border-radius:8px; padding:8px 10px; font-family:inherit;
+  font-size:14px; font-weight:800; text-align:right; color:#111111; background:#ffffff}
+.cf-dates{display:flex; align-items:center; gap:6px}
+.cf-dates input{flex:1 1 0; min-width:0; width:100%; border:1px solid #ddd6c9; border-radius:8px; padding:10px 8px;
+  font-family:inherit; font-size:13px; font-weight:700; color:#111111; background:#ffffff}
+.cf-dates span{color:#8c8c8c; font-weight:800}
+.cf-days{margin-top:6px; font-size:12px; font-weight:700; color:#6b7280}
+.cf-save{width:100%; margin-top:4px; padding:13px; font-size:15px; font-weight:900}
+.cf-new{display:block; width:100%; margin-top:8px; border:0; background:none; color:#2f7d4f; font-family:inherit;
+  font-size:12.5px; font-weight:800; text-decoration:underline; cursor:pointer; padding:6px}
+
+/* 기간수정 팝업 */
+.chal-modal{position:fixed; inset:0; z-index:120; background:rgba(17,17,17,.42); display:flex; align-items:center; justify-content:center; padding:18px}
+.chal-modal-card{width:100%; max-width:340px; background:#ffffff; border-radius:12px; padding:16px 16px 14px; box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.cm-title{font-size:15px; font-weight:900; color:#111111; margin-bottom:2px}
+.cm-sub{font-size:12px; font-weight:700; color:#8a8a8a; margin-bottom:12px; word-break:break-word}
+.cm-days{font-size:12px; font-weight:800; color:#2f7d4f; margin-top:6px; min-height:15px}
+.cm-btns{display:flex; gap:8px; margin-top:14px}
+.cm-btns .btn{flex:1}
+
+/* 도전 여러 개일 때 My 목록 전환 칩 */
+.chal-pick{display:flex; gap:6px; overflow-x:auto; margin-bottom:8px; padding-bottom:2px; scrollbar-width:none}
+.chal-pick::-webkit-scrollbar{display:none}
+.chal-pick button{flex:0 0 auto; border:1px solid #d9d4c9; background:#fffdf9; border-radius:999px; padding:5px 11px;
+  font-family:inherit; font-size:12px; font-weight:800; color:#3f3f46; cursor:pointer; white-space:nowrap}
+.chal-pick button.on{background:#2f7d4f; border-color:#2f7d4f; color:#ffffff}
 
 /* 설정 — 포트폴리오 직접 입력 과목 관리 */
 .pf-subj-locked{color:var(--muted); font-size:12px}
@@ -3897,7 +3955,10 @@ input[type="search"]::-webkit-search-results-decoration{
 #view-portfolio .pf-bkttl .pf-booklv{font-weight:800; color:#1c1c1c}
 #view-portfolio .pf-booklv{color:#1c1c1c}
 
-/* 보기 화면 — 쓰기와 같은 풀폭 제목 띠 + 시간 + 묶음 */
+/* 보기 화면 — 쓰기와 같은 풀폭 제목 띠 + 시간 + 묶음
+   2027-01-01: 보기 표 카드(.pf-table-card)의 좌우 14px 여백을 없애 과목 제목 띠(진초록 5px 선 + 연초록 배경)가
+   카드 맨 왼쪽 끝부터 맨 오른쪽 끝까지 쓰기 화면과 100% 똑같이 꽉 차게 */
+#view-portfolio .pf-table-card{margin:0; border-radius:0; overflow:visible; border-left:0; border-right:0}
 #view-portfolio .pf-vrow{padding:0 0 9px; border-bottom:5px solid #efeae2; background:#fffdf9; cursor:pointer}
 #view-portfolio .pf-vrow.pf-vmemo{border-bottom:0}
 #view-portfolio .pf-vline{justify-content:flex-start; align-items:baseline; gap:8px; flex-wrap:wrap; padding:6px 10px 0}

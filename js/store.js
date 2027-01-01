@@ -7,7 +7,7 @@ const Store = (() => {
   const LS_STATE = 'chaeknamu.state.v1';
   const LS_SET = 'chaeknamu.settings.v1';
 
-  const empty = () => ({ v: 1, seeded: false, reads: [], custom: [], notes: [], bookPages: {}, challenges: {} });
+  const empty = () => ({ v: 1, seeded: false, reads: [], custom: [], notes: [], bookPages: {}, challenges: {}, chalSeed: {} });
 
   let state = empty();
   /* kakaoKey — 설정 탭에서 넣는 카카오 책 검색 REST API 키.
@@ -103,8 +103,32 @@ const Store = (() => {
     if (!Array.isArray(state.listening)) state.listening = [];
     if (!Array.isArray(state.customVideos)) state.customVideos = [];
     if (!state.bookPages || typeof state.bookPages !== 'object') state.bookPages = {};
-    /* 도전! 한글책·영어책 목표 — { [who]: { korean: {...}, english: {...} } } */
+    /* 도전! 영어책 — { [who]: { english: [ {id,title,goal,start,end,created,updated} ] } }
+       예전 단일 목표({ target, start, end, ... })가 있으면 목록 1건으로 옮겨 담는다. */
     if (!state.challenges || typeof state.challenges !== 'object' || Array.isArray(state.challenges)) state.challenges = {};
+    if (!state.chalSeed || typeof state.chalSeed !== 'object' || Array.isArray(state.chalSeed)) state.chalSeed = {};
+    {
+      const c = state.challenges;
+      for (const who of Object.keys(c)) {
+        const w = c[who];
+        if (!w || typeof w !== 'object' || Array.isArray(w)) { delete c[who]; continue; }
+        for (const lang of ['korean', 'english']) {
+          const v = w[lang];
+          if (v == null || Array.isArray(v)) continue;
+          if (typeof v === 'object' && +v.target > 0) {
+            const nm = who === 'jiu' ? '지우' : '은우';
+            w[lang] = [{
+              id: 'legacy_' + who + '_' + lang,
+              title: String(v.goal || '').trim() || (nm + '의 ' + v.target + '권읽기'),
+              goal: +v.target, start: v.start || '', end: v.end || '',
+              created: v.created || v.updated || Date.now(), updated: v.updated || v.created || Date.now()
+            }];
+          } else {
+            delete w[lang];
+          }
+        }
+      }
+    }
     /* 포트폴리오 과목 설정 — 아이별 날짜 버전 { eunwoo: [{ effectiveFrom, ts, subjects }], jiu: [...] }
        기본값 생성·정리는 app.js 의 pfSubjectStore() 가 맡는다. */
     if (!state.pfSubjectVersions || typeof state.pfSubjectVersions !== 'object' || Array.isArray(state.pfSubjectVersions)) {
@@ -204,18 +228,28 @@ const Store = (() => {
       const arr = [...map.values()].sort((x, y) => String(x.effectiveFrom).localeCompare(String(y.effectiveFrom)));
       if (arr.length) pfSubjectVersions[who] = arr;
     }
-    /* 도전 목표는 아이·언어별로 최근에 고친 쪽을 남긴다 */
+    /* 도전! 영어책 — 아이·언어별 목록을 id 로 합치고 같은 id 는 최근에 고친 쪽을 남긴다 */
     const challenges = {};
     for (const who of ['eunwoo', 'jiu']) {
       const ca = (a.challenges || {})[who] || {}, cb = (b.challenges || {})[who] || {};
       const one = {};
+      const asArr = (v, lang) => Array.isArray(v) ? v
+        : (v && typeof v === 'object' && +v.target > 0 ? [{
+          id: 'legacy_' + who + '_' + lang, goal: +v.target, start: v.start || '', end: v.end || '',
+          title: String(v.goal || '').trim(), created: v.created || 0, updated: v.updated || 0
+        }] : []);
       for (const lang of ['korean', 'english']) {
-        const x = ca[lang], y = cb[lang];
-        if (x && y) one[lang] = ((y.updated || 0) > (x.updated || 0) ? y : x);
-        else if (x || y) one[lang] = x || y;
+        const cmap = new Map();
+        [...asArr(ca[lang], lang), ...asArr(cb[lang], lang)].forEach(it => {
+          if (!it || !it.id) return;
+          const cur = cmap.get(it.id);
+          if (!cur || (it.updated || 0) > (cur.updated || 0)) cmap.set(it.id, it);
+        });
+        if (cmap.size) one[lang] = [...cmap.values()];
       }
       if (Object.keys(one).length) challenges[who] = one;
     }
+    const chalSeed = Object.assign({}, b.chalSeed || {}, a.chalSeed || {});
     return {
       v: 1,
       seeded: a.seeded || b.seeded,
@@ -226,7 +260,8 @@ const Store = (() => {
       notes: [...noteMap.values()],
       bookPages,
       pfSubjectVersions,
-      challenges
+      challenges,
+      chalSeed
     };
   }
 
