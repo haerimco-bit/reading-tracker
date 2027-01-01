@@ -3957,27 +3957,35 @@ input[type="search"]::-webkit-search-results-decoration{
 }
 #view-stats .card-head .card-title{margin:0; font-size:inherit; font-weight:inherit; color:inherit; letter-spacing:inherit; line-height:inherit}
 #view-stats .card-title .muted{font-size:12.5px; font-weight:700; color:#4b5563; letter-spacing:-.01em}
-#view-stats .month-card .month-pill{
-  position:relative; display:flex; align-items:center; gap:8px; margin:-16px -16px 12px; padding:8px 12px 8px 21px;
-  background:#e9f1ea; color:#111827; border-bottom:1px solid #cddfd1; border-radius:15px 15px 0 0;
-  font-size:16px; font-weight:900; letter-spacing:-.02em; line-height:1.3;
-}
-#view-stats .month-card .month-pill::before{
-  content:''; position:absolute; left:0; top:0; bottom:0; width:5px; background:#2f7d4f; border-radius:15px 0 0 0;
-}
-#view-stats .month-pill .month-pill-txt{flex:1 1 auto; min-width:0; text-align:center; white-space:nowrap}
-#view-stats .month-pill .mn-btn{
-  flex:0 0 auto; width:32px; height:32px; border-radius:10px; border:1px solid #cddfd1; background:#ffffff;
-  color:#111827; font-size:18px; font-weight:900; padding:0; display:inline-flex; align-items:center; justify-content:center;
-}
-#view-stats .month-pill .mn-btn:disabled{opacity:.32; cursor:default}
-#view-stats .month-pill .mn-btn:active:not(:disabled){background:#dcebe0}
-/* 영어3종 (39740) — 체크박스 토글 + 학년도 12개월 누적 직각 막대(가로 스크롤 · 가로 눈금 기준선) */
+/* 2027-01-01: 학습 진행률 — 제목 띠 왼쪽 '학습 진행률' + 오른쪽 < 2027년 1월 > 월 이동 (360px에서도 한 줄, 좁으면 자동으로 아래로 접힘) */
+#view-stats .month-head,
 #view-stats .eng3-head{flex-wrap:wrap; row-gap:6px}
-#view-stats .eng3-toggles{display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px}
+#view-stats .month-head .month-nav{margin:0 0 0 auto; gap:5px}
+#view-stats .eng3-head .eng3-sy-nav{margin-left:auto}
+#view-stats .month-card .mn-btn{
+  flex:0 0 auto; width:28px; height:28px; border-radius:9px; border:1px solid #cddfd1; background:#ffffff;
+  color:#111827; font-size:16px; font-weight:900; padding:0; display:inline-flex; align-items:center; justify-content:center;
+  line-height:1; cursor:pointer;
+}
+#view-stats .month-card .mn-btn:disabled{opacity:.32; cursor:default}
+#view-stats .month-card .mn-btn:active:not(:disabled){background:#dcebe0}
+#view-stats .month-head .mn-title{min-width:0; font-size:14px; line-height:1.2; color:#111827}
+/* 2027-01-01: 제목 띠 오른쪽 연도 조회 — 영어3종·월별 집중듣기/흘려듣기 모두 같은 모양(흰 버튼 · 연초록 테두리) + 360px에서는 자동으로 아래 줄로 접힘 */
+#view-stats .card-head{flex-wrap:wrap; row-gap:6px}
+#view-stats .card-head .sy-nav{margin-left:auto}
+#view-stats .card-head .sy-btn{width:28px; height:28px; border-color:#cddfd1; border-radius:9px; font-size:16px}
+#view-stats .card-head .sy-lab{font-size:13px; line-height:1.2}
+#view-stats .eng3-head .sy-btn{width:28px; height:28px; border-color:#cddfd1; border-radius:9px; font-size:16px}
+#view-stats .eng3-head .sy-lab{font-size:13px; line-height:1.2}
+/* 영어3종 (39740) — 제목 띠 아래 체크박스 줄 → 학년도 12개월 누적 직각 막대 */
+#view-stats .eng3-toggles{display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:5px 12px; margin:0 0 10px}
 #view-stats .eng3-tg{display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:800; color:#111827; white-space:nowrap; cursor:pointer; line-height:1.2}
 #view-stats .eng3-tg input{width:15px; height:15px; margin:0; accent-color:#5b8def; cursor:pointer}
 #view-stats .eng3-tg.off{opacity:.45}
+/* 2027-01-01: 통계 표는 모서리 둥글지 않게 직각으로 통일 (일평균 · 책단계분석 · 단계별 보기 · 종류별 보기 · 집중듣기/흘려듣기 12개월 표) */
+#view-stats .stat-matrix-scroll,
+#view-stats .stat-matrix-scroll > table,
+#view-stats table{border-radius:0 !important}
 .e3-unit{font-size:10.5px; font-weight:700; color:#6b7280; margin:0 0 3px}
 .e3-body{display:flex; gap:6px}
 .e3-y{flex:0 0 22px; height:132px; display:flex; flex-direction:column; justify-content:space-between; align-items:flex-end; font-size:10px; font-weight:700; color:#4b5563; font-variant-numeric:tabular-nums; line-height:1}
@@ -4070,41 +4078,45 @@ input[type="search"]::-webkit-search-results-decoration{
   width:100%; min-width:640px; border-collapse:separate; border-spacing:0; background:#ffffff;
   font-size:11.5px; color:#1c1c1c; font-variant-numeric:tabular-nums;
 }
-.stat-sy-table th, .stat-sy-table td{padding:6px 4px; text-align:center; white-space:nowrap; border-bottom:1px solid #eef0f3}
-.stat-sy-table thead th{background:#f3f6fa; color:#3b4352; font-weight:800; font-size:11px; border-bottom:1px solid #e3e7ee}
-.stat-sy-table thead th.smt-yr{background:#e8eef7; color:#1e3a8a; font-size:11px}
+/* 2027-01-01: 일평균 · 집중듣기/흘려듣기 12개월 표 — 헤더·계(시간) 열·소계/총시간 행을 책단계분석·종류별 보기와 같은 연한 베이지 회색 톤(#f8f7f3 / #f6f4ef · #3f3b36)으로 통일 */
+.stat-sy-table th, .stat-sy-table td{padding:6px 4px; text-align:center; white-space:nowrap; border-bottom:1px solid #f3eee6}
+.stat-sy-table thead th{background:#f8f7f3; color:#3f3b36; font-weight:800; font-size:11.5px; border-bottom:1px solid #ece7de}
+.stat-sy-table thead th.smt-yr{background:#f3f0e9; color:#3f3b36; font-size:11.5px}
 .stat-sy-table .smt-corner{
   position:sticky; left:0; z-index:2; background:#ffffff; min-width:62px; max-width:62px;
   text-align:left; padding-left:8px; padding-right:5px; font-weight:800; color:#1c1c1c;
-  border-right:1px solid #e3e7ee; box-shadow:4px 0 5px -5px rgba(0,0,0,.14);
+  border-right:1px solid #ece7de; box-shadow:4px 0 5px -5px rgba(0,0,0,.14);
 }
-.stat-sy-table thead .smt-corner{background:#f3f6fa; z-index:4; font-weight:800; color:#3b4352}
-.stat-sy-table tfoot .smt-corner{background:#f1eee8}
+.stat-sy-table thead .smt-corner{background:#f8f7f3; z-index:4; font-weight:800; color:#6b7280}
+.stat-sy-table tfoot .smt-corner{background:#f0ede6}
 .stat-sy-table .smt-annual{
-  position:sticky; right:0; z-index:2; background:#f7f9fc; min-width:58px;
-  font-weight:900; color:#111111; border-left:1px solid #e3e7ee;
+  position:sticky; right:0; z-index:2; background:#fbfaf7; min-width:58px;
+  font-weight:900; color:#111111; border-left:1px solid #e6ddd0;
 }
-.stat-sy-table thead .smt-annual{background:#e8eef7; color:#1e3a8a; font-size:10.5px; line-height:1.25; z-index:4}
+.stat-sy-table thead .smt-annual{background:#f3f0e9; color:#3f3b36; font-size:10.5px; line-height:1.25; z-index:4}
 .stat-sy-table thead .smt-annual span{font-weight:700; font-size:9.5px}
-.stat-sy-table .smt-z{color:#c3c9d3; font-weight:600}
+.stat-sy-table .smt-z{color:#c9c1b5; font-weight:600}
 .stat-sy-table .smt-val{font-weight:700}
 .stat-sy-table .smt-days{color:#b45309; font-weight:900; background:#fffbeb; cursor:pointer}
 .stat-sy-table .smt-days-tot{color:#b45309}
 .stat-sy-table tr.smt-row-rec .smt-rh{color:#b45309}
 .stat-sy-table tr.smt-row-engsub .smt-rh,
-.stat-sy-table tr.smt-row-engsub td{color:#1d4ed8}
-.stat-sy-table tr.smt-row-engsub td{background:#f5f9ff; font-weight:800}
-.stat-sy-table tr.smt-row-engsub td.smt-z{color:#c3c9d3; font-weight:600; background:#ffffff}
+.stat-sy-table tr.smt-row-engsub td{color:#111111; font-weight:800}
+.stat-sy-table tr.smt-row-engsub td{background:#fbfaf7; font-weight:800}
+.stat-sy-table tr.smt-row-engsub td.smt-z{color:#c9c1b5; font-weight:600; background:#ffffff}
 .stat-sy-table tr.smt-row-total .smt-rh,
-.stat-sy-table tr.smt-row-total td{background:var(--st-soft); color:var(--st-ink); font-weight:900}
-.stat-sy-table tr.smt-row-total td.smt-z{color:#c3c9d3; font-weight:600}
+.stat-sy-table tr.smt-row-total td{background:#f6f4ef; color:#111111; font-weight:900; border-top:1px solid #e6ddd0}
+.stat-sy-table tr.smt-row-total .smt-rh{background:#f0ede6}
+.stat-sy-table tr.smt-row-total td.smt-z{color:#c9c1b5; font-weight:600}
 
 /* 집중듣기 · 흘려듣기 12개월 단계 표 */
 .lst-table{min-width:660px}
 .lst-table td{font-weight:700}
 .lst-table tr.lst-none th, .lst-table tr.lst-none td{color:#8b93a1}
-.lst-table tr.lst-total .smt-rh, .lst-table tr.lst-total td{background:#f5f8fc; font-weight:900; color:#111111}
-.lst-table tr.lst-avg .smt-rh, .lst-table tr.lst-avg td{background:#fafbfd; color:#374151; font-weight:800}
+.lst-table tr.lst-total .smt-rh, .lst-table tr.lst-total td{background:#f6f4ef; font-weight:900; color:#111111; border-top:1px solid #e6ddd0}
+.lst-table tr.lst-total .smt-rh{background:#f0ede6}
+.lst-table tr.lst-avg .smt-rh, .lst-table tr.lst-avg td{background:#fbfaf7; color:#3f3b36; font-weight:800}
+.lst-table tr.lst-avg .smt-rh{background:#f6f4ef}
 .lst-table tr td.lst-max{color:var(--st-who); font-weight:900}
 
 /* 달별 시간 직각 막대 + 가로 기준선 */

@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701012302';
+const COVER_VER = '202701012321';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -421,6 +421,7 @@ const ui = {
   statKindYear: '',         // 종류별 보기 학년도 — '' = 최신 학년도 자동, 0 = 자동, 'YYYY'(학년도)
   statKindPeriod: 'all',    // 종류별 보기 기간 — 'all'(12개월 전체) | '1'~'12'(학년도 월)
   statDailySY: 0,           // 일 평균 학년도 (0 = 자동)
+  statEng3SY: 0,            // 영어3종 학년도 (0 = 자동 — 일평균 학년도/현재 학년도와 따로 움직인다)
   statStageSY: 0,           // 책단계분석 학년도 (0 = 자동)
   statStageMode: 'quarter', // 책단계분석 — quarter(분기별) | year(연도별)
   statStageUnit: 'pages',   // 책단계분석 — pages(쪽수) | books(권수)
@@ -2843,9 +2844,10 @@ function renderYearChart(rs, dated) {
 
 function renderMonthChart(dated) {
   const sel = $('#yearSel');
-  const years = [...new Set(dated.map(r => r.date.slice(0, 4)))].sort().reverse();
-  if (!years.includes(ui.statYear)) ui.statYear = years[0] || String(CUR_YEAR);
-  sel.innerHTML = (years.length ? years : [String(CUR_YEAR)])
+  /* 2027-01-01: 기본 연도 = 조회 당일의 해(CUR_YEAR). 이전 해는 드롭다운으로 고른다 (고른 값은 세션 동안 유지) */
+  const years = [...new Set([String(CUR_YEAR), ...dated.map(r => r.date.slice(0, 4))])].sort().reverse();
+  if (!years.includes(ui.statYear)) ui.statYear = String(CUR_YEAR);
+  sel.innerHTML = years
     .map(y => `<option value="${y}"${y === ui.statYear ? ' selected' : ''}>${y}년</option>`).join('');
   const counts = Array(12).fill(0);
   for (const r of dated) if (r.date.slice(0, 4) === ui.statYear) counts[+r.date.slice(5, 7) - 1]++;
@@ -3012,9 +3014,10 @@ function renderPageStats() {
 function renderPageMonthChart(dated) {
   const sel = $('#pageYearSel');
   if (!sel) return;
-  const years = [...new Set(dated.map(r => r.date.slice(0, 4)))].sort().reverse();
-  if (!years.includes(ui.pageStatYear)) ui.pageStatYear = years[0] || String(CUR_YEAR);
-  sel.innerHTML = (years.length ? years : [String(CUR_YEAR)])
+  /* 2027-01-01: 기본 연도 = 조회 당일의 해(CUR_YEAR) */
+  const years = [...new Set([String(CUR_YEAR), ...dated.map(r => r.date.slice(0, 4))])].sort().reverse();
+  if (!years.includes(ui.pageStatYear)) ui.pageStatYear = String(CUR_YEAR);
+  sel.innerHTML = years
     .map(y => `<option value="${y}"${y === ui.pageStatYear ? ' selected' : ''}>${y}년</option>`).join('');
   const sums = Array(12).fill(0);
   for (const r of dated) {
@@ -3210,10 +3213,11 @@ function renderStatMatrix(rs) {
   const catLabel = ui.statCat === 'korean' ? '한글책' : '영어책';
   if (title) title.textContent = catLabel + ' 단계별 보기';
   const dated = rs.filter(r => r.date);
-  const years = [...new Set(dated.map(r => r.date.slice(0, 4)))].sort().reverse();
-  if (!years.includes(ui.statMatrixYear)) ui.statMatrixYear = years[0] || String(CUR_YEAR);
+  /* 2027-01-01: 기본 연도 = 조회 당일의 해(CUR_YEAR) */
+  const years = [...new Set([String(CUR_YEAR), ...dated.map(r => r.date.slice(0, 4))])].sort().reverse();
+  if (!years.includes(ui.statMatrixYear)) ui.statMatrixYear = String(CUR_YEAR);
   if (sel) {
-    sel.innerHTML = (years.length ? years : [String(CUR_YEAR)])
+    sel.innerHTML = years
       .map(y => `<option value="${y}"${y === ui.statMatrixYear ? ' selected' : ''}>${y}년</option>`).join('');
   }
   const grid = new Map();   // 단계 -> 12개월 값
@@ -3292,13 +3296,12 @@ function renderStatKindView(rs) {
   const catLabel = ko ? '한글책' : '영어책';
   if (title) title.textContent = catLabel + ' 종류별 보기';
 
-  /* 학년도 선택 — 읽음 기록이 있는 학년도(최신순) */
+  /* 학년도 선택 — 조회 당일이 속한 학년도가 기본, 이전 학년도는 선택으로 */
   const dated = rs.filter(r => r.date);
   const curSY = schoolYearOf(new Date());
-  const sys = [...new Set(dated.map(r => syOf(r.date)))].sort((a, b) => a - b);
-  const syOpts = sys.length ? sys : [curSY];
+  const syOpts = [...new Set([curSY, ...dated.map(r => syOf(r.date))])].sort((a, b) => a - b);
   let sy = +ui.statKindYear;
-  if (!sy || !syOpts.includes(sy)) sy = syOpts[syOpts.length - 1];
+  if (!sy || !syOpts.includes(sy)) sy = curSY;
   ui.statKindYear = sy;
   if (yearSel) {
     const yOpts = syOpts.slice().reverse().map(y => `<option value="${y}">${y}학년도</option>`).join('');
@@ -4974,7 +4977,7 @@ function renderTimeDaily(who, notes) {
   const dataSY = [...new Set([...idx.days.keys()].map(d => syOf(d)))].sort((a, b) => a - b);
   const minSY = Math.min(curSY, ...(dataSY.length ? dataSY : [curSY]));
   const maxSY = curSY;
-  let sy = +ui.statDailySY || (dataSY.length ? Math.max(...dataSY) : curSY);
+  let sy = +ui.statDailySY || curSY;
   if (sy < minSY) sy = minSY;
   if (sy > maxSY) sy = maxSY;
   ui.statDailySY = sy;
@@ -5044,9 +5047,15 @@ const ENG3_SERIES = [
   { key: 'listen', label: '집중듣기' },
   { key: 'read', label: '영어책읽기' }
 ];
+/* 2027-01-01: 은우·지우 모두 같은 선명한 3색 — 흘려듣기 파랑 · 집중듣기 앰버 · 영어책읽기 에메랄드 (한눈에 구분) */
 const ENG3_COLORS = {
-  eunwoo: { video: '#5b8def', listen: '#a8d0f5', read: '#46a8d6' },
-  jiu: { video: '#ec4899', listen: '#fbcfe8', read: '#f472b6' }
+  eunwoo: { video: '#2563eb', listen: '#f59e0b', read: '#10b981' },
+  jiu: { video: '#2563eb', listen: '#f59e0b', read: '#10b981' }
+};
+/* 체크박스 라벨 글씨 — 막대 색이 옅은 앰버·에메랄드여도 흰 바탕에서 또렷한 진한 색 */
+const ENG3_LABEL_COLORS = {
+  eunwoo: { video: '#2563eb', listen: '#d97706', read: '#059669' },
+  jiu: { video: '#2563eb', listen: '#d97706', read: '#059669' }
 };
 function eng3On(key) {
   if (!ui.eng3) ui.eng3 = { video: true, listen: true, read: true };
@@ -5060,11 +5069,13 @@ function renderTimeEnglish3(who, notes) {
   const curSY = schoolYearOf(new Date());
   const dataSY = [...new Set([...idx.days.keys()].map(d => syOf(d)))].sort((a, b) => a - b);
   const minSY = Math.min(curSY, ...(dataSY.length ? dataSY : [curSY]));
-  let sy = +ui.statDailySY || (dataSY.length ? Math.max(...dataSY) : curSY);
+  let sy = +ui.statEng3SY || +ui.statDailySY || curSY;
   if (sy < minSY) sy = minSY;
   if (sy > curSY) sy = curSY;
+  ui.statEng3SY = sy;
   const months = syMonths(sy);
   const palette = ENG3_COLORS[who === 'jiu' ? 'jiu' : 'eunwoo'];
+  const labPal = ENG3_LABEL_COLORS[who === 'jiu' ? 'jiu' : 'eunwoo'];
 
   /* 달별 합계(분) · 기록일수 — 기록일 = 그 달에 시간 기록이 있는 날(일평균 표의 기록일수와 같은 기준) */
   const sums = months.map(() => ({ video: 0, listen: 0, read: 0, days: 0 }));
@@ -5117,13 +5128,22 @@ function renderTimeEnglish3(who, notes) {
       </div></div>
     </div>`;
 
+  /* 전용 학년도 이동 줄 — 요소는 HTML에 있고, 글자·화살표 상태만 여기서 그린다 */
+  const syT = $('#eng3SyTitle');
+  if (syT) syT.textContent = syGradeTitle(who, sy);
+  $$('#statEng3Card .sy-btn[data-eng3-sy]').forEach(b => {
+    const d = +b.dataset.eng3Sy;
+    b.disabled = d < 0 ? sy <= minSY : sy >= curSY;
+    b.onclick = () => { ui.statEng3SY = sy + d; renderTimeStats(); };
+  });
+
   /* 체크박스 색·상태 동기화 + 클릭 시 누적 막대 즉시 갱신 */
   $$('#eng3Toggles input[data-e3]').forEach(inp => {
     const k = inp.dataset.e3;
     inp.checked = on[k];
-    inp.style.accentColor = palette[k] || '#2563eb';
+    inp.style.accentColor = labPal[k] || palette[k] || '#2563eb';
     const lab = inp.closest('.eng3-tg');
-    if (lab) { lab.style.color = palette[k] || '#111827'; lab.classList.toggle('off', !on[k]); }
+    if (lab) { lab.style.color = labPal[k] || palette[k] || '#111827'; lab.classList.toggle('off', !on[k]); }
     inp.onchange = () => {
       if (!ui.eng3) ui.eng3 = { video: true, listen: true, read: true };
       ui.eng3[k] = inp.checked;
@@ -5139,8 +5159,9 @@ function renderTimeMonth(who, notes) {
   const idx = statTimeIndex(who, notes);
   const curM = todayStr().slice(0, 7);
   const dataMonths = [...new Set([...idx.days.keys()].map(d => d.slice(0, 7)))].sort();
+  /* 2027-01-01: 처음 열 때는 조회 당일이 속한 달(오늘 2027년 1월). ‹ › 로 고른 달은 세션 동안 유지 */
   if (!ui.statMonth || !/^\d{4}-\d{2}$/.test(ui.statMonth)) {
-    ui.statMonth = dataMonths.includes(curM) ? curM : (dataMonths[dataMonths.length - 1] || curM);
+    ui.statMonth = curM;
   }
   if (ui.statMonth > curM) ui.statMonth = curM;
   if (dataMonths.length && ui.statMonth < dataMonths[0]) ui.statMonth = dataMonths[0];
@@ -5187,13 +5208,16 @@ function renderTimeMonth(who, notes) {
     </div>`;
   }
 
-  /* 2027-01-01: 'N월 학습시간' 달력 카드 제거 · 달별 이동 화살표(‹ ›)를 진행률 카드 제목 띠 양옆에 */
+  /* 2027-01-01: 'N월 학습시간' 달력 카드 제거 · 제목 띠 [학습 진행률 | < 2027년 1월 >] — 월 이동은 띠 오른쪽(좌으면 아래로 접힘) */
   box.innerHTML = `
     <div class="card month-card">
-      <div class="month-pill">
-        <button type="button" class="mn-btn" data-mn="-1" aria-label="이전 달"${prevM < (dataMonths[0] || prevM) ? ' disabled' : ''}>‹</button>
-        <span class="month-pill-txt">${Y}년 ${M}월 학습 진행률</span>
-        <button type="button" class="mn-btn" data-mn="1" aria-label="다음 달"${nextM > curM ? ' disabled' : ''}>›</button>
+      <div class="card-head month-head">
+        <h2 class="card-title">학습 진행률</h2>
+        <div class="month-nav">
+          <button type="button" class="mn-btn" data-mn="-1" aria-label="이전 달"${prevM < (dataMonths[0] || prevM) ? ' disabled' : ''}>‹</button>
+          <span class="mn-title" id="monthNavTitle">${Y}년 ${M}월</span>
+          <button type="button" class="mn-btn" data-mn="1" aria-label="다음 달"${nextM > curM ? ' disabled' : ''}>›</button>
+        </div>
       </div>
       <div class="mp-chart">${progHtml || '<p class="hint">이 달에는 진행 기록이 없어요.</p>'}</div>
       <div class="mp-legend"><span><i class="done"></i>진행일수</span><span><i class="miss"></i>안한 날</span></div>
@@ -5391,7 +5415,7 @@ function renderBookStageAnalysis() {
   const dataSY = [...new Set(reads.map(r => syOf(r.date)))].sort((a, b) => a - b);
   const minSY = Math.min(curSY, ...(dataSY.length ? dataSY : [curSY]));
   const maxSY = curSY;
-  let sy = +ui.statStageSY || (dataSY.length ? Math.max(...dataSY) : curSY);
+  let sy = +ui.statStageSY || curSY;
   if (sy < minSY) sy = minSY;
   if (sy > maxSY) sy = maxSY;
   ui.statStageSY = sy;
@@ -9377,6 +9401,22 @@ function pfTimeRowHtml(s, h, mm) {
       </div>`;
 }
 
+/* 2027-01-01: 책벌레 메모가 그냥 표지 묶음의 제목들(쉼표로 이은 [단계] 제목…)과 똑같으면 중복 줄로 보고 감춘다 */
+function pfMemoIsTitles(memo, list) {
+  let rest = String(memo || '');
+  if (!rest.trim() || !list || !list.length) return false;
+  let hit = 0;
+  for (const it of list) {
+    const t = String(it.title || '').trim();
+    if (!t) continue;
+    if (rest.includes(t)) { rest = rest.split(t).join(' '); hit++; }
+    const st = String(it.stage || it.level || '').trim();
+    if (st) rest = rest.split(`[${st}]`).join(' ');
+  }
+  if (!hit) return false;
+  return !/[A-Za-z0-9가-힣]/.test(rest);
+}
+
 function pfWriteBlockHtml(s, it, note, nb) {
   const locked = PF_LOCKED_SUBS.has(s.id);
   const min = pfEffMin(note, { [s.id]: it }, s.id);
@@ -9384,10 +9424,13 @@ function pfWriteBlockHtml(s, it, note, nb) {
   const bug = locked ? pfBugItem(note, s.id) : null;
   const books = s.books === 'eng' ? nb.eng : s.books === 'ko' ? nb.ko : null;
   let strip = '';
-  if (s.id === 'video') strip = pfCoverGroupsHtml((bug && bug.videos) || (it && it.videos), 'video');
-  else if (s.id === 'engListen') strip = pfCoverGroupsHtml((bug && bug.books) || (it && it.books), 'book');
-  else if (books && books.length) strip = pfCoverGroupsHtml(books, 'book');
-  const memo = locked ? String((bug && bug.memo) || it.memo || '').trim() : '';
+  let stripList = [];
+  if (s.id === 'video') { stripList = (bug && bug.videos) || (it && it.videos) || []; strip = pfCoverGroupsHtml(stripList, 'video'); }
+  else if (s.id === 'engListen') { stripList = (bug && bug.books) || (it && it.books) || []; strip = pfCoverGroupsHtml(stripList, 'book'); }
+  else if (books && books.length) { stripList = books; strip = pfCoverGroupsHtml(books, 'book'); }
+  let memo = locked ? String((bug && bug.memo) || it.memo || '').trim() : '';
+  /* 2027-01-01: "포폴 흘듣집들에 제목이 위에 한번 더 뜨네" — 표지 묶음 제목과 겹치는 메모 줄은 감춘다 */
+  if (memo && pfMemoIsTitles(memo, stripList)) memo = '';
   return `
     <div class="pf-wblock${locked ? ' pf-locked' : ''}" data-sub="${s.id}"${locked ? ' data-linked="1"' : ''}>
       <div class="pf-whead"><span class="pf-wtitle">${esc(s.name)}</span></div>
