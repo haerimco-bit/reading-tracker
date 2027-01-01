@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701012204';
+const COVER_VER = '202701012213';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -3581,11 +3581,6 @@ function renderListenStats() {
 
   renderMonthBars($('#chartListenMonth'), months, months.map(mo => sum[mo.key]));
 
-  const note = $('#listenNote');
-  if (note) note.textContent = yearTotal
-    ? `막대 숫자는 시간이에요 (2.5 = 2h 30m) · ${whoName(who)} ${label} 기록 ${dated.length.toLocaleString()}건`
-    : `이 학년도에는 ${label} 기록이 없어요. 책벌레 > ${label}에서 시간을 남기면 여기에 쌓여요.`;
-
   /* 단계 줄: J10~J1(흘려듣기는 JD10~JD1) + 기록에만 있는 단계 + J- */
   const prefix = isStream ? 'JD' : 'J';
   const base = []; for (let i = 10; i >= 1; i--) base.push(prefix + i);
@@ -3600,6 +3595,14 @@ function renderListenStats() {
 
   const cellOf = v => v > 0 ? fmtHMShort(v) : '<span class="smt-z">-</span>';
 
+  /* 달별·계(시간) 열 최댓값(그 달 가장 많이 들은/본 단계) — 은우 파랑 · 지우 핑크 굵게 */
+  const monthMax = {}; months.forEach(mo => { monthMax[mo.key] = 0; });
+  let annualMax = 0;
+  for (const st of stages) {
+    const m = stageMonth.get(st) || {};
+    let tot = 0; for (const mo of months) { const v = m[mo.key] || 0; tot += v; if (v > monthMax[mo.key]) monthMax[mo.key] = v; }
+    if (tot > annualMax) annualMax = tot;
+  }
   let html = `<div class="stat-matrix-scroll"><table class="stat-sy-table lst-table">`;
   html += `<thead><tr><th class="smt-corner" rowspan="2">단계</th>`;
   html += `<th class="smt-yr" colspan="10">${sy}년</th><th class="smt-yr" colspan="2">${sy + 1}년</th>`;
@@ -3610,8 +3613,11 @@ function renderListenStats() {
     const m = stageMonth.get(st) || {};
     let tot = 0; for (const mo of months) tot += (m[mo.key] || 0);
     html += `<tr class="lst-stage${st === 'J-' ? ' lst-none' : ''}"><th class="smt-corner smt-rh">${esc(st)}</th>`;
-    for (const mo of months) html += `<td>${cellOf(m[mo.key] || 0)}</td>`;
-    html += `<td class="smt-annual">${cellOf(tot)}</td></tr>`;
+    for (const mo of months) {
+      const v = m[mo.key] || 0;
+      html += `<td${v > 0 && v === monthMax[mo.key] ? ' class="lst-max"' : ''}>${cellOf(v)}</td>`;
+    }
+    html += `<td class="smt-annual${tot > 0 && tot === annualMax ? ' lst-max' : ''}">${cellOf(tot)}</td></tr>`;
   }
   html += `<tr class="lst-total"><th class="smt-corner smt-rh">총시간</th>`;
   for (const mo of months) html += `<td>${cellOf(sum[mo.key])}</td>`;

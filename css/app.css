@@ -4003,7 +4003,7 @@ input[type="search"]::-webkit-search-results-decoration{
 }
 .sy-btn:disabled{opacity:.32; cursor:default}
 .sy-btn:active:not(:disabled){background:#f3f4f6}
-.sy-lab, .sy-title{font-size:12.5px; font-weight:900; color:var(--st-ink); letter-spacing:-.02em; white-space:nowrap}
+.sy-lab, .sy-title{font-size:12.5px; font-weight:900; color:#1f2937; letter-spacing:-.02em; white-space:nowrap}
 .sy-nav-row{display:flex; align-items:center; gap:6px; margin:2px 0 8px}
 .sy-nav-daily{justify-content:center}
 #statStageCard .sy-nav-row .seg2{margin-left:auto}
@@ -4056,6 +4056,7 @@ input[type="search"]::-webkit-search-results-decoration{
 .lst-table tr.lst-none th, .lst-table tr.lst-none td{color:#8b93a1}
 .lst-table tr.lst-total .smt-rh, .lst-table tr.lst-total td{background:#f5f8fc; font-weight:900; color:#111111}
 .lst-table tr.lst-avg .smt-rh, .lst-table tr.lst-avg td{background:#fafbfd; color:#374151; font-weight:800}
+.lst-table tr td.lst-max{color:var(--st-who); font-weight:900}
 
 /* 달별 시간 직각 막대 + 가로 기준선 */
 .mchart{margin:4px 0 2px}
