@@ -9,7 +9,7 @@
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202701020027';
+  var BUILD = '202701020105';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -34,11 +34,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&family=Playfair+Display:ital,wght@1,500;1,700&family=Nanum+Pen+Script&display=swap" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="css/app.css?v=202701020027">
+<link rel="stylesheet" href="css/app.css?v=202701020105">
 <!-- 도서 데이터는 암호화 번들(data/bundle.enc.json)로만 받는다.
      js/auth.js 가 비밀번호를 확인해 복호화한 뒤 js/app.js 를 불러온다. -->
-<script src="js/store.js?v=202701020027"></script>
-<script src="js/auth.js?v=202701020027" defer></script>
+<script src="js/store.js?v=202701020105"></script>
+<script src="js/auth.js?v=202701020105" defer></script>
 </head>
 <body class="view-scan auth-locked">
 
@@ -134,11 +134,11 @@
       <div id="bugChallengeSection" class="bug-tab-content chal-app" hidden>
         <div class="chal-head">
           <div class="chal-head-title" id="bugChalTitle">도전! 영어책</div>
-        </div>
-        <div class="chal-nav" id="chalNav" role="tablist" aria-label="도전! 영어책 메뉴">
-          <button type="button" data-cv="apply" role="tab" aria-selected="false">신청/수정</button>
-          <button type="button" data-cv="list" role="tab" aria-selected="true">My 목록</button>
-          <button type="button" data-cv="mine" role="tab" aria-selected="false">My 도전</button>
+          <div class="chal-nav" id="chalNav" role="tablist" aria-label="도전! 영어책 메뉴">
+            <button type="button" data-cv="apply" role="tab" aria-selected="false">신청/수정</button>
+            <button type="button" data-cv="list" role="tab" aria-selected="true">My 목록</button>
+            <button type="button" data-cv="mine" role="tab" aria-selected="false">My 도전</button>
+          </div>
         </div>
         <div id="bugChalBody"></div>
       </div>
@@ -267,13 +267,13 @@
                 <div class="sd-time-row">
                   <span class="sd-label">시간</span>
                   <div class="min-field sd-min"><input type="number" id="bugListenMinInput" inputmode="numeric" min="0" max="600" step="1" value="20"><span class="unit">분</span></div>
-                </div>
-                <div class="sd-quick" id="bugListenQuick">
-                  <button type="button" data-add="5">5분</button>
-                  <button type="button" data-add="15">15분</button>
-                  <button type="button" data-add="30">30분</button>
-                  <button type="button" data-add="60">1시간</button>
-                  <button type="button" class="sd-fix" id="btnListenQuickFix">정정</button>
+                  <div class="sd-quick" id="bugListenQuick">
+                    <button type="button" data-add="5">5분</button>
+                    <button type="button" data-add="15">15분</button>
+                    <button type="button" data-add="30">30분</button>
+                    <button type="button" data-add="60">1시간</button>
+                    <button type="button" class="sd-fix" id="btnListenQuickFix">정정</button>
+                  </div>
                 </div>
               </div>
               <div class="sd-sec sd-date-sec" id="bugListenDateSec">
@@ -331,6 +331,14 @@
             <div class="bug-title"><span class="teal-sq">■</span> <b>흘려듣기 입력</b></div>
           </div>
 
+          <!-- ※ 최근 흘려듣기 목록 (표지 + 선택 표시) — 2027-01-02: 초록 띠 없이 '흘려듣기 입력' 바로 아래 소제목으로 -->
+          <div class="recent-videos-box" id="bugStreamRecentBox">
+            <div class="rv-header">※ 최근 흘려듣기 목록</div>
+            <div class="rv-strip" id="bugStreamRecentStrip">
+              <!-- JS 동적 주입 -->
+            </div>
+          </div>
+
           <!-- 검색 · JD1~JD9 필터 · 새 영상 등록 -->
           <div class="stream-filter-card card" id="bugStreamSearchCard">
             <div class="bug-search-box">
@@ -371,26 +379,7 @@
             </details>
           </div>
 
-          <!-- ※ 최근 흘려듣기 목록 (표지 + 선택 표시) -->
-          <div class="recent-videos-box" id="bugStreamRecentBox">
-            <div class="rv-header">※ 최근 흘려듣기 목록</div>
-            <div class="rv-strip" id="bugStreamRecentStrip">
-              <!-- JS 동적 주입 -->
-            </div>
-          </div>
-
-          <!-- 오늘 흘려듣기 시간 (빠른 기록) -->
-          <div class="card stream-today-card">
-            <div class="stream-today-head">
-              <span>오늘 흘려듣기</span>
-              <b id="bugStreamTotalDisp">0분</b>
-            </div>
-            <div class="stream-today-quick">
-              <button class="btn-time" data-min="15">+15분</button>
-              <button class="btn-time" data-min="30">+30분</button>
-              <button class="btn-time" data-min="60">+1시간</button>
-            </div>
-          </div>
+          <!-- ※ 최근 흘려듣기 목록은 위(제목 띠 바로 아래)로 옮겼다 (2027-01-02) -->
         </div>
 
         <!-- C-2) 영상 상세 입력 카드 (검색 결과·최근 목록에서 영상을 누르면) -->
@@ -693,6 +682,11 @@
       <div class="card">
         <div class="card-head">
           <h2 class="card-title" id="listenDistTitle">집중듣기 단계별 보기</h2>
+          <div class="sy-nav" id="listenDistSyNav">
+            <button type="button" class="sy-btn" data-sy="-1" aria-label="이전 학년도">‹</button>
+            <span class="sy-lab" id="listenDistSyLab"></span>
+            <button type="button" class="sy-btn" data-sy="1" aria-label="다음 학년도">›</button>
+          </div>
         </div>
         <div id="chartListenDist"></div>
         <p class="hint" id="listenDistNote"></p>

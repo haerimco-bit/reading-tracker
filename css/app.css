@@ -4427,3 +4427,165 @@ body.cert-open{overflow:hidden}
   #certModal .cert-paper .cert-comma { margin-left:.05em; }
   #certModal .cert-paper *, #certModal .cert-paper *::before, #certModal .cert-paper *::after { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
 }
+
+/* ============================================================
+   2027-01-02 2차 — 사용자 피드백 일괄 반영 (초미세 UI)
+   ① 포트폴리오: 연초록 과목 제목 띠 위의 회색 줄(#efeae2 5px 경계·첫 블록 6px 여백) 제거
+   ② 책벌레: 모든 연초록 제목 띠 높이 48px(= '한글 책벌레 입력' 높이) 통일 · 제목 세로 가운데 · 1줄
+   ③ 도전! 신청/수정 | My 목록 | My 도전 — 제목 띠 오른쪽 끝 1줄 세그먼트 탭
+   ④ 흘려듣기: ※ 최근 흘려듣기 목록 = 초록 띠 없는 소제목으로 '흘려듣기 입력' 바로 아래 (표지 유지) · 오늘 흘려듣기 카드 제거
+   ⑤ 시간 줄(시간 + 분 + 1분/5분/15분/30분/1시간/정정) 한 줄(nowrap)
+   ⑥ 읽은책목록·집중듣기목록·흘려듣기목록 — 표지 없이 2줄 텍스트 리스트(#ece7dc 구분선)
+   ⑦ 작은 입력칸·버튼 높이 34px 통일 · 집중듣기 책 선택 시 제목 띠 중복/검색창 숨김
+   ============================================================ */
+
+/* ① 포트폴리오 — 녹색 제목 띠 위 회색 줄 제거 */
+#view-portfolio .pf-wblock,
+#view-portfolio .pf-vrow{border-bottom:0}
+#view-portfolio .pf-wblock:first-child{margin-top:0}
+
+/* ② 책벌레 연초록 제목 띠 — 모두 같은 높이 48px (한글 책벌레 입력과 동일) */
+body.view-scan .bug-title-row,
+body.view-scan .chal-head{
+  position:relative; display:flex; align-items:center; justify-content:space-between; gap:6px;
+  flex-wrap:nowrap; row-gap:0;
+  min-height:48px; margin:4px 0 10px; padding:8px 12px 8px 17px;
+  background:#e9f1ea; border:1px solid #cddfd1; border-radius:8px; overflow:hidden;
+}
+body.view-scan .chal-head{margin:0 0 10px}
+body.view-scan .bug-title-row::before,
+body.view-scan .chal-head::before{content:''; position:absolute; left:0; top:0; bottom:0; width:5px; background:#2f7d4f}
+body.view-scan .bug-title,
+body.view-scan .chal-head-title{flex:0 0 auto; white-space:nowrap; line-height:1.25}
+body.view-scan .bug-actions{flex:0 0 auto; display:flex; align-items:center; gap:6px}
+body.view-scan .bug-title-row .hist-total{flex:0 0 auto; white-space:nowrap}
+body.view-scan .bug-title-row .bug-import-btn,
+body.view-scan .bug-title-row .bug-action-btn{
+  height:30px; padding:0 11px; display:inline-flex; align-items:center; justify-content:center; line-height:1;
+}
+/* 읽은책 입력·집중듣기 입력·흘려듣기 입력 — 오른쪽 통계는 1~2줄(높이 30px 안)로 */
+body.view-scan .bug-title-row.sd-head{align-items:center; column-gap:8px}
+body.view-scan .sd-head .sd-stats{
+  flex:0 1 auto; min-width:0; margin-left:auto; text-align:right;
+  font-size:10.5px; line-height:1.35; letter-spacing:-.01em; white-space:normal;
+}
+body.view-scan .sd-head .sd-stats .sd-year{font-size:12px; padding:0 4px; line-height:1.3}
+body.view-scan .sd-head .pick-close{
+  align-self:center; flex:0 0 auto; width:26px; height:26px; padding:0; margin-right:-2px;
+  display:inline-flex; align-items:center; justify-content:center; font-size:13px;
+}
+
+/* ③ 도전! 신청/수정 | My 목록 | My 도전 — 제목 띠 오른쪽 끝 1줄 세그먼트 탭 */
+body.view-scan .chal-head .chal-nav{
+  flex:0 1 auto; margin:0 0 0 auto; width:auto; max-width:none; height:30px;
+  display:flex; background:#ffffff; border:1px solid #d5dbe4; border-radius:8px; overflow:hidden;
+}
+body.view-scan .chal-head .chal-nav button{
+  flex:0 0 auto; min-width:0; height:100%; padding:0 8px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:11.5px; font-weight:800; line-height:1; letter-spacing:-.02em; white-space:nowrap;
+  border:0; border-right:1px solid #e5e7eb; background:transparent; color:#4b5563;
+}
+body.view-scan .chal-head .chal-nav button:last-child{border-right:0}
+body.view-scan .chal-head .chal-nav button.on{background:#3f3f46; color:#ffffff; font-weight:900}
+@media (max-width:370px){
+  body.view-scan .chal-head{gap:4px; padding-left:15px; padding-right:8px}
+  body.view-scan .chal-head-title{font-size:13.5px}
+  body.view-scan .chal-head .chal-nav button{padding:0 6px; font-size:10.5px}
+}
+
+/* ④ 흘려듣기 — ※ 최근 흘려듣기 목록: 초록 띠 없는 소제목 (표지 타일은 그대로) */
+body.view-scan .recent-videos-box{
+  background:transparent; border:0; border-radius:0; box-shadow:none; padding:0; margin:0 0 12px;
+}
+body.view-scan .rv-header{
+  position:static; margin:0 0 6px; padding:0 2px; background:transparent; border:0; border-radius:0; overflow:visible;
+  font-size:12.5px; font-weight:800; color:#3f3f46; letter-spacing:-.02em; line-height:1.3;
+}
+body.view-scan .rv-header::before{content:none; display:none}
+
+/* ⑤ 시간 입력 줄 — 시간 + 분 + 간편 버튼들 한 줄(nowrap) */
+.sd-time-row{display:flex; align-items:center; gap:6px; flex-wrap:nowrap; width:100%}
+.sd-time-row .sd-label{flex:0 0 auto; margin-bottom:0; white-space:nowrap}
+.sd-time-row .sd-min{flex:0 0 auto; display:flex; align-items:baseline; gap:1px; padding:2px 6px; border-radius:10px}
+.sd-time-row .sd-min input{width:32px; padding:0; font-size:19px; line-height:1.2}
+.sd-time-row .sd-min .unit{font-size:11.5px}
+.sd-time-row .sd-quick{flex:1 1 auto; min-width:0; width:auto; margin-top:0; display:flex; gap:4px; grid-template-columns:none}
+.sd-time-row .sd-quick button{flex:1 1 0; min-width:0; padding:7px 0; font-size:11px; line-height:1.15; white-space:nowrap; letter-spacing:-.04em}
+#bugListenQuick{grid-template-columns:none; gap:4px}
+#bugListenQuick button{padding:7px 0; font-size:11px; line-height:1.15}
+@media (max-width:370px){
+  .sd-time-row{gap:4px}
+  .sd-time-row .sd-label{font-size:11px}
+  .sd-time-row .sd-min{padding:2px 4px}
+  .sd-time-row .sd-min input{width:28px; font-size:17px}
+  .sd-time-row .sd-quick{gap:3px}
+  .sd-time-row .sd-quick button{font-size:10px; padding:6px 0}
+  #bugListenQuick{gap:3px}
+  #bugListenQuick button{font-size:10px; padding:6px 0}
+}
+
+/* ⑥ 읽은책목록·집중듣기목록·흘려듣기목록 — 표지 없이 2줄 텍스트 리스트 */
+body.view-scan .hist-list{display:flex; flex-direction:column; gap:0; border-top:1px solid #ece7dc}
+body.view-scan .hist-row{
+  display:block; width:100%; text-align:left; background:transparent;
+  border:0; border-bottom:1px solid #ece7dc; border-radius:0; padding:8px 2px 9px; box-shadow:none; cursor:pointer;
+}
+body.view-scan .hist-row:active{background:#eef4ee}
+body.view-scan .hrow-top{display:flex; align-items:baseline; gap:5px; min-width:0}
+body.view-scan .hrow-lv{flex:0 0 auto; font-size:12px; font-weight:800; color:#111111; letter-spacing:-.02em; white-space:nowrap}
+body.view-scan .hrow-lv:empty{display:none}
+body.view-scan .hrow-cat{flex:0 1 auto; min-width:0; font-size:11px; font-weight:600; color:#8a8a8a; letter-spacing:-.02em;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+body.view-scan .hrow-date{margin-left:auto; flex:0 0 auto; font-size:11.5px; font-weight:700; color:#6b7280; white-space:nowrap}
+body.view-scan .hrow-ttl{
+  margin-top:3px; font-size:14px; font-weight:800; color:#111111; line-height:1.3; letter-spacing:-.02em;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+body.view-scan .hrow-ttl b{font-weight:800; color:#111111}
+body.view-scan .hrow-ko{font-size:12.5px; font-weight:600; color:#8a8a8a}
+
+/* ⑦ 작은 입력칸·버튼 높이 34px 통일 — 읽은책 가져오기 · 도전 신청/수정 · 포트폴리오 쓰기 시간 줄 */
+.rgi-period{height:34px; padding:0 2px; display:flex; align-items:center; justify-content:center; line-height:1.1}
+.rgi-date input{height:34px; padding:0 7px; font-size:12px; line-height:1.2}
+.rgi-apply{height:34px; padding:0 12px; display:inline-flex; align-items:center; justify-content:center; line-height:1}
+.cf-input{height:34px; padding:0 12px; line-height:normal}
+.cf-presets button{height:32px; padding:0 2px; display:flex; align-items:center; justify-content:center; line-height:1.1}
+.cf-custom input{height:34px; padding:0 10px}
+.cf-dates input{height:34px; padding:0 8px}
+#view-portfolio .pf-wtime{align-items:center}
+#view-portfolio .pf-tbox{padding:3px 6px}
+#view-portfolio .pf-in{height:34px}
+#view-portfolio .pf-quick button{height:34px; margin:3px 0}
+
+/* ⑧ 집중듣기 — 책을 고른 입력 폼이 열려 있는 동안: 제목 띠 1개만 · 검색창·검색결과·오늘 집중듣기 카드 숨김 */
+#bugListenSection.pick-open > .bug-title-row{display:none}
+#bugListenSection.pick-open #bugListenSearchCard > .bug-search-box,
+#bugListenSection.pick-open #bugListenBookResults,
+#bugListenSection.pick-open #bugListenTimeCard{display:none}
+#bugListenSection.pick-open #bugListenPickPanel{background:transparent; border:0; border-radius:0; padding:0; margin:0}
+
+/* 2027-01-02: 플로팅 뒤로가기(<) — 항상 은은한 반투명, 뒤의 표 숫자·범례가 비쳐 보이게 (터치 시 또렷하게) */
+.floating-back-btn{opacity:.45; transition:opacity .15s, transform .12s, box-shadow .15s, background .15s}
+.floating-back-btn:active{opacity:.92}
+
+/* 2027-01-02: 통계 화면의 긴 설명·안내 문구는 다 숨긴다 — 그래프·표·제목·연도 화살표만 깔끔하게 */
+#view-stats #statKindHint,
+#view-stats #statStageNote,
+#view-stats #yearNote,
+#view-stats #stageNote,
+#view-stats #listenDistNote,
+#view-stats #statMatrixNote,
+#view-stats #statTimeDaily > p.hint{display:none !important}
+
+/* 2027-01-02: 도전! 읽기 분석 제목도 다른 제목 띠와 똑같이 — 풀폭 연초록 + 왼쪽 진초록 5px 선 + 14.5px/900 검정 */
+.chal-an-head{position:relative; display:flex; align-items:center; justify-content:space-between; gap:8px;
+  min-height:48px; margin:8px 0 10px; padding:8px 12px 8px 17px; background:#e9f1ea; border:1px solid #cddfd1; border-radius:8px; overflow:hidden}
+.chal-an-head::before{content:''; position:absolute; left:0; top:0; bottom:0; width:5px; background:#2f7d4f}
+.chal-an-title{flex:0 0 auto; font-size:14.5px; font-weight:900; color:#111827; letter-spacing:-.02em; line-height:1.25; white-space:nowrap}
+.chal-an-title::before{content:none; display:none}
+.chal-an-unit{flex:0 0 auto; font-size:11px; font-weight:700; color:#4b5563; white-space:nowrap; text-align:right}
+/* 2027-01-02: [🏆 상장 미리보기] — 나무 카드 위가 아니라 '1000권 읽기' 요약 카드 오른쪽 위로 (나무·말풍선 좌우 대칭) */
+.chal-sum .cs-top{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.chal-sum .cs-top .cs-goal{min-width:0}
+.chal-sum .cs-top .chal-cert-btn{flex:0 0 auto}
