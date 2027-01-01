@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701012053';
+const COVER_VER = '202701012115';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -472,6 +472,14 @@ window.gradeText = gradeText;
 function syncChildSwitches() {
   $$('.kid-switch .child-btn, .top-kid').forEach(b => b.classList.toggle('on', b.dataset.who === ui.who));
   $$('.top-kid').forEach(b => b.setAttribute('aria-pressed', b.dataset.who === ui.who ? 'true' : 'false'));
+  /* 아이별 색 변수(은우 파랑 · 지우 핑크)를 통계·포트폴리오 화면에 걸어 둔다 */
+  for (const id of ['view-stats', 'view-portfolio']) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.classList.toggle('who-eunwoo', ui.who !== 'jiu');
+      el.classList.toggle('who-jiu', ui.who === 'jiu');
+    }
+  }
 }
 
 /* 책나무 상단 스위치 상태 — 한글책 | 영어책 | 영어영상 | 수학문제집 */
@@ -3045,9 +3053,9 @@ const STAT_KIND_ORDER = {
   korean: ['그림책', '문학', '지식책', '기타']
 };
 const STAT_KIND_COLOR = {
-  '그림책': '#e1514f', '그림책같은리더스': '#e8a321', '리더스': '#58a83a',
-  '챕터북': '#1ba3b8', '문학': '#58a83a', '지식책': '#8a5cc7',
-  '소설': '#3b6fe0', '기타': '#9ca3af'
+  '그림책': '#fb7185', '그림책같은리더스': '#fb923c', '리더스': '#34d399',
+  '챕터북': '#38bdf8', '문학': '#a78bfa', '지식책': '#818cf8',
+  '소설': '#60a5fa', '기타': '#94a3b8'
 };
 
 /* 책 한 권의 종류 — 영어책은 kind(비어 있으면 category에서 추론),
@@ -3416,11 +3424,9 @@ function renderListenStats() {
   const monthMin = dated.filter(r => r.date.slice(0, 7) === today.slice(0, 7)).reduce((s, r) => s + r.min, 0);
   const days = new Set(dated.map(r => r.date)).size;
 
+  /* 2027-01-01: 총시간·이번달·기록한 날 요약 카드는 없앴다 (아래 그래프·기간별 기록만) */
   const kpis = $('#listenKpis');
-  if (kpis) kpis.innerHTML = `
-    <div class="kpi"><div class="v">${fmtHM(total)}</div><div class="k">총 ${label} 시간</div></div>
-    <div class="kpi"><div class="v">${fmtHM(monthMin)}</div><div class="k">이번 달</div></div>
-    <div class="kpi"><div class="v">${isStream ? rows.length.toLocaleString() + '편' : days.toLocaleString() + '일'}</div><div class="k">${isStream ? '기록한 편수' : '기록한 날'}</div></div>`;
+  if (kpis) { kpis.innerHTML = ''; kpis.hidden = true; }
 
   const note = $('#listenNote');
   if (note) note.textContent = rows.length
@@ -3600,80 +3606,25 @@ function renderSettings() {
   renderPfSubjectSettings();
 }
 
-/* 설정 탭 — 포트폴리오 직접 입력 과목 관리 */
+/* 설정 탭 — 포트폴리오 과목(아이별 날짜 버전) 미리 보기. 수정은 포트폴리오 화면 위쪽 '과목 설정'에서 한다 */
 function renderPfSubjectSettings() {
   const box = $('#pfSubjList');
   if (!box) return;
-  const list = pfDirectSubjects();
-  box.innerHTML = list.length ? list.map((s, i) => `
-    <div class="pf-subj-row" data-id="${esc(s.id)}">
-      <input class="pf-subj-name" value="${esc(s.name)}" maxlength="24" aria-label="과목 이름">
-      <button type="button" class="ps-move" data-move="-1" title="위로" ${i === 0 ? 'disabled' : ''}>↑</button>
-      <button type="button" class="ps-move" data-move="1" title="아래로" ${i === list.length - 1 ? 'disabled' : ''}>↓</button>
-      <button type="button" class="ps-del" title="삭제">✕</button>
-    </div>`).join('') : '<p class="hint">직접 입력 과목이 없어요. 아래에서 추가해 주세요.</p>';
+  const who = ui.who || 'eunwoo';
+  const list = pfSubjectsOn(who, todayStr());
+  box.innerHTML = list.map(s => `
+    <div class="pf-subj-row pf-subj-view" data-id="${esc(s.id)}">
+      <span class="pf-subj-name-txt">${esc(s.name)}</span>
+      ${PF_LOCKED_SUBS.has(s.id) ? '<span class="pf-subj-locked">책벌레 연동</span>' : ''}
+    </div>`).join('');
   const info = $('#pfSubjInfo');
-  if (info) info.textContent = `직접 입력 과목 ${list.length}개 · 추가·수정하면 포트폴리오 학습노트에 바로 반영돼요.`;
-}
-
-function pfAddSubjectFromSettings() {
-  const input = $('#pfSubjNew');
-  if (!input) return;
-  const name = input.value.trim();
-  if (!name) { toast('과목 이름을 입력해 주세요'); input.focus(); return; }
-  const list = pfDirectSubjects();
-  if (list.some(s => String(s.name || '').replace(/\s/g, '') === name.replace(/\s/g, ''))) {
-    toast('이미 있는 과목이에요');
-    return;
-  }
-  list.push({ id: 'x_' + Date.now().toString(36), name, short: pfShortName(name), group: 'other' });
-  pfSaveDirectSubjects(list);
-  input.value = '';
-  toast(`'${name}' 과목을 추가했어요`);
+  if (info) info.textContent = `${whoName(who)} 과목 ${list.length}개 · 포트폴리오 화면 위쪽 '과목 설정'에서 아이별로 추가·이름 변경·순서 변경·숨김을 할 수 있어요 (수정한 날부터 적용)`;
+  const btn = $('#btnPfSubjOpen');
+  if (btn) btn.onclick = () => { showView('portfolio'); window.pfOpenSubjPanel && window.pfOpenSubjPanel(); };
 }
 
 function wirePfSubjectSettings() {
-  const box = $('#pfSubjList');
-  if (!box) return;
-  box.addEventListener('change', e => {
-    const input = e.target.closest('.pf-subj-name');
-    if (!input) return;
-    const row = input.closest('.pf-subj-row');
-    const list = pfDirectSubjects();
-    const it = list.find(s => s.id === row.dataset.id);
-    if (!it) return;
-    const name = input.value.trim();
-    if (!name) { input.value = it.name; toast('이름을 비울 수 없어요'); return; }
-    it.name = name;
-    it.short = pfShortName(name);
-    pfSaveDirectSubjects(list);
-    toast('과목 이름을 바꿨어요');
-  });
-  box.addEventListener('click', e => {
-    const row = e.target.closest('.pf-subj-row');
-    if (!row) return;
-    const list = pfDirectSubjects();
-    const i = list.findIndex(s => s.id === row.dataset.id);
-    if (i < 0) return;
-    const move = e.target.closest('.ps-move');
-    if (move) {
-      const j = i + parseInt(move.dataset.move, 10);
-      if (j < 0 || j >= list.length) return;
-      const tmp = list[i]; list[i] = list[j]; list[j] = tmp;
-      pfSaveDirectSubjects(list);
-      return;
-    }
-    if (e.target.closest('.ps-del')) {
-      const name = list[i].name;
-      list.splice(i, 1);
-      pfSaveDirectSubjects(list);
-      toast(`'${name}' 과목을 목록에서 뺐어요 (지난 기록은 그대로 남아 있어요)`);
-    }
-  });
-  const add = $('#btnPfSubjAdd');
-  if (add) add.onclick = pfAddSubjectFromSettings;
-  const input = $('#pfSubjNew');
-  if (input) input.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); pfAddSubjectFromSettings(); } };
+  /* 설정 탭의 과목 카드는 미리 보기만 한다 — 편집은 포트폴리오의 과목 설정 패널 */
 }
 
 /* 설정 탭 — 카카오 책 검색 API 키 */
@@ -4846,8 +4797,11 @@ function renderMiniCalendar() {
 
 /* ============================================================ 시간 통계 */
 function renderTimeStats() {
-  const notes = Store.listNotes(ui.who);
+  const who = ui.who || 'eunwoo';
+  const notes = Store.listNotes(who);
   const thisMonthStr = todayStr().slice(0, 7);
+  /* 아이별 날짜 버전 과목 + 예전 기록에만 남은 과목까지 합산 대상 */
+  const metas = pfStatsMeta(who, notes);
 
   let thisMonthTotal = 0;
   let thisMonthEng = 0;
@@ -4857,12 +4811,12 @@ function renderTimeStats() {
   notes.forEach(n => {
     let daySum = 0;
     const isThisMonth = n.date && n.date.startsWith(thisMonthStr);
-    for (const s of NOTE_SUBJECTS) {
+    for (const s of metas) {
       const m = pfSubjectMin(n, s.id);
       daySum += m;
       if (isThisMonth) {
         thisMonthTotal += m;
-        if (s.group === 'english') thisMonthEng += m;
+        if (pfGroupOn(who, n.date, s.id) === 'english') thisMonthEng += m;
         else thisMonthOther += m;
       }
     }
@@ -4900,16 +4854,19 @@ function renderTimeWeekChart(notes) {
 
   const weekSums = new Map();
   weeks.forEach(w => weekSums.set(w.key, { total: 0, eng: 0, other: 0, subs: {} }));
+  const who = ui.who || 'eunwoo';
+  const metas = pfStatsMeta(who, notes);
 
   notes.forEach(n => {
     if (!n.date) return;
     const wStart = weekStartOf(n.date);
     if (!weekSums.has(wStart)) return;
     const st = weekSums.get(wStart);
-    for (const s of NOTE_SUBJECTS) {
+    for (const s of metas) {
       const m = pfSubjectMin(n, s.id);
+      if (!(m > 0)) continue;
       st.total += m;
-      if (s.group === 'english') st.eng += m;
+      if (pfGroupOn(who, n.date, s.id) === 'english') st.eng += m;
       else st.other += m;
       st.subs[s.id] = (st.subs[s.id] || 0) + m;
     }
@@ -4960,16 +4917,19 @@ function renderTimeMonthChart(notes) {
 
   const monthSums = new Map();
   months.forEach(m => monthSums.set(m.key, { total: 0, eng: 0, other: 0, subs: {} }));
+  const who = ui.who || 'eunwoo';
+  const metas = pfStatsMeta(who, notes);
 
   notes.forEach(n => {
     if (!n.date) return;
     const mKey = n.date.slice(0, 7);
     if (!monthSums.has(mKey)) return;
     const st = monthSums.get(mKey);
-    for (const s of NOTE_SUBJECTS) {
+    for (const s of metas) {
       const m = pfSubjectMin(n, s.id);
+      if (!(m > 0)) continue;
       st.total += m;
-      if (s.group === 'english') st.eng += m;
+      if (pfGroupOn(who, n.date, s.id) === 'english') st.eng += m;
       else st.other += m;
       st.subs[s.id] = (st.subs[s.id] || 0) + m;
     }
@@ -5000,39 +4960,94 @@ function renderTimeMonthChart(notes) {
   });
 }
 
+/* 누적 시간 막대 눈금 — 최대값을 4칸 이하의 반듯한 시간 간격으로 */
+function pfNiceAxis(maxMin) {
+  const steps = [5, 10, 15, 30, 60, 90, 120, 180, 240, 300, 360, 480, 600, 720, 900, 1200, 1500, 1800,
+    2400, 3000, 3600, 4800, 6000, 7200, 9000, 12000, 18000, 24000, 36000, 48000, 72000];
+  let step = steps[steps.length - 1];
+  for (const s of steps) { if (maxMin <= s * 4) { step = s; break; } }
+  const top = Math.max(step, Math.ceil(maxMin / step) * step);
+  return { step, top, div: Math.max(1, Math.round(top / step)) };
+}
+function pfFmtAxis(m) {
+  m = Math.round(m || 0);
+  if (m <= 0) return '0';
+  if (m % 60 === 0) return (m / 60) + 'h';
+  if (m > 60) return `${Math.floor(m / 60)}h ${m % 60}m`;
+  return m + 'm';
+}
+function pfFmtBarAmt(m) {
+  m = Math.round(m || 0);
+  const h = Math.floor(m / 60), mm = m % 60;
+  if (h <= 0) return `${mm}m`;
+  return mm ? `${h}h ${mm}m` : `${h}h`;
+}
+
+/* 통계 — 과목별 누적 시간: 깔끔한 표 + 직각 막대(border-radius 0) + 시간 눈금 기준선 (은우 파랑 · 지우 핑크) */
 function renderTimeSubjectBars(notes) {
   const box = $('#chartTimeSubjects');
   if (!box) return;
-  box.innerHTML = '';
-
-  const subTotals = new Map();
-  let grandTotal = 0;
-  NOTE_SUBJECTS.forEach(s => subTotals.set(s.id, 0));
-
+  const who = ui.who || 'eunwoo';
+  const metas = pfStatsMeta(who, notes);
+  const totals = new Map();
+  let grand = 0;
+  for (const s of metas) totals.set(s.id, 0);
   notes.forEach(n => {
-    for (const s of NOTE_SUBJECTS) {
+    for (const s of metas) {
       const m = pfSubjectMin(n, s.id);
-      subTotals.set(s.id, subTotals.get(s.id) + m);
-      grandTotal += m;
+      if (m > 0) { totals.set(s.id, totals.get(s.id) + m); grand += m; }
     }
   });
 
-  const maxSub = Math.max(1, ...[...subTotals.values()]);
+  /* 지금 쓰는 과목은 0분이어도 보여 주고, 예전에만 있던 숨긴 과목은 기록이 있을 때만 */
+  const currentIds = new Set(pfSubjectsOn(who, todayStr()).map(s => s.id));
+  const rows = metas.filter(s => currentIds.has(s.id) || (totals.get(s.id) || 0) > 0)
+    .map(s => ({ id: s.id, name: pfShortName(s.name) || s.name, group: s.group, min: totals.get(s.id) || 0 }));
+  const maxMin = Math.max(1, ...rows.map(r => r.min));
+  const axis = pfNiceAxis(maxMin);
+  const ticks = [];
+  for (let i = 0; i <= axis.div; i++) ticks.push(i * axis.step);
+  const gridHtml = ticks.map(t => `<span class="ts-gl" style="left:${(t / axis.top * 100).toFixed(2)}%"></span>`).join('');
 
-  NOTE_SUBJECTS.forEach(s => {
-    const mins = subTotals.get(s.id) || 0;
-    const pct = grandTotal > 0 ? Math.round(mins / grandTotal * 100) : 0;
-    const barWidth = Math.round(mins / maxSub * 100);
+  const tableRows = rows.map(r => {
+    const pct = grand > 0 ? Math.round(r.min / grand * 100) : 0;
+    const pctTxt = r.min > 0 ? (pct === 0 ? '&lt;1%' : pct + '%') : '<span class="ts-zero">–</span>';
+    return `<tr data-sub="${esc(r.id)}"><th scope="row">${esc(r.name)}</th>` +
+      `<td class="ts-num">${r.min > 0 ? fmtHM(r.min) : '<span class="ts-zero">–</span>'}</td>` +
+      `<td class="ts-num ts-pct">${pctTxt}</td></tr>`;
+  }).join('');
 
-    const el = document.createElement('div');
-    el.className = 'hbar';
-    el.innerHTML = `
-      <div class="lb" title="${esc(s.name)}">${esc(s.name.replace('영어 > ', ''))}</div>
-      <div class="tr"><div class="fl" style="width:${barWidth}%"></div></div>
-      <div class="nm">${fmtHM(mins)} <span>(${pct}%)</span></div>
-    `;
-    box.appendChild(el);
-  });
+  const barRows = rows.map(r => {
+    const w = Math.max(0, Math.min(100, r.min / axis.top * 100));
+    return `<div class="ts-row" data-sub="${esc(r.id)}">
+      <div class="ts-name">${esc(r.name)}</div>
+      <div class="ts-track">${gridHtml}<i class="ts-bar" style="width:${r.min > 0 ? w.toFixed(2) : 0}%"></i></div>
+      <div class="ts-amt">${r.min > 0 ? esc(pfFmtBarAmt(r.min)) : ''}</div>
+    </div>`;
+  }).join('');
+  const axisLabels = ticks.map((t, i) => `<span class="ts-tick${i === 0 ? ' first' : i === ticks.length - 1 ? ' last' : ''}" style="left:${(t / axis.top * 100).toFixed(2)}%">${pfFmtAxis(t)}</span>`).join('');
+
+  box.innerHTML = `
+    <div class="ts-wrap who-${who === 'jiu' ? 'jiu' : 'eunwoo'}">
+      <div class="ts-summary">
+        <span class="ts-who"><i class="ts-dot"></i>${whoName(who)}</span>
+        <span class="ts-total">총 누적 시간 <b>${fmtHM(grand)}</b></span>
+      </div>
+      <table class="ts-table">
+        <thead><tr><th scope="col">과목</th><th scope="col">누적 시간</th><th scope="col">비율</th></tr></thead>
+        <tbody>${tableRows || '<tr><td colspan="3" class="ts-empty">아직 학습 시간 기록이 없어요.</td></tr>'}</tbody>
+        <tfoot><tr class="ts-tr-total"><th scope="row">총 누적 시간</th><td class="ts-num">${fmtHM(grand)}</td><td class="ts-num ts-pct">${grand > 0 ? '100%' : '–'}</td></tr></tfoot>
+      </table>
+      <div class="ts-chart" role="img" aria-label="과목별 누적 시간 막대 그래프">
+        <div class="ts-chart-head">과목별 누적 시간 <span class="ts-unit-note">(눈금 단위 ${pfFmtAxis(axis.step)})</span></div>
+        <div class="ts-rows">${barRows}</div>
+        <div class="ts-axis">
+          <div class="ts-axis-lab"></div>
+          <div class="ts-axis-ticks">${axisLabels}</div>
+          <div class="ts-axis-amt"></div>
+        </div>
+      </div>
+    </div>`;
 }
 
 function showTimePeriodDetail(title, data) {
@@ -5053,7 +5068,9 @@ function showTimePeriodDetail(title, data) {
     </div>
   `;
 
-  NOTE_SUBJECTS.forEach(s => {
+  const who = ui.who || 'eunwoo';
+  const metas = pfStatsMeta(who, Store.listNotes(who));
+  metas.forEach(s => {
     const m = (data.subs && data.subs[s.id]) || 0;
     if (m > 0) {
       const row = document.createElement('div');
@@ -8580,61 +8597,189 @@ window.addCustomVideo = function() {
 };
 
 /* ============================================================ 포트폴리오 학습노트 (달력 · 책벌레 자동 연동) */
-/* 책벌레 기록과 자동으로 연동되는 과목 — 설정에서 수정할 수 없다 */
+/* 책벌레 기록과 자동으로 연동되는 핵심 과목 4개 — 어느 버전에나 들어가며 숨길 수 없다 */
+/* 책·영상 입력은 책벌레 탭 전용 — 포트폴리오에서는 책벌레 기록을 보여 주기만 한다. */
+const PF_LOCKED_SUBS = new Set(['video', 'engListen', 'engRead', 'koreanRead']);
 const PF_FIXED_SUBJECTS = [
-  { id: 'video',      name: '영어 > 흘려듣기',       short: '흘려듣기',      group: 'english' },
-  { id: 'engListen',  name: '영어 > 집중듣기',       short: '집중듣기',      group: 'english' },
-  { id: 'engRead',    name: '영어 > 영어책읽기',     short: '영어책',        group: 'english', books: 'eng' },
-  { id: 'koreanRead', name: '한글책읽기',            short: '한글책',        group: 'other', books: 'ko' }
+  { id: 'video',      name: '영어 > 흘려듣기',       short: '흘려듣기',      group: 'english', locked: true },
+  { id: 'engListen',  name: '영어 > 집중듣기',       short: '집중듣기',      group: 'english', locked: true },
+  { id: 'engRead',    name: '영어 > 영어책읽기',     short: '영어책',        group: 'english', locked: true, books: 'eng' },
+  { id: 'koreanRead', name: '한글책읽기',            short: '한글책',        group: 'other',   locked: true, books: 'ko' }
 ];
 
-/* 직접 입력 과목 기본 목록 — 설정에서 추가·이름 수정·순서 변경·삭제 (Store.state.pfSubjects) */
-const PF_DEFAULT_SUBJECTS = [
-  { id: 'engWorkbook', name: '영어 > 영어워크북', short: '영어워크북', group: 'english' },
-  { id: 'math',        name: '수학',              short: '수학',       group: 'other' },
-  { id: 'exercise',    name: '운동',              short: '운동',       group: 'other' },
-  { id: 'piano',       name: '피아노',            short: '피아노',     group: 'other' }
+/* 아이별 기본 과목 — 은우는 마지막이 피아노, 지우는 마지막이 바이올린 (2027-01-01) */
+const PF_BASE_DIRECT = [
+  { id: 'engWorkbook', name: '영어 > 영어워크북', group: 'english' },
+  { id: 'math',        name: '수학',              group: 'other' },
+  { id: 'exercise',    name: '운동',              group: 'other' }
 ];
+const PF_DEFAULT_FIRST_DATE = '2000-01-01';   /* 첫 버전 — 모든 지난 날짜에 적용 */
 
 function pfShortName(name) {
   return String(name || '').replace(/^영어\s*>\s*/, '').trim() || String(name || '').trim();
 }
 
-/* 설정에 저장된 직접 입력 과목 (저장값이 없으면 기본 목록) */
-function pfDirectSubjects() {
-  const saved = Store.state && Store.state.pfSubjects;
-  if (Array.isArray(saved)) return saved;
-  return PF_DEFAULT_SUBJECTS.map(s => ({ ...s }));
-}
-
-/* 화면에 그리는 순서: 영어 자동 과목 → 영어 직접 과목 → 한글책 → 나머지 직접 과목 */
-function pfSubjects() {
-  const extra = pfDirectSubjects();
-  const eng = extra.filter(s => s.group === 'english');
-  const other = extra.filter(s => s.group !== 'english');
-  return [
-    ...PF_FIXED_SUBJECTS.filter(s => s.id !== 'koreanRead'),
-    ...eng,
-    ...PF_FIXED_SUBJECTS.filter(s => s.id === 'koreanRead'),
-    ...other
+/* 아이별 기본 과목 목록 (기존 기록은 subId 로 남아 있어 그대로 보인다) */
+function pfDefaultSubjectsFor(who) {
+  const list = [
+    { ...PF_FIXED_SUBJECTS[0] },
+    { ...PF_FIXED_SUBJECTS[1] },
+    { ...PF_FIXED_SUBJECTS[2] },
+    { ...PF_BASE_DIRECT[0] },
+    { ...PF_FIXED_SUBJECTS[3] },
+    { ...PF_BASE_DIRECT[1] },
+    { ...PF_BASE_DIRECT[2] },
+    who === 'jiu' ? { id: 'violin', name: '바이올린', group: 'other' }
+                  : { id: 'piano',  name: '피아노',   group: 'other' }
   ];
+  /* 예전 설정 탭에서 직접 추가해 둔 과목(x_…)이 있으면 두 아이 모두 맨 뒤에 이어 둔다 */
+  const legacy = Store.state && Array.isArray(Store.state.pfSubjects) ? Store.state.pfSubjects : [];
+  const known = ['engWorkbook', 'math', 'exercise', 'piano', 'violin'];
+  for (const s of legacy) {
+    if (!s || !s.id || known.indexOf(s.id) >= 0) continue;
+    if (list.some(x => x.id === s.id || x.name === s.name)) continue;
+    list.push({ id: s.id, name: String(s.name || s.id), group: s.group === 'english' ? 'english' : 'other' });
+  }
+  return list;
 }
 
-function pfSaveDirectSubjects(list) {
-  Store.state.pfSubjects = list.map(s => ({
-    id: s.id,
-    name: String(s.name || '').trim() || '이름 없음',
+/* 포트폴리오 과목 설정 저장소 — { eunwoo: [{ effectiveFrom, ts, subjects }], jiu: [...] }
+   저장값이 없으면 기본 버전(2000-01-01)을 만들어 준다. */
+function pfSubjectStore() {
+  const st = Store.state;
+  if (!st.pfSubjectVersions || typeof st.pfSubjectVersions !== 'object' || Array.isArray(st.pfSubjectVersions)) {
+    st.pfSubjectVersions = {};
+  }
+  for (const who of ['eunwoo', 'jiu']) {
+    let arr = st.pfSubjectVersions[who];
+    if (!Array.isArray(arr)) arr = [];
+    arr = arr.filter(v => v && v.effectiveFrom && Array.isArray(v.subjects));
+    if (!arr.length) {
+      arr = [{ effectiveFrom: PF_DEFAULT_FIRST_DATE, ts: 0, subjects: pfDefaultSubjectsFor(who) }];
+    }
+    arr.sort((a, b) => String(a.effectiveFrom).localeCompare(String(b.effectiveFrom)));
+    st.pfSubjectVersions[who] = arr;
+  }
+  return st.pfSubjectVersions;
+}
+
+/* 고른 날짜에 적용되는 과목 목록 — effectiveFrom <= date 인 가장 최신 버전 */
+function pfSubjectsOn(who, date) {
+  const store = pfSubjectStore();
+  const ds = date || todayStr();
+  const vers = store[who] || [];
+  let pick = null;
+  for (const v of vers) {
+    if (v.effectiveFrom <= ds && (!pick || v.effectiveFrom > pick.effectiveFrom)) pick = v;
+  }
+  if (!pick && vers.length) pick = vers[0];
+  const subs = pick ? pick.subjects : pfDefaultSubjectsFor(who);
+  return subs.map(s => ({
+    ...s,
+    name: String(s.name || '').trim() || s.id,
     short: pfShortName(s.name),
-    group: s.group === 'english' ? 'english' : 'other'
+    group: s.group === 'english' ? 'english' : 'other',
+    locked: PF_LOCKED_SUBS.has(s.id)
   }));
-  Store.save();
-  renderPfSubjectSettings();
-  if (ui.view === 'portfolio') renderPortfolio();
-  if (ui.view === 'settings') renderSettings();
 }
 
-/* 책·영상 입력은 책벌레 탭 전용 — 포트폴리오에서는 책벌레 기록을 보여 주기만 한다. */
-const PF_LOCKED_SUBS = new Set(['video', 'engListen', 'engRead', 'koreanRead']);
+/* 지금 화면(ui.pfWho · ui.pfDate)에 적용되는 과목 */
+function pfSubjects(date) {
+  return pfSubjectsOn(ui.pfWho || 'eunwoo', date || ui.pfDate || todayStr());
+}
+
+/* 여러 날짜(주간 표 등)에 걸친 과목 합집합 — 날짜 오름차순으로 훑어 최신 이름·순서를 쓴다 */
+function pfSubjectsForRange(who, days) {
+  const map = new Map();
+  const order = [];
+  for (const ds of days) {
+    for (const s of pfSubjectsOn(who, ds)) {
+      if (!map.has(s.id)) { map.set(s.id, { ...s }); order.push(s.id); }
+      else { const cur = map.get(s.id); cur.name = s.name; cur.short = s.short; cur.group = s.group; cur.books = s.books; }
+    }
+  }
+  return order.map(id => map.get(id));
+}
+
+/* 그 날짜에 그 과목이 영어 영역인지 (날짜 버전 기준, 없으면 최신 정보) */
+function pfGroupOn(who, date, subId) {
+  const list = pfSubjectsOn(who, date);
+  const hit = list.find(s => s.id === subId);
+  if (hit) return hit.group;
+  const meta = pfAllSubjectMeta(who).find(s => s.id === subId);
+  return meta ? meta.group : 'other';
+}
+
+/* 통계용 — 아이의 모든 버전에 등장한 과목(최신 버전 순서 → 예전에만 있던 과목). 숨긴 과목도 옛 기록 합산용으로 남는다 */
+function pfAllSubjectMeta(who) {
+  const store = pfSubjectStore();
+  const vers = (store[who] || []).slice().sort((a, b) => String(a.effectiveFrom).localeCompare(String(b.effectiveFrom)));
+  const map = new Map();
+  for (const v of vers) {
+    for (const s of v.subjects) {
+      if (!s || !s.id) continue;
+      map.set(s.id, {
+        id: s.id, name: String(s.name || '').trim() || s.id,
+        short: pfShortName(s.name) || s.id,
+        group: s.group === 'english' ? 'english' : 'other'
+      });
+    }
+  }
+  const out = [];
+  const seen = new Set();
+  const latest = vers.length ? vers[vers.length - 1].subjects : [];
+  for (const s of latest) { if (map.has(s.id) && !seen.has(s.id)) { out.push({ ...map.get(s.id) }); seen.add(s.id); } }
+  for (const v of vers) for (const s of v.subjects) {
+    if (map.has(s.id) && !seen.has(s.id)) { out.push({ ...map.get(s.id) }); seen.add(s.id); }
+  }
+  return out;
+}
+
+/* 통계에서 쓰는 과목 목록 + 예전 기록에만 남은 과목(오디오 흘려듣기 등) */
+function pfStatsMeta(who, notes) {
+  const metas = pfAllSubjectMeta(who);
+  const ids = new Set(metas.map(s => s.id));
+  const extra = new Map();
+  for (const n of (notes || [])) {
+    const pf = (n && n.pfItems) || {};
+    for (const k in pf) {
+      if (ids.has(k) || extra.has(k)) continue;
+      if (!(pfMinOf(pf[k]) > 0)) continue;
+      const legacy = NOTE_SUBJECTS.find(s => s.id === k);
+      extra.set(k, { id: k, name: legacy ? legacy.name : k, short: pfShortName(legacy ? legacy.name : k), group: legacy ? legacy.group : 'other' });
+    }
+  }
+  return metas.concat([...extra.values()]);
+}
+
+/* 오늘 날짜로 새 과목 버전을 저장 — 그전 날짜 버전은 그대로 남는다 */
+function pfSaveSubjectVersion(who, list) {
+  const eff = todayStr();
+  const clean = [];
+  const seen = new Set();
+  for (const s of (list || [])) {
+    const id = String(s && s.id || '').trim();
+    const name = String(s && s.name || '').trim();
+    if (!id || !name || seen.has(id)) continue;
+    seen.add(id);
+    const item = { id, name, group: s.group === 'english' ? 'english' : 'other' };
+    if (PF_LOCKED_SUBS.has(id)) item.locked = true;
+    if (s.books) item.books = s.books;
+    clean.push(item);
+  }
+  const store = pfSubjectStore();
+  let vers = (store[who] || []).filter(v => v.effectiveFrom !== eff);
+  vers.push({ effectiveFrom: eff, ts: Date.now(), subjects: clean });
+  vers.sort((a, b) => String(a.effectiveFrom).localeCompare(String(b.effectiveFrom)));
+  /* 직전 버전과 완전히 같으면 새 버전을 만들지 않는다 */
+  if (vers.length >= 2) {
+    const cur = vers[vers.length - 1], prev = vers[vers.length - 2];
+    if (JSON.stringify(cur.subjects) === JSON.stringify(prev.subjects)) vers = vers.slice(0, -1);
+  }
+  store[who] = vers;
+  Store.save();
+  return vers;
+}
 
 const PF_WHO = {
   eunwoo: { nick: '은우', grade: '초3', name: '천은우' },
@@ -8757,14 +8902,25 @@ function pfFlushDraft() {
   pfDirty = false;
 }
 
-function pfBookStripFromBooks(books) {
-  if (!books || !books.length) return '';
-  return `<div class="pf-booklist">${books.map(b => `
-      <div class="pf-bookrow" title="${esc(b.title)}">
-        <div class="pf-bookcov">${coverImg(b)}</div>
-        <div class="pf-bookttl">${b.level ? `<span class="pf-booklv">[${esc(b.level)}]</span> ` : ''}${esc(b.title)}</div>
-      </div>`).join('')}</div>`;
+/* 포트폴리오 책·영상 목록 — 같은 단계(stage/level)끼리 묶어서
+   위에는 표지만 가로로 나란히(42×58, 한 줄 6~7장) → 바로 아래에 제목만 한 줄씩 (2027-01-01) */
+function pfCoverGroupsHtml(list, kind) {
+  if (!list || !list.length) return '';
+  const groups = [];
+  const map = new Map();
+  for (const it of list) {
+    const st = String((kind === 'video' ? it.stage : it.level) || '').trim();
+    if (!map.has(st)) { const g = { stage: st, items: [] }; map.set(st, g); groups.push(g); }
+    map.get(st).items.push(it);
+  }
+  return `<div class="pf-bkgroups">` + groups.map(g => `
+    <div class="pf-bkgroup" data-stage="${esc(g.stage)}">
+      <div class="pf-bkcovers">${g.items.map(it => `<div class="pf-bkcov" title="${esc(it.title)}">${kind === 'video' ? videoCoverImg(it) : coverImg(it)}</div>`).join('')}</div>
+      <div class="pf-bktitles">${g.items.map(it => `<div class="pf-bkttl">${g.stage ? `<span class="pf-booklv">[${esc(g.stage)}]</span> ` : ''}${esc(it.title)}</div>`).join('')}</div>
+    </div>`).join('') + `</div>`;
 }
+function pfBookStripFromBooks(books) { return pfCoverGroupsHtml(books, 'book'); }
+function pfVideoStrip(videos) { return pfCoverGroupsHtml(videos, 'video'); }
 
 /* 책벌레(note.items)에서 이 과목에 해당하는 기록 가져오기 */
 function pfBugItem(note, subId) {
@@ -8780,37 +8936,20 @@ function pfBugItem(note, subId) {
   return null;
 }
 
-/* 포트폴리오 — 책벌레 연동 과목(흘려듣기·집중듣기·영어책·한글책):
-   도서·영상·권수는 책벌레 기록을 자동으로 보여 주고, 시간은 여기서 직접 고쳐 저장할 수 있다.
-   직접 저장한 시간(minEdited)이 있으면 그 값을, 없으면 책벌레 기록 시간을 보여 준다. */
-function pfLockedBlock(s, it, note, nb) {
-  const bug = pfBugItem(note, s.id);
-  const bugMin = pfBugMinutes(note, s.id);
-  const edited = !!it.minEdited;
-  const min = pfEffMin(note, { [s.id]: it }, s.id);
-  const h = Math.floor(min / 60), mm = min % 60;
-  const books = s.books === 'eng' ? nb.eng : s.books === 'ko' ? nb.ko : null;
-  let strip = '';
-  if (s.id === 'video') strip = pfVideoStrip((bug && bug.videos) || (it && it.videos));
-  else if (s.id === 'engListen') strip = pfBookStripFromBooks((bug && bug.books) || (it && it.books));
-  else if (books && books.length) strip = pfBookStripFromBooks(books);
-  const memo = String((bug && bug.memo) || it.memo || '').trim();
-  const cnt = books ? books.length : 0;
-  const noRecord = !(min > 0) && !(cnt > 0);
-  const valTxt = min > 0 ? fmtHM(min) : (cnt > 0 ? `${cnt}권` : '기록 없음');
-  const srcTxt = edited ? '직접 수정한 시간' : (bugMin > 0 ? `책벌레 ${fmtHM(bugMin)}` : '');
+/* 포트폴리오 — 과목 하나(쓰기 화면)의 카드.
+   풀폭 제목 띠 → 작은 빨간 숫자 시간칸 + 5m·15m·30m·1h·안함·정정 한 줄 → 메모(직접 과목) → 단계별 표지 묶음 + 제목 한 줄씩.
+   시간은 책벌레 연동 과목도 여기서 직접 고칠 수 있다(직접 수정한 minEdited 우선, 없으면 책벌레 기록). */
+function pfTimeRowHtml(s, h, mm) {
   return `
-    <div class="pf-wblock pf-locked" data-sub="${s.id}">
-      <div class="pf-whead">
-        <span class="pf-wtitle">${esc(s.name)}</span>
-      </div>
       <div class="pf-wtime">
-        <input class="pf-in pf-h" type="number" inputmode="numeric" min="0" max="99" value="${h}"
-               data-sub="${s.id}" data-unit="h" aria-label="${esc(s.short)} 시간">
-        <span class="pf-unit">h</span>
-        <input class="pf-in pf-m" type="number" inputmode="numeric" min="0" max="59" value="${mm}"
-               data-sub="${s.id}" data-unit="m" aria-label="${esc(s.short)} 분">
-        <span class="pf-unit">m</span>
+        <span class="pf-tbox">
+          <input class="pf-in pf-h" type="number" inputmode="numeric" min="0" max="99" value="${h}"
+                 data-sub="${s.id}" data-unit="h" aria-label="${esc(s.short)} 시간">
+          <span class="pf-unit">h</span>
+          <input class="pf-in pf-m" type="number" inputmode="numeric" min="0" max="59" value="${mm}"
+                 data-sub="${s.id}" data-unit="m" aria-label="${esc(s.short)} 분">
+          <span class="pf-unit">m</span>
+        </span>
         <span class="pf-quick">
           <button type="button" data-quick="5" data-sub="${s.id}">5m</button>
           <button type="button" data-quick="15" data-sub="${s.id}">15m</button>
@@ -8819,25 +8958,29 @@ function pfLockedBlock(s, it, note, nb) {
           <button type="button" data-zero="1" data-sub="${s.id}" class="zero">안함</button>
           <button type="button" data-fix="1" data-sub="${s.id}" class="fix">정정</button>
         </span>
-      </div>
-      <div class="pf-lock-row">
-        <span class="pf-lock-val${noRecord ? ' empty' : ''}">${valTxt}</span>
-        ${min > 0 && cnt > 0 ? `<span class="pf-lock-sub">${cnt}권</span>` : ''}
-        ${srcTxt ? `<span class="pf-lock-sub">${srcTxt}</span>` : ''}
-      </div>
-      ${memo ? `<div class="pf-lock-memo">${esc(memo)}</div>` : ''}
-      ${strip}
-      <p class="pf-lock-hint">책·영상은 책벌레 기록을 그대로 보여 줘요. 시간은 위에서 직접 고쳐 저장할 수 있어요.</p>
-    </div>`;
+      </div>`;
 }
 
-function pfVideoStrip(videos) {
-  if (!videos || !videos.length) return '';
-  return `<div class="pf-booklist">${videos.map(v => `
-      <div class="pf-bookrow" title="${esc(v.title)}">
-        <div class="pf-bookcov">${videoCoverImg(v)}</div>
-        <div class="pf-bookttl">${v.stage ? `<span class="pf-booklv">[${esc(v.stage)}]</span> ` : ''}${esc(v.title)}</div>
-      </div>`).join('')}</div>`;
+function pfWriteBlockHtml(s, it, note, nb) {
+  const locked = PF_LOCKED_SUBS.has(s.id);
+  const min = pfEffMin(note, { [s.id]: it }, s.id);
+  const h = Math.floor(min / 60), mm = min % 60;
+  const bug = locked ? pfBugItem(note, s.id) : null;
+  const books = s.books === 'eng' ? nb.eng : s.books === 'ko' ? nb.ko : null;
+  let strip = '';
+  if (s.id === 'video') strip = pfCoverGroupsHtml((bug && bug.videos) || (it && it.videos), 'video');
+  else if (s.id === 'engListen') strip = pfCoverGroupsHtml((bug && bug.books) || (it && it.books), 'book');
+  else if (books && books.length) strip = pfCoverGroupsHtml(books, 'book');
+  const memo = locked ? String((bug && bug.memo) || it.memo || '').trim() : '';
+  return `
+    <div class="pf-wblock${locked ? ' pf-locked' : ''}" data-sub="${s.id}"${locked ? ' data-linked="1"' : ''}>
+      <div class="pf-whead"><span class="pf-wtitle">${esc(s.name)}</span></div>
+      ${pfTimeRowHtml(s, h, mm)}
+      ${locked
+        ? (memo ? `<div class="pf-lock-memo">${esc(memo)}</div>` : '')
+        : `<textarea class="pf-memo" rows="2" data-sub="${s.id}" placeholder="<${esc(s.short)}> 내용을 입력해 주세요.">${esc(it.memo || '')}</textarea>`}
+      ${strip}
+    </div>`;
 }
 
 /* ---------- 달력 ---------- */
@@ -8918,50 +9061,9 @@ function renderPfWrite(note, working) {
   const box = $('#pfWriteBody');
   if (!box) return;
   const nb = getNoteBooks(ui.pfWho, ui.pfDate);
-  box.innerHTML = pfSubjects().map(s => {
-    const it = working[s.id] || {};
-    const min = pfMinOf(it);
-    const h = Math.floor(min / 60), mm = min % 60;
-    const bugMin = pfBugMinutes(note, s.id);
-    const books = s.books === 'eng' ? nb.eng : s.books === 'ko' ? nb.ko : null;
-    if (PF_LOCKED_SUBS.has(s.id)) return pfLockedBlock(s, it, note, nb);
-    let srcTxt = '';
-    if (bugMin > 0) srcTxt = `책벌레 ${fmtHM(bugMin)}`;
-    else if (books) srcTxt = `총 ${books.length}권`;
-    let strip = '';
-    if (s.id === 'video') strip = pfVideoStrip(it.videos);
-    else if (s.id === 'engListen') strip = pfBookStripFromBooks(it.books);
-    else if (books && books.length) strip = pfBookStripFromBooks(books);
-    return `
-    <div class="pf-wblock" data-sub="${s.id}">
-      <div class="pf-whead">
-        <span class="pf-wtitle">${esc(s.name)}</span>
-        ${srcTxt ? `<span class="pf-wsrc">${srcTxt}</span>` : ''}
-      </div>
-      <div class="pf-wtime">
-        <input class="pf-in pf-h" type="number" inputmode="numeric" min="0" max="99" value="${h}"
-               data-sub="${s.id}" data-unit="h" aria-label="${esc(s.short)} 시간">
-        <span class="pf-unit">h</span>
-        <input class="pf-in pf-m" type="number" inputmode="numeric" min="0" max="59" value="${mm}"
-               data-sub="${s.id}" data-unit="m" aria-label="${esc(s.short)} 분">
-        <span class="pf-unit">m</span>
-        <span class="pf-quick">
-          <button type="button" data-quick="5" data-sub="${s.id}">5m</button>
-          <button type="button" data-quick="15" data-sub="${s.id}">15m</button>
-          <button type="button" data-quick="30" data-sub="${s.id}">30m</button>
-          <button type="button" data-quick="60" data-sub="${s.id}">1h</button>
-          <button type="button" data-zero="1" data-sub="${s.id}" class="zero">안함</button>
-          <button type="button" data-fix="1" data-sub="${s.id}" class="fix">정정</button>
-        </span>
-      </div>
-      <textarea class="pf-memo" rows="2" data-sub="${s.id}" placeholder="<${esc(s.short)}> 내용을 입력해 주세요.">${esc(it.memo || '')}</textarea>
-      ${strip}
-    </div>`;
-  }).join('') + `
+  box.innerHTML = pfSubjects(ui.pfDate).map(s => pfWriteBlockHtml(s, working[s.id] || {}, note, nb)).join('') + `
     <div class="pf-wblock pf-memo-block" data-sub="memo">
-      <div class="pf-whead">
-        <span class="pf-wtitle">MEMO</span>
-      </div>
+      <div class="pf-whead"><span class="pf-wtitle">MEMO</span></div>
       <textarea class="pf-memo pf-free-memo" rows="4" data-sub="memo" placeholder="메모를 자유롭게 적어 주세요.">${esc((working.memo && working.memo.memo) || '')}</textarea>
     </div>`;
 }
@@ -8985,17 +9087,8 @@ function pfSetRowInputs(subId, min) {
   if (mEl) mEl.value = String(min % 60);
 }
 
-/* 책벌레 연동 과목의 시간을 고치는 동안 아래 큰 시간 표시도 바로 맞춘다 */
-function pfSyncLockedRow(subId) {
-  if (!PF_LOCKED_SUBS.has(subId)) return;
-  const block = document.querySelector(`.pf-wblock[data-sub="${subId}"]`);
-  if (!block) return;
-  const val = block.querySelector('.pf-lock-val');
-  const sub = [...block.querySelectorAll('.pf-lock-sub')].pop();
-  const min = pfReadRow(subId) || 0;
-  if (val) { val.textContent = fmtHM(min); val.classList.toggle('empty', !(min > 0)); }
-  if (sub && /^(책벌레|직접 수정한 시간)/.test(sub.textContent || '')) sub.textContent = '직접 수정한 시간';
-}
+/* 예전에는 연동 과목 아래 큰 시간 표시가 따로 있었지만, 이제 시간은 바로 위 시간 줄에만 보여 준다 */
+function pfSyncLockedRow(subId) { /* 남겨 둘 표시 없음 — 시간 줄의 빨간 숫자가 곧 그 값 */ }
 
 /* ---------- 학습노트 보기 ---------- */
 function renderPfView(note) {
@@ -9004,27 +9097,28 @@ function renderPfView(note) {
   /* 책벌레 기록을 자동으로 합친 값 — 불러오기 버튼 없이 바로 보인다 */
   const pf = pfMergedItems(note);
   let engTotal = 0, otherTotal = 0;
-  const rows = pfSubjects().map(s => {
+  const rows = pfSubjects(note.date).map(s => {
     const min = pfMinOf(pf[s.id]);
     if (s.group === 'english') engTotal += min;
     else otherTotal += min;
     const books = s.books ? ((pf[s.id] && pf[s.id].books) || []) : null;
-    const cnt = (books && books.length > 0) ? ` <span class="pf-v-count">${books.length}권</span>` : '';
+    const cnt = (books && books.length > 0) ? `<span class="pf-v-count">${books.length}권</span>` : '';
     let strip = '';
-    if (s.id === 'video') strip = pfVideoStrip(pf.video && pf.video.videos);
-    else if (s.id === 'engListen') strip = pfBookStripFromBooks(pf.engListen && pf.engListen.books);
-    else if (books && books.length) strip = pfBookStripFromBooks(books);
+    if (s.id === 'video') strip = pfCoverGroupsHtml(pf.video && pf.video.videos, 'video');
+    else if (s.id === 'engListen') strip = pfCoverGroupsHtml(pf.engListen && pf.engListen.books, 'book');
+    else if (books && books.length) strip = pfCoverGroupsHtml(books, 'book');
     return `<div class="pf-vrow" data-sub="${s.id}">
+      <div class="pf-whead"><span class="pf-wtitle">${esc(s.name)}</span></div>
       <div class="pf-vline">
-        <span class="pf-vname">${esc(s.name)}</span>
-        <span class="pf-vtime">${min > 0 ? fmtHM(min) : '<span class="muted">미입력</span>'}${cnt}</span>
+        <span class="pf-vtime">${min > 0 ? fmtHM(min) : '<span class="muted">미입력</span>'}</span>
+        ${cnt}
       </div>
       ${strip ? `<div class="pf-vbooks">${strip}</div>` : ''}
     </div>`;
   }).join('');
   const memoText = String((pf.memo && pf.memo.memo) || '');
   const memoRow = `<div class="pf-vrow pf-vmemo" data-sub="memo">
-      <div class="pf-vline"><span class="pf-vname">MEMO</span></div>
+      <div class="pf-whead"><span class="pf-wtitle">MEMO</span></div>
       ${memoText.trim()
         ? `<div class="pf-vmemo-text">${esc(memoText)}</div>`
         : '<div class="pf-vmemo-text empty"><span class="muted">미입력</span></div>'}
@@ -9063,6 +9157,12 @@ function renderPortfolio() {
     wBtn.classList.toggle('on', ui.pfMode === 'write');
     vBtn.classList.toggle('on', ui.pfMode === 'view');
   }
+  /* 아이 색(은우 파랑 · 지우 핑크)을 달력 점 등 포트폴리오 안에서도 쓰도록 */
+  const pv = $('#view-portfolio');
+  if (pv) {
+    pv.classList.toggle('who-eunwoo', ui.pfWho === 'eunwoo');
+    pv.classList.toggle('who-jiu', ui.pfWho === 'jiu');
+  }
 
   const note = Store.getNote(ui.pfWho, ui.pfDate);
   const bd = $('#pfBarDate');
@@ -9091,7 +9191,7 @@ function renderPortfolio() {
     totalEl.hidden = write;
     let t = 0;
     const pf = pfMergedItems(note);
-    pfSubjects().forEach(s => { t += pfMinOf(pf[s.id]); });
+    pfSubjects(ui.pfDate).forEach(s => { t += pfMinOf(pf[s.id]); });
     totalEl.textContent = '총 ' + fmtHM(t);
   }
 
@@ -9104,6 +9204,14 @@ function renderPortfolio() {
   if (colBtn) {
     colBtn.textContent = topCollapsed ? '⌄' : '⌃';
     colBtn.setAttribute('aria-label', topCollapsed ? '달력 펴기' : '달력 접기');
+  }
+
+  /* 과목 설정 패널 — 다른 아이로 바꿀 때만 그 아이 버전으로 다시 채운다 */
+  if (pfSubjPanelOpen && pfSubjDraft) {
+    if (pfSubjDraft.who !== ui.pfWho) {
+      pfSubjDraft = { who: ui.pfWho, list: pfSubjectsOn(ui.pfWho, todayStr()).map(s => ({ id: s.id, name: s.name, group: s.group, locked: !!s.locked, books: s.books })) };
+      renderPfSubjPanel();
+    }
   }
 
   /* Weekly 결과분석 — 쓰기·보기 어느 모드에서나 학습노트 바로 아래에 그린다 */
@@ -9188,7 +9296,7 @@ function renderPfWeekly() {
       <th scope="col" class="pf-wk-tc">주간합계</th><th scope="col" class="pf-wk-tc">일평균</th>`;
   }
 
-  const subs = pfSubjects();
+  const subs = pfSubjectsForRange(who, days);
   const eng = subs.filter(s => s.group === 'english');
   const others = subs.filter(s => s.group !== 'english');
   const label = s => pfShortName(s.name) || s.short || s.id;
@@ -9305,8 +9413,149 @@ window.pfCancelEdits = function() {
 
 window.selectPfDate = pfSelectDate;
 
+/* ---------- 포트폴리오 과목 설정 (아이별 · 수정한 날부터 적용 · 그전 기록 보존) ---------- */
+let pfSubjPanelOpen = false;
+let pfSubjDraft = null;      /* { who, list: [{id,name,group,locked}] } */
+
+function pfNewSubjectId() { return 'x_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+
+window.pfOpenSubjPanel = function() {
+  const who = ui.pfWho || 'eunwoo';
+  pfSubjDraft = { who, list: pfSubjectsOn(who, todayStr()).map(s => ({ id: s.id, name: s.name, group: s.group, locked: !!s.locked, books: s.books })) };
+  pfSubjPanelOpen = true;
+  renderPfSubjPanel();
+  const p = $('#pfSubjPanel');
+  if (p) {
+    p.hidden = false;
+    try { p.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+  }
+};
+
+function pfCloseSubjPanel() {
+  pfSubjPanelOpen = false;
+  pfSubjDraft = null;
+  const p = $('#pfSubjPanel');
+  if (p) p.hidden = true;
+}
+
+function renderPfSubjPanel() {
+  const p = $('#pfSubjPanel');
+  if (!p || !pfSubjDraft) return;
+  const who = pfSubjDraft.who;
+  const today = todayStr();
+  const td = parseDate(today);
+  const title = $('#pfSubjPanelTitle');
+  if (title) title.textContent = `과목 설정 · ${whoName(who)}`;
+  const note = $('#pfSubjPanelNote');
+  if (note) {
+    const vers = (pfSubjectStore()[who] || []);
+    const past = vers.filter(v => v.effectiveFrom < today && v.effectiveFrom > PF_DEFAULT_FIRST_DATE).map(v => v.effectiveFrom.slice(0, 10));
+    note.innerHTML = `저장하면 <b>${td.getMonth() + 1}월 ${td.getDate()}일부터</b> 바뀐 과목으로 적용돼요. ` +
+      `그전 날짜${past.length ? ` (${past.map(d => d.slice(5).replace('-', '/')).join(' · ')})` : ''}는 예전 과목·이름·기록이 그대로 보여요.`;
+  }
+  const list = pfSubjDraft.list;
+  const box = $('#pfSubjPanelList');
+  if (box) {
+    box.innerHTML = list.length ? list.map((s, i) => `
+      <div class="pf-subj-row" data-idx="${i}" data-id="${esc(s.id)}">
+        <input class="pf-subj-name" value="${esc(s.name)}" maxlength="24" aria-label="과목 이름">
+        <button type="button" class="ps-move" data-move="-1" title="위로" aria-label="위로" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button type="button" class="ps-move" data-move="1" title="아래로" aria-label="아래로" ${i === list.length - 1 ? 'disabled' : ''}>↓</button>
+        ${s.locked
+          ? '<span class="pf-sp-lock" title="책벌레 연동 과목은 숨길 수 없어요">연동</span>'
+          : '<button type="button" class="ps-del" title="숨김" aria-label="숨김">✕</button>'}
+      </div>`).join('')
+      : '<p class="hint">과목이 없어요. 아래에서 추가해 주세요.</p>';
+  }
+}
+
+function wirePfSubjPanel() {
+  const p = $('#pfSubjPanel');
+  if (!p) return;
+  $('#btnPfSubjSet') && ($('#btnPfSubjSet').onclick = () => {
+    if (pfSubjPanelOpen) pfCloseSubjPanel(); else window.pfOpenSubjPanel();
+  });
+  $('#btnPfSubjClose') && ($('#btnPfSubjClose').onclick = pfCloseSubjPanel);
+  $('#btnPfSubjPanelCancel') && ($('#btnPfSubjPanelCancel').onclick = pfCloseSubjPanel);
+
+  p.addEventListener('change', e => {
+    const input = e.target.closest('.pf-subj-name');
+    if (!input || !pfSubjDraft) return;
+    const row = input.closest('.pf-subj-row');
+    const it = pfSubjDraft.list[+row.dataset.idx];
+    if (!it) return;
+    const name = input.value.trim();
+    if (!name) { input.value = it.name; toast('이름을 비울 수 없어요'); return; }
+    it.name = name;
+    /* '영어'로 시작하는 새 이름은 영어 영역으로 — 연동 과목은 원래 영역 유지 */
+    if (!it.locked && !String(it.id).match(/^(video|engListen|engRead|koreanRead)$/)) {
+      it.group = /^영어/.test(name) ? 'english' : 'other';
+    }
+  });
+
+  const addSubj = () => {
+    if (!pfSubjDraft) return;
+    const input = $('#pfSubjPanelNew');
+    const name = (input && input.value || '').trim();
+    if (!name) { toast('과목 이름을 입력해 주세요'); if (input) input.focus(); return; }
+    if (pfSubjDraft.list.some(s => String(s.name || '').replace(/\s/g, '') === name.replace(/\s/g, ''))) {
+      toast('이미 있는 과목이에요'); return;
+    }
+    pfSubjDraft.list.push({ id: pfNewSubjectId(), name, group: /^영어/.test(name) ? 'english' : 'other' });
+    if (input) input.value = '';
+    renderPfSubjPanel();
+    if (input) { try { input.focus({ preventScroll: true }); } catch (e) {} }
+  };
+  $('#btnPfSubjPanelAdd') && ($('#btnPfSubjPanelAdd').onclick = addSubj);
+  const newIn = $('#pfSubjPanelNew');
+  if (newIn) newIn.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addSubj(); } };
+
+  p.addEventListener('click', e => {
+    if (!pfSubjDraft) return;
+    const row = e.target.closest('.pf-subj-row');
+    if (!row) return;
+    const i = +row.dataset.idx;
+    const list = pfSubjDraft.list;
+    if (!list[i]) return;
+    const move = e.target.closest('.ps-move');
+    if (move) {
+      const j = i + parseInt(move.dataset.move, 10);
+      if (j < 0 || j >= list.length) return;
+      const tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+      renderPfSubjPanel();
+      return;
+    }
+    if (e.target.closest('.ps-del')) {
+      if (list[i].locked) { toast('책벌레 연동 과목은 숨길 수 없어요'); return; }
+      list.splice(i, 1);
+      renderPfSubjPanel();
+    }
+  });
+
+  $('#btnPfSubjPanelSave') && ($('#btnPfSubjPanelSave').onclick = () => {
+    if (!pfSubjDraft) return;
+    /* 지금 입력 중인 이름을 한 번 더 읽어 둔다 (change 이벤트 전에 누를 수 있어서) */
+    const inputs = [...p.querySelectorAll('.pf-subj-name')];
+    inputs.forEach(inp => {
+      const row = inp.closest('.pf-subj-row');
+      const it = pfSubjDraft.list[+row.dataset.idx];
+      if (it && inp.value.trim()) it.name = inp.value.trim();
+    });
+    const who = pfSubjDraft.who;
+    const name = whoName(who);
+    const before = pfSubjectsOn(who, todayStr()).map(s => s.id + ':' + s.name).join('|');
+    const vers = pfSaveSubjectVersion(who, pfSubjDraft.list);
+    const after = pfSubjectsOn(who, todayStr()).map(s => s.id + ':' + s.name).join('|');
+    pfCloseSubjPanel();
+    if (ui.view === 'portfolio') renderPortfolio();
+    if (ui.view === 'settings') renderSettings();
+    toast(before === after ? '바뀜 내용이 없어요' : `${name} 과목을 오늘(${pfMonthDay(todayStr())})부터 적용했어요. 그전 기록은 그대로예요`);
+  });
+}
+
 function wire() {
   wirePfSubjectSettings();
+  wirePfSubjPanel();
 
   // 책벌레 서브 탭
   $$('#bugTabs .bug-tab').forEach(btn => {

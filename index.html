@@ -9,7 +9,7 @@
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202701012053';
+  var BUILD = '202701012115';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -34,11 +34,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="css/app.css?v=202701012053">
+<link rel="stylesheet" href="css/app.css?v=202701012115">
 <!-- 도서 데이터는 암호화 번들(data/bundle.enc.json)로만 받는다.
      js/auth.js 가 비밀번호를 확인해 복호화한 뒤 js/app.js 를 불러온다. -->
-<script src="js/store.js?v=202701012053"></script>
-<script src="js/auth.js?v=202701012053" defer></script>
+<script src="js/store.js?v=202701012115"></script>
+<script src="js/auth.js?v=202701012115" defer></script>
 </head>
 <body class="view-scan auth-locked">
 
@@ -466,6 +466,26 @@
           <button class="pf-mode-btn on" id="btnPfWrite">학습노트 쓰기</button>
           <button class="pf-mode-btn" id="btnPfView">학습노트 보기</button>
         </div>
+        <button type="button" class="pf-subj-btn" id="btnPfSubjSet">과목 설정</button>
+      </div>
+
+      <!-- 과목 설정 (아이별 · 수정한 날부터 적용 · 그전 기록 보존) -->
+      <div class="pf-subj-panel" id="pfSubjPanel" hidden>
+        <div class="pf-sp-head">
+          <b class="pf-sp-title" id="pfSubjPanelTitle">과목 설정 · 은우</b>
+          <button type="button" class="pf-sp-close" id="btnPfSubjClose" aria-label="닫기">✕</button>
+        </div>
+        <p class="pf-sp-note" id="pfSubjPanelNote"></p>
+        <div class="pf-subj-list" id="pfSubjPanelList"></div>
+        <div class="pf-subj-add">
+          <input class="input small" id="pfSubjPanelNew" placeholder="새 과목 이름 (예: 태권도)" maxlength="24" autocomplete="off">
+          <button class="btn small primary" id="btnPfSubjPanelAdd" type="button">+ 추가</button>
+        </div>
+        <p class="pf-sp-hint">‘영어’로 시작하는 이름은 영어 영역으로 들어가요. 이름 변경 · ↑↓ 순서 변경 · ✕ 숨김을 한 뒤 <b>오늘부터 적용</b>을 눌러 주세요.</p>
+        <div class="pf-sp-foot">
+          <button type="button" class="btn small" id="btnPfSubjPanelCancel">닫기</button>
+          <button type="button" class="btn small primary" id="btnPfSubjPanelSave">오늘부터 적용</button>
+        </div>
       </div>
 
       <!-- 월 달력 (항상 표시) -->
@@ -552,10 +572,10 @@
     </div>
 
     <div id="statBooksSection">
-    <!-- 통계 구분: 영어책 · 한글책 · 집중듣기 · 흘려듣기 -->
+    <!-- 통계 구분: 한글책 · 영어책 · 집중듣기 · 흘려듣기 (2027-01-01 순서) -->
     <div class="stat-cat-switch" id="statCatSwitch" role="tablist" aria-label="통계 구분">
-      <button class="on" data-cat="english" role="tab" aria-selected="true">영어책</button>
       <button data-cat="korean" role="tab" aria-selected="false">한글책</button>
+      <button class="on" data-cat="english" role="tab" aria-selected="true">영어책</button>
       <button data-cat="listen" role="tab" aria-selected="false">집중듣기</button>
       <button data-cat="stream" role="tab" aria-selected="false">흘려듣기</button>
     </div>
@@ -775,11 +795,10 @@
 
     <div class="card" id="pfSubjectCard">
       <h2 class="card-title">포트폴리오 과목</h2>
-      <p class="hint">학습노트에 <b>직접 입력하는 과목</b> 목록입니다. 추가·이름 수정·순서 변경·삭제할 수 있어요.</p>
+      <p class="hint">아이별 과목 목록입니다. 포트폴리오 화면 위쪽 <b>과목 설정</b>에서 추가·이름 변경·순서 변경·숨김을 할 수 있고, 수정한 날부터 적용되며 그전 기록은 그대로 남아요.</p>
       <div class="pf-subj-list" id="pfSubjList"></div>
-      <div class="pf-subj-add">
-        <input class="input small" id="pfSubjNew" placeholder="새 과목 이름 (예: 태권도)" maxlength="24" autocomplete="off">
-        <button class="btn small primary" id="btnPfSubjAdd" type="button">+ 추가</button>
+      <div class="row gap wrap">
+        <button class="btn small primary" id="btnPfSubjOpen" type="button">과목 설정 열기</button>
       </div>
       <p class="hint" id="pfSubjInfo"></p>
     </div>

@@ -105,6 +105,11 @@ const Store = (() => {
     if (!state.bookPages || typeof state.bookPages !== 'object') state.bookPages = {};
     /* 도전! 한글책·영어책 목표 — { [who]: { korean: {...}, english: {...} } } */
     if (!state.challenges || typeof state.challenges !== 'object' || Array.isArray(state.challenges)) state.challenges = {};
+    /* 포트폴리오 과목 설정 — 아이별 날짜 버전 { eunwoo: [{ effectiveFrom, ts, subjects }], jiu: [...] }
+       기본값 생성·정리는 app.js 의 pfSubjectStore() 가 맡는다. */
+    if (!state.pfSubjectVersions || typeof state.pfSubjectVersions !== 'object' || Array.isArray(state.pfSubjectVersions)) {
+      state.pfSubjectVersions = {};
+    }
     if (normalizeNotes()) writeLS(LS_STATE, state);
     return state;
   }
@@ -185,6 +190,20 @@ const Store = (() => {
       }
     });
     const bookPages = Object.assign({}, b.bookPages || {}, a.bookPages || {});
+    /* 포트폴리오 과목 설정(아이별 날짜 버전) — 같은 아이·같은 적용일이면 최근에 고친 쪽, 나머지는 모두 합친다 */
+    const pfSubjectVersions = {};
+    for (const who of ['eunwoo', 'jiu']) {
+      const map = new Map();
+      const va = ((a.pfSubjectVersions || {})[who]) || [];
+      const vb = ((b.pfSubjectVersions || {})[who]) || [];
+      [...(Array.isArray(va) ? va : []), ...(Array.isArray(vb) ? vb : [])].forEach(v => {
+        if (!v || !v.effectiveFrom) return;
+        const k = v.effectiveFrom;
+        if (!map.has(k) || (v.ts || 0) > (map.get(k).ts || 0)) map.set(k, v);
+      });
+      const arr = [...map.values()].sort((x, y) => String(x.effectiveFrom).localeCompare(String(y.effectiveFrom)));
+      if (arr.length) pfSubjectVersions[who] = arr;
+    }
     /* 도전 목표는 아이·언어별로 최근에 고친 쪽을 남긴다 */
     const challenges = {};
     for (const who of ['eunwoo', 'jiu']) {
@@ -206,6 +225,7 @@ const Store = (() => {
       customVideos: [...videoMap.values()],
       notes: [...noteMap.values()],
       bookPages,
+      pfSubjectVersions,
       challenges
     };
   }
