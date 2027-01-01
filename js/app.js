@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701012223';
+const COVER_VER = '202701012230';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -2753,6 +2753,55 @@ function barEl(label, value, max, on, cls, fmt) {
   return btn;
 }
 
+/* 권수·쪽수 막대 눈금 — 최댓값을 5칸 이하의 반듯한 눈금으로 (2027-01-01)
+   쪽수: 월별·주별은 250쪽 단위 우선(250·500·1000·2000·2500·5000…), 연도별·총합은 5,000쪽 단위 우선 */
+function niceCountAxis(maxVal, opts) {
+  const raw = Math.max(1, Math.abs(maxVal || 0));
+  const o = opts || {};
+  let steps;
+  if (o.kind === 'pages') {
+    steps = o.scope === 'year'
+      ? [5000, 10000, 20000, 25000, 50000, 100000, 200000, 250000, 500000, 1000000]
+      : [250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 25000, 50000, 100000, 250000, 500000, 1000000];
+  } else {
+    steps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 25000, 50000, 100000, 200000, 250000, 500000, 1000000];
+  }
+  let step = steps[steps.length - 1];
+  for (const s of steps) { if (raw <= s * 5) { step = s; break; } }
+  const top = Math.max(step, Math.ceil(raw / step) * step);
+  return { step, top, div: Math.round(top / step) };
+}
+
+/* 권수·쪽수 막대 그래프 — 집중듣기·흘려듣기처럼 가로 눈금 기준선 + 왼쪽 숫자 축 (직각 막대)
+   cols: [{ label, value, on, fmt, onClick }] */
+function renderAxisBars(box, cols, axisOpts) {
+  if (!box) return;
+  const axis = niceCountAxis(Math.max(0, ...cols.map(c => c.value || 0)), axisOpts);
+  const ticks = []; for (let i = 0; i <= axis.div; i++) ticks.push(i * axis.step);
+  const labels = ticks.map(t => t.toLocaleString());
+  const yW = Math.max(22, Math.ceil(Math.max(...labels.map(s => s.length)) * 5.6 + 4));
+  box.style.setProperty('--my-w', yW + 'px');
+  const grid = ticks.map(t => `<i class="mc-gl" style="bottom:${(t / axis.top * 100).toFixed(2)}%"></i>`).join('');
+  const ylabs = labels.slice().reverse().map(s => `<span>${s}</span>`).join('');
+  const bars = cols.map((c, i) => {
+    const v = c.value || 0;
+    const pct = Math.min(100, v / axis.top * 100);
+    const val = v ? (c.fmt ? c.fmt(v) : v.toLocaleString()) : '';
+    return `<button type="button" class="mb-col${c.on ? ' on' : ''}" data-i="${i}"><span class="mb-val">${val}</span><i class="mb-bar" style="height:${Math.max(0, pct).toFixed(1)}%"></i></button>`;
+  }).join('');
+  const xlabs = cols.map(c => `<span>${esc(c.label)}</span>`).join('');
+  box.innerHTML = `
+    <div class="mchart-grid-area">
+      <div class="mchart-y">${ylabs}</div>
+      <div class="mchart-plot"><div class="mchart-gridlines">${grid}</div><div class="mchart-bars">${bars}</div></div>
+    </div>
+    <div class="mchart-x"><span class="mchart-ygap"></span><div class="mchart-xlabels">${xlabs}</div></div>`;
+  $$('button.mb-col', box).forEach((b, i) => {
+    const c = cols[i];
+    if (c && c.onClick) b.onclick = c.onClick;
+  });
+}
+
 function renderYearChart(rs, dated) {
   const counts = new Map();
   for (const r of dated) {
@@ -2768,11 +2817,11 @@ function renderYearChart(rs, dated) {
   if (!years.length) {
     box.innerHTML = '<p class="hint">아직 날짜가 있는 기록이 없어요. 책을 스캔해 읽음을 남겨 보세요.</p>';
   } else {
-    for (const y of years) {
-      const el = barEl(y + '년', counts.get(y), max, ui.period && ui.period.kind === 'year' && ui.period.key === y);
-      el.onclick = () => { ui.period = { kind: 'year', key: y, label: y + '년' }; renderStats(); };
-      box.appendChild(el);
-    }
+    renderAxisBars(box, years.map(y => ({
+      label: y + '년', value: counts.get(y),
+      on: !!(ui.period && ui.period.kind === 'year' && ui.period.key === y),
+      onClick: () => { ui.period = { kind: 'year', key: y, label: y + '년' }; renderStats(); }
+    })));
   }
   if (note) {
     note.innerHTML = undated
@@ -2793,13 +2842,14 @@ function renderMonthChart(dated) {
   for (const r of dated) if (r.date.slice(0, 4) === ui.statYear) counts[+r.date.slice(5, 7) - 1]++;
   const max = Math.max(1, ...counts);
   const box = $('#chartMonth');
-  box.innerHTML = '';
-  counts.forEach((v, i) => {
+  renderAxisBars(box, counts.map((v, i) => {
     const key = `${ui.statYear}-${String(i + 1).padStart(2, '0')}`;
-    const el = barEl((i + 1) + '월', v, max, ui.period && ui.period.kind === 'month' && ui.period.key === key);
-    el.onclick = () => { ui.period = { kind: 'month', key, label: `${ui.statYear}년 ${i + 1}월` }; renderStats(); };
-    box.appendChild(el);
-  });
+    return {
+      label: (i + 1) + '월', value: v,
+      on: !!(ui.period && ui.period.kind === 'month' && ui.period.key === key),
+      onClick: () => { ui.period = { kind: 'month', key, label: `${ui.statYear}년 ${i + 1}월` }; renderStats(); }
+    };
+  }));
 }
 
 function renderWeekChart(dated) {
@@ -2817,14 +2867,15 @@ function renderWeekChart(dated) {
   const vals = weeks.map(w => byWeek.get(w) || 0);
   const max = Math.max(1, ...vals);
   const box = $('#chartWeek');
-  box.innerHTML = '';
-  weeks.forEach((w, i) => {
+  renderAxisBars(box, weeks.map((w, i) => {
     const d = parseDate(w);
     const label = `${d.getMonth() + 1}/${d.getDate()}`;
-    const el = barEl(label, vals[i], max, ui.period && ui.period.kind === 'week' && ui.period.key === w);
-    el.onclick = () => { ui.period = { kind: 'week', key: w, label: `${label} 주 (${w} 시작)` }; renderStats(); };
-    box.appendChild(el);
-  });
+    return {
+      label, value: vals[i],
+      on: !!(ui.period && ui.period.kind === 'week' && ui.period.key === w),
+      onClick: () => { ui.period = { kind: 'week', key: w, label: `${label} 주 (${w} 시작)` }; renderStats(); }
+    };
+  }));
 }
 
 function renderStageChart() {
@@ -2962,14 +3013,14 @@ function renderPageMonthChart(dated) {
   }
   const max = Math.max(1, ...sums);
   const box = $('#chartPageMonth');
-  box.innerHTML = '';
-  sums.forEach((v, i) => {
+  renderAxisBars(box, sums.map((v, i) => {
     const key = `${ui.pageStatYear}-${String(i + 1).padStart(2, '0')}`;
-    const el = barEl((i + 1) + '월', v, max,
-      ui.period && ui.period.kind === 'month' && ui.period.key === key, 'pgs', pageFmt);
-    el.onclick = () => { ui.period = { kind: 'month', key, label: `${ui.pageStatYear}년 ${i + 1}월` }; renderStats(); };
-    box.appendChild(el);
-  });
+    return {
+      label: (i + 1) + '월', value: v, fmt: pageFmt,
+      on: !!(ui.period && ui.period.kind === 'month' && ui.period.key === key),
+      onClick: () => { ui.period = { kind: 'month', key, label: `${ui.pageStatYear}년 ${i + 1}월` }; renderStats(); }
+    };
+  }), { kind: 'pages', scope: 'month' });
 }
 
 function renderPageWeekChart(dated) {
