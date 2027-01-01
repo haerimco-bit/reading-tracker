@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701020113';
+const COVER_VER = '202701020119';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -5116,13 +5116,13 @@ const ENG3_SERIES = [
 /* 2027-01-01: 하단 탭바 아이콘 3색 — 흘려듣기 포트폴리오(#f87171) · 집중듣기 책벌레(#fde68a) · 영어책읽기 책나무(#7fd08f) */
 /* 2027-01-01 (사용자 선택 '1' 모던 파스텔): 흘려듣기 스틸블루 · 집중듣기 살구 · 영어책읽기 세이지민트 — 은우·지우 공통 */
 const ENG3_COLORS = {
-  eunwoo: { video: '#5b8db8', listen: '#f0a373', read: '#7eb89a' },
-  jiu: { video: '#5b8db8', listen: '#f0a373', read: '#7eb89a' }
+  eunwoo: { video: '#2563eb', listen: '#f59e0b', read: '#84cc16' },
+  jiu: { video: '#2563eb', listen: '#f59e0b', read: '#84cc16' }
 };
-/* 체크박스 라벨 글씨 — 모던 파스텔 3색의 진한 짝 */
+/* 체크박스 라벨 글씨 — 사이트 원색(블루·앰버·라임)의 진한 짝 */
 const ENG3_LABEL_COLORS = {
-  eunwoo: { video: '#3f6f99', listen: '#c96f3b', read: '#3f7f62' },
-  jiu: { video: '#3f6f99', listen: '#c96f3b', read: '#3f7f62' }
+  eunwoo: { video: '#2563eb', listen: '#b45309', read: '#4d7c0f' },
+  jiu: { video: '#2563eb', listen: '#b45309', read: '#4d7c0f' }
 };
 function eng3On(key) {
   if (!ui.eng3) ui.eng3 = { video: true, listen: true, read: true };
@@ -10412,36 +10412,47 @@ function renderPfView(note) {
   /* 책벌레 기록을 자동으로 합친 값 — 불러오기 버튼 없이 바로 보인다 */
   const pf = pfMergedItems(note);
   let engTotal = 0, otherTotal = 0;
-  const rows = pfSubjects(note.date).map(s => {
+  /* 2027-01-02: 시간·책/영상이 모두 비어 있는(미입력) 과목은 학습노트 보기에서 아예 그리지 않는다 */
+  const rowParts = [];
+  for (const s of pfSubjects(note.date)) {
     const min = pfMinOf(pf[s.id]);
-    if (s.group === 'english') engTotal += min;
-    else otherTotal += min;
     const books = s.books ? ((pf[s.id] && pf[s.id].books) || []) : null;
-    const cnt = (books && books.length > 0) ? `<span class="pf-v-count">${books.length}권</span>` : '';
     let strip = '';
     if (s.id === 'video') strip = pfCoverGroupsHtml(pf.video && pf.video.videos, 'video');
     else if (s.id === 'engListen') strip = pfCoverGroupsHtml(pf.engListen && pf.engListen.books, 'book');
     else if (books && books.length) strip = pfCoverGroupsHtml(books, 'book');
-    return `<div class="pf-vrow" data-sub="${s.id}">
+    if (!(min > 0) && !strip) continue;
+    if (s.group === 'english') engTotal += min;
+    else otherTotal += min;
+    const cnt = (books && books.length > 0) ? `<span class="pf-v-count">${books.length}권</span>` : '';
+    rowParts.push(`<div class="pf-vrow" data-sub="${s.id}">
       <div class="pf-whead"><span class="pf-wtitle">${esc(s.name)}</span></div>
       <div class="pf-vline">
         <span class="pf-vtime">${min > 0 ? fmtHM(min) : '<span class="muted">미입력</span>'}</span>
         ${cnt}
       </div>
       ${strip ? `<div class="pf-vbooks">${strip}</div>` : ''}
-    </div>`;
-  }).join('');
+    </div>`);
+  }
+  const rows = rowParts.join('');
   const memoText = String((pf.memo && pf.memo.memo) || '');
-  const memoRow = `<div class="pf-vrow pf-vmemo" data-sub="memo">
+  /* 2027-01-02: 메모도 비어 있으면 MEMO 칸도 숨긴다 */
+  const memoRow = memoText.trim()
+    ? `<div class="pf-vrow pf-vmemo" data-sub="memo">
       <div class="pf-whead"><span class="pf-wtitle">MEMO</span></div>
-      ${memoText.trim()
-        ? `<div class="pf-vmemo-text">${esc(memoText)}</div>`
-        : '<div class="pf-vmemo-text empty"><span class="muted">미입력</span></div>'}
-    </div>`;
+      <div class="pf-vmemo-text">${esc(memoText)}</div>
+    </div>`
+    : '';
   const hasDraft = note.draftItems && Object.keys(note.draftItems).length;
+  const draftNotice = hasDraft ? '<div class="pf-draft-notice">임시저장된 내용이 있어요. <b>학습노트 쓰기</b>에서 <b>입력</b>을 누르면 통계에 반영돼요.</div>' : '';
+  if (!rows && !memoRow) {
+    /* 그날 모든 과목·메모가 비어 있으면 빈 표 대신 한 줄 안내만 */
+    box.innerHTML = `<div class="pf-table-card pf-empty-card">${draftNotice}<p class="pf-empty-note">학습노트 기록이 없습니다.</p></div>`;
+    return;
+  }
   box.innerHTML = `
     <div class="pf-table-card">
-      ${hasDraft ? '<div class="pf-draft-notice">임시저장된 내용이 있어요. <b>학습노트 쓰기</b>에서 <b>입력</b>을 누르면 통계에 반영돼요.</div>' : ''}
+      ${draftNotice}
       ${rows}
       ${memoRow}
       <div class="pf-subtotal"><span>🕒 영어 총시간 : <b>${fmtHM(engTotal)}</b></span></div>
