@@ -9,7 +9,7 @@
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202701012138';
+  var BUILD = '202701012204';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -34,11 +34,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="css/app.css?v=202701012138">
+<link rel="stylesheet" href="css/app.css?v=202701012204">
 <!-- 도서 데이터는 암호화 번들(data/bundle.enc.json)로만 받는다.
      js/auth.js 가 비밀번호를 확인해 복호화한 뒤 js/app.js 를 불러온다. -->
-<script src="js/store.js?v=202701012138"></script>
-<script src="js/auth.js?v=202701012138" defer></script>
+<script src="js/store.js?v=202701012204"></script>
+<script src="js/auth.js?v=202701012204" defer></script>
 </head>
 <body class="view-scan auth-locked">
 
@@ -466,26 +466,6 @@
           <button class="pf-mode-btn on" id="btnPfWrite">학습노트 쓰기</button>
           <button class="pf-mode-btn" id="btnPfView">학습노트 보기</button>
         </div>
-        <button type="button" class="pf-subj-btn" id="btnPfSubjSet">과목 설정</button>
-      </div>
-
-      <!-- 과목 설정 (아이별 · 수정한 날부터 적용 · 그전 기록 보존) -->
-      <div class="pf-subj-panel" id="pfSubjPanel" hidden>
-        <div class="pf-sp-head">
-          <b class="pf-sp-title" id="pfSubjPanelTitle">과목 설정 · 은우</b>
-          <button type="button" class="pf-sp-close" id="btnPfSubjClose" aria-label="닫기">✕</button>
-        </div>
-        <p class="pf-sp-note" id="pfSubjPanelNote"></p>
-        <div class="pf-subj-list" id="pfSubjPanelList"></div>
-        <div class="pf-subj-add">
-          <input class="input small" id="pfSubjPanelNew" placeholder="새 과목 이름 (예: 태권도)" maxlength="24" autocomplete="off">
-          <button class="btn small primary" id="btnPfSubjPanelAdd" type="button">+ 추가</button>
-        </div>
-        <p class="pf-sp-hint">‘영어’로 시작하는 이름은 영어 영역으로 들어가요. 이름 변경 · ↑↓ 순서 변경 · ✕ 숨김을 한 뒤 <b>오늘부터 적용</b>을 눌러 주세요.</p>
-        <div class="pf-sp-foot">
-          <button type="button" class="btn small" id="btnPfSubjPanelCancel">닫기</button>
-          <button type="button" class="btn small primary" id="btnPfSubjPanelSave">오늘부터 적용</button>
-        </div>
       </div>
 
       <!-- 월 달력 (항상 표시) -->
@@ -580,6 +560,13 @@
       <button data-cat="stream" role="tab" aria-selected="false">흘려듣기</button>
     </div>
 
+    <!-- 서브 탭: 통계 · 책단계분석 · 종류별 (집중듣기·흘려듣기는 단계별 보기 하나) -->
+    <div class="stat-sub-switch" id="statSubSwitch" role="tablist" aria-label="통계 보기">
+      <button data-sub="base" role="tab" aria-selected="true" class="on">통계</button>
+      <button data-sub="stage" role="tab" aria-selected="false">책단계분석</button>
+      <button data-sub="kind" role="tab" aria-selected="false">종류별</button>
+    </div>
+
     <!-- 권수 통계 -->
     <div id="statBooksUnit">
       <div class="card">
@@ -639,48 +626,31 @@
       </div>
     </div>
 
-    <!-- 집중듣기 · 흘려듣기 통계 -->
+    <!-- 집중듣기 · 흘려듣기 단계별 보기 (39732 · 39738) — 연도별 조회 + 달별 시간 직각 막대·기준선 + 12개월 단계 표 -->
     <div id="statListenUnit" hidden>
-      <div class="kpis" id="listenKpis"></div>
-      <p class="hint" id="listenNote"></p>
-
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title" id="listenYearTitle">연도별 집중듣기 시간 <span class="muted">(시간)</span></h2>
+          <h2 class="card-title" id="listenYearTitle">월별 집중듣기 시간</h2>
+          <div class="sy-nav" id="listenSyNav">
+            <button type="button" class="sy-btn" data-sy="-1" aria-label="이전 학년도">‹</button>
+            <span class="sy-lab" id="listenSyLab"></span>
+            <button type="button" class="sy-btn" data-sy="1" aria-label="다음 학년도">›</button>
+          </div>
         </div>
-        <div class="bars hrs" id="chartListenYear"></div>
+        <div class="mchart" id="chartListenMonth"></div>
+        <p class="hint" id="listenNote"></p>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title" id="listenMonthTitle">월별 집중듣기 시간</h2>
-          <select id="listenYearSel" class="select small"></select>
+          <h2 class="card-title" id="listenDistTitle">집중듣기 단계별 보기</h2>
         </div>
-        <div class="bars hrs" id="chartListenMonth"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title" id="listenWeekTitle">주별 집중듣기 시간 <span class="muted">(최근 12주)</span></h2>
-        </div>
-        <div class="bars hrs" id="chartListenWeek"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title" id="listenDistTitle">단계별 집중듣기 시간</h2>
-        </div>
-        <div class="hbars" id="chartListenDist"></div>
+        <div id="chartListenDist"></div>
         <p class="hint" id="listenDistNote"></p>
-      </div>
-
-      <div class="card">
-        <h2 class="card-title" id="listenPeriodTitle">선택한 기간의 기록</h2>
-        <div class="mini-list time-detail-list" id="listenPeriodList"><p class="muted">막대를 누르면 그 기간의 기록이 나옵니다.</p></div>
       </div>
     </div>
 
-    <!-- 단계별 보기 · 종류별 보기 (영어책 · 한글책 공통 분석, 권수·쪽수 단위에 맞춰 계산) -->
+    <!-- 단계별 보기(월 × 단계 표) — 분석 -->
     <div id="statAnalysis" hidden>
       <div class="card" id="statMatrixCard">
         <div class="card-head">
@@ -690,11 +660,14 @@
         <div id="statMatrixWrap"></div>
         <p class="hint" id="statMatrixNote"></p>
       </div>
+    </div>
 
+    <!-- 종류별 보기 (39734) -->
+    <div id="statKindSection" hidden>
       <div class="card" id="statKindCard">
         <div class="card-head">
           <h2 class="card-title" id="statKindTitle">종류별 보기</h2>
-          <select id="statKindYear" class="select small" aria-label="종류별 보기 연도"></select>
+          <select id="statKindYear" class="select small" aria-label="종류별 보기 학년도"></select>
         </div>
         <div class="stat-kind-tabs" id="statKindTabs" role="tablist" aria-label="종류별 보기 기간"></div>
         <div class="stat-sub-title" id="statKindTableTitle">종류별 분석표</div>
@@ -705,37 +678,69 @@
         <p class="hint" id="statKindHint"></p>
       </div>
     </div>
+
+    <!-- 책단계분석 (39728) — 학년도(3월~다음해 2월) · 분기별|연도별 · 쪽수|권수 -->
+    <div id="statStageSection" hidden>
+      <div class="card" id="statStageCard">
+        <div class="card-head">
+          <h2 class="card-title">책단계분석</h2>
+          <div class="seg2" id="statStageUnitSwitch" role="tablist" aria-label="책단계분석 단위">
+            <button type="button" data-un="pages" role="tab" aria-selected="true" class="on">쪽수</button>
+            <button type="button" data-un="books" role="tab" aria-selected="false">권수</button>
+          </div>
+        </div>
+        <div class="sy-nav-row">
+          <button type="button" class="sy-btn" id="statStagePrev" aria-label="이전 학년도">‹</button>
+          <div class="sy-title" id="statStageTitle"></div>
+          <button type="button" class="sy-btn" id="statStageNext" aria-label="다음 학년도">›</button>
+          <div class="seg2" id="statStageModeSwitch" role="tablist" aria-label="책단계분석 기간">
+            <button type="button" data-md="quarter" role="tab" aria-selected="true" class="on">분기별</button>
+            <button type="button" data-md="year" role="tab" aria-selected="false">연도별</button>
+          </div>
+        </div>
+        <div class="stage-period-title" id="statStagePeriod"></div>
+        <div id="statStageWrap"></div>
+        <p class="hint" id="statStageNote"></p>
+      </div>
+    </div>
     </div>
 
     <div id="statTimeSection" hidden>
-      <div class="kpis" id="timeKpis"></div>
-
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">주별 학습 시간 <span class="muted">(최근 12주)</span></h2>
-        </div>
-        <div class="bars" id="chartTimeWeek"></div>
-        <p class="hint">막대를 누르면 그 주의 과목별 상세 시간이 표시됩니다.</p>
+      <!-- 학습 시간 통계 서브 탭: 일평균 · 월간 · 그래프 -->
+      <div class="stat-sub-switch" id="statTimeSubSwitch" role="tablist" aria-label="학습 시간 통계 보기">
+        <button data-tsub="daily" role="tab" aria-selected="true" class="on">일평균</button>
+        <button data-tsub="month" role="tab" aria-selected="false">월간</button>
+        <button data-tsub="graph" role="tab" aria-selected="false">그래프</button>
       </div>
 
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">월별 학습 시간</h2>
-          <select id="timeYearSel" class="select small"></select>
-        </div>
-        <div class="bars" id="chartTimeMonth"></div>
-      </div>
+      <!-- 일 평균 (39724) -->
+      <div id="statTimeDaily"></div>
 
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">과목별 누적 시간</h2>
-        </div>
-        <div class="hbars" id="chartTimeSubjects"></div>
-      </div>
+      <!-- 월간 (39726) -->
+      <div id="statTimeMonth" hidden></div>
 
-      <div class="card" id="timeDetailCard" hidden>
-        <h2 class="card-title" id="timeDetailTitle">선택한 기간 과목별 시간</h2>
-        <div id="timeDetailContent" class="time-detail-list"></div>
+      <!-- 그래프 — 주별·월별 학습 시간 -->
+      <div id="statTimeGraph" hidden>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">주별 학습 시간 <span class="muted">(최근 12주)</span></h2>
+          </div>
+          <div class="bars" id="chartTimeWeek"></div>
+          <p class="hint">막대를 누르면 그 주의 과목별 상세 시간이 표시됩니다.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">월별 학습 시간</h2>
+            <select id="timeYearSel" class="select small"></select>
+          </div>
+          <div class="bars" id="chartTimeMonth"></div>
+        </div>
+
+        <div class="card" id="timeDetailCard" hidden>
+          <h2 class="card-title" id="timeDetailTitle">선택한 기간 과목별 시간</h2>
+          <div id="timeDetailContent" class="time-detail-list"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -795,12 +800,31 @@
 
     <div class="card" id="pfSubjectCard">
       <h2 class="card-title">포트폴리오 과목</h2>
-      <p class="hint">아이별 과목 목록입니다. 포트폴리오 화면 위쪽 <b>과목 설정</b>에서 추가·이름 변경·순서 변경·숨김을 할 수 있고, 수정한 날부터 적용되며 그전 기록은 그대로 남아요.</p>
+      <p class="hint">아이별 과목 목록입니다. 아래 <b>과목 설정 열기</b>에서 추가·이름 변경·순서 변경·숨김을 할 수 있고, 수정한 날부터 적용되며 그전 기록은 그대로 남아요.</p>
       <div class="pf-subj-list" id="pfSubjList"></div>
       <div class="row gap wrap">
         <button class="btn small primary" id="btnPfSubjOpen" type="button">과목 설정 열기</button>
       </div>
       <p class="hint" id="pfSubjInfo"></p>
+
+      <!-- 과목 설정 패널 (설정 탭에서 연다 · 아이별 · 수정한 날부터 적용 · 그전 기록 보존) -->
+      <div class="pf-subj-panel" id="pfSubjPanel" hidden>
+        <div class="pf-sp-head">
+          <b class="pf-sp-title" id="pfSubjPanelTitle">과목 설정 · 은우</b>
+          <button type="button" class="pf-sp-close" id="btnPfSubjClose" aria-label="닫기">✕</button>
+        </div>
+        <p class="pf-sp-note" id="pfSubjPanelNote"></p>
+        <div class="pf-subj-list" id="pfSubjPanelList"></div>
+        <div class="pf-subj-add">
+          <input class="input small" id="pfSubjPanelNew" placeholder="새 과목 이름 (예: 태권도)" maxlength="24" autocomplete="off">
+          <button class="btn small primary" id="btnPfSubjPanelAdd" type="button">+ 추가</button>
+        </div>
+        <p class="pf-sp-hint">‘영어’로 시작하는 이름은 영어 영역으로 들어가요. 이름 변경 · ↑↓ 순서 변경 · ✕ 숨김을 한 뒤 <b>오늘부터 적용</b>을 눌러 주세요.</p>
+        <div class="pf-sp-foot">
+          <button type="button" class="btn small" id="btnPfSubjPanelCancel">닫기</button>
+          <button type="button" class="btn small primary" id="btnPfSubjPanelSave">오늘부터 적용</button>
+        </div>
+      </div>
     </div>
 
     <div class="card">

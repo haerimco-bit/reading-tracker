@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701012138';
+const COVER_VER = '202701012204';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -418,8 +418,17 @@ const ui = {
   listenYear: String(CUR_YEAR),
   pageStatYear: String(CUR_YEAR),
   statMatrixYear: '',       // 단계별 보기(월×단계) 연도
-  statKindYear: '',         // 종류별 보기 연도 — '' = 최신 연도 자동, 'all' = 전체 기간 누적, 'YYYY'
-  statKindPeriod: curMonthStr(),    // 종류별 보기 기간 — 'all' | '01'~'12' (기본: 오늘 기준 현재 월)
+  statKindYear: '',         // 종류별 보기 학년도 — '' = 최신 학년도 자동, 0 = 자동, 'YYYY'(학년도)
+  statKindPeriod: 'all',    // 종류별 보기 기간 — 'all'(12개월 전체) | '1'~'12'(학년도 월)
+  statSub: 'base',          // 책 통계 서브 탭 — base(통계) | stage(책단계분석) | kind(종류별)
+  statTimeSub: 'daily',     // 학습 시간 통계 서브 탭 — daily(일평균) | month(월간) | graph(그래프)
+  statDailySY: 0,           // 일 평균 학년도 (0 = 자동)
+  statStageSY: 0,           // 책단계분석 학년도 (0 = 자동)
+  statStageMode: 'quarter', // 책단계분석 — quarter(분기별) | year(연도별)
+  statStageUnit: 'pages',   // 책단계분석 — pages(쪽수) | books(권수)
+  statListenSY: 0,          // 집중듣기·흘려듣기 단계별 보기 학년도 (0 = 자동)
+  statMonth: '',            // 월간 보기 — 'YYYY-MM' ('' = 자동)
+  statMonthFilter: 'all',   // 월간 달력 필터 — all | english | 과목 id
   timeStatYear: String(CUR_YEAR),
   wkPlan: 1,
   wkMonth: null,
@@ -616,9 +625,37 @@ function syncStatTypeSwitch() {
 function syncStatUnits() {
   const sw = $('#statUnitSwitch');
   if (!sw) return;
-  sw.hidden = !(ui.view === 'stats' && ui.statKind === 'books' && !isListenCat());
+  /* 책 통계 > 통계·종류별에서만 보인다 (책단계분석은 자체 쪽수|권수 토글, 집중·흘려듣기는 단위 없음) */
+  sw.hidden = !(ui.view === 'stats' && ui.statKind === 'books' && !isListenCat() && (ui.statSub || 'base') !== 'stage');
   $$('#statUnitSwitch button').forEach(b => {
     const on = (b.dataset.unit === 'pages') === (ui.statUnit === 'pages');
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+}
+
+/* 책 통계 서브 탭(통계 · 책단계분석 · 종류별) 버튼 상태 — 집중듣기·흘려듣기는 단계별 보기 하나라 숨긴다 */
+function syncStatSubSwitch() {
+  const box = $('#statSubSwitch');
+  if (!box) return;
+  const listen = isListenCat();
+  box.hidden = listen;
+  if (listen) return;
+  const sub = ui.statSub || 'base';
+  $$('#statSubSwitch button').forEach(b => {
+    const on = (b.dataset.sub || 'base') === sub;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+}
+
+/* 학습 시간 통계 서브 탭(일평균 · 월간 · 그래프) 버튼 상태 */
+function syncTimeSubSwitch() {
+  const box = $('#statTimeSubSwitch');
+  if (!box) return;
+  const sub = ui.statTimeSub || 'daily';
+  $$('#statTimeSubSwitch button').forEach(b => {
+    const on = (b.dataset.tsub || 'daily') === sub;
     b.classList.toggle('on', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
@@ -2690,21 +2727,37 @@ function syncStatCatSwitch() {
 }
 
 function renderStats() {
+  /* 학습 시간 통계가 선택된 상태에서 다른 경로(아이 전환·기간 변경)로 다시 그릴 때 */
+  if (ui.statKind === 'time') {
+    syncStatTypeSwitch();
+    syncStatUnits();
+    renderTimeStats();
+    return;
+  }
   if (!ui.statCat) ui.statCat = 'english';
+  if (!ui.statSub) ui.statSub = 'base';
   const listen = isListenCat();
-  const pagesMode = !listen && ui.statUnit === 'pages';
+  const sub = listen ? 'listen' : (ui.statSub || 'base');
+  const pagesMode = !listen && sub === 'base' && ui.statUnit === 'pages';
   syncStatCatSwitch();
+  syncStatSubSwitch();
+  syncStatUnits();
   const bu = $('#statBooksUnit'), pu = $('#statPagesUnit'), lu = $('#statListenUnit');
   if (lu) lu.hidden = !listen;
-  if (bu) bu.hidden = listen || pagesMode;
-  if (pu) pu.hidden = listen || !pagesMode;
+  if (bu) bu.hidden = listen || sub !== 'base' || pagesMode;
+  if (pu) pu.hidden = listen || sub !== 'base' || !pagesMode;
   const ana = $('#statAnalysis');
-  if (ana) ana.hidden = listen || !(ui.statCat === 'english' || ui.statCat === 'korean');
+  if (ana) ana.hidden = listen || sub !== 'base' || !(ui.statCat === 'english' || ui.statCat === 'korean');
+  const knd = $('#statKindSection');
+  if (knd) knd.hidden = listen || sub !== 'kind' || !(ui.statCat === 'english' || ui.statCat === 'korean');
+  const stg = $('#statStageSection');
+  if (stg) stg.hidden = listen || sub !== 'stage';
   if (listen) { renderListenStats(); return; }
-  if (pagesMode) { renderPageStats(); return; }
-
   const rs = statsReads();
   const dated = rs.filter(r => r.date);
+  if (sub === 'stage') { renderBookStageAnalysis(); return; }
+  if (sub === 'kind') { renderStatKindView(rs); return; }
+  if (pagesMode) { renderPageStats(); return; }
 
   renderYearChart(rs, dated);
   renderMonthChart(dated);
@@ -3050,13 +3103,17 @@ function renderPagePeriodBooks(p) {
    권수·쪽수 단위(ui.statUnit)와 아이(ui.who)·구분(영어책/한글책)을 그대로 따른다. */
 const STAT_KIND_ORDER = {
   english: ['그림책', '그림책같은리더스', '리더스', '챕터북', '지식책', '소설', '기타'],
-  korean: ['그림책', '문학', '지식책', '기타']
+  korean: ['그림책', '문학', '지식책', '만화', '기타']
 };
+/* 39734 캡처의 화사한 멀티 컬러 팔레트 (2027-01-01) */
 const STAT_KIND_COLOR = {
-  '그림책': '#fb7185', '그림책같은리더스': '#fb923c', '리더스': '#34d399',
-  '챕터북': '#38bdf8', '문학': '#a78bfa', '지식책': '#818cf8',
-  '소설': '#60a5fa', '기타': '#94a3b8'
+  '챕터북': '#06b6d4', '그림책': '#f43f5e', '지식책': '#8b5cf6',
+  '그림책같은리더스': '#f59e0b', '리더스': '#84cc16',
+  '문학': '#8b5cf6', '만화': '#f59e0b', '소설': '#94a3b8', '기타': '#cbd5e1'
 };
+/* 화면에 보이는 종류 이름 — 캡처처럼 '그림책같은리더스북' · '리더스북' */
+const STAT_KIND_LABEL = { '그림책같은리더스': '그림책같은리더스북', '리더스': '리더스북' };
+function statKindLabel(k) { return STAT_KIND_LABEL[k] || k; }
 
 /* 책 한 권의 종류 — 영어책은 kind(비어 있으면 category에서 추론),
    한글책은 kind·field 기준. 이름이 조금 다르면 통일한다 */
@@ -3115,7 +3172,6 @@ function renderStatAnalysis(rs) {
   box.hidden = !on;
   if (!on) return;
   renderStatMatrix(rs);
-  renderStatKindView(rs);
 }
 
 /* ---------- ① 단계별 보기 — 월 × 단계 표 ---------- */
@@ -3207,34 +3263,34 @@ function renderStatKindView(rs) {
   const catLabel = ko ? '한글책' : '영어책';
   if (title) title.textContent = catLabel + ' 종류별 보기';
 
-  /* 연도 선택 — 실제 읽음 기록이 있는 연도들(최신순) + 전체 */
+  /* 학년도 선택 — 읽음 기록이 있는 학년도(최신순) */
   const dated = rs.filter(r => r.date);
-  const years = [...new Set(dated.map(r => r.date.slice(0, 4)))].sort().reverse();
-  const latest = years[0] || String(CUR_YEAR);
-  if (ui.statKindYear !== 'all' && !years.includes(ui.statKindYear)) ui.statKindYear = latest;
-  const year = ui.statKindYear;
+  const curSY = schoolYearOf(new Date());
+  const sys = [...new Set(dated.map(r => syOf(r.date)))].sort((a, b) => a - b);
+  const syOpts = sys.length ? sys : [curSY];
+  let sy = +ui.statKindYear;
+  if (!sy || !syOpts.includes(sy)) sy = syOpts[syOpts.length - 1];
+  ui.statKindYear = sy;
   if (yearSel) {
-    const yOpts = (years.length ? years : [latest])
-      .map(y => `<option value="${y}">${y}년</option>`).join('') +
-      `<option value="all">전체</option>`;
+    const yOpts = syOpts.slice().reverse().map(y => `<option value="${y}">${y}학년도</option>`).join('');
     if (yearSel.innerHTML !== yOpts) yearSel.innerHTML = yOpts;
-    yearSel.value = year;
-    yearSel.setAttribute('aria-label', catLabel + ' 종류별 보기 연도');
+    yearSel.value = String(sy);
+    yearSel.setAttribute('aria-label', catLabel + ' 종류별 보기 학년도');
   }
 
-  const allowed = ['all', ...Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'))];
-  if (!allowed.includes(ui.statKindPeriod)) ui.statKindPeriod = curMonthStr();
+  const months = syMonths(sy);
+  const allowed = ['all', ...months.map(m => String(m.m))];
+  if (!allowed.includes(String(ui.statKindPeriod))) ui.statKindPeriod = 'all';
+  const per = String(ui.statKindPeriod);
   if (tabs) {
     const prevLeft = tabs.scrollLeft;
-    let th = `<button type="button" data-per="all" role="tab" aria-selected="${ui.statKindPeriod === 'all'}" class="${ui.statKindPeriod === 'all' ? 'on' : ''}">전체</button>`;
-    for (let i = 1; i <= 12; i++) {
-      const mm = String(i).padStart(2, '0');
-      const on = ui.statKindPeriod === mm;
-      th += `<button type="button" data-per="${mm}" role="tab" aria-selected="${on}" class="${on ? 'on' : ''}">${i}월</button>`;
+    let th = `<button type="button" data-per="all" role="tab" aria-selected="${per === 'all'}" class="${per === 'all' ? 'on' : ''}">12개월 전체</button>`;
+    for (const m of months) {
+      const on = per === String(m.m);
+      th += `<button type="button" data-per="${m.m}" role="tab" aria-selected="${on}" class="${on ? 'on' : ''}">${m.m}월</button>`;
     }
     tabs.innerHTML = th;
     tabs.scrollLeft = prevLeft;
-    /* 선택된(기본: 이번 달) 탭이 가로 스크롤 밖으로 잘리면 보이도록 맞춘다 */
     const onBtn = tabs.querySelector('button.on');
     if (onBtn) {
       const l = onBtn.offsetLeft, r = l + onBtn.offsetWidth;
@@ -3242,18 +3298,19 @@ function renderStatKindView(rs) {
       if (l < vl || r > vr) tabs.scrollLeft = Math.max(0, l - Math.floor((tabs.clientWidth - onBtn.offsetWidth) / 2));
     }
   }
-  const per = ui.statKindPeriod;
-  let filtered;
-  if (year === 'all') {
-    filtered = per === 'all' ? rs : dated.filter(r => r.date.slice(5, 7) === per);
+
+  const inSY = dated.filter(r => syOf(r.date) === sy);
+  let filtered, periodLabel;
+  if (per === 'all') {
+    filtered = inSY;
+    periodLabel = `${sy}학년도 (${sy}. 3 ~ ${sy + 1}. 2)`;
   } else {
-    filtered = per === 'all'
-      ? dated.filter(r => r.date.slice(0, 4) === year)
-      : dated.filter(r => r.date.slice(0, 4) === year && r.date.slice(5, 7) === per);
+    const mm = +per;
+    const y = mm >= 3 ? sy : sy + 1;
+    const prefix = `${y}-${String(mm).padStart(2, '0')}`;
+    filtered = inSY.filter(r => r.date.slice(0, 7) === prefix);
+    periodLabel = `${y}년 ${mm}월`;
   }
-  const periodLabel = year === 'all'
-    ? (per === 'all' ? '전체 기간' : `전체 기간 ${+per}월`)
-    : (per === 'all' ? `${year}년` : `${year}년 ${+per}월`);
 
   const cells = new Map();       // 단계 -> Map(종류 -> 값)
   const stageTotal = new Map();
@@ -3271,8 +3328,7 @@ function renderStatKindView(rs) {
     grand += v;
   }
   if (!grand) {
-    const emptyTxt = (year === 'all' && per === 'all') ? '아직 기록이 없어요.' : `${periodLabel}에 기록이 없어요.`;
-    wrap.innerHTML = `<p class="hint">${emptyTxt}</p>`;
+    wrap.innerHTML = `<p class="hint">${periodLabel}에 기록이 없어요.</p>`;
     if (bar) { bar.hidden = true; bar.innerHTML = ''; }
     if (legend) legend.innerHTML = '';
     if (hint) hint.textContent = '';
@@ -3291,25 +3347,25 @@ function renderStatKindView(rs) {
   }
   for (const st of stages) maxTotal = Math.max(maxTotal, stageTotal.get(st));
 
-  /* 세로 '계' 열은 맨 오른쪽 끝으로 (2026-12-22) — 단계 | 종류… | 계 */
-  let html = `<div class="stat-matrix-scroll"><table class="stat-kind-table unit-${ui.statUnit}"><thead><tr><th class="sm-corner">단계</th>`;
-  for (const k of kinds) html += `<th>${esc(k)}</th>`;
-  html += `<th>계(${w})</th></tr></thead><tbody>`;
+  /* 39734 컬럼 순서: 단계 | 계(쪽) | 그림책 | 그림책같은리더스북 | 리더스북 | 챕터북 | 지식책 … */
+  let html = `<div class="stat-matrix-scroll"><table class="stat-kind-table sg-table unit-${ui.statUnit}"><thead><tr><th class="sm-corner">단계</th><th>계(${w})</th>`;
+  for (const k of kinds) html += `<th>${esc(statKindLabel(k))}</th>`;
+  html += '</tr></thead><tbody>';
   for (const st of stages) {
     const mk = cells.get(st);
     const tot = stageTotal.get(st);
     html += `<tr><th class="sm-corner">${esc(st)}</th>`;
+    html += `<td class="kt-cell${tot === maxTotal ? ' sm-mx' : ''}"><b>${tot.toLocaleString()}</b><i>${statPct(tot, grand)}</i></td>`;
     for (const k of kinds) {
       const v = mk.get(k) || 0;
-      if (!v) { html += '<td class="kt-cell sm-z"><b>-</b><i></i></td>'; continue; }
+      if (!v) { html += '<td class="kt-cell sm-z"><b>-</b><i>-</i></td>'; continue; }
       html += `<td class="kt-cell${v === colMax[k] ? ' sm-mx' : ''}"><b>${v.toLocaleString()}</b><i>${statPct(v, kindTotal.get(k))}</i></td>`;
     }
-    html += `<td class="kt-cell${tot === maxTotal ? ' sm-mx' : ''}"><b>${tot.toLocaleString()}</b><i>${statPct(tot, grand)}</i></td>`;
     html += '</tr>';
   }
   html += '</tbody><tfoot><tr class="sm-total"><th class="sm-corner">계</th>';
-  for (const k of kinds) html += `<td class="kt-cell"><b>${kindTotal.get(k).toLocaleString()}</b><i>100%</i></td>`;
   html += `<td class="kt-cell"><b>${grand.toLocaleString()}</b><i>100%</i></td>`;
+  for (const k of kinds) html += `<td class="kt-cell"><b>${kindTotal.get(k).toLocaleString()}</b><i>100%</i></td>`;
   html += '</tr></tfoot></table></div>';
   wrap.innerHTML = html;
 
@@ -3318,24 +3374,16 @@ function renderStatKindView(rs) {
     bar.hidden = false;
     bar.innerHTML = byDesc.map(k => {
       const pct = kindTotal.get(k) / grand * 100;
-      return `<span class="kb-seg" style="width:${pct.toFixed(2)}%;background:${STAT_KIND_COLOR[k] || '#9ca3af'}" title="${esc(k)} ${pct.toFixed(1)}%"></span>`;
+      return `<span class="kb-seg" style="width:${pct.toFixed(2)}%;background:${STAT_KIND_COLOR[k] || '#9ca3af'}" title="${esc(statKindLabel(k))} ${pct.toFixed(1)}%"></span>`;
     }).join('');
   }
   if (legend) {
     legend.innerHTML = byDesc.map(k => {
       const v = kindTotal.get(k);
-      return `<div class="kl-item"><i style="background:${STAT_KIND_COLOR[k] || '#9ca3af'}"></i><span><b>${esc(k)}</b> (${v.toLocaleString()}${w} / ${statPct(v, grand)})</span></div>`;
+      return `<div class="kl-item"><i style="background:${STAT_KIND_COLOR[k] || '#9ca3af'}"></i><span><b>${esc(statKindLabel(k))}</b> (${v.toLocaleString()}${w}/${statPct(v, grand)})</span></div>`;
     }).join('');
   }
-  if (hint) {
-    if (year === 'all' && per === 'all') {
-      hint.textContent = `전체 기간 누적(날짜 없는 기존 읽음 표시 포함) · 퍼센트는 각 종류·계 합계에서 차지하는 비율이에요.`;
-    } else if (year === 'all') {
-      hint.textContent = `${periodLabel} 누적(모든 연도, 날짜 있는 기록만) · 퍼센트는 각 종류·계 합계에서 차지하는 비율이에요.`;
-    } else {
-      hint.textContent = `${periodLabel} 기록 · 퍼센트는 각 종류·계 합계에서 차지하는 비율이에요.`;
-    }
-  }
+  if (hint) hint.textContent = `${periodLabel} · 퍼센트는 각 종류·계 합계에서 차지하는 비율이에요.`;
 }
 
 /* ============================================================ 집중듣기 · 흘려듣기 통계 */
@@ -3359,15 +3407,19 @@ function listenEntriesFor(who) {
 function listenStatRows(who) {
   const rows = [];
   if (ui.statCat === 'stream') {
-    for (const r of streamHistoryEntriesFor(who)) {
-      const min = +r.min || 0;
-      if (!(min > 0)) continue;
-      rows.push({
-        date: r.date || r.noteDate || '', min,
-        title: r.title || '흘려듣기',
-        key: r.stage || (r.kind === 'audio' ? '오디오 흘려듣기' : '영상'),
-        kind: r.kind || 'video', memo: r.memo || ''
-      });
+    /* 흘려듣기 — 항목별 묶음(streamHistoryEntriesFor)의 날짜별 logs 를 한 줄씩 펌친다 (2027-01-01) */
+    for (const g of streamHistoryEntriesFor(who)) {
+      for (const lg of (g.logs || [])) {
+        const min = +lg.min || 0;
+        if (!(min > 0)) continue;
+        const date = lg.date || lg.noteDate || '';
+        rows.push({
+          date, min,
+          title: g.title || '흘려듣기',
+          key: g.stage || (g.kind === 'audio' ? '오디오 흘려듣기' : '영상'),
+          kind: g.kind || 'video', memo: g.memo || ''
+        });
+      }
     }
   } else {
     for (const e of listenEntriesFor(who)) {
@@ -3414,170 +3466,166 @@ function minShort(min) {
   return r ? `${h}시간 ${r}분` : `${h}시간`;
 }
 
+/* ---------- 학년도(3월~다음해 2월) 도우미 (2027-01-01 통계 2차) ---------- */
+function syOf(ds) {
+  const d = parseDate(ds);
+  return isNaN(d.getTime()) ? schoolYearOf(new Date()) : schoolYearOf(d);
+}
+function syMonths(sy) {
+  const out = [];
+  for (let i = 0; i < 12; i++) {
+    const mm = ((2 + i) % 12) + 1;
+    const y = (2 + i) < 12 ? sy : sy + 1;
+    out.push({ y, m: mm, key: `${y}-${String(mm).padStart(2, '0')}`, label: `${mm}월` });
+  }
+  return out;
+}
+function syGradeTitle(who, sy) { return `${sy}학년도 · ${gradeText(who, parseDate(`${sy}-05-01`))}`; }
+function daysInMonth(y, m) { return new Date(y, m, 0).getDate(); }
+/* 시간 표기 — 9m · 1h 21m · 4h 46m (캡처 39724·39732·39738 처럼 h/m 만) */
+function fmtHMShort(min) {
+  const m = Math.round(Math.abs(min || 0));
+  if (!m) return '0m';
+  const h = Math.floor(m / 60), r = m % 60;
+  if (!h) return `${r}m`;
+  return r ? `${h}h ${r}m` : `${h}h`;
+}
+function monthShift(mk, delta) {
+  const [y, m] = mk.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+/* 집중듣기(J1~J10) · 흘려듣기(JD1~JD10) 단계 키 — 단계가 없으면 'J-' */
+function listenStageKey(r, isStream) {
+  const k = String(r.key || '').trim();
+  if (isStream) {
+    const m = k.match(/^JD(\d+)$/);
+    if (m && r.kind !== 'audio') return 'JD' + (+m[1]);
+    return 'J-';
+  }
+  const m = k.match(/^J(\d+)$/);
+  return m ? 'J' + (+m[1]) : 'J-';
+}
+
+/* 시간 축 — 최대 시간(시간 단위)을 5칸 이하의 반듯한 눈금으로 */
+function hoursAxis(maxHours) {
+  const steps = [1, 2, 3, 4, 5, 10, 15, 20, 25, 50, 100, 200, 500, 1000];
+  let step = steps[steps.length - 1];
+  for (const s of steps) { if (maxHours <= s * 5) { step = s; break; } }
+  const top = Math.max(step, Math.ceil(maxHours / step) * step);
+  return { step, top, div: Math.max(1, Math.round(top / step)) };
+}
+
+/* 달별 시간 직각 막대 + 가로 기준선(눈금선) — 39732 · 39738 */
+function renderMonthBars(box, months, mins) {
+  if (!box) return;
+  const maxH = Math.max(0, ...mins) / 60;
+  const axis = hoursAxis(Math.max(1, maxH));
+  const ticks = []; for (let i = 0; i <= axis.div; i++) ticks.push(i * axis.step);
+  const grid = ticks.map(t => `<i class="mc-gl" style="bottom:${(t / axis.top * 100).toFixed(2)}%"></i>`).join('');
+  const cols = months.map((mo, i) => {
+    const h = mins[i] / 60;
+    const pct = Math.min(100, h / axis.top * 100);
+    const val = mins[i] > 0 ? (h >= 10 ? Math.round(h) : Math.round(h * 10) / 10) : '';
+    return `<div class="mb-col"><span class="mb-val">${val}</span><i class="mb-bar" style="height:${Math.max(0, pct).toFixed(1)}%"></i></div>`;
+  }).join('');
+  const labs = months.map(mo => `<span>${mo.label}</span>`).join('');
+  const ylabs = ticks.slice().reverse().map(t => `<span>${t}</span>`).join('');
+  box.innerHTML = `
+    <div class="mchart-grid-area">
+      <div class="mchart-y">${ylabs}</div>
+      <div class="mchart-plot">${grid}<div class="mchart-bars">${cols}</div></div>
+    </div>
+    <div class="mchart-x"><span class="mchart-ygap"></span><div class="mchart-xlabels">${labs}</div></div>`;
+}
+
+/* 집중듣기 · 흘려듣기 — 연도별 조회 + 달별 시간 직각 막대·기준선 + 12개월 단계별 표 (39732 · 39738) */
 function renderListenStats() {
   const label = statCatLabel();
   const isStream = ui.statCat === 'stream';
-  const rows = listenStatRows(ui.who);
+  const who = ui.who === 'jiu' ? 'jiu' : 'eunwoo';
+  const rows = listenStatRows(who);
   const dated = rows.filter(r => r.date);
-  const total = rows.reduce((s, r) => s + r.min, 0);
-  const today = todayStr();
-  const monthMin = dated.filter(r => r.date.slice(0, 7) === today.slice(0, 7)).reduce((s, r) => s + r.min, 0);
-  const days = new Set(dated.map(r => r.date)).size;
+  const curSY = schoolYearOf(new Date());
+  const dataSY = [...new Set(dated.map(r => syOf(r.date)))];
+  let minSY = curSY, maxSY = curSY;
+  for (const y of dataSY) { if (y < minSY) minSY = y; if (y > maxSY) maxSY = y; }
+  let sy = +ui.statListenSY || curSY;
+  if (sy < minSY) sy = minSY;
+  if (sy > maxSY) sy = maxSY;
+  ui.statListenSY = sy;
 
-  /* 2027-01-01: 총시간·이번달·기록한 날 요약 카드는 없앴다 (아래 그래프·기간별 기록만) */
-  const kpis = $('#listenKpis');
-  if (kpis) { kpis.innerHTML = ''; kpis.hidden = true; }
+  const months = syMonths(sy);
+  const sum = {}; months.forEach(mo => { sum[mo.key] = 0; });
+  const stageMonth = new Map();
+  for (const r of dated) {
+    const key = String(r.date).slice(0, 7);
+    if (!(key in sum)) continue;
+    sum[key] += r.min;
+    const stg = listenStageKey(r, isStream);
+    if (!stageMonth.has(stg)) stageMonth.set(stg, {});
+    const m = stageMonth.get(stg);
+    m[key] = (m[key] || 0) + r.min;
+  }
+  const yearTotal = months.reduce((s, mo) => s + sum[mo.key], 0);
+
+  const lab = $('#listenSyLab');
+  if (lab) lab.textContent = syGradeTitle(who, sy);
+  $$('#listenSyNav .sy-btn').forEach(b => {
+    const dir = +b.dataset.sy;
+    b.disabled = dir < 0 ? sy <= minSY : sy >= maxSY;
+  });
+  const ty = $('#listenYearTitle'); if (ty) ty.textContent = `월별 ${label} 시간`;
+  const td = $('#listenDistTitle'); if (td) td.textContent = `${label} 단계별 보기`;
+
+  renderMonthBars($('#chartListenMonth'), months, months.map(mo => sum[mo.key]));
 
   const note = $('#listenNote');
-  if (note) note.textContent = rows.length
-    ? `막대 숫자는 시간이에요 (2.5 = 2시간 30분) · ${whoName(ui.who)} ${label} 기록 ${rows.length.toLocaleString()}건`
-    : `아직 ${label} 기록이 없어요. 책벌레 > ${label}에서 시간을 남기면 여기에 쌓여요.`;
+  if (note) note.textContent = yearTotal
+    ? `막대 숫자는 시간이에요 (2.5 = 2h 30m) · ${whoName(who)} ${label} 기록 ${dated.length.toLocaleString()}건`
+    : `이 학년도에는 ${label} 기록이 없어요. 책벌레 > ${label}에서 시간을 남기면 여기에 쌓여요.`;
 
-  const ty = $('#listenYearTitle'); if (ty) ty.innerHTML = `연도별 ${label} 시간 <span class="muted">(시간)</span>`;
-  const tm = $('#listenMonthTitle'); if (tm) tm.textContent = `월별 ${label} 시간 (시간)`;
-  const tw = $('#listenWeekTitle'); if (tw) tw.innerHTML = `주별 ${label} 시간 <span class="muted">(최근 12주)</span>`;
-  const td = $('#listenDistTitle'); if (td) td.textContent = isStream ? '단계·유형별 흘려듣기 시간' : '단계별 집중듣기 시간';
+  /* 단계 줄: J10~J1(흘려듣기는 JD10~JD1) + 기록에만 있는 단계 + J- */
+  const prefix = isStream ? 'JD' : 'J';
+  const base = []; for (let i = 10; i >= 1; i--) base.push(prefix + i);
+  const extra = [...stageMonth.keys()].filter(s => s !== 'J-' && !base.includes(s))
+    .sort((a, b) => (+String(b).replace(/\D/g, '') || 0) - (+String(a).replace(/\D/g, '') || 0) || a.localeCompare(b));
+  const stages = base.concat(extra, ['J-']);
 
-  renderListenYearChart(rows);
-  renderListenMonthChart(rows);
-  renderListenWeekChart(rows);
-  renderListenDist(rows);
-  renderListenPeriodList(ui.period);
-}
+  /* 학년도 지난 날수 — 계 열의 일평균 = 연간 총시간 ÷ 지난 날수 */
+  const start = parseDate(`${sy}-03-01`);
+  const end = sy < curSY ? new Date(sy + 1, 2, 0) : parseDate(todayStr());
+  const elapsed = Math.max(1, Math.round((end - start) / 86400000) + 1);
 
-function listenBar(label, v, max, key, kind, periodLabel) {
-  const el = barEl(label, v, max, ui.period && ui.period.kind === kind && ui.period.key === key, 'hrs', hrsBar);
-  el.onclick = () => { ui.period = { kind, key, label: periodLabel }; renderStats(); };
-  return el;
-}
+  const cellOf = v => v > 0 ? fmtHMShort(v) : '<span class="smt-z">-</span>';
 
-function renderListenYearChart(rows) {
-  const sums = new Map();
-  for (const r of rows) {
-    if (!r.date) continue;
-    const y = r.date.slice(0, 4);
-    sums.set(y, (sums.get(y) || 0) + r.min);
+  let html = `<div class="stat-matrix-scroll"><table class="stat-sy-table lst-table">`;
+  html += `<thead><tr><th class="smt-corner" rowspan="2">단계</th>`;
+  html += `<th class="smt-yr" colspan="10">${sy}년</th><th class="smt-yr" colspan="2">${sy + 1}년</th>`;
+  html += `<th class="smt-annual" rowspan="2">계<br><span>(시간)</span></th></tr><tr>`;
+  for (const mo of months) html += `<th class="smt-mo">${mo.label}</th>`;
+  html += `</tr></thead><tbody>`;
+  for (const st of stages) {
+    const m = stageMonth.get(st) || {};
+    let tot = 0; for (const mo of months) tot += (m[mo.key] || 0);
+    html += `<tr class="lst-stage${st === 'J-' ? ' lst-none' : ''}"><th class="smt-corner smt-rh">${esc(st)}</th>`;
+    for (const mo of months) html += `<td>${cellOf(m[mo.key] || 0)}</td>`;
+    html += `<td class="smt-annual">${cellOf(tot)}</td></tr>`;
   }
-  const years = [...sums.keys()].sort();
-  const max = Math.max(1, ...sums.values());
-  const box = $('#chartListenYear');
-  if (!box) return;
-  box.innerHTML = '';
-  if (!years.length) { box.innerHTML = '<p class="hint">아직 기록이 없어요.</p>'; return; }
-  for (const y of years) {
-    box.appendChild(listenBar(y + '년', sums.get(y), max, y, 'year', y + '년'));
+  html += `<tr class="lst-total"><th class="smt-corner smt-rh">총시간</th>`;
+  for (const mo of months) html += `<td>${cellOf(sum[mo.key])}</td>`;
+  html += `<td class="smt-annual">${cellOf(yearTotal)}</td></tr>`;
+  html += `<tr class="lst-avg"><th class="smt-corner smt-rh">일평균</th>`;
+  for (const mo of months) {
+    html += `<td>${sum[mo.key] > 0 ? fmtHMShort(sum[mo.key] / daysInMonth(mo.y, mo.m)) : '<span class="smt-z">-</span>'}</td>`;
   }
-}
-
-function renderListenMonthChart(rows) {
-  const sel = $('#listenYearSel');
-  const box = $('#chartListenMonth');
-  if (!sel || !box) return;
-  const years = [...new Set(rows.filter(r => r.date).map(r => r.date.slice(0, 4)))].sort().reverse();
-  if (!years.includes(ui.listenYear)) ui.listenYear = years[0] || String(CUR_YEAR);
-  sel.innerHTML = (years.length ? years : [String(CUR_YEAR)])
-    .map(y => `<option value="${y}"${y === ui.listenYear ? ' selected' : ''}>${y}년</option>`).join('');
-  const sums = Array(12).fill(0);
-  for (const r of rows) {
-    if (r.date && r.date.slice(0, 4) === ui.listenYear) sums[+r.date.slice(5, 7) - 1] += r.min;
-  }
-  const max = Math.max(1, ...sums);
-  box.innerHTML = '';
-  sums.forEach((v, i) => {
-    const key = `${ui.listenYear}-${String(i + 1).padStart(2, '0')}`;
-    box.appendChild(listenBar((i + 1) + '월', v, max, key, 'month', `${ui.listenYear}년 ${i + 1}월`));
-  });
-}
-
-function renderListenWeekChart(rows) {
-  const box = $('#chartListenWeek');
-  if (!box) return;
-  const byWeek = new Map();
-  for (const r of rows) {
-    if (!r.date) continue;
-    const w = weekStartOf(r.date);
-    byWeek.set(w, (byWeek.get(w) || 0) + r.min);
-  }
-  const weeks = [];
-  let cur = weekStartOf(todayStr());
-  for (let i = 0; i < 12; i++) {
-    const d = parseDate(cur); weeks.unshift(cur); d.setDate(d.getDate() - 7); cur = todayStr(d);
-  }
-  const vals = weeks.map(w => byWeek.get(w) || 0);
-  const max = Math.max(1, ...vals);
-  box.innerHTML = '';
-  weeks.forEach((w, i) => {
-    const d = parseDate(w);
-    const label = `${d.getMonth() + 1}/${d.getDate()}`;
-    box.appendChild(listenBar(label, vals[i], max, w, 'week', `${label} 주 (${w} 시작)`));
-  });
-}
-
-function renderListenDist(rows) {
-  const label = statCatLabel();
-  const isStream = ui.statCat === 'stream';
-  const groups = new Map();
-  for (const r of rows) {
-    const k = r.key || (isStream ? '구분 없음' : '일반/직접입력');
-    groups.set(k, (groups.get(k) || 0) + r.min);
-  }
-  const keys = [...groups.keys()].filter(k => groups.get(k) > 0)
-    .sort((a, b) => isStream ? groups.get(b) - groups.get(a) : cmpLevel(a, b));
-  const max = Math.max(1, ...groups.values());
+  html += `<td class="smt-annual">${yearTotal > 0 ? fmtHMShort(yearTotal / elapsed) : '<span class="smt-z">-</span>'}</td></tr>`;
+  html += `</tbody></table></div>`;
   const box = $('#chartListenDist');
-  if (!box) return;
-  box.innerHTML = '';
-  const note = $('#listenDistNote');
-  if (note) {
-    note.textContent = isStream
-      ? '영상은 잠수네 단계(JD), 오디오 흘려듣기는 유형으로 묶었어요 · 막대는 시간'
-      : '책 단계(J)별로 묶었고, 책을 고르지 않은 기록은 일반/직접입력이에요 · 막대는 시간';
-  }
-  if (!keys.length) { box.innerHTML = `<p class="hint">아직 ${label} 기록이 없어요.</p>`; return; }
-  for (const k of keys) {
-    const n = groups.get(k);
-    const el = document.createElement('div');
-    el.className = 'hbar' + (ui.period && ui.period.kind === 'stage' && ui.period.key === k ? ' on' : '');
-    el.innerHTML = `<div class="lb">${esc(k)}</div>
-      <div class="tr"><div class="fl" style="width:${Math.round(n / max * 100)}%"></div></div>
-      <div class="nm">${minShort(n)}</div>`;
-    el.onclick = () => { ui.period = { kind: 'stage', key: k, label: k }; renderStats(); };
-    box.appendChild(el);
-  }
-}
-
-function renderListenPeriodList(p) {
-  const label = statCatLabel();
-  const title = $('#listenPeriodTitle');
-  const box = $('#listenPeriodList');
-  if (!box) return;
-  if (!p) {
-    if (title) title.textContent = '선택한 기간의 기록';
-    box.innerHTML = '<p class="muted">막대를 누르면 그 기간의 기록이 나옵니다.</p>';
-    return;
-  }
-  const rows = listenStatRows(ui.who).filter(r => {
-    if (p.kind === 'year') return !!r.date && r.date.slice(0, 4) === p.key;
-    if (p.kind === 'month') return !!r.date && r.date.slice(0, 7) === p.key;
-    if (p.kind === 'week') return !!r.date && weekStartOf(r.date) === p.key;
-    if (p.kind === 'stage') return (r.key || '') === p.key;
-    return false;
-  });
-  const total = rows.reduce((s, r) => s + r.min, 0);
-  if (title) title.textContent = `${p.label} · ${rows.length.toLocaleString()}건 · ${fmtHM(total)}`;
-  if (!rows.length) {
-    box.innerHTML = `<p class="hint">이 기간에 ${label} 기록이 없어요.</p>`;
-    return;
-  }
-  box.innerHTML = '';
-  for (const r of rows) {
-    const el = document.createElement('div');
-    el.className = 'td-row';
-    const sub = r.kind === 'audio' ? '오디오' : r.kind === 'video' ? '영상' : (r.key || '');
-    el.innerHTML = `<span class="tname">${esc(fmtDate(r.date) || '날짜 없음')} · ${esc(r.title)}${sub ? ` <span class="muted" style="font-weight:600">(${esc(sub)})</span>` : ''}</span>
-      <span class="tval">${minShort(r.min)}</span>`;
-    box.appendChild(el);
-  }
+  if (box) box.innerHTML = html;
+  const dnote = $('#listenDistNote');
+  if (dnote) dnote.textContent = `${syGradeTitle(who, sy)} · 3월~다음해 2월 12개월 · 일평균은 그 달의 날수(계는 학년도 지난 날수)로 나눈 값이에요 · 막대는 시간`;
 }
 
 /* ============================================================ 설정 */
@@ -3618,9 +3666,14 @@ function renderPfSubjectSettings() {
       ${PF_LOCKED_SUBS.has(s.id) ? '<span class="pf-subj-locked">책벌레 연동</span>' : ''}
     </div>`).join('');
   const info = $('#pfSubjInfo');
-  if (info) info.textContent = `${whoName(who)} 과목 ${list.length}개 · 포트폴리오 화면 위쪽 '과목 설정'에서 아이별로 추가·이름 변경·순서 변경·숨김을 할 수 있어요 (수정한 날부터 적용)`;
+  if (info) info.textContent = `${whoName(who)} 과목 ${list.length}개 · 아래 '과목 설정 열기'로 아이별로 추가·이름 변경·순서 변경·숨김을 할 수 있어요 (수정한 날부터 적용)`;
   const btn = $('#btnPfSubjOpen');
-  if (btn) btn.onclick = () => { showView('portfolio'); window.pfOpenSubjPanel && window.pfOpenSubjPanel(); };
+  if (btn) btn.onclick = () => {
+    if (pfSubjPanelOpen && pfSubjDraft && pfSubjDraft.who === who) { pfCloseSubjPanel(); return; }
+    pfOpenSubjPanel(who);
+    const p = $('#pfSubjPanel');
+    if (p) { try { p.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }
+  };
 }
 
 function wirePfSubjectSettings() {
@@ -4795,46 +4848,320 @@ function renderMiniCalendar() {
   }
 }
 
-/* ============================================================ 시간 통계 */
-function renderTimeStats() {
-  const who = ui.who || 'eunwoo';
-  const notes = Store.listNotes(who);
-  const thisMonthStr = todayStr().slice(0, 7);
-  /* 아이별 날짜 버전 과목 + 예전 기록에만 남은 과목까지 합산 대상 */
+/* ============================================================ 학습 시간 통계 2차 (2027-01-01)
+   일 평균(39724) · 월간(39726) · 그래프 — 학년도(3월~다음해 2월) 12개월, '분' 대신 h/m 표기 */
+function statTimeWho() { return ui.who === 'jiu' ? 'jiu' : 'eunwoo'; }
+
+/* 날짜별 과목 시간 색인 — pfSubjectMin(책벌레 연동·직접 수정 우선) + 날짜 버전 그룹 */
+function statTimeIndex(who, notes) {
   const metas = pfStatsMeta(who, notes);
-
-  let thisMonthTotal = 0;
-  let thisMonthEng = 0;
-  let thisMonthOther = 0;
-  const attendedDates = new Set();
-
-  notes.forEach(n => {
-    let daySum = 0;
-    const isThisMonth = n.date && n.date.startsWith(thisMonthStr);
+  const metaById = new Map(metas.map(s => [s.id, s]));
+  const days = new Map();
+  for (const n of (notes || [])) {
+    if (!n || !n.date) continue;
+    let total = 0, eng = 0; const byId = {};
     for (const s of metas) {
       const m = pfSubjectMin(n, s.id);
-      daySum += m;
-      if (isThisMonth) {
-        thisMonthTotal += m;
-        if (pfGroupOn(who, n.date, s.id) === 'english') thisMonthEng += m;
-        else thisMonthOther += m;
-      }
+      if (!(m > 0)) continue;
+      byId[s.id] = (byId[s.id] || 0) + m;
+      total += m;
+      if (pfGroupOn(who, n.date, s.id) === 'english') eng += m;
     }
-    if (isThisMonth && daySum > 0) attendedDates.add(n.date);
-  });
+    if (!total) continue;
+    const cur = days.get(n.date);
+    if (cur) { cur.total += total; cur.eng += eng; for (const k in byId) cur.byId[k] = (cur.byId[k] || 0) + byId[k]; }
+    else days.set(n.date, { total, eng, byId });
+  }
+  return { metas, metaById, days };
+}
 
-  const kpiBox = $('#timeKpis');
-  if (kpiBox) {
-    kpiBox.innerHTML = `
-      <div class="kpi"><div class="v">${fmtHM(thisMonthTotal)}</div><div class="k">이번 달 전체 학습</div></div>
-      <div class="kpi"><div class="v">${fmtHM(thisMonthEng)}</div><div class="k">영어 총시간</div></div>
-      <div class="kpi"><div class="v">${fmtHM(thisMonthOther)}</div><div class="k">영어 外 총시간</div></div>
-      <div class="kpi"><div class="v">${attendedDates.size}일</div><div class="k">학습노트 작성</div></div>`;
+/* 과목 표시 이름 — 39724 · 39726 캡처처럼 */
+function statSubjectLabel(id) {
+  const map = {
+    video: '흘려듣기', engListen: '집중듣기', engRead: '영어책읽기', engWorkbook: '영어 워크북',
+    koreanRead: '한글책읽기', math: '수학', exercise: '운동', piano: '피아노', violin: '바이올린'
+  };
+  return map[id] || null;
+}
+function statSubjectName(idx, id) {
+  if (id === 'koreanRead') return '한글책읽기';
+  const fixed = statSubjectLabel(id);
+  if (fixed) return fixed;
+  const m = idx.metaById.get(id);
+  return m ? (pfShortName(m.name) || m.name || id) : id;
+}
+
+/* 일 평균 표의 과목 줄 — 39724 순서 */
+function statDailyRows(who, idx) {
+  const today = todayStr();
+  const cur = pfSubjectsOn(who, today);
+  const used = new Set();
+  const rows = [];
+  const hasRec = id => { for (const d of idx.days.values()) if (d.byId[id]) return true; return false; };
+  const push = id => {
+    if (used.has(id)) return;
+    used.add(id);
+    rows.push({ key: id, label: statSubjectName(idx, id), kind: 'sub', ids: [id] });
+  };
+  ['video', 'engListen', 'engRead', 'engWorkbook'].forEach(push);
+  rows.push({ key: 'engSub', label: '영어 소계', kind: 'engSub', ids: [] });
+  ['koreanRead', 'math', 'exercise'].forEach(push);
+  /* 마지막 전용 과목(은우 피아노 · 지우 바이올린)과 그 밖의 현재 과목 — 영어 영역 과목은 소계에 들어간다 */
+  for (const s of cur) {
+    if (used.has(s.id)) continue;
+    if (s.group === 'english') continue;
+    push(s.id);
+  }
+  /* 지금 설정엔 없지만 옛 기록에 남은 과목(숨김·이름 변경 전) */
+  for (const s of idx.metas) {
+    if (used.has(s.id)) continue;
+    if (pfGroupOn(who, today, s.id) === 'english') continue;
+    if (!hasRec(s.id)) continue;
+    push(s.id);
+  }
+  rows.push({ key: 'total', label: '총시간', kind: 'total', ids: [] });
+  return rows;
+}
+function statRowMinOfDay(day, row) {
+  if (row.kind === 'engSub') return day.eng;
+  if (row.kind === 'total') return day.total;
+  let s = 0;
+  for (const id of row.ids) s += (day.byId[id] || 0);
+  return s;
+}
+
+/* 일 평균 (39724) — 왼쪽 구분 고정 + 12개월(3월~다음해 2월) + 연간(총기록일) */
+function renderTimeDaily(who, notes) {
+  const box = $('#statTimeDaily');
+  if (!box) return;
+  const idx = statTimeIndex(who, notes);
+  const curSY = schoolYearOf(new Date());
+  const dataSY = [...new Set([...idx.days.keys()].map(d => syOf(d)))].sort((a, b) => a - b);
+  const minSY = Math.min(curSY, ...(dataSY.length ? dataSY : [curSY]));
+  const maxSY = curSY;
+  let sy = +ui.statDailySY || (dataSY.length ? Math.max(...dataSY) : curSY);
+  if (sy < minSY) sy = minSY;
+  if (sy > maxSY) sy = maxSY;
+  ui.statDailySY = sy;
+  const months = syMonths(sy);
+  const rows = statDailyRows(who, idx);
+
+  const monthAgg = months.map(mo => {
+    const days = [];
+    for (const [ds, obj] of idx.days) if (ds.slice(0, 7) === mo.key) days.push(obj);
+    return { mo, n: days.length, byRow: rows.map(r => days.reduce((s, d) => s + statRowMinOfDay(d, r), 0)) };
+  });
+  const yearDays = monthAgg.reduce((s, m) => s + m.n, 0);
+  const yearByRow = rows.map((r, i) => monthAgg.reduce((s, m) => s + m.byRow[i], 0));
+
+  let html = `<div class="sy-nav-row sy-nav-daily">
+    <button type="button" class="sy-btn" data-daily-sy="-1" aria-label="이전 학년도"${sy <= minSY ? ' disabled' : ''}>‹</button>
+    <div class="sy-title">${esc(syGradeTitle(who, sy))}</div>
+    <button type="button" class="sy-btn" data-daily-sy="1" aria-label="다음 학년도"${sy >= maxSY ? ' disabled' : ''}>›</button>
+  </div>
+  <p class="hint">*월별 &lt;기록일수&gt;를 누르면 그 달 월간 보기로 이동합니다.</p>`;
+
+  html += `<div class="stat-matrix-scroll"><table class="stat-sy-table smt-daily">`;
+  html += `<thead><tr><th class="smt-corner" rowspan="2">구분</th><th class="smt-yr" colspan="10">${sy}년</th><th class="smt-yr" colspan="2">${sy + 1}년</th><th class="smt-annual" rowspan="2">연간<br><span>(총기록일)</span></th></tr><tr>`;
+  for (const mo of months) html += `<th class="smt-mo">${mo.label}</th>`;
+  html += `</tr></thead><tbody>`;
+  html += `<tr class="smt-row-rec"><th class="smt-corner smt-rh">기록일수</th>`;
+  monthAgg.forEach(m => {
+    html += m.n
+      ? `<td class="smt-days" data-month="${m.mo.key}" role="button" tabindex="0">${m.n}일</td>`
+      : `<td class="smt-z" data-month="${m.mo.key}">-</td>`;
+  });
+  html += `<td class="smt-annual smt-days-tot">(${yearDays}일)</td></tr>`;
+
+  rows.forEach((r, i) => {
+    const cls = r.kind === 'total' ? 'smt-row-total' : r.kind === 'engSub' ? 'smt-row-engsub' : 'smt-row-sub';
+    html += `<tr class="${cls}" data-row="${esc(r.key)}"><th class="smt-corner smt-rh">${esc(r.label)}</th>`;
+    monthAgg.forEach(m => {
+      const tot = m.byRow[i];
+      if (!m.n || !tot) { html += '<td class="smt-z">-</td>'; return; }
+      const v = Math.round(tot / m.n);
+      html += `<td class="smt-val">${v > 0 ? fmtHMShort(v) : '&lt;1m'}</td>`;
+    });
+    const ytot = yearByRow[i];
+    let ytxt = '-';
+    if (yearDays && ytot) { const v = Math.round(ytot / yearDays); ytxt = v > 0 ? fmtHMShort(v) : '&lt;1m'; }
+    html += `<td class="smt-annual smt-val">${ytxt}</td></tr>`;
+  });
+  html += `</tbody></table></div>`;
+  html += `<p class="hint">일 평균 = 그 달 기록한 날 기준 과목별 하루 평균이에요. 연간은 1년 기록일수로 나눈 값 (예: 1h 21m · 4h 46m).</p>`;
+  box.innerHTML = html;
+
+  $$('#statTimeDaily .sy-btn[data-daily-sy]').forEach(b => {
+    b.onclick = () => { ui.statDailySY = sy + (+b.dataset.dailySy); renderTimeStats(); };
+  });
+  $$('#statTimeDaily td[data-month]').forEach(td => {
+    const go = () => { ui.statMonth = td.dataset.month; ui.statMonthFilter = 'all'; ui.statTimeSub = 'month'; renderTimeStats(); };
+    td.onclick = go;
+    td.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+  });
+}
+
+/* 월간 (39726) — 과목별 진행률 직각 막대(진행일수 · 안한 날 · %) + 월간 학습시간 달력 */
+function renderTimeMonth(who, notes) {
+  const box = $('#statTimeMonth');
+  if (!box) return;
+  const idx = statTimeIndex(who, notes);
+  const curM = todayStr().slice(0, 7);
+  const dataMonths = [...new Set([...idx.days.keys()].map(d => d.slice(0, 7)))].sort();
+  if (!ui.statMonth || !/^\d{4}-\d{2}$/.test(ui.statMonth)) {
+    ui.statMonth = dataMonths.includes(curM) ? curM : (dataMonths[dataMonths.length - 1] || curM);
+  }
+  if (ui.statMonth > curM) ui.statMonth = curM;
+  if (dataMonths.length && ui.statMonth < dataMonths[0]) ui.statMonth = dataMonths[0];
+  const [Y, M] = ui.statMonth.split('-').map(Number);
+  const dim = daysInMonth(Y, M);
+  const isCurMonth = ui.statMonth === curM;
+  const elapsedDays = isCurMonth ? new Date().getDate() : dim;
+  const monthSubs = pfSubjectsOn(who, `${Y}-${String(M).padStart(2, '0')}-${String(dim).padStart(2, '0')}`);
+
+  const monthDays = new Map();
+  for (const [ds, obj] of idx.days) if (ds.slice(0, 7) === ui.statMonth) monthDays.set(+ds.slice(8, 10), obj);
+  const doneOf = id => { let n = 0; for (const d of monthDays.values()) if (d.byId[id] > 0) n++; return n; };
+
+  /* 진행률 과목: 그 달에 기록이 있거나 핵심 연동 과목(4개)은 0이어도 보여 준다 */
+  const progSubs = [];
+  const seen = new Set();
+  for (const s of monthSubs) {
+    if (seen.has(s.id)) continue;
+    if (PF_LOCKED_SUBS.has(s.id) || doneOf(s.id) > 0) { progSubs.push(s); seen.add(s.id); }
+  }
+  for (const s of idx.metas) {
+    if (seen.has(s.id)) continue;
+    if (doneOf(s.id) > 0) { progSubs.push(s); seen.add(s.id); }
   }
 
+  const mnUnits = [{ key: 'all', label: '전체' }, { key: 'english', label: '영어' }];
+  for (const s of monthSubs) {
+    if (s.group === 'english') continue;
+    mnUnits.push({ key: s.id, label: statSubjectName(idx, s.id) });
+  }
+  if (!mnUnits.some(u => u.key === ui.statMonthFilter)) ui.statMonthFilter = 'all';
+
+  const prevM = monthShift(ui.statMonth, -1), nextM = monthShift(ui.statMonth, 1);
+  const prevY = monthShift(ui.statMonth, -12), nextY = monthShift(ui.statMonth, 12);
+  const nav = `<div class="month-nav">
+    <button type="button" class="mn-btn" data-mn="-12" aria-label="이전 해"${prevY < (dataMonths[0] || prevY) ? ' disabled' : ''}>«</button>
+    <button type="button" class="mn-btn" data-mn="-1" aria-label="이전 달"${prevM < (dataMonths[0] || prevM) ? ' disabled' : ''}>‹</button>
+    <div class="mn-title">${Y}년 ${M}월</div>
+    <button type="button" class="mn-btn" data-mn="1" aria-label="다음 달"${nextM > curM ? ' disabled' : ''}>›</button>
+    <button type="button" class="mn-btn" data-mn="12" aria-label="다음 해"${nextY > curM ? ' disabled' : ''}>»</button>
+  </div>`;
+
+  const goal = Math.max(1, elapsedDays);
+  let progHtml = '';
+  for (const s of progSubs) {
+    const done = doneOf(s.id);
+    const miss = Math.max(0, goal - done);
+    const pct = Math.round(done / goal * 100);
+    const dh = done / goal * 100 * 0.84;
+    const mh = miss / goal * 100 * 0.84;
+    progHtml += `<div class="mp-col" data-sub="${esc(s.id)}">
+      <div class="mp-plot">
+        <div class="mp-pair">
+          <div class="mp-bw"><span class="mp-cnt">${done}</span><i class="mp-bar done" style="height:${dh.toFixed(1)}%"></i></div>
+          <div class="mp-bw"><span class="mp-cnt miss">${miss}</span><i class="mp-bar miss" style="height:${mh.toFixed(1)}%"></i></div>
+        </div>
+        <span class="mp-pct" style="bottom:${Math.max(1, dh - 14).toFixed(1)}%">${pct}%</span>
+      </div>
+      <div class="mp-lab">${esc(statSubjectName(idx, s.id))}</div>
+    </div>`;
+  }
+
+  const filterBtns = mnUnits.map(u => `<button type="button" data-mf="${esc(u.key)}" class="${ui.statMonthFilter === u.key ? 'on' : ''}">${esc(u.label)}</button>`).join('');
+
+  /* 달력 — 일요일 시작, 그 날 기록한 과목 이름 표시 */
+  const first = new Date(Y, M - 1, 1);
+  const startDow = first.getDay();
+  const cellsN = Math.ceil((startDow + dim) / 7) * 7;
+  const heads = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+  let cal = `<div class="mc-grid">` + heads.map((h, i) => `<div class="mc-head${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${h}</div>`).join('');
+  const todayS = todayStr();
+  for (let i = 0; i < cellsN; i++) {
+    const dayNum = i - startDow + 1;
+    let ds, dn, other = false;
+    if (dayNum < 1) { const pd = new Date(Y, M - 1, dayNum); ds = todayStr(pd); dn = pd.getDate(); other = true; }
+    else if (dayNum > dim) { const nd = new Date(Y, M - 1, dayNum); ds = todayStr(nd); dn = nd.getDate(); other = true; }
+    else { ds = `${Y}-${String(M).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`; dn = dayNum; }
+    let items = [];
+    if (!other) {
+      const obj = monthDays.get(dayNum);
+      if (obj) {
+        const filt = ui.statMonthFilter;
+        if (filt === 'all') {
+          if (obj.eng > 0) items.push('영어');
+          for (const s of idx.metas) {
+            if (!(obj.byId[s.id] > 0)) continue;
+            if (pfGroupOn(who, ds, s.id) === 'english') continue;
+            const lab = statSubjectName(idx, s.id);
+            if (!items.includes(lab)) items.push(lab);
+          }
+        } else if (filt === 'english') {
+          if (obj.eng > 0) items.push('영어');
+        } else if (obj.byId[filt] > 0) {
+          items.push(statSubjectName(idx, filt));
+        }
+      }
+    }
+    cal += `<div class="mc-cell${other ? ' other' : ''}${ds === todayS ? ' today' : ''}" data-date="${ds}"${other ? '' : ' role="button" tabindex="0"'}>
+      <span class="mc-dnum">${dn}</span>${items.length ? `<div class="mc-items">${items.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}</div>`;
+  }
+  cal += `</div>`;
+
+  box.innerHTML = `${nav}
+    <div class="card month-card">
+      <div class="month-pill">${M}월 학습 진행률</div>
+      <div class="mp-chart">${progHtml || '<p class="hint">이 달에는 진행 기록이 없어요.</p>'}</div>
+      <div class="mp-legend"><span><i class="done"></i>진행일수</span><span><i class="miss"></i>안한 날</span></div>
+    </div>
+    <div class="card month-card">
+      <div class="month-pill">${M}월 학습시간</div>
+      <div class="month-filter-row">
+        <button type="button" class="mf-arrow" data-mf-scroll="-1" aria-label="이전 과목">‹</button>
+        <div class="month-filters" id="monthFilters">${filterBtns}</div>
+        <button type="button" class="mf-arrow" data-mf-scroll="1" aria-label="다음 과목">›</button>
+      </div>
+      ${cal}
+    </div>`;
+
+  $$('#statTimeMonth .mn-btn').forEach(b => {
+    b.onclick = () => { ui.statMonth = monthShift(ui.statMonth, +b.dataset.mn); ui.statMonthFilter = 'all'; renderTimeStats(); };
+  });
+  $$('#statTimeMonth .month-filters button').forEach(b => {
+    b.onclick = () => { ui.statMonthFilter = b.dataset.mf; renderTimeStats(); };
+  });
+  $$('#statTimeMonth .mf-arrow').forEach(b => {
+    b.onclick = () => {
+      const el = $('#monthFilters');
+      if (el) el.scrollBy({ left: (+b.dataset.mfScroll) * 140, behavior: 'smooth' });
+    };
+  });
+  $$('#statTimeMonth .mc-cell[role="button"]').forEach(c => {
+    const go = () => { const ds = c.dataset.date; if (!ds) return; showView('portfolio'); pfSelectDate(ds); };
+    c.onclick = go;
+    c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+  });
+}
+
+/* 학습 시간 통계 진입점 — 서브 탭: 일평균 · 월간 · 그래프 */
+function renderTimeStats() {
+  if (!ui.statTimeSub) ui.statTimeSub = 'daily';
+  syncTimeSubSwitch();
+  const who = statTimeWho();
+  const notes = Store.listNotes(who);
+  const sub = ui.statTimeSub;
+  const d = $('#statTimeDaily'), m = $('#statTimeMonth'), g = $('#statTimeGraph');
+  if (d) d.hidden = sub !== 'daily';
+  if (m) m.hidden = sub !== 'month';
+  if (g) g.hidden = sub !== 'graph';
+  if (sub === 'daily') { renderTimeDaily(who, notes); return; }
+  if (sub === 'month') { renderTimeMonth(who, notes); return; }
   renderTimeWeekChart(notes);
   renderTimeMonthChart(notes);
-  renderTimeSubjectBars(notes);
 }
 
 function renderTimeWeekChart(notes) {
@@ -4854,7 +5181,7 @@ function renderTimeWeekChart(notes) {
 
   const weekSums = new Map();
   weeks.forEach(w => weekSums.set(w.key, { total: 0, eng: 0, other: 0, subs: {} }));
-  const who = ui.who || 'eunwoo';
+  const who = statTimeWho();
   const metas = pfStatsMeta(who, notes);
 
   notes.forEach(n => {
@@ -4917,7 +5244,7 @@ function renderTimeMonthChart(notes) {
 
   const monthSums = new Map();
   months.forEach(m => monthSums.set(m.key, { total: 0, eng: 0, other: 0, subs: {} }));
-  const who = ui.who || 'eunwoo';
+  const who = statTimeWho();
   const metas = pfStatsMeta(who, notes);
 
   notes.forEach(n => {
@@ -4960,126 +5287,166 @@ function renderTimeMonthChart(notes) {
   });
 }
 
-/* 누적 시간 막대 눈금 — 최대값을 4칸 이하의 반듯한 시간 간격으로 */
-function pfNiceAxis(maxMin) {
-  const steps = [5, 10, 15, 30, 60, 90, 120, 180, 240, 300, 360, 480, 600, 720, 900, 1200, 1500, 1800,
-    2400, 3000, 3600, 4800, 6000, 7200, 9000, 12000, 18000, 24000, 36000, 48000, 72000];
-  let step = steps[steps.length - 1];
-  for (const s of steps) { if (maxMin <= s * 4) { step = s; break; } }
-  const top = Math.max(step, Math.ceil(maxMin / step) * step);
-  return { step, top, div: Math.max(1, Math.round(top / step)) };
-}
-function pfFmtAxis(m) {
-  m = Math.round(m || 0);
-  if (m <= 0) return '0';
-  if (m % 60 === 0) return (m / 60) + 'h';
-  if (m > 60) return `${Math.floor(m / 60)}h ${m % 60}m`;
-  return m + 'm';
-}
-function pfFmtBarAmt(m) {
-  m = Math.round(m || 0);
-  const h = Math.floor(m / 60), mm = m % 60;
-  if (h <= 0) return `${mm}m`;
-  return mm ? `${h}h ${mm}m` : `${h}h`;
-}
-
-/* 통계 — 과목별 누적 시간: 깔끔한 표 + 직각 막대(border-radius 0) + 시간 눈금 기준선 (은우 파랑 · 지우 핑크) */
-function renderTimeSubjectBars(notes) {
-  const box = $('#chartTimeSubjects');
-  if (!box) return;
-  const who = ui.who || 'eunwoo';
-  const metas = pfStatsMeta(who, notes);
-  const totals = new Map();
-  let grand = 0;
-  for (const s of metas) totals.set(s.id, 0);
-  notes.forEach(n => {
-    for (const s of metas) {
-      const m = pfSubjectMin(n, s.id);
-      if (m > 0) { totals.set(s.id, totals.get(s.id) + m); grand += m; }
-    }
-  });
-
-  /* 지금 쓰는 과목은 0분이어도 보여 주고, 예전에만 있던 숨긴 과목은 기록이 있을 때만 */
-  const currentIds = new Set(pfSubjectsOn(who, todayStr()).map(s => s.id));
-  const rows = metas.filter(s => currentIds.has(s.id) || (totals.get(s.id) || 0) > 0)
-    .map(s => ({ id: s.id, name: pfShortName(s.name) || s.name, group: s.group, min: totals.get(s.id) || 0 }));
-  const maxMin = Math.max(1, ...rows.map(r => r.min));
-  const axis = pfNiceAxis(maxMin);
-  const ticks = [];
-  for (let i = 0; i <= axis.div; i++) ticks.push(i * axis.step);
-  const gridHtml = ticks.map(t => `<span class="ts-gl" style="left:${(t / axis.top * 100).toFixed(2)}%"></span>`).join('');
-
-  const tableRows = rows.map(r => {
-    const pct = grand > 0 ? Math.round(r.min / grand * 100) : 0;
-    const pctTxt = r.min > 0 ? (pct === 0 ? '&lt;1%' : pct + '%') : '<span class="ts-zero">–</span>';
-    return `<tr data-sub="${esc(r.id)}"><th scope="row">${esc(r.name)}</th>` +
-      `<td class="ts-num">${r.min > 0 ? fmtHM(r.min) : '<span class="ts-zero">–</span>'}</td>` +
-      `<td class="ts-num ts-pct">${pctTxt}</td></tr>`;
-  }).join('');
-
-  const barRows = rows.map(r => {
-    const w = Math.max(0, Math.min(100, r.min / axis.top * 100));
-    return `<div class="ts-row" data-sub="${esc(r.id)}">
-      <div class="ts-name">${esc(r.name)}</div>
-      <div class="ts-track">${gridHtml}<i class="ts-bar" style="width:${r.min > 0 ? w.toFixed(2) : 0}%"></i></div>
-      <div class="ts-amt">${r.min > 0 ? esc(pfFmtBarAmt(r.min)) : ''}</div>
-    </div>`;
-  }).join('');
-  const axisLabels = ticks.map((t, i) => `<span class="ts-tick${i === 0 ? ' first' : i === ticks.length - 1 ? ' last' : ''}" style="left:${(t / axis.top * 100).toFixed(2)}%">${pfFmtAxis(t)}</span>`).join('');
-
-  box.innerHTML = `
-    <div class="ts-wrap who-${who === 'jiu' ? 'jiu' : 'eunwoo'}">
-      <div class="ts-summary">
-        <span class="ts-who"><i class="ts-dot"></i>${whoName(who)}</span>
-        <span class="ts-total">총 누적 시간 <b>${fmtHM(grand)}</b></span>
-      </div>
-      <table class="ts-table">
-        <thead><tr><th scope="col">과목</th><th scope="col">누적 시간</th><th scope="col">비율</th></tr></thead>
-        <tbody>${tableRows || '<tr><td colspan="3" class="ts-empty">아직 학습 시간 기록이 없어요.</td></tr>'}</tbody>
-        <tfoot><tr class="ts-tr-total"><th scope="row">총 누적 시간</th><td class="ts-num">${fmtHM(grand)}</td><td class="ts-num ts-pct">${grand > 0 ? '100%' : '–'}</td></tr></tfoot>
-      </table>
-      <div class="ts-chart" role="img" aria-label="과목별 누적 시간 막대 그래프">
-        <div class="ts-chart-head">과목별 누적 시간 <span class="ts-unit-note">(눈금 단위 ${pfFmtAxis(axis.step)})</span></div>
-        <div class="ts-rows">${barRows}</div>
-        <div class="ts-axis">
-          <div class="ts-axis-lab"></div>
-          <div class="ts-axis-ticks">${axisLabels}</div>
-          <div class="ts-axis-amt"></div>
-        </div>
-      </div>
-    </div>`;
-}
-
 function showTimePeriodDetail(title, data) {
   const card = $('#timeDetailCard');
   if (!card) return;
   card.hidden = false;
-  $('#timeDetailTitle').textContent = title + ` · 총 ${fmtHM(data.total)}`;
+  $('#timeDetailTitle').textContent = title + ` · 총 ${fmtHMShort(data.total)}`;
 
   const content = $('#timeDetailContent');
   content.innerHTML = `
     <div class="td-row" style="background:#f4f4f5;border:1px solid #e8e1d4">
       <span class="tname">영어 총시간</span>
-      <span class="tval">${fmtHM(data.eng)}</span>
+      <span class="tval">${fmtHMShort(data.eng)}</span>
     </div>
     <div class="td-row" style="background:#fdf6ec;border:1px solid #f5d39e">
       <span class="tname">영어 外 총시간</span>
-      <span class="tval" style="color:#b86a04">${fmtHM(data.other)}</span>
+      <span class="tval" style="color:#b86a04">${fmtHMShort(data.other)}</span>
     </div>
   `;
 
-  const who = ui.who || 'eunwoo';
+  const who = statTimeWho();
   const metas = pfStatsMeta(who, Store.listNotes(who));
   metas.forEach(s => {
     const m = (data.subs && data.subs[s.id]) || 0;
     if (m > 0) {
       const row = document.createElement('div');
       row.className = 'td-row';
-      row.innerHTML = `<span class="tname">${esc(s.name)}</span><span class="tval">${fmtHM(m)}</span>`;
+      row.innerHTML = `<span class="tname">${esc(s.name)}</span><span class="tval">${fmtHMShort(m)}</span>`;
       content.appendChild(row);
     }
   });
   card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+/* 책단계분석 (39728) — 학년도(3월~다음해 2월) · 분기별|연도별 · 쪽수|권수
+   한글책(JK10~JK1 · 총 쪽수 · 한:영 비율) + 영어책(J10~J1) */
+function renderBookStageAnalysis() {
+  const wrap = $('#statStageWrap'), titleEl = $('#statStageTitle'), periodEl = $('#statStagePeriod'), noteEl = $('#statStageNote');
+  if (!wrap) return;
+  const who = ui.who === 'jiu' ? 'jiu' : (ui.who === 'all' ? 'all' : 'eunwoo');
+  const mode = ui.statStageMode === 'year' ? 'year' : 'quarter';
+  const unit = ui.statStageUnit === 'books' ? 'books' : 'pages';
+  $$('#statStageModeSwitch button').forEach(b => {
+    const on = (b.dataset.md || 'quarter') === mode;
+    b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  $$('#statStageUnitSwitch button').forEach(b => {
+    const on = (b.dataset.un || 'pages') === unit;
+    b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  if (!ui.statStageUnit) ui.statStageUnit = unit;
+
+  const reads = (Store.state.reads || []).filter(r => r.date && (who === 'all' || r.who === who));
+  const curSY = schoolYearOf(new Date());
+  const dataSY = [...new Set(reads.map(r => syOf(r.date)))].sort((a, b) => a - b);
+  const minSY = Math.min(curSY, ...(dataSY.length ? dataSY : [curSY]));
+  const maxSY = curSY;
+  let sy = +ui.statStageSY || (dataSY.length ? Math.max(...dataSY) : curSY);
+  if (sy < minSY) sy = minSY;
+  if (sy > maxSY) sy = maxSY;
+  ui.statStageSY = sy;
+
+  if (titleEl) titleEl.textContent = syGradeTitle(who === 'all' ? 'eunwoo' : who, sy);
+  const prevB = $('#statStagePrev'), nextB = $('#statStageNext');
+  if (prevB) { prevB.disabled = sy <= minSY; prevB.onclick = () => { ui.statStageSY = sy - 1; renderBookStageAnalysis(); }; }
+  if (nextB) { nextB.disabled = sy >= maxSY; nextB.onclick = () => { ui.statStageSY = sy + 1; renderBookStageAnalysis(); }; }
+  if (periodEl) periodEl.textContent = mode === 'year' ? `연도별 · ${sy}년 3월 ~ ${sy + 1}년 2월` : `${sy}년 3월 ~ ${sy + 1}년 2월`;
+
+  const unitVal = r => unit === 'pages' ? readPagesNum(r) : 1;
+  const unitWord = unit === 'pages' ? '쪽' : '권';
+  const koStg = b => { const lv = String((b && b.level) || '').trim(); return /^JK\d+$/.test(lv) ? lv : 'JK-'; };
+  const enStg = b => { const lv = String((b && b.level) || '').trim(); return /^J\d+$/.test(lv) ? 'J' + (+lv.slice(1)) : 'J-'; };
+
+  let cols, colKeys;
+  if (mode === 'quarter') {
+    cols = [
+      { label: '3월~5월', q: 0 }, { label: '6월~8월', q: 1 }, { label: '9월~11월', q: 2 }, { label: '12월~2월', q: 3 }
+    ];
+    colKeys = [0, 1, 2, 3];
+  } else {
+    const ys = dataSY.length ? dataSY : [sy];
+    cols = ys.map(y => ({ label: `${y}학년도`, y }));
+    colKeys = ys;
+  }
+  const nCol = cols.length;
+  const colOf = (r, syOfR) => {
+    if (mode === 'year') return cols.findIndex(c => c.y === syOfR);
+    const mm = +String(r.date).slice(5, 7);
+    if (mm >= 12 || mm <= 2) return 3;
+    return Math.floor((mm - 3) / 3);
+  };
+
+  const koData = new Map(), enData = new Map();
+  const koTot = Array(nCol).fill(0), enTot = Array(nCol).fill(0);
+  for (const r of reads) {
+    const b = bookOf(r.bid); if (!b) continue;
+    const rsy = syOf(r.date);
+    if (mode === 'quarter' && rsy !== sy) continue;
+    const ci = colOf(r, rsy);
+    if (ci < 0 || ci >= nCol) continue;
+    const v = unitVal(r); if (!(v > 0)) continue;
+    const ko = isKoBook(b);
+    const map = ko ? koData : enData, tot = ko ? koTot : enTot;
+    const st = ko ? koStg(b) : enStg(b);
+    if (!map.has(st)) map.set(st, Array(nCol).fill(0));
+    map.get(st)[ci] += v;
+    tot[ci] += v;
+  }
+
+  const anyData = koTot.some(v => v > 0) || enTot.some(v => v > 0);
+  if (!anyData) {
+    wrap.innerHTML = `<p class="hint">${sy}학년도에 읽은 기록이 없어요.</p>`;
+    if (noteEl) noteEl.textContent = '';
+    return;
+  }
+
+  const buildTable = (prefix, data, tot, headerCls, label) => {
+    const base = []; for (let i = 10; i >= 1; i--) base.push(prefix + i);
+    const extra = [...data.keys()].filter(s => s !== 'JK-' && s !== 'J-' && !base.includes(s)).sort(statStageSortDesc);
+    const stages = base.concat(extra);
+    const unknown = prefix === 'JK' ? 'JK-' : 'J-';
+    let hasUnknown = false;
+    const colMax = Array(nCol).fill(0);
+    for (const v of data.values()) for (let i = 0; i < nCol; i++) if (v[i] > colMax[i]) colMax[i] = v[i];
+    let html = `<div class="stat-matrix-scroll"><table class="stat-sy-table stg-table ${headerCls}">`;
+    html += `<thead><tr><th class="smt-corner">${label}</th>`;
+    cols.forEach(c => { html += `<th class="stg-h">${esc(c.label)}</th>`; });
+    html += `</tr></thead><tbody>`;
+    const emit = (st, arr) => {
+      html += `<tr class="${st === unknown ? 'stg-none' : ''}"><th class="smt-corner smt-rh">${esc(st)}</th>`;
+      for (let i = 0; i < nCol; i++) {
+        const v = arr ? (arr[i] || 0) : 0;
+        if (!v) { html += '<td class="stg-cell smt-z">-</td>'; continue; }
+        const mx = v === colMax[i] && v > 0;
+        html += `<td class="stg-cell${mx ? ' stg-mx' : ''}"><b>${v.toLocaleString()}</b><i>${statPct(v, tot[i])}</i></td>`;
+      }
+      html += '</tr>';
+    };
+    for (const st of stages) emit(st, data.get(st));
+    /* 데이터에만 있는 기타 단계(있으면) */
+    for (const st of data.keys()) if (!stages.includes(st) && st !== unknown) emit(st, data.get(st));
+    emit(unknown, data.get(unknown));
+    html += `</tbody><tfoot><tr class="stg-total"><th class="smt-corner smt-rh">총 ${unit === 'pages' ? '쪽수' : '권수'}</th>`;
+    for (let i = 0; i < nCol; i++) html += `<td class="stg-cell"><b>${tot[i] ? tot[i].toLocaleString() : '-'}</b><i>${tot[i] ? '100%' : '-'}</i></td>`;
+    html += `</tr>`;
+    if (prefix === 'JK') {
+      html += `<tr class="stg-ratio"><th class="smt-corner smt-rh">한:영</th>`;
+      for (let i = 0; i < nCol; i++) {
+        const ko = koTot[i], en = enTot[i];
+        if (!ko && !en) { html += '<td class="stg-cell smt-z">-</td>'; continue; }
+        const x = ko ? en / ko : 0;
+        const cls = x > 1 ? 'rt-en' : 'rt-ko';
+        html += `<td class="stg-cell stg-rt"><b class="${cls}">1 : ${x.toFixed(1)}</b></td>`;
+      }
+      html += `</tr>`;
+    }
+    html += `</tfoot></table></div>`;
+    return html;
+  };
+
+  wrap.innerHTML = buildTable('JK', koData, koTot, 'stg-ko', '한글책') + buildTable('J', enData, enTot, 'stg-en', '영어책');
+  if (noteEl) noteEl.textContent = `${unitWord} 기준 · 각 칸에서 가장 큰 값을 강조했어요 · %는 그 기간 총합에서 차지하는 비율 · 한:영은 한글책 총${unitWord} 대 영어책 총${unitWord} 비율이에요`;
 }
 
 /* ============================================================ 이벤트 연결 */
@@ -7293,27 +7660,23 @@ function renderBugListeningBox() {
   card.hidden = false;
   const body = $('#bugListeningBody');
   if (!body) return;
-  body.innerHTML = list.map(l => {
+  /* 2027-01-01: ※ 최근 흘려듣기 목록처럼 표지 타일(위클리 표지와 같은 58×80)로 보여 주고,
+     누르면 바로 그 책의 집중듣기 시간 입력 칸이 열린다 */
+  body.innerHTML = `<div class="rv-strip li-strip">` + list.map(l => {
     const b = bookOf(l.bid);
-    const title = b ? b.title : l.title;
-    const level = b ? b.level : l.level;
-    const author = b ? b.author : (l.author || '');
-    const dateStr = l.date ? l.date.slice(2) : todayStr().slice(2);
-    const minTxt = l.min ? ` · 오늘 ${fmtHM(l.min)}` : '';
-    const pgTxt = (l.start || l.end) ? ` · ${bdPagesTxt(parseInt(l.start, 10) || 0, parseInt(l.end, 10) || 0)}쪽` : '';
+    const title = b ? b.title : (l.title || '집중듣기');
+    const level = (b ? b.level : l.level) || '';
+    const cover = b ? coverImg(b) : `<span class="cov-ph">🎧</span>`;
     return `
-      <div class="reading-card-body" style="border-bottom:1px solid #f3ede4">
-        <div class="reading-book-info">
-          <div class="rb-title">${level ? `<span class="badge-level">${esc(level)}</span> ` : ''}<b>${esc(title)}</b></div>
-          <div class="rb-meta">${esc(author)} | 시작: ${dateStr}${minTxt}${pgTxt}</div>
-        </div>
-        <div class="rb-action" style="display:flex;gap:4px">
-          <button class="btn-subtle" style="background:#52525b;color:#fff;border-color:#52525b" onclick="openListenPick('${l.bid}')">+시간</button>
-          <button class="btn-subtle danger" onclick="stopListeningBook('${l.id}')">중지</button>
-        </div>
+      <div class="rv-tile li-tile" data-bid="${esc(l.bid)}">
+        <button class="rv-x" type="button" title="듣는 중 중지" aria-label="듣는 중 중지" onclick="event.stopPropagation(); stopListeningBook('${esc(l.id)}')">✕</button>
+        <button class="rv-thumb" type="button" title="${esc(title)}" aria-label="${esc(title)}" onclick="openListenPick('${esc(l.bid)}')">
+          <span class="rv-img">${cover}</span>
+        </button>
+        <div class="rv-title" onclick="openListenPick('${esc(l.bid)}')">${level ? `<span class="rv-stage">${esc(level)}</span>` : ''}${esc(title)}</div>
       </div>
     `;
-  }).join('');
+  }).join('') + `</div>`;
 }
 
 window.stopListeningBook = function(id) {
@@ -9419,8 +9782,8 @@ let pfSubjDraft = null;      /* { who, list: [{id,name,group,locked}] } */
 
 function pfNewSubjectId() { return 'x_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
 
-window.pfOpenSubjPanel = function() {
-  const who = ui.pfWho || 'eunwoo';
+window.pfOpenSubjPanel = function(whoOpt) {
+  const who = whoOpt || ui.pfWho || 'eunwoo';
   pfSubjDraft = { who, list: pfSubjectsOn(who, todayStr()).map(s => ({ id: s.id, name: s.name, group: s.group, locked: !!s.locked, books: s.books })) };
   pfSubjPanelOpen = true;
   renderPfSubjPanel();
@@ -10001,6 +10364,39 @@ function wire() {
     };
   });
 
+  // 학습 시간 통계 서브 탭 (일평균 · 월간 · 그래프)
+  $$('#statTimeSubSwitch button').forEach(b => {
+    b.onclick = () => {
+      ui.statTimeSub = b.dataset.tsub || 'daily';
+      renderTimeStats();
+    };
+  });
+
+  // 책 통계 서브 탭 (통계 · 책단계분석 · 종류별)
+  $$('#statSubSwitch button').forEach(b => {
+    b.onclick = () => {
+      ui.statSub = b.dataset.sub || 'base';
+      renderStats();
+    };
+  });
+
+  // 책단계분석 — 분기별|연도별 · 쪽수|권수
+  $$('#statStageModeSwitch button').forEach(b => {
+    b.onclick = () => { ui.statStageMode = b.dataset.md === 'year' ? 'year' : 'quarter'; renderBookStageAnalysis(); };
+  });
+  $$('#statStageUnitSwitch button').forEach(b => {
+    b.onclick = () => { ui.statStageUnit = b.dataset.un === 'books' ? 'books' : 'pages'; renderBookStageAnalysis(); };
+  });
+
+  // 집중듣기 · 흘려듣기 단계별 보기 — 학년도 이전·다음
+  $$('#listenSyNav .sy-btn').forEach(b => {
+    b.onclick = () => {
+      if (b.disabled) return;
+      ui.statListenSY = (+ui.statListenSY || schoolYearOf(new Date())) + (+b.dataset.sy);
+      renderStats();
+    };
+  });
+
   // 책나무 한글책 | 영어책 | 영어영상 스위치
   $$('#libLangSwitch button').forEach(b => {
     b.onclick = () => {
@@ -10017,7 +10413,7 @@ function wire() {
       if (cat === ui.statCat) return;
       ui.statCat = cat;
       ui.period = null;          // 기간 선택은 구분마다 뜻이 달라서 초기화
-      ui.statKindPeriod = curMonthStr();
+      ui.statKindPeriod = 'all';
       const kindTabsEl = $('#statKindTabs');
       if (kindTabsEl) kindTabsEl.scrollLeft = 0;
       syncStatCatSwitch();
@@ -10034,10 +10430,10 @@ function wire() {
     renderStats();
   };
 
-  // 종류별 보기 연도 선택 (연도별 · 전체 기간)
+  // 종류별 보기 학년도 선택
   const kindYearSel = $('#statKindYear');
   if (kindYearSel) kindYearSel.onchange = (e) => {
-    ui.statKindYear = e.target.value;
+    ui.statKindYear = +e.target.value || '';
     renderStatKindView(statsReads());
   };
 
@@ -10050,12 +10446,7 @@ function wire() {
     renderStatKindView(statsReads());
   });
 
-  // 집중듣기 · 흘려듣기 통계의 연도 선택
-  if ($('#listenYearSel')) $('#listenYearSel').onchange = (e) => {
-    ui.listenYear = e.target.value;
-    ui.period = null;
-    renderStats();
-  };
+  // (집중듣기 · 흘려듣기 연도 선택은 #listenSyNav 버튼으로 처리한다)
 
   // 통계 오른쪽 위 권수 | 쪽수 단위 탭
   $$('#statUnitSwitch button').forEach(b => {
