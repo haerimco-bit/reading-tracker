@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701011845';
+const COVER_VER = '202701011855';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -161,6 +161,14 @@ function todayStr(d) {
   return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`;
 }
 function parseDate(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+/* 오늘로부터 n일 전 날짜 문자열 — '최근 1년(365일)' 집계는 오늘 포함 daysAgoStr(364) 이상 */
+function daysAgoStr(n) {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return todayStr(d);
+}
+/* 최근 1년(오늘 포함 365일) 기준일 — date >= recentYearCutoff() */
+function recentYearCutoff() { return daysAgoStr(364); }
 function weekStartOf(s) {
   const d = parseDate(s);
   const dow = (d.getDay() + 6) % 7;          // 월요일 = 0
@@ -4284,6 +4292,16 @@ function showResult(book, opt) {
   // 목록에서 찾은 책 → '읽은책 입력' 카드 (검색 결과·바코드 모두)
   box.hidden = true;
   box.innerHTML = '';
+  /* 바코드·ISBN·QR 로 찾은 책이 지금 탭과 다른 언어면 그 언어 탭으로 맞춘 뒤 연다 (2027-01-01) */
+  const langTab = isKoBook(book) ? 'korean' : 'english';
+  if ((ui.bugTab === 'korean' || ui.bugTab === 'english') && ui.bugTab !== langTab) {
+    ui.bugTab = langTab;
+    ui.bookDetail = null;
+    ui.histEdit = null;
+    saveUiMemory();
+    renderBug();
+    toast(langTab === 'english' ? '영어책 탭으로 전환했어요' : '한글책 탭으로 전환했어요');
+  }
   openBookPick(book.id);
 }
 
@@ -5742,10 +5760,10 @@ function renderBugReadEdit() {
   box.hidden = false;
 
   const reads = histBookReads(b.id, ui.bugWho);
-  const year = String(CUR_YEAR);
-  const inYear = reads.filter(r => (r.date || '').slice(0, 4) === year).length;
+  const cut = recentYearCutoff();
+  const inYear = reads.filter(r => (r.date || '') >= cut).length;
   const latest = reads.find(r => r.date);
-  const sub = `책벌레기록 총 <b>${reads.length}회</b> (올해 <b>${inYear}회</b>${latest ? `, 최근 ${latest.date.replace(/-/g, '.')}` : ''})`;
+  const sub = `책벌레기록 총 <b>${reads.length}회</b> (최근 1년 <b>${inYear}회</b>${latest ? `, 최근 ${latest.date.replace(/-/g, '.')}` : ''})`;
 
   box.innerHTML = `
     <div class="bug-title-row hist-edit-head">
@@ -5823,13 +5841,13 @@ function renderBugBookTab() {
 /* ---------- 한글책·영어책: 고른 책의 '읽은책 입력' 카드 ---------- */
 ui.bookDetail = ui.bookDetail || null;
 
-/* 이 아이가 이 책을 몇 번 기록했는지 */
+/* 이 아이가 이 책을 몇 번 기록했는지 — '최근 1년'은 오늘 포함 365일(date >= cutoff) */
 function bookReadStats(bid, who) {
   const rs = readsOf(bid).filter(r => r.who === who);
-  const y = String(CUR_YEAR);
+  const cut = recentYearCutoff();
   let thisYear = 0, recent = '';
   for (const r of rs) {
-    if ((r.date || '').slice(0, 4) === y) thisYear++;
+    if ((r.date || '') >= cut) thisYear++;
     if (r.date && r.date > recent) recent = r.date;
   }
   return { total: rs.length, year: thisYear, recent };
@@ -5960,9 +5978,9 @@ function renderBookDetail() {
   if (!d || !b) { box.hidden = true; box.innerHTML = ''; return; }
 
   const stats = bookReadStats(b.id, ui.bugWho);
-  /* '올해 N회'만 읽은책 입력 제목과 같은 크기·보통 굵기·책벌레 탭 노란색 바탕 (2026-12-22) */
+  /* '최근 1년 N회'만 읽은책 입력 제목과 같은 크기·보통 굵기·책벌레 탭 노란색 바탕 (2026-12-22 · 2027-01-01 365일 기준) */
   const statTxt = stats.recent
-    ? `(<span class="sd-year">올해 ${stats.year}회</span><span class="sd-recent">, 최근 ${fmtDot(stats.recent)})</span>`
+    ? `(<span class="sd-year">최근 1년 ${stats.year}회</span><span class="sd-recent">, 최근 ${fmtDot(stats.recent)})</span>`
     : '';
   const pagesNum = bookPagesNum(b);
   const pageHint = (d.resumeId && d.prevEnd)
@@ -6293,7 +6311,7 @@ function weeklyLeafHtml(b) {
 /* 검색 결과가 10건을 넘으면 '더 보기'로 펼친다 — 시리즈 이름으로 검색했을 때 개별 권을 끝까지 고를 수 있게 (2026-12-19) */
 let bugSearchMore = false;
 let bugSearchMoreKey = '';
-function renderBookSearchResults() {
+function renderBookSearchResults(opts) {
   const input = $('#bugSearchInput');
   const resBox = $('#bugSearchResults');
   if (!input || !resBox) return;
@@ -6301,18 +6319,42 @@ function renderBookSearchResults() {
   const q = rawQ.toLowerCase();
   if (!q) { resBox.innerHTML = ''; resBox.hidden = true; return; }
 
-  const isEng = ui.bugTab === 'english';
-  const moreKey = (isEng ? 'en|' : 'ko|') + rawQ;
-  if (moreKey !== bugSearchMoreKey) { bugSearchMoreKey = moreKey; bugSearchMore = false; }
   /* 검색어를 공백으로 나눠 단어 순서와 상관없이 모든 단어가 든 책을 찾는다 (2026-12-22) —
      '가방 들어주는 아이' ↔ '가방 들어 주는 아이', '마법 천자문' 같은 검색 */
   const tokens = queryTokens(rawQ);
-  const localFound = allBooks().filter(b => {
+  const matchInTab = (eng) => allBooks().filter(b => {
     const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책' || b.category === '한글책')) ||
                  (b.level && b.level.startsWith('JK'));
-    if (isEng ? isKo : !isKo) return false;
+    if (eng ? isKo : !isKo) return false;
     return hasAllTokens([b.title, b.author, b.titleEn, b.koTitle, b.isbn, b.isbn13], tokens);
   });
+
+  let isEng = ui.bugTab === 'english';
+  let localFound = matchInTab(isEng);
+  /* 지금 탭에 0건인데 반대 언어 탭에 있으면 그 탭으로 한 번만 옮겨 준다 (2027-01-01) —
+     한글책 탭에서 영어책을, 영어책 탭에서 한글책을 검색한 경우. 검색어·포커스는 그대로 둔다. */
+  if (opts && opts.autoSwitch && localFound.length === 0) {
+    const otherFound = matchInTab(!isEng);
+    if (otherFound.length > 0) {
+      const hadFocus = document.activeElement === input;
+      ui.bugTab = isEng ? 'korean' : 'english';
+      ui.bookDetail = null;
+      ui.histEdit = null;
+      saveUiMemory();
+      toast(ui.bugTab === 'english' ? '영어책 탭으로 전환했어요' : '한글책 탭으로 전환했어요');
+      renderBug();
+      if (hadFocus) {
+        try {
+          const inp = $('#bugSearchInput');
+          if (inp) { inp.focus({ preventScroll: true }); const n = inp.value.length; inp.setSelectionRange(n, n); }
+        } catch (e) {}
+      }
+      return;
+    }
+  }
+
+  const moreKey = (isEng ? 'en|' : 'ko|') + rawQ;
+  if (moreKey !== bugSearchMoreKey) { bugSearchMoreKey = moreKey; bugSearchMore = false; }
   /* 시리즈 대표를 낱권보다 먼저 — 10건 자르기 전에 맨 위에 오게 (2026-12-25) */
   const localMatch = seriesEntriesFirst(localFound);
   const hits = bugSearchMore ? localMatch : localMatch.slice(0, 10);
@@ -7127,7 +7169,7 @@ function renderListenSearchResults() {
   const hitHtml = hits.length === 0
     ? '<div style="padding:12px;text-align:center;font-size:12px;color:#888">일치하는 영어책이 없습니다.<br>다른 제목이나 ISBN으로 다시 찾아보세요.</div>'
     : hits.map(b => `
-    <div class="video-pick-item${ui.listenPick === b.id ? ' on' : ''}" data-bid="${b.id}" onclick="openListenPick('${b.id}')">
+    <div class="video-pick-item${ui.listenPick && ui.listenPick.bid === b.id ? ' on' : ''}" data-bid="${b.id}" onclick="openListenPick('${b.id}')">
       <div style="width:32px;height:44px;border-radius:3px;overflow:hidden;background:#eee;flex-shrink:0">
         ${coverImg(b)}
       </div>
@@ -7197,7 +7239,7 @@ function appendMemoOnce(memo, label) {
 window.openListenPick = function(bid) {
   const b = bookOf(bid);
   if (!b) return;
-  ui.listenPick = bid;
+  ui.listenPick = { bid, date: ui.lastBugDate || todayStr() };
   const panel = $('#bugListenPickPanel');
   if (!panel) return;
   const cov = $('#bugListenPickCover');
@@ -7210,6 +7252,7 @@ window.openListenPick = function(bid) {
   if (input) input.value = String(ui.lastListenMin || 20);
   panel.hidden = false;
   renderListenPickLevel(b);
+  syncListenDateUI();
   updateListenPickHint();
   $$('#bugListenBookResults .video-pick-item').forEach(el => el.classList.toggle('on', el.dataset.bid === bid));
   try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
@@ -7231,7 +7274,7 @@ function renderListenPickLevel(b) {
 
 /* 집중듣기 시간 입력 카드에서 레벨 칩을 누를 때 — 고른 책 정보에 바로 저장하고 배지만 바꾼다 */
 function setListenPickLevel(level) {
-  const b = ui.listenPick ? bookOf(ui.listenPick) : null;
+  const b = ui.listenPick ? bookOf(ui.listenPick.bid) : null;
   if (!b) return;
   const next = applyBookLevel(b, level);
   const row = $('#bugListenPickLevelRow');
@@ -7241,27 +7284,51 @@ function setListenPickLevel(level) {
   toast(next ? `레벨 ${next}로 저장했어요` : '레벨 없음으로 저장했어요');
 }
 
+/* 집중듣기 날짜 — 오늘 ↔ 어제 토긇 버튼 상태 맞추기 (읽은책·흘려듣기와 같은 빨간 표시) */
+function syncListenDateUI() {
+  const d = ui.listenPick;
+  if (!d) return;
+  const date = d.date || todayStr();
+  const isYday = date === yesterdayStr();
+  const dateEl = $('#bugListenDate');
+  if (dateEl && dateEl.value !== date) dateEl.value = date;
+  const sec = $('#bugListenDateSec');
+  if (sec) sec.classList.toggle('yday', isYday);
+  const dow = $('#bugListenDow');
+  if (dow) dow.textContent = dowTxt(date);
+  const btn = $('#btnListenToday');
+  if (btn) {
+    btn.textContent = isYday ? '어제' : '오늘';
+    btn.classList.toggle('yday', isYday);
+    btn.setAttribute('aria-pressed', isYday ? 'true' : 'false');
+    btn.title = isYday ? '누르면 오늘로 돌아갑니다' : '누르면 어제 날짜로 바뀝니다';
+  }
+}
+
 function updateListenPickHint() {
   const hint = $('#bugListenPickHint');
   const input = $('#bugListenMinInput');
   if (!hint || !input) return;
-  const note = Store.getNote(ui.bugWho, todayStr());
+  const date = (ui.listenPick && ui.listenPick.date) || todayStr();
+  const note = Store.getNote(ui.bugWho, date);
   const cur = (note.items && note.items.listen && note.items.listen.min) || 0;
   const val = parseInt(input.value, 10);
   const add = isNaN(val) || val < 0 ? 0 : val;
-  hint.innerHTML = `오늘 <b>${fmtHM(cur)}</b> → 기록하면 <b>${fmtHM(cur + add)}</b>`;
+  const dayTxt = date === todayStr() ? '오늘' : (date === yesterdayStr() ? '어제' : fmtKDate(date));
+  hint.innerHTML = `${dayTxt} <b>${fmtHM(cur)}</b> → 기록하면 <b>${fmtHM(cur + add)}</b>`;
   $$('#bugListenPresets .min-preset').forEach(x => x.classList.toggle('on', parseInt(x.dataset.min, 10) === add));
 }
 
 function renderListenPickPanel() {
   const panel = $('#bugListenPickPanel');
   if (!panel) return;
-  if (!ui.listenPick || !bookOf(ui.listenPick)) {
+  if (!ui.listenPick || !bookOf(ui.listenPick.bid)) {
     ui.listenPick = null;
     panel.hidden = true;
     return;
   }
   panel.hidden = false;
+  syncListenDateUI();
   updateListenPickHint();
 }
 
@@ -7272,7 +7339,8 @@ window.closeListenPick = function() {
 };
 
 window.saveListenPick = function() {
-  const b = ui.listenPick ? bookOf(ui.listenPick) : null;
+  const pick = ui.listenPick;
+  const b = pick ? bookOf(pick.bid) : null;
   if (!b) return toast('책을 먼저 선택해 주세요');
   const input = $('#bugListenMinInput');
   const addMin = parseInt(input ? input.value : '', 10);
@@ -7281,15 +7349,17 @@ window.saveListenPick = function() {
     if (input) { try { input.focus(); input.select(); } catch (e) {} }
     return;
   }
-  const res = addListenMinutes(b, addMin);
+  const dateStr = (pick && pick.date) || ui.lastBugDate || todayStr();
+  const res = addListenMinutes(b, addMin, dateStr);
   ui.lastListenMin = addMin;
   ui.listenPick = null;
   renderBugListenTab();
-  toast(`🎧 ${addMin}분 기록 · 오늘 ${fmtHM(res.total)}`);
+  const dateTxt = dateStr === todayStr() ? '오늘' : (dateStr === yesterdayStr() ? '어제' : fmtKDate(dateStr));
+  toast(`🎧 ${addMin}분 기록 · ${dateTxt} ${fmtHM(res.total)}`);
 };
 
-function addListenMinutes(b, addMin) {
-  const today = todayStr();
+function addListenMinutes(b, addMin, dateStr) {
+  const today = dateStr || todayStr();
   const note = Store.getNote(ui.bugWho, today);
   note.items = note.items || {};
   note.items['listen'] = note.items['listen'] || { min: 0, memo: '', books: [] };
@@ -7831,14 +7901,14 @@ function fmtDot(dStr) {
   return `${y}. ${m}. ${d}`;
 }
 
-/* 이 아이의 흘려듣기 기록 횟수 (영상 기록 + 오디오 기록) */
+/* 이 아이의 흘려듣기 기록 횟수 (영상 기록 + 오디오 기록) — '최근 1년'은 오늘 포함 365일 */
 function streamLogStats(who) {
   let total = 0, thisYear = 0, recent = '';
-  const y = String(CUR_YEAR);
+  const cut = recentYearCutoff();
   const addRec = (d) => {
     const ds = d || '';
     total++;
-    if (ds.slice(0, 4) === y) thisYear++;
+    if (ds >= cut) thisYear++;
     if (ds && ds > recent) recent = ds;
   };
   for (const n of (Store.state.notes || [])) {
@@ -7887,7 +7957,7 @@ function renderStreamDetail() {
   box.innerHTML = `
     <div class="bug-title-row sd-head">
       <div class="bug-title"><span class="teal-sq">■</span> <b>흘려듣기 입력</b></div>
-      <div class="sd-stats">흘듣기록 총 <b>${stats.total}회</b> <span>(올해 ${stats.year}회${stats.recent ? `, 최근 ${fmtDot(stats.recent)}` : ''})</span></div>
+      <div class="sd-stats">흘듣기록 총 <b>${stats.total}회</b> <span>(최근 1년 ${stats.year}회${stats.recent ? `, 최근 ${fmtDot(stats.recent)}` : ''})</span></div>
     </div>
 
     <div class="card sd-card">
@@ -8012,7 +8082,7 @@ function syncStreamDetailDateUI() {
   const isYday = d.date === yesterdayStr();
   const dateEl = $('#bugStreamDetailDate');
   if (dateEl && dateEl.value !== d.date) dateEl.value = d.date;
-  const sec = $('.sd-date-sec');
+  const sec = $('#bugStreamDetail .sd-date-sec');
   if (sec) sec.classList.toggle('yday', isYday);
   const dow = $('#bugStreamDetailDow');
   if (dow) dow.textContent = dowTxt(d.date);
@@ -9080,7 +9150,7 @@ function wire() {
         if (main) main.hidden = false;
         if (detail) { detail.hidden = true; detail.innerHTML = ''; }
       }
-      renderBookSearchResults();
+      renderBookSearchResults({ autoSwitch: true });
     };
   }
 
@@ -9173,6 +9243,24 @@ function wire() {
   });
   $('#btnSaveListenPick') && ($('#btnSaveListenPick').onclick = () => saveListenPick());
   $('#btnCloseListenPick') && ($('#btnCloseListenPick').onclick = () => closeListenPick());
+  const listenDateEl = $('#bugListenDate');
+  if (listenDateEl) {
+    listenDateEl.onchange = () => {
+      if (!listenDateEl.value || !ui.listenPick) return;
+      ui.listenPick.date = listenDateEl.value;
+      ui.lastBugDate = ui.listenPick.date;
+      syncListenDateUI();
+      updateListenPickHint();
+    };
+  }
+  $('#btnListenToday') && ($('#btnListenToday').onclick = () => {
+    const d = ui.listenPick;
+    if (!d) return;
+    d.date = (d.date || todayStr()) === todayStr() ? yesterdayStr() : todayStr();
+    ui.lastBugDate = d.date;
+    syncListenDateUI();
+    updateListenPickHint();
+  });
 
   // 흘려듣기 검색 & 직접입력 & 새 영상 등록
   $('#bugStreamQ') && ($('#bugStreamQ').oninput = () => renderStreamSearchResults());
