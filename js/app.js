@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701012357';
+const COVER_VER = '202701020027';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -5605,48 +5605,63 @@ ui.chalView = 'list';               // 도전! 영어책 화면 — apply(신청
 ui.chalSel = null;                  // My 목록에서 보고 있는 도전 id
 ui.chalEditId = undefined;          // 신청/수정 폼이 고치는 도전 id (undefined = 아직 안 골랐음, null = 새 도전)
 ui.chalPeriodId = null;             // 기간수정 팝업을 연 도전 id
-ui.chalWho = null;                  // 도전 화면을 마지막으로 그린 아이
+ui.chalWho = null;                  // 도전 화면을 마지막으로 그린 아이(또는 글)
+ui.chalLang = null;                 // 도전 화면을 마지막으로 그린 언어(english | korean)
+ui.importOpen = false;              // 책벌레 > 한글책·영어책 입력 — 읽은책 가져오기 패널 열림
+ui.importPeriod = 'today';          // 읽은책 가져오기 기간 — today | d1 | d2 | d3 | week
+ui.rgiDate = '';                    // 읽은책 가져오기 입력 날짜
+ui.rgiChecked = null;               // 읽은책 가져오기 체크한 책 id Set
+ui.rgiSig = '';                     // 읽은책 가져오기 목록 서명(바뀌면 전체 체크로 초기화)
 
-/* ============================================================ 책벌레 · 도전! 영어책 (잠수네 캡처 39748 · 39750)
+/* ============================================================ 책벌레 · 도전! 영어책 · 도전! 한글책 (잠수네 캡처 39748 · 39750)
    - 신청/수정: 도전 이름 · 목표 권수(100/300/500/1000 + 직접 입력) · 기간 → 저장
-   - My 목록: 요약 · 응원 말풍선 · 나무(1그루 = 100권, 5그루 × 2줄) · 도전! 영어책 읽기 분석(단계 × 종류 표 + 누적 막대)
-   - My 도전: 도전 목록(번호 · 권수(일수) · 기간/기간수정 · 제목 · 읽은 권수 · 상태 배지 · 취소) → 행을 누르면 My 목록
-   저장: Store.state.challenges[who].english = [ { id, title, goal, start, end, created, updated } ] */
-const CHAL_LANG = 'english';
+   - My 목록: 요약 · 응원 말풍선 · [🏆 상장 미리보기] · 나무(1그루 = 100권, 5그루 × 2줄) · 도전! 영어책/한글책 읽기 분석(단계 × 종류 표 + 누적 막대)
+   - My 도전: 도전 목록(번호 · 권수(일수) · 기간/기간수정 · 제목 · 읽은 권수 · 상태 배지 · 완료 [🏆 상장] · 취소) → 행을 누르면 My 목록
+   - 상장(2027-01-02 · 캡처 39752): 누쥬네엄마 Certificate of Completion 모달(이름·날짜 수정) + A4 인쇄
+   - 한글책(2027-01-02): 같은 엔진 — Store.state.challenges[who].korean (기본 시드 없음 · 빈 상태 안내)
+   저장: Store.state.challenges[who][lang] = [ { id, title, goal, start, end, created, updated } ] (lang: english | korean) */
 const CHAL_PRESETS = [100, 300, 500, 1000];
 const CHAL_STATUS_LABEL = { done: '완료', active: '진행중', fail: '미완료' };
+const CHAL_LANG_META = {
+  english: { label: '영어책', title: '도전! 영어책', certLine: '누쥬네도서관 도전! 영어책' },
+  korean: { label: '한글책', title: '도전! 한글책', certLine: '누쥬네도서관 도전! 한글책' }
+};
 const CHAL_DEFAULT = {
-  id: 'chal_jiu_1000', seed: 'jiu_1000', who: 'jiu',
+  id: 'chal_jiu_1000', seed: 'jiu_1000', who: 'jiu', lang: 'english',
   title: '지우의 1000권읽기', goal: 1000, start: '2026-12-01', end: '2027-03-10'
 };
 
-function chalLists(who) {
+function chalLangNow() { return ui.bugTab === 'korean' ? 'korean' : 'english'; }
+function chalMeta(lang) { return CHAL_LANG_META[lang === 'korean' ? 'korean' : 'english']; }
+
+function chalLists(who, lang) {
+  lang = lang || chalLangNow();
   const st = Store.state;
   if (!st.challenges || typeof st.challenges !== 'object' || Array.isArray(st.challenges)) st.challenges = {};
   let w = st.challenges[who];
   if (!w || typeof w !== 'object' || Array.isArray(w)) w = st.challenges[who] = {};
-  if (!Array.isArray(w[CHAL_LANG])) {
-    if (w[CHAL_LANG] && typeof w[CHAL_LANG] === 'object' && +w[CHAL_LANG].target > 0) {
-      const v = w[CHAL_LANG];
-      w[CHAL_LANG] = [{
-        id: 'legacy_' + who + '_' + CHAL_LANG,
+  if (!Array.isArray(w[lang])) {
+    if (w[lang] && typeof w[lang] === 'object' && +w[lang].target > 0) {
+      const v = w[lang];
+      w[lang] = [{
+        id: 'legacy_' + who + '_' + lang,
         title: String(v.goal || '').trim() || `${whoName(who)}의 ${v.target}권읽기`,
         goal: +v.target, start: v.start || '', end: v.end || '',
         created: v.created || v.updated || Date.now(), updated: v.updated || v.created || Date.now()
       }];
-    } else w[CHAL_LANG] = [];
+    } else w[lang] = [];
   }
-  return w[CHAL_LANG];
+  return w[lang];
 }
 
-/* 지우의 기본 도전(지우의 1000권읽기 · 2026-12-01 ~ 2027-03-10) — 한 번만 시드.
-   사용자가 취소하거나 지워도 chalSeed 깃발이 남아 다시 생기지 않는다. */
+/* 지우의 기본 도전(지우의 1000권읽기 · 영어책 · 2026-12-01 ~ 2027-03-10) — 영어책만 한 번만 시드.
+   사용자가 취소하거나 지워도 chalSeed 깃발이 남아 다시 생기지 않는다. 한글책은 기본 도전 없이 빈 상태. */
 function seedChallengeDefaults() {
   const st = Store.state;
   if (!st.chalSeed || typeof st.chalSeed !== 'object' || Array.isArray(st.chalSeed)) st.chalSeed = {};
   if (st.chalSeed.jiuEnglish1000) return;
   st.chalSeed.jiuEnglish1000 = 1;
-  const list = chalLists('jiu');
+  const list = chalLists('jiu', 'english');
   if (list.length || list.some(c => c && c.seed === CHAL_DEFAULT.seed)) { Store.save(); return; }
   const now = Date.now();
   list.push({
@@ -5667,29 +5682,36 @@ function chalShortDate(s) {
 }
 function chalPeriodDays(ch) { return chalDaysBetween(ch.start, ch.end) + 1; }
 
-/* 기간 안에 읽은 그 아이의 영어책 기록 — 같은 날 중복이 아닌 실제 기록 건수 기준(통계와 같게) */
-function chalCount(who, ch) {
+/* 이 도전의 책인가? — 영어책 도전은 영어책만, 한글책 도전은 한글책만 */
+function chalBookOk(b, lang) {
+  if (!b) return false;
+  return lang === 'korean' ? isKoBook(b) : !isKoBook(b);
+}
+
+/* 기간 안에 읽은 그 아이의 도전 책 기록 — 같은 날 중복이 아닌 실제 기록 건수 기준(통계와 같게) */
+function chalCount(who, ch, lang) {
+  lang = lang || chalLangNow();
   let n = 0;
   for (const r of (Store.state.reads || [])) {
     if (r.who !== who || !r.date) continue;
     if (ch.start && r.date < ch.start) continue;
     if (ch.end && r.date > ch.end) continue;
-    const b = bookOf(r.bid);
-    if (!b || isKoBook(b)) continue;
+    if (!chalBookOk(bookOf(r.bid), lang)) continue;
     n++;
   }
   return n;
 }
 
 /* 상태 자동 판별 — 완료(목표 이상) · 진행중(오늘 <= 종료일, 목표 미만) · 미완료(종료일 지남, 목표 미만) */
-function chalStatus(who, ch) {
-  if (chalCount(who, ch) >= ch.goal) return 'done';
+function chalStatus(who, ch, lang) {
+  if (chalCount(who, ch, lang) >= ch.goal) return 'done';
   if (todayStr() <= (ch.end || '')) return 'active';
   return 'fail';
 }
 
 /* 단계 × 종류 분석 — 종류별 보기(statKindOf · statStageOf)와 같은 규칙 */
-function chalAnalyze(who, ch) {
+function chalAnalyze(who, ch, lang) {
+  lang = lang || chalLangNow();
   const cells = new Map(), stageTotal = new Map(), kindTotal = new Map();
   let grand = 0;
   for (const r of (Store.state.reads || [])) {
@@ -5697,7 +5719,7 @@ function chalAnalyze(who, ch) {
     if (ch.start && r.date < ch.start) continue;
     if (ch.end && r.date > ch.end) continue;
     const b = bookOf(r.bid);
-    if (!b || isKoBook(b)) continue;
+    if (!chalBookOk(b, lang)) continue;
     const st = statStageOf(b), k = statKindOf(b);
     if (!cells.has(st)) cells.set(st, new Map());
     const mk = cells.get(st);
@@ -5709,79 +5731,84 @@ function chalAnalyze(who, ch) {
   return { cells, stageTotal, kindTotal, grand };
 }
 
-/* ---------- 나무 10그루 (인라인 SVG) ---------- */
+/* ---------- 나무 10그루 (인라인 SVG · 2027-01-02 빵빵한 입체 나무로 업그레이드) ----------
+   잠수네 39748 캡처처럼 가로로 꽉 찬 둥근 잎사귀 뭉치(lobes) + 방사형 그라디언트(radialGradient)
+   + 은은한 하이라이트 + 열매·꽃 테마. 부분 채움은 위쪽부터 풍성하게 만개, 빈 나무는 같은 빵빵한 윤곽선. */
 let chalSvgSeq = 0;
 
-function chalBlobPath(cx, cy, rx, ry, fn, n) {
-  n = n || 56;
-  const pts = [];
-  for (let i = 0; i < n; i++) {
-    const a = i / n * Math.PI * 2 - Math.PI / 2;
-    const k = fn ? fn(a) : 1;
-    pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]);
-  }
-  const f = v => v.toFixed(1);
-  let d = 'M' + f(pts[0][0]) + ',' + f(pts[0][1]);
-  for (let i = 0; i < n; i++) {
-    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
-    const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
-    const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
-    d += 'C' + f(c1x) + ',' + f(c1y) + ' ' + f(c2x) + ',' + f(c2y) + ' ' + f(p2[0]) + ',' + f(p2[1]);
-  }
-  return d + 'Z';
-}
-
-/* 나무 10그루 — 수관 모양(fn)·바탕색·열매 테마가 각각 다른 귀여운 나무 */
 const CHAL_THEMES = [
-  { key: 'apple', rx: 33, ry: 39, cy: 53, fn: a => 1 + 0.04 * Math.sin(a * 7), fill: '#8bc34a', stroke: '#63a035', orb: 'apple' },
-  { key: 'lemon', rx: 31, ry: 41, cy: 52, fn: a => 1 + 0.03 * Math.cos(a * 9), fill: '#ffd54f', stroke: '#dfa92a', orb: 'lemon' },
-  { key: 'peach', rx: 33, ry: 38, cy: 53, fn: a => 1 + 0.055 * Math.sin(a * 9), fill: '#8bc34a', stroke: '#5f9a35', orb: 'peach' },
-  { key: 'cherry', rx: 30, ry: 36, cy: 51, fn: a => 1 + 0.025 * Math.sin(a * 5), fill: '#f9a8d4', stroke: '#e380b0', orb: 'blossom' },
-  { key: 'tangerine', rx: 33, ry: 38, cy: 52, fn: a => 1 + 0.05 * Math.sin(a * 8 + 1.2), fill: '#7cb342', stroke: '#558b2f', orb: 'tangerine' },
-  { key: 'grape', rx: 29, ry: 41, cy: 52, fn: a => 1 + 0.035 * Math.sin(a * 11), fill: '#c4b5fd', stroke: '#9b7fe0', orb: 'grape' },
-  { key: 'mint', rx: 32, ry: 38, cy: 52, fn: a => 1 + 0.05 * Math.cos(a * 6 + 0.5), fill: '#6ee7b7', stroke: '#34b98b', orb: 'mint' },
-  { key: 'blueberry', rx: 31, ry: 40, cy: 52, fn: a => 1 + 0.04 * Math.sin(a * 5 + 2), fill: '#86c25a', stroke: '#5b9636', orb: 'blueberry' },
-  { key: 'strawberry', rx: 34, ry: 35, cy: 54, fn: a => 1 + 0.05 * Math.cos(a * 7), fill: '#9ccc65', stroke: '#70a23c', orb: 'strawberry' },
-  { key: 'rainbow', rx: 29, ry: 42, cy: 52, fn: a => 1 + 0.075 * Math.cos(a * 15), fill: '#d9f2c4', stroke: '#9cca80', orb: 'rainbow' }
+  { key: 'apple', name: '사과나무', orb: 'apple', leaf: '#3f8f2b',
+    light: '#cdeb8b', mid: '#84c341', dark: '#3e7c20', edge: '#417f24', tint: '#eaf6d8',
+    lobes: [[50, 45, 28], [32, 33, 20], [68, 33, 20], [23, 50, 18], [77, 50, 18], [36, 64, 18], [64, 64, 18], [50, 23, 18]] },
+  { key: 'lemon', name: '레몬나무', orb: 'lemon', leaf: '#3d8b2f',
+    light: '#fff3a6', mid: '#fbd13f', dark: '#dd9f14', edge: '#c48d0d', tint: '#fff6cc',
+    lobes: [[50, 44, 29], [34, 34, 18], [66, 34, 18], [25, 50, 17], [75, 50, 17], [37, 62, 17], [63, 62, 17], [50, 25, 17]] },
+  { key: 'peach', name: '복숭아나무', orb: 'peach', leaf: '#3f8f2b',
+    light: '#d3ed9c', mid: '#8fc65a', dark: '#4f8f2c', edge: '#4f8f2c', tint: '#edf7db',
+    lobes: [[50, 45, 27], [31, 34, 20], [69, 34, 20], [23, 52, 17], [77, 52, 17], [36, 65, 18], [64, 65, 18], [50, 24, 17]] },
+  { key: 'cherry', name: '벚꽃나무', orb: 'blossom', leaf: '#5aa94b',
+    light: '#ffe4f1', mid: '#f9a8d4', dark: '#e26aa8', edge: '#d9649f', tint: '#fde6f2',
+    lobes: [[50, 45, 29], [30, 36, 19], [70, 36, 19], [22, 52, 17], [78, 52, 17], [34, 66, 18], [66, 66, 18], [50, 24, 18]] },
+  { key: 'tangerine', name: '귤나무', orb: 'tangerine', leaf: '#2e7d32',
+    light: '#a9d97a', mid: '#6fae3d', dark: '#2f6b1e', edge: '#356f22', tint: '#e6f3d3',
+    lobes: [[50, 45, 28], [33, 32, 19], [67, 32, 19], [24, 49, 18], [76, 49, 18], [37, 63, 18], [63, 63, 18], [50, 24, 17]] },
+  { key: 'grape', name: '포도나무', orb: 'grape', leaf: '#4c9a2a',
+    light: '#e0d8ff', mid: '#a78bfa', dark: '#6d4bd8', edge: '#6d4bd8', tint: '#f0ebff',
+    lobes: [[50, 48, 27], [34, 38, 19], [66, 38, 19], [25, 56, 17], [75, 56, 17], [37, 68, 17], [63, 68, 17], [50, 28, 16]] },
+  { key: 'mint', name: '민트나무', orb: 'mint', leaf: '#2fa37a',
+    light: '#c9f7e3', mid: '#6fe3b5', dark: '#1fa97c', edge: '#1fa97c', tint: '#def9ee',
+    lobes: [[50, 45, 28], [32, 35, 19], [68, 35, 19], [23, 51, 18], [77, 51, 18], [36, 64, 18], [64, 64, 18], [50, 25, 17]] },
+  { key: 'blueberry', name: '블루베리나무', orb: 'blueberry', leaf: '#3f8f2b',
+    light: '#bfe08a', mid: '#6fae46', dark: '#356e2c', edge: '#356e2c', tint: '#e6f2d8',
+    lobes: [[50, 45, 28], [31, 34, 20], [69, 34, 20], [24, 50, 18], [76, 50, 18], [36, 64, 18], [64, 64, 18], [50, 24, 18]] },
+  { key: 'strawberry', name: '딸기나무', orb: 'strawberry', leaf: '#16a34a',
+    light: '#d3ec9e', mid: '#8cc152', dark: '#4a8228', edge: '#4a8228', tint: '#ecf7da',
+    lobes: [[50, 46, 28], [30, 36, 20], [70, 36, 20], [23, 51, 19], [77, 51, 19], [36, 65, 18], [64, 65, 18], [50, 24, 18]] },
+  { key: 'rainbow', name: '무지개꽃나무', orb: 'rainbow', leaf: '#7ab86a',
+    light: '#f6fce0', mid: '#c8e8a4', dark: '#8fc27a', edge: '#86b872', tint: '#f4fbe2',
+    lobes: [[50, 45, 29], [32, 36, 19], [68, 36, 19], [23, 53, 17], [77, 53, 17], [36, 67, 17], [64, 67, 17], [50, 25, 18]] }
 ];
-CHAL_THEMES.forEach(t => { t.cx = 50; });
 
 function chalOrbSvg(kind, x, y, i) {
   const at = inner => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${inner}</g>`;
   switch (kind) {
     case 'apple':
-      return at('<circle r="2.7" fill="#e53935"/><circle cx="-0.8" cy="-0.9" r="0.8" fill="#ffb3b3"/>');
+      return at('<circle r="3.7" fill="#e53935"/><circle cx="0.5" cy="0.7" r="2.5" fill="#b71c1c" opacity=".32"/><circle cx="-1.2" cy="-1.2" r="1.2" fill="#ffb3b3"/><path d="M0.2 -3.3 Q1.2 -5.2 3.2 -4.8 Q2.6 -2.8 0.8 -2.8Z" fill="#3f8f2b"/>');
     case 'lemon':
-      return at('<circle r="2.9" fill="#f59e0b"/><circle cx="-0.8" cy="-0.9" r="0.9" fill="#fef3c7"/>');
+      return at('<ellipse rx="3.9" ry="3.1" fill="#f59e0b"/><ellipse rx="2.9" ry="2.1" fill="#fbbf24" opacity=".75"/><circle cx="-1.2" cy="-1" r="1.05" fill="#fff7d6" opacity=".95"/><path d="M0 -3.1 Q1.2 -4.8 3.1 -4.3 Q2.3 -2.4 0.6 -2.6Z" fill="#2f7d32"/>');
     case 'peach':
-      return at('<circle r="3.1" fill="#ffc4a8"/><circle cx="0.6" cy="0.6" r="1.7" fill="#f472b6" opacity=".7"/>');
+      return at('<circle r="3.9" fill="#ffb59a"/><circle cx="1" cy="1" r="2.6" fill="#f472b6" opacity=".42"/><circle cx="-1.35" cy="-1.3" r="1.15" fill="#ffffff" opacity=".7"/><path d="M0 -3.6 Q0.5 -5.3 2.1 -5.2 Q1.8 -3.5 0.4 -3.1Z" fill="#3f8f2b"/>');
     case 'blossom': {
+      const cols = ['#f472b6', '#ec4899', '#fb7fb9'];
       const petals = [0, 72, 144, 216, 288].map(d => {
         const r = d * Math.PI / 180;
-        return `<circle cx="${(Math.cos(r) * 1.9).toFixed(1)}" cy="${(Math.sin(r) * 1.9).toFixed(1)}" r="1.45" fill="${(i % 3) ? '#f472b6' : '#ec4899'}"/>`;
+        return `<circle cx="${(Math.cos(r) * 2.3).toFixed(1)}" cy="${(Math.sin(r) * 2.3).toFixed(1)}" r="1.95" fill="${cols[(i + d / 72) % 3 | 0]}"/>`;
       }).join('');
-      return at(petals + '<circle r="1.05" fill="#fde047"/>');
+      return at(petals + '<circle r="1.3" fill="#fde047"/>');
     }
     case 'tangerine':
-      return at('<ellipse cx="1.5" cy="-2.2" rx="1.7" ry="0.75" fill="#2e7d32" transform="rotate(-28 1.5 -2.2)"/><circle r="2.8" fill="#fb8c00"/><circle cx="-0.8" cy="-0.8" r="0.8" fill="#ffd180"/>');
+      return at('<circle r="3.7" fill="#fb8c00"/><circle cx="0.5" cy="0.7" r="2.5" fill="#e65100" opacity=".3"/><circle cx="-1.2" cy="-1.2" r="1.1" fill="#ffd180"/><circle cx="0" cy="-3.2" r="0.7" fill="#2e7d32"/><path d="M0.4 -3.2 Q2 -5.2 3.9 -4.4 Q3 -2.5 0.9 -2.7Z" fill="#2e7d32"/>');
     case 'grape':
-      return at('<circle r="2.4" fill="#8b5cf6"/><circle cx="-0.75" cy="-0.75" r="0.75" fill="#ddd6fe"/>');
+      return at('<circle cx="-1.5" cy="1.2" r="2.3" fill="#7c3aed"/><circle cx="1.5" cy="1.2" r="2.3" fill="#7c3aed"/><circle cx="0" cy="-1.2" r="2.4" fill="#8b5cf6"/><circle cx="1.3" cy="-2.4" r="0.95" fill="#ddd6fe" opacity=".85"/><circle cx="-1.9" cy="-0.2" r="0.7" fill="#ede9fe" opacity=".8"/>');
     case 'mint': {
-      const rot = (i % 2 ? 34 : -34) + ((i * 37) % 20 - 10);
-      return at(`<path d="M0,-3.2 C2.7,-1.6 2.7,1.6 0,3.2 C-2.7,1.6 -2.7,-1.6 0,-3.2Z" fill="${(i % 4) ? '#10b981' : '#059669'}" transform="rotate(${rot})"/>`);
+      const petals = [0, 72, 144, 216, 288].map(d => {
+        const r = d * Math.PI / 180;
+        return `<circle cx="${(Math.cos(r) * 2.0).toFixed(1)}" cy="${(Math.sin(r) * 2.0).toFixed(1)}" r="1.7" fill="#ffffff" opacity=".96"/>`;
+      }).join('');
+      return at(petals + '<circle r="1.25" fill="#34d399"/><circle cx="-0.4" cy="-0.4" r="0.45" fill="#ecfdf5"/>');
     }
     case 'blueberry':
-      return at('<circle r="2.7" fill="#3b82f6"/><circle cx="0.65" cy="0.65" r="1.45" fill="#1d4ed8" opacity=".65"/>');
+      return at('<circle r="3.6" fill="#3b82f6"/><circle cx="0.4" cy="0.6" r="2.4" fill="#1d4ed8" opacity=".55"/><circle cx="-1.15" cy="-1.15" r="1.05" fill="#bfdbfe" opacity=".9"/><circle cx="0" cy="-3.1" r="0.8" fill="#1e3a8a" opacity=".8"/>');
     case 'strawberry':
-      return at('<path d="M0,-3.2 C3,-3.2 3.5,0.8 0,3.5 C-3.5,0.8 -3,-3.2 0,-3.2Z" fill="#e11d48"/><path d="M-1.5,-2.6 L0,-1.5 L1.5,-2.6" stroke="#16a34a" stroke-width="0.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>');
+      return at('<path d="M0 -3.6 C3.9 -3.6 4.6 0.8 0 4.3 C-4.6 0.8 -3.9 -3.6 0 -3.6Z" fill="#e11d48"/><path d="M-1.6 -1.6 C-2.6 -0.4 -2.4 1.4 -1.6 2.2 C-1.2 0.8 -1 -0.6 -1.6 -1.6Z" fill="#fb7185" opacity=".55"/><circle cx="-1.3" cy="0.5" r="0.55" fill="#fde68a"/><circle cx="1.1" cy="1.2" r="0.55" fill="#fde68a"/><circle cx="0.3" cy="-0.8" r="0.5" fill="#fde68a"/><circle cx="1.5" cy="-1.4" r="0.45" fill="#fde68a"/><path d="M-2.6 -3.1 Q0 -1.4 2.6 -3.1 Q1.6 -4.9 0 -3.9 Q-1.6 -4.9 -2.6 -3.1Z" fill="#16a34a"/>');
     case 'rainbow': {
       const cols = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#a855f7'];
       const c = cols[i % cols.length];
       const petals = [0, 72, 144, 216, 288].map(d => {
         const r = d * Math.PI / 180;
-        return `<circle cx="${(Math.cos(r) * 1.8).toFixed(1)}" cy="${(Math.sin(r) * 1.8).toFixed(1)}" r="1.5" fill="${c}"/>`;
+        return `<circle cx="${(Math.cos(r) * 2.1).toFixed(1)}" cy="${(Math.sin(r) * 2.1).toFixed(1)}" r="1.75" fill="${c}"/>`;
       }).join('');
-      return at(petals + '<circle r="1.1" fill="#fde047"/>');
+      return at(petals + '<circle r="1.25" fill="#fde047"/>');
     }
   }
   return '';
@@ -5792,47 +5819,84 @@ function chalTreeSvg(idx, frac) {
   const f = Math.max(0, Math.min(1, frac));
   const full = f >= 0.999, empty = f <= 0;
   const uid = 'ct' + (++chalSvgSeq);
-  const canopy = chalBlobPath(th.cx, th.cy, th.rx, th.ry, th.fn, 56);
-  const top = th.cy - th.ry * 1.08, bot = th.cy + th.ry * 1.08;
-  const fillH = Math.max(0, (bot - top) * f);
-  let orbs = '';
+  const topY = 4, botY = 86, span = botY - topY;
+  const fillH = Math.max(0, span * f);
+  const lobes = th.lobes;
+  const circles = lobes.map(l => `<circle cx="${l[0]}" cy="${l[1]}" r="${l[2]}"/>`).join('');
+
+  /* 열매·꽃 — 수관(lobes) 안쪽에 촘촘히 */
+  const inCanopy = (x, y) => lobes.some(l => { const dx = x - l[0], dy = y - l[1]; return dx * dx + dy * dy <= (l[2] - 0.6) * (l[2] - 0.6); });
+  let orbs = '', k = 0;
   if (!empty) {
-    const step = (th.orb === 'blossom' || th.orb === 'rainbow') ? 9.0 : 9.4;
-    let row = 0, i = 0;
-    for (let y = th.cy - th.ry * 0.92; y <= th.cy + th.ry * 0.92; y += step * 0.86, row++) {
-      const off = (row % 2) ? step / 2 : 0;
-      for (let x = th.cx - th.rx * 0.92 + off; x <= th.cx + th.rx * 0.92; x += step) {
-        const u = (x - th.cx) / th.rx, v = (y - th.cy) / th.ry;
-        if (u * u + v * v > 0.88) continue;
-        orbs += chalOrbSvg(th.orb, x, y, i++);
+    let row = 0;
+    for (let y = 5; y <= 87; y += 7.7, row++) {
+      const off = (row % 2) ? 4.3 : 0;
+      for (let x = 6 + off; x <= 94; x += 8.6) {
+        if (!inCanopy(x, y)) continue;
+        orbs += chalOrbSvg(th.orb, x, y, k++);
       }
     }
   }
-  const clipCanopy = `<clipPath id="${uid}c"><path d="${canopy}"/></clipPath>`;
-  const clipFill = (!full && !empty) ? `<clipPath id="${uid}f"><rect x="4" y="${top.toFixed(1)}" width="92" height="${fillH.toFixed(1)}"/></clipPath>` : '';
-  const orbBlock = empty ? ''
-    : `<g clip-path="url(#${uid}c)">${(!full) ? `<g clip-path="url(#${uid}f)">${orbs}</g>` : orbs}</g>`;
-  const trunkFill = full ? '#8d5a2f' : '#c2c2c2';
-  const trunk = `<path d="M45 82 C45 95 43 101 39 109 L61 109 C57 101 55 95 55 82 Z" fill="${trunkFill}"/>` +
-    `<path d="M50 99 L41.5 93 M50 99 L58.5 93" stroke="${trunkFill}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
-  const canopyEl = `<path d="${canopy}" fill="${empty ? '#ffffff' : (full ? th.fill : '#ffffff')}" stroke="${(empty || !full) ? '#c9c9c9' : th.stroke}" stroke-width="1.6" stroke-linejoin="round"/>`;
+
+  const grad = `<radialGradient id="${uid}g" gradientUnits="userSpaceOnUse" cx="34" cy="24" r="76">
+      <stop offset="0" stop-color="${th.light}"/><stop offset=".52" stop-color="${th.mid}"/><stop offset="1" stop-color="${th.dark}"/>
+    </radialGradient>`;
+  const trunkGrad = `<linearGradient id="${uid}t" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ad7440"/><stop offset="1" stop-color="#6f4420"/>
+    </linearGradient>`;
+  const clipCanopy = `<clipPath id="${uid}c">${circles}</clipPath>`;
+  const clipFill = (!full && !empty) ? `<clipPath id="${uid}f"><rect x="0" y="${topY}" width="100" height="${fillH.toFixed(1)}"/></clipPath>` : '';
+
+  /* 줄기 — 빵빵한 갈색 몸통 + 뿌리 벌림 */
+  const trunkFill = full ? `url(#${uid}t)` : '#d2d2d2';
+  const trunkEdge = full ? '#5a3a1c' : '#bdbdbd';
+  const trunkBranch = full ? '#5a3a1c' : '#c2c2c2';
+  const trunk = `<path d="M42.5 66 C42.5 80 41.5 88 35 95 C33 97.5 32.5 100 33 104 L67 104 C67.5 100 67 97.5 65 95 C58.5 88 57.5 80 57.5 66 Z" fill="${trunkFill}" stroke="${trunkEdge}" stroke-width="1.4" stroke-linejoin="round"/>` +
+    `<path d="M50 84 L42.5 76.5 M50 84 L57.5 76.5" stroke="${trunkBranch}" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".5"/>`;
+
+  let canopyEl = '';
+  if (full) {
+    canopyEl = `<g fill="none" stroke="${th.edge}" stroke-width="4.6">${circles}</g>` +
+      `<g fill="url(#${uid}g)">${circles}</g>` +
+      `<g clip-path="url(#${uid}c)">` +
+        `<ellipse cx="34" cy="27" rx="15" ry="9" fill="#ffffff" opacity=".3" transform="rotate(-25 34 27)"/>` +
+        `<ellipse cx="24" cy="43" rx="4.5" ry="8" fill="#ffffff" opacity=".16" transform="rotate(14 24 43)"/>` +
+        `<ellipse cx="64" cy="73" rx="29" ry="14" fill="#14330a" opacity=".15"/>` +
+        orbs +
+      `</g>`;
+  } else if (empty) {
+    canopyEl = `<g fill="none" stroke="#cbcbcb" stroke-width="4.2">${circles}</g>` +
+      `<g fill="#ffffff">${circles}</g>`;
+  } else {
+    /* 부분 채움 — 위쪽부터 풍성하게 만개 (아래는 흰 바탕 + 연회색 윤곽선) */
+    canopyEl = `<g fill="none" stroke="#cbcbcb" stroke-width="4.2">${circles}</g>` +
+      `<g fill="#ffffff">${circles}</g>` +
+      `<g clip-path="url(#${uid}c)"><g clip-path="url(#${uid}f)">` +
+        `<rect x="0" y="${topY}" width="100" height="${fillH.toFixed(1)}" fill="url(#${uid}g)" opacity=".5"/>` +
+        `<ellipse cx="34" cy="27" rx="15" ry="9" fill="#ffffff" opacity=".28" transform="rotate(-25 34 27)"/>` +
+        orbs +
+      `</g></g>`;
+  }
+
   const label = empty ? '빈 나무' : full ? '다 채운 나무' : `${Math.round(f * 100)}% 핀 나무`;
-  return `<svg class="chal-tree-svg" viewBox="0 0 100 116" role="img" aria-label="${th.key} ${label}"><defs>${clipCanopy}${clipFill}</defs>${trunk}${canopyEl}${orbBlock}</svg>`;
+  return `<svg class="chal-tree-svg" viewBox="0 0 100 110" role="img" aria-label="${th.name} ${label}"><defs>${grad}${trunkGrad}${clipCanopy}${clipFill}</defs>${trunk}${canopyEl}</svg>`;
 }
 
 /* ---------- My 목록 ---------- */
-function chalPickDefault(who, list) {
+function chalPickDefault(who, list, lang) {
   const sorted = list.slice().sort((a, b) => (b.created || 0) - (a.created || 0));
-  return sorted.find(c => chalStatus(who, c) === 'active') || sorted[0];
+  return sorted.find(c => chalStatus(who, c, lang) === 'active') || sorted[0];
 }
 
-function chalAnalysisHtml(an) {
-  const head = `<div class="chal-an-head"><div class="chal-an-title">도전! 영어책 읽기 분석</div><div class="chal-an-unit">(단위:권수)</div></div>`;
+function chalAnalysisHtml(an, lang) {
+  const ko = lang === 'korean';
+  const title = ko ? '도전! 한글책 읽기 분석' : '도전! 영어책 읽기 분석';
+  const head = `<div class="chal-an-head"><div class="chal-an-title">${title}</div><div class="chal-an-unit">(단위:권수)</div></div>`;
   if (!an.grand) {
-    return `<div class="chal-analysis">${head}<div class="chal-empty">기간 안에 읽은 영어책이 아직 없어요. 책을 읽어 기록하면 바로 쌓여요.</div></div>`;
+    return `<div class="chal-analysis">${head}<div class="chal-empty">기간 안에 읽은 ${ko ? '한글책' : '영어책'}이 아직 없어요. 책을 읽어 기록하면 바로 쌓여요.</div></div>`;
   }
-  const keepAlways = ['그림책', '그림책같은리더스', '리더스', '챕터북', '지식책', '소설'];
-  const kinds = STAT_KIND_ORDER.english.filter(k => keepAlways.includes(k) || (an.kindTotal.get(k) || 0) > 0);
+  const keepAlways = ko ? ['그림책', '문학', '지식책', '만화'] : ['그림책', '그림책같은리더스', '리더스', '챕터북', '지식책', '소설'];
+  const kinds = STAT_KIND_ORDER[ko ? 'korean' : 'english'].filter(k => keepAlways.includes(k) || (an.kindTotal.get(k) || 0) > 0);
   const stages = [...an.cells.keys()].sort(statStageSortDesc);
   const colMax = {};
   let maxTotal = 0;
@@ -5878,17 +5942,19 @@ function chalAnalysisHtml(an) {
 }
 
 function renderChalList(body, who) {
-  const list = chalLists(who);
+  const lang = chalLangNow();
+  const meta = chalMeta(lang);
+  const list = chalLists(who, lang);
   if (!list.length) {
-    body.innerHTML = `<div class="chal-empty">아직 ${esc(whoName(who))}의 도전이 없어요.<br><button type="button" class="btn primary" id="chalGoApply">도전 신청하기</button></div>`;
+    body.innerHTML = `<div class="chal-empty">아직 ${esc(whoName(who))}의 ${esc(meta.label)} 도전이 없어요.<br><button type="button" class="btn primary" id="chalGoApply">도전 신청하기</button></div>`;
     const go = $('#chalGoApply');
     if (go) go.onclick = () => { ui.chalView = 'apply'; ui.chalEditId = undefined; renderBugChallenge(); };
     return;
   }
-  let ch = list.find(c => c.id === ui.chalSel) || chalPickDefault(who, list);
+  let ch = list.find(c => c.id === ui.chalSel) || chalPickDefault(who, list, lang);
   ui.chalSel = ch.id;
 
-  const an = chalAnalyze(who, ch);
+  const an = chalAnalyze(who, ch, lang);
   const read = an.grand;
   const pctTxt = ch.goal > 0 ? (read / ch.goal * 100).toFixed(1) : '0.0';
   const periodDays = chalPeriodDays(ch);
@@ -5919,13 +5985,16 @@ function renderChalList(body, who) {
     </div>
     <div class="chal-treebox">
       <div class="chal-bubble-row"><div class="chal-bubble">${esc(whoName(who))}야, 성공해서 상장 받자!</div></div>
-      <div class="chal-forest">${treesHtml}</div>
+      <div class="chal-cert-row"><button type="button" class="chal-cert-btn" id="chalCertBtn">🏆 상장 미리보기</button></div>
+      <div class="chal-forest"${trees < 5 ? ` style="width:${trees * 20}%;grid-template-columns:repeat(${trees}, minmax(0, 1fr))"` : ''}>${treesHtml}</div>
     </div>
-    ${chalAnalysisHtml(an)}`;
+    ${chalAnalysisHtml(an, lang)}`;
 
   $$('#bugChalBody .chal-pick button').forEach(b => {
     b.onclick = () => { ui.chalSel = b.dataset.pick; renderBugChallenge(); };
   });
+  const certBtn = $('#chalCertBtn');
+  if (certBtn) certBtn.onclick = () => openCertModal(who, ch, lang);
 }
 
 /* ---------- My 도전 ---------- */
@@ -5971,22 +6040,27 @@ function wireChalPeriodModal(who) {
 }
 
 function renderChalMine(body, who) {
-  const list = chalLists(who);
+  const lang = chalLangNow();
+  const meta = chalMeta(lang);
+  const list = chalLists(who, lang);
   if (!list.length) {
-    body.innerHTML = `<div class="chal-empty">아직 ${esc(whoName(who))}의 도전이 없어요.<br><button type="button" class="btn primary" id="chalGoApply2">도전 신청하기</button></div>`;
+    body.innerHTML = `<div class="chal-empty">아직 ${esc(whoName(who))}의 ${esc(meta.label)} 도전이 없어요.<br><button type="button" class="btn primary" id="chalGoApply2">도전 신청하기</button></div>`;
     const go = $('#chalGoApply2');
     if (go) go.onclick = () => { ui.chalView = 'apply'; ui.chalEditId = undefined; renderBugChallenge(); };
     return;
   }
   const rows = list.map((ch, i) => {
-    const read = chalCount(who, ch);
-    const st = chalStatus(who, ch);
+    const read = chalCount(who, ch, lang);
+    const st = chalStatus(who, ch, lang);
     return `<div class="chal-row" data-id="${esc(ch.id)}" tabindex="0" role="button" aria-label="${esc(ch.title || '')} My 목록 보기">
       <div class="cr-no">${i + 1}</div>
       <div class="cr-goal"><b>${ch.goal}권</b><span>(${chalPeriodDays(ch)}일)</span></div>
       <div class="cr-mid">
         <div class="cr-period"><span class="cr-date">${chalShortDate(ch.start)} ~ ${chalShortDate(ch.end)}</span><button type="button" class="cr-edit" data-edit="${esc(ch.id)}">기간수정</button></div>
-        <div class="cr-title">${esc(ch.title || '')}</div>
+        <div class="cr-title-line">
+          <div class="cr-title">${esc(ch.title || '')}</div>
+          ${st === 'done' ? `<button type="button" class="cr-cert" data-cert="${esc(ch.id)}">🏆 상장</button>` : ''}
+        </div>
       </div>
       <div class="cr-read">${read}권</div>
       <div class="cr-st"><span class="cr-badge st-${st}">${CHAL_STATUS_LABEL[st]}</span><button type="button" class="cr-cancel" data-cancel="${esc(ch.id)}">취소</button></div>
@@ -6007,6 +6081,13 @@ function renderChalMine(body, who) {
   $$('#bugChalBody .cr-edit').forEach(b => {
     b.onclick = e => { e.stopPropagation(); ui.chalPeriodId = b.dataset.edit; renderBugChallenge(); };
   });
+  $$('#bugChalBody .cr-cert').forEach(b => {
+    b.onclick = e => {
+      e.stopPropagation();
+      const c = list.find(x => x.id === b.dataset.cert);
+      if (c) openCertModal(who, c, lang);
+    };
+  });
   $$('#bugChalBody .cr-cancel').forEach(b => {
     b.onclick = e => {
       e.stopPropagation();
@@ -6014,7 +6095,7 @@ function renderChalMine(body, who) {
       const ch = list.find(c => c.id === id);
       if (!ch) return;
       if (!window.confirm(`'${ch.title || (ch.goal + '권읽기')}' 도전을 취소할까요?`)) return;
-      const arr = chalLists(who);
+      const arr = chalLists(who, lang);
       const idx = arr.findIndex(c => c.id === id);
       if (idx >= 0) arr.splice(idx, 1);
       if (ui.chalSel === id) ui.chalSel = null;
@@ -6029,7 +6110,8 @@ function renderChalMine(body, who) {
 
 /* ---------- 신청/수정 ---------- */
 function renderChalApply(body, who) {
-  const list = chalLists(who);
+  const lang = chalLangNow();
+  const list = chalLists(who, lang);
   if (ui.chalEditId === undefined) {
     const recent = list.slice().sort((a, b) => (b.updated || b.created || 0) - (a.updated || a.created || 0))[0];
     ui.chalEditId = recent ? recent.id : null;
@@ -6090,7 +6172,7 @@ function renderChalApply(body, who) {
     if (!g || g < 1) { toast('목표 권수를 넣어 주세요'); goalI.focus(); return; }
     if (!s || !e) { toast('시작일과 종료일을 넣어 주세요'); return; }
     if (e < s) { toast('종료일이 시작일보다 빠를 수 없어요'); return; }
-    const arr = chalLists(who);
+    const arr = chalLists(who, lang);
     const t = (titleI.value || '').trim() || `${whoName(who)}의 ${g}권읽기`;
     const now = Date.now();
     if (isEdit && ch) {
@@ -6113,11 +6195,196 @@ function renderChalApply(body, who) {
   if (newBtn) newBtn.onclick = () => { ui.chalEditId = null; renderBugChallenge(); window.scrollTo({ top: 0 }); };
 }
 
-/* ---------- 도전! 영어책 화면 그리기 ---------- */
+/* ============================================================ 누쥬네엄마 상장 (Certificate of Completion · 잠수네 캡처 39752)
+   - 이중 금/브론즈 테두리 상장지(#fdfcf8) · NUJU'S LIBRARY · 이탤릭 세리프 제목 · Presented To
+   - 이름·날짜 입력칸(클릭해 자유 수정, 인쇄 시 테두리 없이) · 완료 문장(이름·목표 권수·도전 제목 동적)
+   - 황금 월계관 메달 인라인 SVG + 필기체 '누쥬네엄마' 서명 · A4 세로 인쇄(@media print) */
+const CERT_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+let certSeq = 0;
+
+function certChestSvg() {
+  return `<svg class="cert-chest-svg" viewBox="0 0 44 44" aria-hidden="true">
+    <defs>
+      <linearGradient id="certChestWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c2711c"/><stop offset="1" stop-color="#8a4a12"/></linearGradient>
+      <linearGradient id="certChestGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#e0a100"/></linearGradient>
+    </defs>
+    <path d="M4 11 l1.4 2.8 2.8 1.4 -2.8 1.4 -1.4 2.8 -1.4 -2.8 -2.8 -1.4 2.8 -1.4Z" fill="#fcd34d" opacity=".9"/>
+    <path d="M38 5 l1.2 2.4 2.4 1.2 -2.4 1.2 -1.2 2.4 -1.2 -2.4 -2.4 -1.2 2.4 -1.2Z" fill="#fcd34d" opacity=".95"/>
+    <path d="M9 23 C9 10 19 6 22 6 C25 6 35 10 35 23 Z" fill="#a85b1a" stroke="#7a3f0e" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M12 21 C12 12 19 9 22 9 C25 9 32 12 32 21 Z" fill="#7f4310" opacity=".5"/>
+    <circle cx="15.5" cy="21" r="3" fill="#fbbf24" stroke="#d18e00" stroke-width=".8"/>
+    <circle cx="22" cy="19" r="3.3" fill="#fcd34d" stroke="#d18e00" stroke-width=".8"/>
+    <circle cx="28.5" cy="21" r="3" fill="#fbbf24" stroke="#d18e00" stroke-width=".8"/>
+    <rect x="7" y="22" width="30" height="4.5" rx="1.6" fill="url(#certChestGold)" stroke="#b97d00" stroke-width="1"/>
+    <rect x="9" y="26" width="26" height="13" rx="2.4" fill="url(#certChestWood)" stroke="#7a3f0e" stroke-width="1.2"/>
+    <rect x="19.5" y="26" width="5" height="13" fill="url(#certChestGold)" stroke="#b97d00" stroke-width=".8"/>
+    <rect x="9" y="31" width="26" height="1.6" fill="#f59e0b" opacity=".45"/>
+    <circle cx="22" cy="32.5" r="2.6" fill="#fde68a" stroke="#b97d00" stroke-width=".9"/>
+    <circle cx="22" cy="32.5" r=".9" fill="#92400e"/>
+  </svg>`;
+}
+
+function certMedalSvg() {
+  const cx = 66, cy = 58;
+  const leaf = (x, y, deg) => `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="5.2" ry="2.5" transform="rotate(${deg.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="url(#certLeafGrad)" stroke="#a9791c" stroke-width=".5"/>`;
+  let leaves = '';
+  /* 왼쪽 월계수 가지 — 아래(110°)에서 위(250°)로 */
+  for (let i = 0; i < 10; i++) {
+    const t = i / 9;
+    const th = (112 + t * 138) * Math.PI / 180;
+    const deg = (th * 180 / Math.PI) + 90;
+    leaves += leaf(cx + Math.cos(th) * 49, cy + Math.sin(th) * 49, deg + 16);
+    leaves += leaf(cx + Math.cos(th + 0.05) * 43.5, cy + Math.sin(th + 0.05) * 43.5, deg - 16);
+  }
+  /* 오른쪽 월계수 가지 — 아래(68°)에서 위(-70°)로 */
+  for (let i = 0; i < 10; i++) {
+    const t = i / 9;
+    const th = (68 - t * 138) * Math.PI / 180;
+    const deg = (th * 180 / Math.PI) - 90;
+    leaves += leaf(cx + Math.cos(th) * 49, cy + Math.sin(th) * 49, deg - 16);
+    leaves += leaf(cx + Math.cos(th - 0.05) * 43.5, cy + Math.sin(th - 0.05) * 43.5, deg + 16);
+  }
+  /* 별 (중앙) */
+  const starPts = [];
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? 11.5 : 4.9;
+    const a = (-90 + i * 36) * Math.PI / 180;
+    starPts.push((cx + Math.cos(a) * r).toFixed(1) + ',' + (cy + Math.sin(a) * r).toFixed(1));
+  }
+  return `<svg class="cert-medal-svg" viewBox="0 0 132 132" aria-hidden="true">
+    <defs>
+      <radialGradient id="certCoinGrad" cx="35%" cy="30%" r="78%">
+        <stop offset="0" stop-color="#fff7c8"/><stop offset=".45" stop-color="#f6cd4a"/><stop offset="1" stop-color="#a8720f"/>
+      </radialGradient>
+      <linearGradient id="certLeafGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#c9941d"/>
+      </linearGradient>
+    </defs>
+    <path d="M50 92 L40 127 L52 121 L58 130 L67 100 Z" fill="#f0b429" stroke="#a5761b" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M82 92 L92 127 L80 121 L74 130 L65 100 Z" fill="#f7c948" stroke="#a5761b" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M${(cx + 49 * Math.cos(112 * Math.PI / 180)).toFixed(1)} ${(cy + 49 * Math.sin(112 * Math.PI / 180)).toFixed(1)} A 49 49 0 0 1 ${(cx + 49 * Math.cos(250 * Math.PI / 180)).toFixed(1)} ${(cy + 49 * Math.sin(250 * Math.PI / 180)).toFixed(1)}" fill="none" stroke="#b8860b" stroke-width="1.8" opacity=".8"/>
+    <path d="M${(cx + 49 * Math.cos(68 * Math.PI / 180)).toFixed(1)} ${(cy + 49 * Math.sin(68 * Math.PI / 180)).toFixed(1)} A 49 49 0 0 0 ${(cx + 49 * Math.cos(-70 * Math.PI / 180)).toFixed(1)} ${(cy + 49 * Math.sin(-70 * Math.PI / 180)).toFixed(1)}" fill="none" stroke="#b8860b" stroke-width="1.8" opacity=".8"/>
+    ${leaves}
+    <circle cx="${cx}" cy="${cy}" r="34" fill="url(#certCoinGrad)" stroke="#a9791c" stroke-width="2"/>
+    <circle cx="${cx}" cy="${cy}" r="29.3" fill="none" stroke="#a9791c" stroke-width="1.1" opacity=".55"/>
+    <ellipse cx="51" cy="41" rx="11" ry="5.5" fill="#ffffff" opacity=".33" transform="rotate(-28 51 41)"/>
+    <path id="certArcPath" d="M42.7 50.4 A 24.5 24.5 0 0 1 89.3 50.4" fill="none" stroke="none"/>
+    <text font-size="5" font-weight="700" letter-spacing=".55" fill="#7a5208" font-family="Georgia, 'Times New Roman', serif"><textPath href="#certArcPath" startOffset="50%" text-anchor="middle">NUJU'S LIBRARY</textPath></text>
+    <polygon points="${starPts.join(' ')}" fill="#fff6c2" stroke="#a9791c" stroke-width=".9" stroke-linejoin="round"/>
+    <text x="${cx}" y="85" text-anchor="middle" font-size="5.4" font-weight="700" fill="#7a5208" font-family="'Noto Serif KR', Georgia, serif">누쥬네도서관</text>
+  </svg>`;
+}
+
+function certDateParts(s) {
+  const d = parseDate(s || todayStr());
+  return { month: CERT_MONTHS[d.getMonth()] || '', day: String(d.getDate()), year: String(d.getFullYear()) };
+}
+
+/* 완료일 — 도전 기간 안에 목표 권수째를 읽은 날. 아직 못 채웠으면 오늘 날짜 */
+function chalDoneDate(who, ch, lang) {
+  const dates = [];
+  for (const r of (Store.state.reads || [])) {
+    if (r.who !== who || !r.date) continue;
+    if (ch.start && r.date < ch.start) continue;
+    if (ch.end && r.date > ch.end) continue;
+    if (!chalBookOk(bookOf(r.bid), lang || chalLangNow())) continue;
+    dates.push(r.date);
+  }
+  const goal = Math.max(1, Math.round(Number(ch.goal) || 0));
+  if (dates.length >= goal) { dates.sort(); return dates[goal - 1]; }
+  return todayStr();
+}
+
+function certModalHtml(who, ch, lang) {
+  const meta = chalMeta(lang);
+  const name = who === 'jiu' ? '천지우' : '천은우';
+  const dd = certDateParts(chalDoneDate(who, ch, lang));
+  const goalN = Math.max(1, Math.round(Number(ch.goal) || 0));
+  const goalTxt = goalN.toLocaleString('en-US') + (goalN === 1 ? ' book' : ' books');
+  const title = String(ch.title || '').trim() || meta.title;
+  return `<div class="cert-modal" id="certModal" role="dialog" aria-modal="true" aria-label="누쥬네엄마 상장">
+  <div class="cert-toolbar cert-noprint">
+    <button type="button" class="cert-btn cert-btn-print" id="certPrint"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9V4.5h11V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M6.5 14h11v5.5h-11z"/></svg><span>인쇄</span></button>
+    <button type="button" class="cert-btn cert-btn-close" id="certClose">닫기</button>
+  </div>
+  <div class="cert-paper" id="certPaper">
+    <div class="cert-inner">
+      <div class="cert-brand">NUJU'S LIBRARY</div>
+      <div class="cert-title">Certificate <span class="cert-of">of</span><br>Completion</div>
+      <div class="cert-presented">Presented To</div>
+      <div class="cert-name-wrap"><span class="cert-grow cert-grow-name"><span class="cert-ghost" id="certNameGhost">${esc(name)}</span><input class="cert-name-in" id="certName" type="text" size="1" maxlength="30" value="${esc(name)}" aria-label="이름" autocomplete="off" autocapitalize="off" spellcheck="false"></span></div>
+      <div class="cert-date">
+        <span class="cert-grow cert-grow-date"><span class="cert-ghost" id="certMonthGhost">${esc(dd.month)}</span><input class="cert-date-in" id="certMonth" type="text" size="1" maxlength="12" value="${esc(dd.month)}" aria-label="월" autocomplete="off" spellcheck="false"></span>
+        <span class="cert-grow cert-grow-date cert-grow-day"><span class="cert-ghost" id="certDayGhost">${esc(dd.day)}</span><input class="cert-date-in" id="certDay" type="text" size="1" maxlength="2" inputmode="numeric" value="${esc(dd.day)}" aria-label="일" autocomplete="off"></span><span class="cert-comma">,</span>
+        <span class="cert-grow cert-grow-date"><span class="cert-ghost" id="certYearGhost">${esc(dd.year)}</span><input class="cert-date-in" id="certYear" type="text" size="1" maxlength="4" inputmode="numeric" value="${esc(dd.year)}" aria-label="연도" autocomplete="off"></span>
+        <span class="cert-chest" aria-hidden="true">${certChestSvg()}</span>
+      </div>
+      <p class="cert-body">This certifies that <b class="cert-b-name" id="certBodyName">${esc(name)}</b> has successfully completed <b class="cert-b-goal">${esc(goalTxt)}</b> for "<b class="cert-b-title">${esc(title)}</b>" — ${esc(meta.certLine)}.</p>
+      <div class="cert-foot">
+        <div class="cert-medal">${certMedalSvg()}</div>
+        <div class="cert-sign">
+          <div class="cert-sign-script">누쥬네엄마</div>
+          <div class="cert-sign-line"></div>
+          <div class="cert-sign-name">누쥬네엄마</div>
+          <div class="cert-sign-sub">Nuju's Mom · 누쥬네도서관</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`;
+}
+
+function openCertModal(who, ch, lang) {
+  const old = $('#certModal');
+  if (old) old.remove();
+  const holder = document.createElement('div');
+  holder.innerHTML = certModalHtml(who, ch, lang);
+  const modal = holder.firstElementChild;
+  document.body.appendChild(modal);
+  document.body.classList.add('cert-open');
+
+  const close = () => {
+    modal.remove();
+    document.body.classList.remove('cert-open');
+    document.removeEventListener('keydown', onKey);
+  };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  $('#certClose').onclick = close;
+  modal.addEventListener('click', e => { if (e.target === modal) close(); });
+  $('#certPrint').onclick = () => {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    window.print();
+  };
+
+  /* 입력칸 너비를 글자 길이에 맞춰 늘이지는 ghost 동기화 */
+  const bindGrow = (inputId, ghostId, after) => {
+    const inp = $('#' + inputId), ghost = $('#' + ghostId);
+    if (!inp || !ghost) return;
+    const sync = () => {
+      ghost.textContent = inp.value.length ? inp.value : '\u00a0';
+      if (after) after(inp.value);
+    };
+    inp.addEventListener('input', sync);
+    sync();
+  };
+  bindGrow('certName', 'certNameGhost', v => {
+    const bn = $('#certBodyName');
+    if (bn) bn.textContent = v.trim() ? v : (who === 'jiu' ? '천지우' : '천은우');
+  });
+  bindGrow('certMonth', 'certMonthGhost');
+  bindGrow('certDay', 'certDayGhost');
+  bindGrow('certYear', 'certYearGhost');
+}
+
+/* ---------- 도전! 영어책 / 한글책 화면 그리기 ---------- */
 function renderBugChallenge() {
   const who = ui.bugWho === 'jiu' ? 'jiu' : 'eunwoo';
-  if (ui.chalWho !== who) {
+  const lang = chalLangNow();
+  const meta = chalMeta(lang);
+  if (ui.chalWho !== who || ui.chalLang !== lang) {
     ui.chalWho = who;
+    ui.chalLang = lang;
     ui.chalSel = null;
     ui.chalEditId = undefined;
     ui.chalPeriodId = null;
@@ -6126,7 +6393,13 @@ function renderBugChallenge() {
   if (sec) {
     sec.classList.toggle('who-jiu', who === 'jiu');
     sec.classList.toggle('who-eunwoo', who !== 'jiu');
+    sec.classList.toggle('lang-korean', lang === 'korean');
+    sec.classList.toggle('lang-english', lang !== 'korean');
   }
+  const titleEl = $('#bugChalTitle');
+  if (titleEl) titleEl.textContent = meta.title;
+  const navEl = $('#chalNav');
+  if (navEl) navEl.setAttribute('aria-label', meta.title + ' 메뉴');
   if (['apply', 'list', 'mine'].indexOf(ui.chalView) < 0) ui.chalView = 'list';
   $$('#chalNav button[data-cv]').forEach(b => {
     const on = b.dataset.cv === ui.chalView;
@@ -6190,8 +6463,9 @@ function renderBug() {
       b.hidden = !isStream;
       b.classList.toggle('on', isStream && ui.bugSub === 'myrecord');
     } else {
-      // 도전! 영어책은 영어책 탭에서만 보인다 (한글책·집중듣기·흘려듣기는 숨김)
-      b.hidden = (ui.bugTab !== 'english');
+      // 도전! 영어책은 영어책 탭, 도전! 한글책은 한글책 탭에서만 보인다 (집중듣기·흘려듣기는 숨김)
+      const lang = b.dataset.lang === 'korean' ? 'korean' : 'english';
+      b.hidden = (lang === 'korean') ? (ui.bugTab !== 'korean') : (ui.bugTab !== 'english');
       b.classList.toggle('on', ui.bugSub === 'challenge' && !b.hidden);
     }
   });
@@ -6199,6 +6473,8 @@ function renderBug() {
   // 4. 서브링크 도전 텍스트
   const chalBtn = $('#bugChallengeBtn');
   if (chalBtn) chalBtn.textContent = '도전! 영어책';
+  const chalKoBtn = $('#bugChallengeKoBtn');
+  if (chalKoBtn) chalKoBtn.textContent = '도전! 한글책';
 
   // 5. 탭별 섹션 표시/숨김
   const secBook = $('#bugBookSection');
@@ -6210,7 +6486,7 @@ function renderBug() {
   const hist = ui.bugSub === 'history' &&
     (ui.bugTab === 'korean' || ui.bugTab === 'english' || ui.bugTab === 'listen' || ui.bugTab === 'stream');
   const myrec = ui.bugSub === 'myrecord' && isStream;
-  const chal = ui.bugSub === 'challenge' && ui.bugTab === 'english';
+  const chal = ui.bugSub === 'challenge' && (ui.bugTab === 'english' || ui.bugTab === 'korean');
 
   if (secBook) secBook.hidden = hist || myrec || chal || (ui.bugTab !== 'korean' && ui.bugTab !== 'english');
   if (secListen) secListen.hidden = hist || myrec || chal || (ui.bugTab !== 'listen');
@@ -6860,6 +7136,143 @@ function renderBugBookTab() {
   renderBugReadingBox();
   renderBugTodayBooks();
   renderBookSearchResults();
+  renderReadImportPanel();
+}
+
+/* ============================================================ 책벌레 · 읽은책 가져오기 (형제·자매가 읽은 책 한 번에)
+   - 한글책/영어책 입력 제목 띠 오른쪽 [읽은책 가져오기] → 기간 바(오늘 | D-1 | D-2 | D-3 | 1주일)
+   - 현재 아이의 반대쪽(지우 ↔ 은우)이 그 기간에 읽은 같은 언어 책 목록 — 체크박스 · 단계 · 제목 · 쪽수
+   - 전체선택 · 입력할 날짜(기본 ui.lastBugDate / 오늘) · [선택입력] → 현재 아이의 읽은 기록으로 추가(같은 날 이미 있으면 건너뜀) */
+const RGI_PERIODS = [
+  { key: 'today', label: '오늘', days: [0, 0], hint: '오늘' },
+  { key: 'd1', label: 'D-1', days: [1, 1], hint: '어제' },
+  { key: 'd2', label: 'D-2', days: [2, 2], hint: '그저께' },
+  { key: 'd3', label: 'D-3', days: [3, 3], hint: '3일 전' },
+  { key: 'week', label: '1주일', days: [6, 0], hint: '최근 1주일' }
+];
+function rgiOther(who) { return who === 'jiu' ? 'eunwoo' : 'jiu'; }
+function rgiPeriod() { return RGI_PERIODS.find(p => p.key === ui.importPeriod) || RGI_PERIODS[0]; }
+function rgiItems() {
+  const sib = rgiOther(ui.bugWho === 'jiu' ? 'jiu' : 'eunwoo');
+  const wantKo = ui.bugTab !== 'english';
+  const p = rgiPeriod();
+  const from = daysAgoStr(p.days[0]), to = daysAgoStr(p.days[1]);
+  const map = new Map();
+  for (const r of (Store.state.reads || [])) {
+    if (r.who !== sib || !r.date) continue;
+    if (r.date < from || r.date > to) continue;
+    const b = bookOf(r.bid);
+    if (!b || isKoBook(b) !== wantKo) continue;
+    let cur = map.get(b.id);
+    if (!cur) { cur = { book: b, reads: [] }; map.set(b.id, cur); }
+    cur.reads.push(r);
+  }
+  const rows = [...map.values()];
+  rows.forEach(x => x.reads.sort((a, b) => (b.date || '').localeCompare(a.date || '')));
+  rows.sort((a, b) => (b.reads[0].date || '').localeCompare(a.reads[0].date || '') || String(a.book.title || '').localeCompare(String(b.book.title || ''), 'ko'));
+  return { sib, rows, from, to, label: p.hint };
+}
+
+function renderReadImportPanel() {
+  const panel = $('#bugImportPanel');
+  const btn = $('#btnReadImport');
+  if (!panel) return;
+  if (btn) {
+    btn.classList.toggle('on', !!ui.importOpen);
+    btn.setAttribute('aria-expanded', ui.importOpen ? 'true' : 'false');
+  }
+  if (!ui.importOpen) { panel.hidden = true; panel.innerHTML = ''; return; }
+  const { sib, rows, from, to, label } = rgiItems();
+  const ids = rows.map(x => x.book.id);
+  const sig = [ui.bugTab, ui.bugWho, ui.importPeriod, from, to, ids.join(',')].join('|');
+  if (ui.rgiSig !== sig || !(ui.rgiChecked instanceof Set)) {
+    ui.rgiSig = sig;
+    ui.rgiChecked = new Set(ids);
+  } else {
+    for (const id of [...ui.rgiChecked]) if (!ids.includes(id)) ui.rgiChecked.delete(id);
+  }
+  const allOn = ids.length > 0 && ids.every(id => ui.rgiChecked.has(id));
+  const someOn = ids.some(id => ui.rgiChecked.has(id));
+  const dateVal = ui.rgiDate || ui.lastBugDate || todayStr();
+  const rangeTxt = label === '오늘' ? '오늘' : `${label}(${fmtDot(from)}${from === to ? '' : '~' + fmtDot(to)})`;
+
+  const itemsHtml = rows.map(x => {
+    const b = x.book;
+    const ck = ui.rgiChecked.has(b.id);
+    const pg = bookPagesNum(b) || lastPageOf(x.reads[0] && x.reads[0].pages);
+    return `<label class="rgi-item${ck ? ' on' : ''}"><input type="checkbox" class="rgi-chk" data-bid="${esc(b.id)}"${ck ? ' checked' : ''}><span class="rgi-lv">${esc(b.level || '')}</span><span class="rgi-title">${esc(b.title || '')}</span><span class="rgi-pg">${pg ? pg + '쪽' : ''}</span></label>`;
+  }).join('');
+
+  panel.hidden = false;
+  panel.innerHTML = `
+    <div class="rgi-bar" role="tablist" aria-label="읽은책 가져오기 기간">${RGI_PERIODS.map(p => `<button type="button" class="rgi-period${p.key === ui.importPeriod ? ' on' : ''}" data-rgi="${p.key}" role="tab" aria-selected="${p.key === ui.importPeriod ? 'true' : 'false'}">${p.label}</button>`).join('')}</div>
+    <div class="rgi-head">
+      <label class="rgi-all"><input type="checkbox" id="rgiAll"${allOn ? ' checked' : ''}><span>전체선택</span></label>
+      <div class="rgi-date"><input type="date" id="rgiDate" value="${esc(dateVal)}" aria-label="입력할 날짜"></div>
+      <button type="button" class="rgi-apply" id="rgiApply"${someOn ? '' : ' disabled'}>선택입력</button>
+    </div>
+    <div class="rgi-note">${esc(whoName(sib))}가 <b>${esc(rangeTxt)}</b> 읽은 ${ui.bugTab === 'english' ? '영어책' : '한글책'} · ${rows.length}권</div>
+    ${rows.length ? `<div class="rgi-list">${itemsHtml}</div>` : `<div class="rgi-empty">${esc(whoName(sib))}가 ${esc(rangeTxt)} 읽은 ${ui.bugTab === 'english' ? '영어책' : '한글책'}이 없어요.</div>`}
+  `;
+
+  const syncHead = () => {
+    const allEl = $('#rgiAll'), apEl = $('#rgiApply');
+    const chks = $$('#bugImportPanel .rgi-chk');
+    const on = chks.filter(c => c.checked).length;
+    if (allEl) { allEl.checked = chks.length > 0 && on === chks.length; allEl.indeterminate = on > 0 && on < chks.length; }
+    if (apEl) apEl.disabled = on === 0;
+  };
+  $$('#bugImportPanel .rgi-period').forEach(b => {
+    b.onclick = () => { ui.importPeriod = b.dataset.rgi || 'today'; ui.rgiChecked = null; ui.rgiSig = ''; renderReadImportPanel(); };
+  });
+  $$('#bugImportPanel .rgi-chk').forEach(c => {
+    c.onchange = () => {
+      const id = c.dataset.bid;
+      if (c.checked) ui.rgiChecked.add(id); else ui.rgiChecked.delete(id);
+      const lb = c.closest('.rgi-item');
+      if (lb) lb.classList.toggle('on', c.checked);
+      syncHead();
+    };
+  });
+  const allEl = $('#rgiAll');
+  if (allEl) allEl.onchange = () => {
+    const on = allEl.checked;
+    $$('#bugImportPanel .rgi-chk').forEach(c => {
+      c.checked = on;
+      const id = c.dataset.bid;
+      if (on) ui.rgiChecked.add(id); else ui.rgiChecked.delete(id);
+      const lb = c.closest('.rgi-item');
+      if (lb) lb.classList.toggle('on', on);
+    });
+    syncHead();
+  };
+  const dateEl = $('#rgiDate');
+  if (dateEl) dateEl.onchange = () => { ui.rgiDate = dateEl.value || todayStr(); };
+  const apEl = $('#rgiApply');
+  if (apEl) apEl.onclick = () => {
+    const date = (dateEl && dateEl.value) || ui.rgiDate || ui.lastBugDate || todayStr();
+    ui.rgiDate = date;
+    const cur = ui.bugWho === 'jiu' ? 'jiu' : 'eunwoo';
+    let added = 0, skipped = 0;
+    for (const x of rows) {
+      if (!ui.rgiChecked.has(x.book.id)) continue;
+      if (readsOf(x.book.id).some(r => r.who === cur && r.date === date)) { skipped++; continue; }
+      const src = x.reads[0] || {};
+      const extra = { rating: 0, memo: '' };
+      if (src.pages) extra.pages = src.pages;
+      if (src.startPage) extra.startPage = src.startPage;
+      if (src.endPage) extra.endPage = src.endPage;
+      const res = addRead(x.book.id, cur, date, extra);
+      if (res && res.dup) skipped++; else added++;
+    }
+    reindex();
+    if (added && typeof updateBookshelfCounts === 'function') updateBookshelfCounts();
+    if (added) toast(skipped ? `${added}권을 가져왔어요 (이미 있던 ${skipped}권은 건너뜀)` : `${added}권을 가져왔어요`);
+    else if (skipped) toast(`이미 기록된 책이에요 (${skipped}권 건너뜀)`);
+    else toast('가져올 책을 골라 주세요');
+    renderBugBookTab();
+  };
+  syncHead();
 }
 
 /* ---------- 한글책·영어책: 고른 책의 '읽은책 입력' 카드 ---------- */
@@ -10421,8 +10834,9 @@ function wire() {
       ui.bookDetail = null;
       ui.chalEdit = false;
       ui.chalPeriodId = null;
+      ui.importOpen = false;
       if (ui.bugTab !== 'stream' && ui.bugSub === 'myrecord') ui.bugSub = 'input';
-      if (ui.bugTab !== 'english' && ui.bugSub === 'challenge') ui.bugSub = 'input';
+      if (ui.bugTab !== 'english' && ui.bugTab !== 'korean' && ui.bugSub === 'challenge') ui.bugSub = 'input';
       renderBug();
       saveUiMemory();
     };
@@ -10434,8 +10848,8 @@ function wire() {
     if (sv !== 'input' && sv !== 'history' && sv !== 'myrecord' && sv !== 'challenge') return;
     btn.onclick = () => {
       if (sv === 'challenge') {
-        if (ui.bugTab !== 'english') return;
-        ui.chalView = 'list'; ui.chalSel = null; ui.chalEditId = undefined; ui.chalPeriodId = null; ui.chalWho = null;
+        if (ui.bugTab !== 'english' && ui.bugTab !== 'korean') return;
+        ui.chalView = 'list'; ui.chalSel = null; ui.chalEditId = undefined; ui.chalPeriodId = null; ui.chalWho = null; ui.chalLang = null;
       }
       ui.bugSub = sv;
       ui.histEdit = null;
@@ -10463,6 +10877,13 @@ function wire() {
   });
   $('#btnStopCam') && ($('#btnStopCam').onclick = () => {
     $('#bugCamWrap').hidden = true; stopCamera();
+  });
+  /* 책벌레 > 한글책·영어책 입력 — [읽은책 가져오기] 패널 열기/닫기 */
+  $('#btnReadImport') && ($('#btnReadImport').onclick = () => {
+    if (ui.bookDetail) { ui.bookDetail = null; renderBugBookTab(); }
+    ui.importOpen = !ui.importOpen;
+    if (ui.importOpen) { ui.rgiDate = ui.lastBugDate || todayStr(); ui.rgiChecked = null; ui.rgiSig = ''; }
+    renderReadImportPanel();
   });
 
   // 책벌레 검색 버튼 & 엔터키 ISBN 조회 지원

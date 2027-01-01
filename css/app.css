@@ -2722,13 +2722,16 @@ body.view-scan .bug-sublink{
 body.view-scan .bug-sublink.on{color:#111111; border-bottom-color:#111111}
 
 body.view-scan .bug-tab-content{padding:4px 0 8px}
-body.view-scan .bug-title-row{margin:4px 2px 10px}
-body.view-scan .bug-title{font-size:15px; font-weight:900; color:var(--ink); gap:0}
-body.view-scan .teal-sq{display:none}
-body.view-scan .bug-title::before{
-  content:''; width:6px; height:6px; border-radius:50%; background:var(--green);
-  display:inline-block; margin-right:8px;
+/* 2027-01-02: 책벌레 섹션 제목들도 포트폴리오 과목 제목 띠·통계·도전!과 같은 풀폭 연초록(#e9f1ea) + 왼쪽 진초록 5px 선(#2f7d4f) + 굵은 검정 글씨(#111827) */
+body.view-scan .bug-title-row{
+  position:relative; display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; row-gap:6px;
+  margin:4px 0 10px; padding:8px 12px 8px 17px; background:#e9f1ea; border:1px solid #cddfd1; border-radius:8px; overflow:hidden;
 }
+body.view-scan .bug-title-row::before{content:''; position:absolute; left:0; top:0; bottom:0; width:5px; background:#2f7d4f}
+body.view-scan .bug-title{font-size:14.5px; font-weight:900; color:#111827; gap:0; letter-spacing:-.02em; line-height:1.25}
+body.view-scan .bug-title b{font-weight:900; color:#111827}
+body.view-scan .teal-sq{display:none}
+body.view-scan .bug-title::before{display:none}
 body.view-scan .bug-action-btn{
   background:#fffdf9; border:1px solid var(--line); border-radius:999px; padding:7px 11px;
   font-size:12px; font-weight:800; color:#2a2a2a; box-shadow:var(--shadow);
@@ -2832,7 +2835,11 @@ body.view-scan .min-hint{color:var(--muted)}
 body.view-scan .recent-videos-box{
   background:#fffdf9; border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow);
 }
-body.view-scan .rv-header{font-weight:900; color:#2a2a2a}
+body.view-scan .rv-header{
+  position:relative; margin:14px 0 8px; padding:8px 12px 8px 17px; background:#e9f1ea; border:1px solid #cddfd1; border-radius:8px; overflow:hidden;
+  font-size:14.5px; font-weight:900; color:#111827; letter-spacing:-.02em; line-height:1.25;
+}
+body.view-scan .rv-header::before{content:''; position:absolute; left:0; top:0; bottom:0; width:5px; background:#2f7d4f}
 body.view-scan .rv-card{background:#fbf9f4; border:1px solid #f4f4f5; border-radius:12px}
 body.view-scan .rv-select-btn{
   border-radius:999px; border:1px solid #efe8dd; background:#fffdf9; color:#3f3f46; font-weight:800;
@@ -3465,18 +3472,19 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#dfd6c7
    2027-01-01 — 잠수네 '도전! 영어책' 캡처(39748 · 39750) 그대로 */
 .chal-app{--ch-who:#2563eb; --ch-soft:#eff6ff}
 .chal-app.who-jiu{--ch-who:#ec4899; --ch-soft:#fdf2f8}
-/* 제목 띠 — 풀폭 연초록 + 왼쪽 진초록 5px 선 · 오른쪽 신청/수정 | My 목록 | My 도전 */
+/* 제목 띠 — 풀폭 연초록 + 왼쪽 진초록 5px 선 · 아래 한 줄 밝은 세그먼트 탭(신청/수정 | My 목록 | My 도전 · 활성 차콜 #3f3f46) */
 .chal-head{position:relative; display:flex; align-items:center; gap:6px; flex-wrap:wrap; row-gap:6px;
-  margin:0 0 10px; padding:8px 8px 8px 17px; background:#e9f1ea; border:1px solid #cddfd1; border-radius:8px; overflow:hidden}
+  margin:0 0 8px; padding:8px 12px 8px 17px; background:#e9f1ea; border:1px solid #cddfd1; border-radius:8px; overflow:hidden}
 .chal-head::before{content:''; position:absolute; left:0; top:0; bottom:0; width:5px; background:#2f7d4f}
-.chal-head-title{font-size:15px; font-weight:900; color:#111111; letter-spacing:-.02em; white-space:nowrap; line-height:1.25}
-.chal-nav{margin-left:auto; display:inline-flex; align-items:center; background:#9b9b9b; border-radius:9px; padding:2px 3px; max-width:100%}
-.chal-nav button{border:0; background:transparent; color:#ffffff; font-family:inherit; font-size:12.5px; font-weight:900;
-  padding:6px 7px; cursor:pointer; white-space:nowrap; line-height:1.2; letter-spacing:-.03em}
-.chal-nav button.on{color:#ffe14d}
-.chal-nav .cn-sep{color:rgba(255,255,255,.7); font-weight:700; font-size:11px; line-height:1}
+.chal-head-title{font-size:14.5px; font-weight:900; color:#111827; letter-spacing:-.02em; white-space:nowrap; line-height:1.25}
+.chal-nav{display:flex; width:100%; margin:0 0 10px; background:#ffffff; border:1px solid #d5dbe4; border-radius:8px; overflow:hidden; padding:0; max-width:none}
+.chal-nav button{flex:1 1 0; min-width:0; border:0; border-right:1px solid #e5e7eb; background:transparent; color:#4b5563; font-family:inherit;
+  font-size:12.5px; font-weight:800; padding:8px 4px; cursor:pointer; white-space:nowrap; text-align:center; line-height:1.2; letter-spacing:-.02em;
+  -webkit-appearance:none; appearance:none}
+.chal-nav button:last-child{border-right:0}
+.chal-nav button.on{background:#3f3f46; color:#ffffff; font-weight:900}
 @media (max-width:370px){
-  .chal-nav button{font-size:11.5px; padding:6px 5px}
+  .chal-nav button{font-size:12px; padding:8px 2px}
   .chal-head-title{font-size:14px}
 }
 
@@ -3497,10 +3505,15 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#dfd6c7
   font-size:13px; font-weight:900; padding:8px 18px; border-radius:14px; letter-spacing:-.02em; text-align:center; line-height:1.3}
 .chal-bubble::after{content:''; position:absolute; left:50%; bottom:-7px; margin-left:-6px; width:0; height:0;
   border-left:6px solid transparent; border-right:6px solid transparent; border-top:7px solid #eceeed}
-.chal-forest{display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px 2px; padding:0 2px}
+.chal-forest{display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:4px 1px; padding:0; margin:0 auto}
 .chal-tree{display:flex; flex-direction:column; align-items:center; min-width:0}
-.chal-tree-svg{display:block; width:100%; max-width:66px; height:auto}
-.chal-tree-num{font-size:11.5px; font-weight:900; color:#111111; margin-top:1px; line-height:1.2; height:15px; white-space:nowrap}
+.chal-tree-svg{display:block; width:100%; max-width:none; height:auto}
+.chal-tree-num{font-size:11.5px; font-weight:900; color:#111111; margin-top:0; line-height:1.2; height:15px; white-space:nowrap}
+/* 응원 말풍선 아래 오른쪽 — [🏆 상장 미리보기] 작은 버튼 */
+.chal-cert-row{display:flex; justify-content:flex-end; padding:0 8px 4px}
+.chal-cert-btn{border:1px solid #d9b96a; background:#fffdf3; color:#7a5208; font-family:inherit; font-size:11.5px; font-weight:800;
+  padding:4px 11px; border-radius:999px; cursor:pointer; white-space:nowrap; line-height:1.35; letter-spacing:-.02em}
+.chal-cert-btn:active{background:#fdf3d6}
 
 /* My 목록 — 도전! 영어책 읽기 분석 (통계 종류별 보기 표·막대·범례 재사용, 직각) */
 .chal-analysis{margin-top:4px}
@@ -3537,6 +3550,11 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#dfd6c7
 .cr-edit{flex:0 0 auto; border:1px solid #bdbdbd; background:#ffffff; color:#111111; font-family:inherit; font-size:11px; font-weight:800;
   border-radius:999px; padding:2px 7px; cursor:pointer; white-space:nowrap; line-height:1.35}
 .cr-title{font-size:12px; font-weight:700; color:#8a8a8a; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.3}
+.cr-title-line{display:flex; align-items:center; gap:5px; min-width:0}
+.cr-title-line .cr-title{flex:1 1 auto; min-width:0}
+.cr-cert{flex:0 0 auto; border:1px solid #d9b96a; background:#fff8e1; color:#7a5208; font-family:inherit; font-size:11px; font-weight:900;
+  padding:1px 7px; border-radius:999px; cursor:pointer; white-space:nowrap; line-height:1.5}
+.cr-cert:active{background:#fdf0c8}
 .cr-read{flex:0 0 46px; align-items:center; text-align:center; font-size:12.5px; font-weight:900; color:#111111; white-space:nowrap}
 .cr-st{flex:0 0 50px; align-items:center; gap:5px}
 .cr-badge{font-size:12px; font-weight:900; white-space:nowrap; padding:1px 5px; border-radius:4px; line-height:1.35}
@@ -4013,7 +4031,7 @@ input[type="search"]::-webkit-search-results-decoration{
 #view-stats .card > .card-title{
   position:relative; margin:-16px -16px 12px; padding:11px 16px 11px 21px;
   background:#e9f1ea; border-bottom:1px solid #cddfd1; border-radius:15px 15px 0 0;
-  font-size:16.5px; font-weight:900; color:#111827; letter-spacing:-.02em; line-height:1.3;
+  font-size:14.5px; font-weight:900; color:#111827; letter-spacing:-.03em; line-height:1.3;
 }
 #view-stats .card-head{display:flex; align-items:center; justify-content:space-between; gap:8px}
 #view-stats .card-head::before,
@@ -4035,7 +4053,7 @@ input[type="search"]::-webkit-search-results-decoration{
 }
 #view-stats .month-card .mn-btn:disabled{opacity:.32; cursor:default}
 #view-stats .month-card .mn-btn:active:not(:disabled){background:#dcebe0}
-#view-stats .month-head .mn-title{min-width:0; font-size:14px; line-height:1.2; color:#111827}
+#view-stats .month-head .mn-title{min-width:0; font-size:14.5px; line-height:1.2; color:#111827}
 /* 2027-01-01: 제목 띠 오른쪽 연도 조회 — 영어3종·월별 집중듣기/흘려듣기 모두 같은 모양(흰 버튼 · 연초록 테두리) + 360px에서는 자동으로 아래 줄로 접힘 */
 #view-stats .card-head{flex-wrap:wrap; row-gap:6px}
 #view-stats .card-head .sy-nav{margin-left:auto}
@@ -4304,3 +4322,108 @@ input[type="search"]::-webkit-search-results-decoration{
 .bar .fill, .hbar .tr, .hbar .fl, .kind-bar, .kind-bar .kb-seg, .ts-bar, .ts-track,
 .chal-bar, .chal-bar i, .sbars .sb-track, .sbars .sb-track i,
 .mp-bar, .mb-bar { border-radius:0 !important; }
+
+/* ============================================================ 2027-01-02 책벌레 · 읽은책 가져오기 (형제·자매가 읽은 책 한 번에) */
+.bug-import-btn{border:1px solid #cddfd1; background:#ffffff; color:#2f4f3a; font-family:inherit; font-size:12px; font-weight:800;
+  padding:6px 11px; border-radius:999px; cursor:pointer; white-space:nowrap; line-height:1.3; letter-spacing:-.02em}
+.bug-import-btn.on{background:#3f3f46; border-color:#3f3f46; color:#ffffff}
+.rgi-panel{margin:0 0 12px; background:#ffffff; border:1px solid #cddfd1; border-radius:10px; overflow:hidden}
+.rgi-bar{display:flex; border-bottom:1px solid #d5dbe4; background:#ffffff}
+.rgi-period{flex:1 1 0; min-width:0; border:0; border-right:1px solid #e5e7eb; background:transparent; color:#4b5563; font-family:inherit; font-size:12.5px; font-weight:800; padding:10px 2px; cursor:pointer; white-space:nowrap; line-height:1.2}
+.rgi-period:last-child{border-right:0}
+.rgi-period.on{background:#3f3f46; color:#ffffff; font-weight:900}
+.rgi-head{display:flex; align-items:center; gap:8px; padding:8px 10px; background:#f8f9f8; border-bottom:1px solid #e5e7eb}
+.rgi-all{display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:800; color:#111827; white-space:nowrap; cursor:pointer}
+.rgi-all input{width:16px; height:16px; margin:0; accent-color:#3f3f46}
+.rgi-date{flex:1 1 auto; min-width:0; display:flex; justify-content:flex-end}
+.rgi-date input{width:100%; max-width:150px; border:1px solid #d5dbe4; border-radius:7px; padding:5px 7px; font-family:inherit; font-size:12px; font-weight:700; color:#111827; background:#ffffff}
+.rgi-apply{flex:0 0 auto; border:0; background:#2f7d4f; color:#ffffff; font-family:inherit; font-size:12.5px; font-weight:900; padding:7px 12px; border-radius:7px; cursor:pointer; white-space:nowrap; line-height:1.25}
+.rgi-apply:disabled{background:#c7cfc9; color:#ffffff; cursor:default}
+.rgi-note{padding:7px 12px 4px; font-size:11.5px; font-weight:700; color:#6b7280}
+.rgi-note b{color:#2f7d4f; font-weight:900}
+.rgi-list{display:flex; flex-direction:column; max-height:320px; overflow-y:auto}
+.rgi-item{display:flex; align-items:center; gap:7px; padding:8px 12px; border-top:1px solid #f0f1f2; cursor:pointer; background:#ffffff}
+.rgi-item:first-child{border-top:0}
+.rgi-item.on{background:#fbfdf9}
+.rgi-chk{flex:0 0 auto; width:17px; height:17px; margin:0; accent-color:#2f7d4f}
+.rgi-lv{flex:0 0 auto; font-size:11px; font-weight:900; color:#1d4ed8; background:#eaf1ff; border-radius:4px; padding:1px 4px; white-space:nowrap}
+.rgi-lv:empty{display:none}
+.rgi-title{flex:1 1 auto; min-width:0; font-size:12.5px; font-weight:800; color:#111827; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.rgi-pg{flex:0 0 auto; font-size:11.5px; font-weight:700; color:#6b7280; white-space:nowrap}
+.rgi-empty{padding:18px 12px 20px; text-align:center; font-size:12.5px; font-weight:700; color:#7a7a7a; border-top:1px solid #f0f1f2}
+
+/* ============================================================ 2027-01-02 누쥬네엄마 상장 (Certificate of Completion · 잠수네 캡처 39752)
+   이중 금/브론즈 테두리 상장지(#fdfcf8) · 모든 치수는 상장 너비 기준 em — 화면은 폰 너비에 비례, 인쇄는 A4 210mm에 꽉 차게 비례 확대 */
+body.cert-open{overflow:hidden}
+.cert-modal{position:fixed; inset:0; z-index:300; background:rgba(24,24,24,.55); overflow-y:auto; display:flex; flex-direction:column; align-items:center; padding:14px 10px 28px; -webkit-overflow-scrolling:touch}
+.cert-toolbar{display:flex; justify-content:center; gap:10px; margin:4px 0 12px}
+.cert-btn{display:inline-flex; align-items:center; justify-content:center; gap:7px; font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; line-height:1.2; letter-spacing:-.01em}
+.cert-btn svg{width:17px; height:17px; flex:0 0 auto}
+.cert-btn-print{background:#5c5c5c; color:#ffffff; border:1px solid #4a4a4a; padding:10px 24px; min-width:118px; box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.cert-btn-print:active{background:#444444}
+.cert-btn-close{background:#fbfaf7; color:#1f1f1f; border:1px solid #cfcfcf; padding:10px 22px; min-width:78px}
+.cert-btn-close:active{background:#ececec}
+
+.cert-paper{
+  --cert-w: min(calc(100vw - 20px), 400px);
+  width: var(--cert-w); flex:0 0 auto; box-sizing:border-box;
+  font-size: calc(var(--cert-w) / 30.5);
+  aspect-ratio: 210 / 297;
+  padding: .42em; background:#fdfcf8; border:.13em solid #8c6a45; border-radius:2px;
+  box-shadow:0 12px 34px rgba(0,0,0,.32);
+}
+.cert-inner{
+  height:100%; box-sizing:border-box; border:.07em solid #b39672; border-radius:1px;
+  padding: 1.45em 1.9em 1.15em;
+  display:flex; flex-direction:column; align-items:center;
+  background: linear-gradient(180deg, #fefdf9 0%, #fcfaf3 100%);
+}
+.cert-brand{font-family:"Playfair Display", Georgia, "Times New Roman", serif; font-size:1.28em; letter-spacing:.34em; text-indent:.34em; color:#7b6a57; font-weight:500; margin-top:.3em; white-space:nowrap; line-height:1.2}
+.cert-title{font-family:"Playfair Display", Georgia, "Times New Roman", serif; font-style:italic; font-weight:700; font-size:3.05em; line-height:1.04; color:#33261b; text-align:center; letter-spacing:-.015em; margin-top:.18em}
+.cert-title .cert-of{font-size:.92em}
+.cert-presented{font-family:"Playfair Display", Georgia, "Times New Roman", serif; font-size:1.16em; font-weight:500; color:#2b2b2b; margin-top:1.05em; letter-spacing:.01em; line-height:1.2}
+.cert-name-wrap{display:flex; justify-content:center; margin-top:.42em; max-width:100%}
+.cert-grow{display:inline-grid; align-items:center; max-width:100%}
+.cert-grow > *{grid-area:1 / 1; font:inherit; box-sizing:border-box; margin:0}
+.cert-ghost{visibility:hidden; white-space:pre; padding:.1em .45em; border:1px solid transparent}
+.cert-name-in, .cert-date-in{width:100%; min-width:0; padding:.1em .45em; text-align:center; border:1px solid #e3c168; border-radius:.3em; background:#fffdf4; color:#1f1f1f; outline:none; font:inherit; -webkit-appearance:none; appearance:none}
+.cert-name-in:focus, .cert-date-in:focus{border-color:#c9962a; background:#ffffff; box-shadow:0 0 0 .16em rgba(227,193,104,.26)}
+.cert-grow-name{font-family: Georgia, "Noto Serif KR", "Times New Roman", serif; font-size:1.62em; font-weight:600; color:#1c1712; max-width:22em}
+.cert-grow-day{min-width:2.3em}
+.cert-date{display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:.28em .3em; margin-top:.6em; max-width:100%}
+.cert-grow-date{font-family: system-ui, -apple-system, "Noto Sans KR", "Segoe UI", Roboto, sans-serif; font-size:1.3em; font-weight:800; color:#1b1b1b}
+.cert-grow-date .cert-date-in{border-color:#dcdcdc; background:#ffffff}
+.cert-comma{font-size:1.3em; font-weight:800; color:#1b1b1b; margin-left:-.12em}
+.cert-chest{display:inline-flex; align-items:center; margin-left:.1em}
+.cert-chest-svg{display:block; width:2.35em; height:2.35em}
+.cert-body{font-family: Georgia, "Noto Serif KR", "Times New Roman", serif; font-size:1.24em; line-height:1.62; color:#22201d; text-align:center; margin:1.2em 0 0; max-width:22.5em; word-break:keep-all; overflow-wrap:anywhere}
+.cert-body b{font-weight:700; color:#141414}
+.cert-foot{display:flex; align-items:flex-end; justify-content:space-between; gap:.8em; width:100%; margin-top:auto; padding-top:.7em}
+.cert-medal{flex:0 0 36%; max-width:9.8em; display:flex; align-items:flex-end; justify-content:center}
+.cert-medal-svg{display:block; width:100%; height:auto}
+.cert-sign{flex:1 1 auto; min-width:0; text-align:right; padding-bottom:.2em}
+.cert-sign-script{font-family:"Nanum Pen Script", "Nanum Brush Script", cursive; font-size:2.9em; line-height:.82; color:#1c1c1c; padding-right:.15em; white-space:nowrap}
+.cert-sign-line{height:0; border-top:1px solid #3a3a3a; margin:.3em 0 .34em .8em}
+.cert-sign-name{font-family: Georgia, "Noto Serif KR", serif; font-size:1.04em; font-weight:700; color:#1b1b1b; letter-spacing:.04em; line-height:1.25}
+.cert-sign-sub{font-family: Georgia, "Noto Serif KR", serif; font-size:.82em; font-weight:600; color:#5b5b5b; margin-top:.2em; line-height:1.25}
+
+/* A4 세로 인쇄 — 상장 본체만 페이지 가득 가운데로 (헤더·탭바·버튼·입력 테두리 숨김) */
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  html, body { background:#ffffff !important; height:auto !important; min-height:0 !important; overflow:visible !important; margin:0 !important; padding:0 !important; }
+  body > *:not(#certModal) { display:none !important; }
+  body.cert-open { overflow:visible !important; }
+  #certModal.cert-modal { position:static !important; inset:auto !important; display:flex !important; flex-direction:column; align-items:center; justify-content:flex-start; padding:0 !important; background:#ffffff !important; overflow:visible !important; z-index:auto !important; }
+  #certModal .cert-noprint, #certModal .cert-toolbar { display:none !important; }
+  #certModal .cert-paper {
+    --cert-w: 210mm;
+    width: 210mm !important; height: 297mm !important; max-width:none !important; aspect-ratio:auto !important;
+    font-size: 26.023px !important; margin:0 auto !important; border-radius:0 !important; box-shadow:none !important;
+    page-break-inside:avoid; break-inside:avoid;
+  }
+  #certModal .cert-paper input { border-color:transparent !important; background:transparent !important; box-shadow:none !important; outline:none !important; color:#111111 !important; -webkit-text-fill-color:#111111 !important; opacity:1 !important; }
+  #certModal .cert-paper .cert-grow > * { padding-left:.1em; padding-right:.1em; }
+  #certModal .cert-paper .cert-grow-day { min-width:0; }
+  #certModal .cert-paper .cert-comma { margin-left:.05em; }
+  #certModal .cert-paper *, #certModal .cert-paper *::before, #certModal .cert-paper *::after { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+}
