@@ -3812,12 +3812,13 @@ input[type="search"]::-webkit-search-results-decoration{
 .pf-subj-view .pf-subj-name-txt{flex:1; min-width:0; font-size:13px; font-weight:700; color:#111111}
 .pf-subj-view .pf-subj-locked{flex:0 0 auto; font-size:10.5px; font-weight:800; color:#52525b; background:#f4f4f5; border-radius:999px; padding:2px 8px; white-space:nowrap}
 
-/* 2027-01-01: 달력의 기록한 날 — 아래 점 대신 그전처럼 따뜻한 노란 배경 */
-#view-portfolio .pf-cal-cell.rec{background:#fbf1c7}
-#view-portfolio .pf-cal-cell.rec .pf-cal-num{background:transparent; color:#6b5a12; font-weight:800}
+/* 2027-01-01: 달력의 기록한 날 — 아래 점 대신 그전처럼 따뜻한 노란 배경 (날짜 숫자를 감싸는 동그라미) */
+#view-portfolio .pf-cal-cell.rec{background:transparent}
+#view-portfolio .pf-cal-cell.rec .pf-cal-num{background:#fbf1c7; color:#111827; font-weight:800; opacity:1}
+#view-portfolio .pf-cal-cell.rec.other{opacity:1}
 #view-portfolio .pf-cal-cell.rec::after{content:none; display:none}
-#view-portfolio .pf-cal-cell.rec:hover{background:#f6e9a5}
-#view-portfolio .pf-cal-cell.rec.sel{background:#edf6ee}
+#view-portfolio .pf-cal-cell.rec:hover .pf-cal-num{background:#f6e9a5}
+#view-portfolio .pf-cal-cell.rec.sel{background:transparent}
 #view-portfolio .pf-cal-cell.rec.sel .pf-cal-num{background:var(--pf-green); color:#fff}
 
 /* 과목 카드 — 여백 최소, 풀폭 제목 띠 */
@@ -3983,16 +3984,7 @@ input[type="search"]::-webkit-search-results-decoration{
    통계 2차 개편 (2027-01-01)
    캡처 39724(일 평균) · 39726(월간) · 39728(책단계분석) · 39732/39738(집중·흘려듣기 단계별 보기) · 39734(종류별 보기)
    ============================================================ */
-/* 서브 탭 (통계 · 책단계분석 · 종류별 / 일평균 · 월간 · 그래프) */
-.stat-sub-switch{display:flex; gap:4px; margin:0 0 12px; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch}
-.stat-sub-switch::-webkit-scrollbar{display:none}
-.stat-sub-switch button{
-  flex:1 0 auto; border:1px solid #e5e7eb; background:#ffffff; color:#4b5563;
-  padding:6px 10px; border-radius:9px; font-family:inherit; font-size:12px; font-weight:800;
-  letter-spacing:-.02em; white-space:nowrap; cursor:pointer; -webkit-appearance:none; appearance:none;
-}
-.stat-sub-switch button.on{background:var(--st-who); border-color:var(--st-who); color:#ffffff; font-weight:900}
-.stat-sub-switch button:active{transform:translateY(1px)}
+/* (서브 탭 제거 — 2027-01-01 통계를 한 화면에 위→아래로) */
 
 /* 학년도 이동 (‹ 2026학년도 · 초3 ›) · 분기별|연도별 · 쪽수|권수 */
 .sy-nav{display:inline-flex; align-items:center; gap:4px}

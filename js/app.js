@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701012213';
+const COVER_VER = '202701012219';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -420,8 +420,6 @@ const ui = {
   statMatrixYear: '',       // 단계별 보기(월×단계) 연도
   statKindYear: '',         // 종류별 보기 학년도 — '' = 최신 학년도 자동, 0 = 자동, 'YYYY'(학년도)
   statKindPeriod: 'all',    // 종류별 보기 기간 — 'all'(12개월 전체) | '1'~'12'(학년도 월)
-  statSub: 'base',          // 책 통계 서브 탭 — base(통계) | stage(책단계분석) | kind(종류별)
-  statTimeSub: 'daily',     // 학습 시간 통계 서브 탭 — daily(일평균) | month(월간) | graph(그래프)
   statDailySY: 0,           // 일 평균 학년도 (0 = 자동)
   statStageSY: 0,           // 책단계분석 학년도 (0 = 자동)
   statStageMode: 'quarter', // 책단계분석 — quarter(분기별) | year(연도별)
@@ -625,37 +623,10 @@ function syncStatTypeSwitch() {
 function syncStatUnits() {
   const sw = $('#statUnitSwitch');
   if (!sw) return;
-  /* 책 통계 > 통계·종류별에서만 보인다 (책단계분석은 자체 쪽수|권수 토글, 집중·흘려듣기는 단위 없음) */
-  sw.hidden = !(ui.view === 'stats' && ui.statKind === 'books' && !isListenCat() && (ui.statSub || 'base') !== 'stage');
+  /* 책 통계(한글책·영어책)에서만 보인다 (집중·흘려듣기는 단위 없음) */
+  sw.hidden = !(ui.view === 'stats' && ui.statKind === 'books' && !isListenCat());
   $$('#statUnitSwitch button').forEach(b => {
     const on = (b.dataset.unit === 'pages') === (ui.statUnit === 'pages');
-    b.classList.toggle('on', on);
-    b.setAttribute('aria-selected', on ? 'true' : 'false');
-  });
-}
-
-/* 책 통계 서브 탭(통계 · 책단계분석 · 종류별) 버튼 상태 — 집중듣기·흘려듣기는 단계별 보기 하나라 숨긴다 */
-function syncStatSubSwitch() {
-  const box = $('#statSubSwitch');
-  if (!box) return;
-  const listen = isListenCat();
-  box.hidden = listen;
-  if (listen) return;
-  const sub = ui.statSub || 'base';
-  $$('#statSubSwitch button').forEach(b => {
-    const on = (b.dataset.sub || 'base') === sub;
-    b.classList.toggle('on', on);
-    b.setAttribute('aria-selected', on ? 'true' : 'false');
-  });
-}
-
-/* 학습 시간 통계 서브 탭(일평균 · 월간 · 그래프) 버튼 상태 */
-function syncTimeSubSwitch() {
-  const box = $('#statTimeSubSwitch');
-  if (!box) return;
-  const sub = ui.statTimeSub || 'daily';
-  $$('#statTimeSubSwitch button').forEach(b => {
-    const on = (b.dataset.tsub || 'daily') === sub;
     b.classList.toggle('on', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
@@ -2735,28 +2706,26 @@ function renderStats() {
     return;
   }
   if (!ui.statCat) ui.statCat = 'english';
-  if (!ui.statSub) ui.statSub = 'base';
   const listen = isListenCat();
-  const sub = listen ? 'listen' : (ui.statSub || 'base');
-  const pagesMode = !listen && sub === 'base' && ui.statUnit === 'pages';
+  const pagesMode = !listen && ui.statUnit === 'pages';
   syncStatCatSwitch();
-  syncStatSubSwitch();
   syncStatUnits();
   const bu = $('#statBooksUnit'), pu = $('#statPagesUnit'), lu = $('#statListenUnit');
   if (lu) lu.hidden = !listen;
-  if (bu) bu.hidden = listen || sub !== 'base' || pagesMode;
-  if (pu) pu.hidden = listen || sub !== 'base' || !pagesMode;
+  if (bu) bu.hidden = listen || pagesMode;
+  if (pu) pu.hidden = listen || !pagesMode;
   const ana = $('#statAnalysis');
-  if (ana) ana.hidden = listen || sub !== 'base' || !(ui.statCat === 'english' || ui.statCat === 'korean');
+  if (ana) ana.hidden = listen || !(ui.statCat === 'english' || ui.statCat === 'korean');
   const knd = $('#statKindSection');
-  if (knd) knd.hidden = listen || sub !== 'kind' || !(ui.statCat === 'english' || ui.statCat === 'korean');
+  if (knd) knd.hidden = listen || !(ui.statCat === 'english' || ui.statCat === 'korean');
   const stg = $('#statStageSection');
-  if (stg) stg.hidden = listen || sub !== 'stage';
+  if (stg) stg.hidden = listen;
   if (listen) { renderListenStats(); return; }
   const rs = statsReads();
   const dated = rs.filter(r => r.date);
-  if (sub === 'stage') { renderBookStageAnalysis(); return; }
-  if (sub === 'kind') { renderStatKindView(rs); return; }
+  /* 서브 탭 없이 한 화면: 종류별 보기 → 책단계분석 → 기존 통계 (위→아래로 쭉) */
+  renderStatKindView(rs);
+  renderBookStageAnalysis();
   if (pagesMode) { renderPageStats(); return; }
 
   renderYearChart(rs, dated);
@@ -5001,7 +4970,7 @@ function renderTimeDaily(who, notes) {
     b.onclick = () => { ui.statDailySY = sy + (+b.dataset.dailySy); renderTimeStats(); };
   });
   $$('#statTimeDaily td[data-month]').forEach(td => {
-    const go = () => { ui.statMonth = td.dataset.month; ui.statMonthFilter = 'all'; ui.statTimeSub = 'month'; renderTimeStats(); };
+    const go = () => { ui.statMonth = td.dataset.month; ui.statMonthFilter = 'all'; renderTimeStats(); const el = $('#statTimeMonth'); if (el) el.scrollIntoView({ block: 'start' }); };
     td.onclick = go;
     td.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
   });
@@ -5153,19 +5122,12 @@ function renderTimeMonth(who, notes) {
   });
 }
 
-/* 학습 시간 통계 진입점 — 서브 탭: 일평균 · 월간 · 그래프 */
+/* 학습 시간 통계 진입점 — 서브 탭 없이 일평균 · 월간 · 그래프를 한 화면에 위→아래로 */
 function renderTimeStats() {
-  if (!ui.statTimeSub) ui.statTimeSub = 'daily';
-  syncTimeSubSwitch();
   const who = statTimeWho();
   const notes = Store.listNotes(who);
-  const sub = ui.statTimeSub;
-  const d = $('#statTimeDaily'), m = $('#statTimeMonth'), g = $('#statTimeGraph');
-  if (d) d.hidden = sub !== 'daily';
-  if (m) m.hidden = sub !== 'month';
-  if (g) g.hidden = sub !== 'graph';
-  if (sub === 'daily') { renderTimeDaily(who, notes); return; }
-  if (sub === 'month') { renderTimeMonth(who, notes); return; }
+  renderTimeDaily(who, notes);
+  renderTimeMonth(who, notes);
   renderTimeWeekChart(notes);
   renderTimeMonthChart(notes);
 }
@@ -5400,9 +5362,11 @@ function renderBookStageAnalysis() {
     tot[ci] += v;
   }
 
-  const anyData = koTot.some(v => v > 0) || enTot.some(v => v > 0);
+  /* 한글책 탭 → 한글책 표만(한:영 비율 행 포함), 영어책 탭 → 영어책 표만 */
+  const koCat = ui.statCat === 'korean';
+  const anyData = koCat ? koTot.some(v => v > 0) : enTot.some(v => v > 0);
   if (!anyData) {
-    wrap.innerHTML = `<p class="hint">${sy}학년도에 읽은 기록이 없어요.</p>`;
+    wrap.innerHTML = `<p class="hint">${sy}학년도에 ${koCat ? '한글책' : '영어책'} 읽은 기록이 없어요.</p>`;
     if (noteEl) noteEl.textContent = '';
     return;
   }
@@ -5436,22 +5400,24 @@ function renderBookStageAnalysis() {
     html += `</tbody><tfoot><tr class="stg-total"><th class="smt-corner smt-rh">총 ${unit === 'pages' ? '쪽수' : '권수'}</th>`;
     for (let i = 0; i < nCol; i++) html += `<td class="stg-cell"><b>${tot[i] ? tot[i].toLocaleString() : '-'}</b><i>${tot[i] ? '100%' : '-'}</i></td>`;
     html += `</tr>`;
-    if (prefix === 'JK') {
-      html += `<tr class="stg-ratio"><th class="smt-corner smt-rh">한:영</th>`;
-      for (let i = 0; i < nCol; i++) {
-        const ko = koTot[i], en = enTot[i];
-        if (!ko && !en) { html += '<td class="stg-cell smt-z">-</td>'; continue; }
-        const x = ko ? en / ko : 0;
-        const cls = x > 1 ? 'rt-en' : 'rt-ko';
-        html += `<td class="stg-cell stg-rt"><b class="${cls}">1 : ${x.toFixed(1)}</b></td>`;
-      }
-      html += `</tr>`;
+    /* 한:영 비율 행 — 한글책·영어책 표 모두에 표시 (한글책 총량 : 영어책 총량 = 1 : x) */
+    html += `<tr class="stg-ratio"><th class="smt-corner smt-rh">한:영</th>`;
+    for (let i = 0; i < nCol; i++) {
+      const ko = koTot[i], en = enTot[i];
+      if (!ko && !en) { html += '<td class="stg-cell smt-z">-</td>'; continue; }
+      const x = ko ? en / ko : 0;
+      const cls = x > 1 ? 'rt-en' : 'rt-ko';
+      html += `<td class="stg-cell stg-rt"><b class="${cls}">1 : ${x.toFixed(1)}</b></td>`;
     }
+    html += `</tr>`;
     html += `</tfoot></table></div>`;
     return html;
   };
 
-  wrap.innerHTML = buildTable('JK', koData, koTot, 'stg-ko', '한글책') + buildTable('J', enData, enTot, 'stg-en', '영어책');
+  /* 한글책 탭에서는 한글책 표만(한:영 비율 행 포함), 영어책 탭에서는 영어책 표만 */
+  wrap.innerHTML = koCat
+    ? buildTable('JK', koData, koTot, 'stg-ko', '한글책')
+    : buildTable('J', enData, enTot, 'stg-en', '영어책');
   if (noteEl) noteEl.textContent = `${unitWord} 기준 · 각 칸에서 가장 큰 값을 강조했어요 · %는 그 기간 총합에서 차지하는 비율 · 한:영은 한글책 총${unitWord} 대 영어책 총${unitWord} 비율이에요`;
 }
 
@@ -10367,22 +10333,6 @@ function wire() {
       if (ui.statKind === 'time') renderTimeStats();
       else renderStats();
       saveUiMemory();
-    };
-  });
-
-  // 학습 시간 통계 서브 탭 (일평균 · 월간 · 그래프)
-  $$('#statTimeSubSwitch button').forEach(b => {
-    b.onclick = () => {
-      ui.statTimeSub = b.dataset.tsub || 'daily';
-      renderTimeStats();
-    };
-  });
-
-  // 책 통계 서브 탭 (통계 · 책단계분석 · 종류별)
-  $$('#statSubSwitch button').forEach(b => {
-    b.onclick = () => {
-      ui.statSub = b.dataset.sub || 'base';
-      renderStats();
     };
   });
 

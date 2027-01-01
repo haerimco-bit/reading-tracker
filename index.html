@@ -9,7 +9,7 @@
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202701012213';
+  var BUILD = '202701012219';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -34,11 +34,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="css/app.css?v=202701012213">
+<link rel="stylesheet" href="css/app.css?v=202701012219">
 <!-- 도서 데이터는 암호화 번들(data/bundle.enc.json)로만 받는다.
      js/auth.js 가 비밀번호를 확인해 복호화한 뒤 js/app.js 를 불러온다. -->
-<script src="js/store.js?v=202701012213"></script>
-<script src="js/auth.js?v=202701012213" defer></script>
+<script src="js/store.js?v=202701012219"></script>
+<script src="js/auth.js?v=202701012219" defer></script>
 </head>
 <body class="view-scan auth-locked">
 
@@ -560,13 +560,47 @@
       <button data-cat="stream" role="tab" aria-selected="false">흘려듣기</button>
     </div>
 
-    <!-- 서브 탭: 통계 · 책단계분석 · 종류별 (집중듣기·흘려듣기는 단계별 보기 하나) -->
-    <div class="stat-sub-switch" id="statSubSwitch" role="tablist" aria-label="통계 보기">
-      <button data-sub="base" role="tab" aria-selected="true" class="on">통계</button>
-      <button data-sub="stage" role="tab" aria-selected="false">책단계분석</button>
-      <button data-sub="kind" role="tab" aria-selected="false">종류별</button>
+    <!-- 종류별 보기 (39734) -->
+    <div id="statKindSection" hidden>
+      <div class="card" id="statKindCard">
+        <div class="card-head">
+          <h2 class="card-title" id="statKindTitle">종류별 보기</h2>
+          <select id="statKindYear" class="select small" aria-label="종류별 보기 학년도"></select>
+        </div>
+        <div class="stat-kind-tabs" id="statKindTabs" role="tablist" aria-label="종류별 보기 기간"></div>
+        <div class="stat-sub-title" id="statKindTableTitle">종류별 분석표</div>
+        <div id="statKindTableWrap"></div>
+        <div class="stat-sub-title" id="statKindBarTitle">종류별 분포</div>
+        <div class="kind-bar" id="statKindBar" hidden></div>
+        <div class="kind-legend" id="statKindLegend"></div>
+        <p class="hint" id="statKindHint"></p>
+      </div>
     </div>
 
+    <!-- 책단계분석 (39728) — 학년도(3월~다음해 2월) · 분기별|연도별 · 쪽수|권수 -->
+    <div id="statStageSection" hidden>
+      <div class="card" id="statStageCard">
+        <div class="card-head">
+          <h2 class="card-title">책단계분석</h2>
+          <div class="seg2" id="statStageUnitSwitch" role="tablist" aria-label="책단계분석 단위">
+            <button type="button" data-un="pages" role="tab" aria-selected="true" class="on">쪽수</button>
+            <button type="button" data-un="books" role="tab" aria-selected="false">권수</button>
+          </div>
+        </div>
+        <div class="sy-nav-row">
+          <button type="button" class="sy-btn" id="statStagePrev" aria-label="이전 학년도">‹</button>
+          <div class="sy-title" id="statStageTitle"></div>
+          <button type="button" class="sy-btn" id="statStageNext" aria-label="다음 학년도">›</button>
+          <div class="seg2" id="statStageModeSwitch" role="tablist" aria-label="책단계분석 기간">
+            <button type="button" data-md="quarter" role="tab" aria-selected="true" class="on">분기별</button>
+            <button type="button" data-md="year" role="tab" aria-selected="false">연도별</button>
+          </div>
+        </div>
+        <div class="stage-period-title" id="statStagePeriod"></div>
+        <div id="statStageWrap"></div>
+        <p class="hint" id="statStageNote"></p>
+      </div>
+    </div>
     <!-- 권수 통계 -->
     <div id="statBooksUnit">
       <div class="card">
@@ -661,65 +695,17 @@
       </div>
     </div>
 
-    <!-- 종류별 보기 (39734) -->
-    <div id="statKindSection" hidden>
-      <div class="card" id="statKindCard">
-        <div class="card-head">
-          <h2 class="card-title" id="statKindTitle">종류별 보기</h2>
-          <select id="statKindYear" class="select small" aria-label="종류별 보기 학년도"></select>
-        </div>
-        <div class="stat-kind-tabs" id="statKindTabs" role="tablist" aria-label="종류별 보기 기간"></div>
-        <div class="stat-sub-title" id="statKindTableTitle">종류별 분석표</div>
-        <div id="statKindTableWrap"></div>
-        <div class="stat-sub-title" id="statKindBarTitle">종류별 분포</div>
-        <div class="kind-bar" id="statKindBar" hidden></div>
-        <div class="kind-legend" id="statKindLegend"></div>
-        <p class="hint" id="statKindHint"></p>
-      </div>
-    </div>
-
-    <!-- 책단계분석 (39728) — 학년도(3월~다음해 2월) · 분기별|연도별 · 쪽수|권수 -->
-    <div id="statStageSection" hidden>
-      <div class="card" id="statStageCard">
-        <div class="card-head">
-          <h2 class="card-title">책단계분석</h2>
-          <div class="seg2" id="statStageUnitSwitch" role="tablist" aria-label="책단계분석 단위">
-            <button type="button" data-un="pages" role="tab" aria-selected="true" class="on">쪽수</button>
-            <button type="button" data-un="books" role="tab" aria-selected="false">권수</button>
-          </div>
-        </div>
-        <div class="sy-nav-row">
-          <button type="button" class="sy-btn" id="statStagePrev" aria-label="이전 학년도">‹</button>
-          <div class="sy-title" id="statStageTitle"></div>
-          <button type="button" class="sy-btn" id="statStageNext" aria-label="다음 학년도">›</button>
-          <div class="seg2" id="statStageModeSwitch" role="tablist" aria-label="책단계분석 기간">
-            <button type="button" data-md="quarter" role="tab" aria-selected="true" class="on">분기별</button>
-            <button type="button" data-md="year" role="tab" aria-selected="false">연도별</button>
-          </div>
-        </div>
-        <div class="stage-period-title" id="statStagePeriod"></div>
-        <div id="statStageWrap"></div>
-        <p class="hint" id="statStageNote"></p>
-      </div>
-    </div>
     </div>
 
     <div id="statTimeSection" hidden>
-      <!-- 학습 시간 통계 서브 탭: 일평균 · 월간 · 그래프 -->
-      <div class="stat-sub-switch" id="statTimeSubSwitch" role="tablist" aria-label="학습 시간 통계 보기">
-        <button data-tsub="daily" role="tab" aria-selected="true" class="on">일평균</button>
-        <button data-tsub="month" role="tab" aria-selected="false">월간</button>
-        <button data-tsub="graph" role="tab" aria-selected="false">그래프</button>
-      </div>
-
       <!-- 일 평균 (39724) -->
       <div id="statTimeDaily"></div>
 
       <!-- 월간 (39726) -->
-      <div id="statTimeMonth" hidden></div>
+      <div id="statTimeMonth"></div>
 
       <!-- 그래프 — 주별·월별 학습 시간 -->
-      <div id="statTimeGraph" hidden>
+      <div id="statTimeGraph">
         <div class="card">
           <div class="card-head">
             <h2 class="card-title">주별 학습 시간 <span class="muted">(최근 12주)</span></h2>
