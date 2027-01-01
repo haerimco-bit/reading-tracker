@@ -9,7 +9,7 @@
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202701011855';
+  var BUILD = '202701011922';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -34,11 +34,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="css/app.css?v=202701011855">
+<link rel="stylesheet" href="css/app.css?v=202701011922">
 <!-- 도서 데이터는 암호화 번들(data/bundle.enc.json)로만 받는다.
      js/auth.js 가 비밀번호를 확인해 복호화한 뒤 js/app.js 를 불러온다. -->
-<script src="js/store.js?v=202701011855"></script>
-<script src="js/auth.js?v=202701011855" defer></script>
+<script src="js/store.js?v=202701011922"></script>
+<script src="js/auth.js?v=202701011922" defer></script>
 </head>
 <body class="view-scan auth-locked">
 
@@ -227,43 +227,60 @@
             </div>
           </div>
 
-          <!-- 책을 고르면 바로 뜨는 '몇 분 들었나요' 입력 패널 -->
+          <!-- 책을 고르면 바로 뜨는 '집중듣기 입력' 입력 패널 (잠수네 책벌레처럼, 평가만 빼고 — 2027-01-01) -->
           <div id="bugListenPickPanel" class="pick-panel" hidden>
-            <div class="pick-head">
-              <div class="pick-cover" id="bugListenPickCover"></div>
-              <div class="pick-info">
-                <div class="pick-kicker">🎧 집중듣기 시간 입력</div>
-                <div class="pick-title" id="bugListenPickTitle">책을 선택하세요</div>
-                <div class="pick-meta" id="bugListenPickMeta"></div>
+            <div class="bug-title-row sd-head">
+              <div class="bug-title"><span class="teal-sq">■</span> <b>집중듣기 입력</b></div>
+              <div class="sd-stats" id="bugListenPickStats">집듣기록 총 <b>0회</b></div>
+              <button type="button" class="pick-close" id="btnCloseListenPick" title="닫기" aria-label="닫기">✕</button>
+            </div>
+            <div class="card sd-card bd-card">
+              <div class="sd-video">
+                <div class="sd-cover" id="bugListenPickCover"></div>
+                <div class="sd-info">
+                  <div class="sd-vtitle" id="bugListenPickTitle">책을 선택하세요</div>
+                  <div class="sd-meta" id="bugListenPickMeta"></div>
+                  <div class="sd-meta" id="bugListenPickMeta2"></div>
+                </div>
               </div>
-              <button class="pick-close" id="btnCloseListenPick" title="닫기">✕</button>
-            </div>
-            <div class="pick-level-sec" id="bugListenPickLevelSec" hidden>
-              <span class="sd-label">레벨</span>
-              <div class="sd-stage-row sd-level-row" id="bugListenPickLevelRow"></div>
-            </div>
-            <div class="min-entry-row">
-              <div class="min-field">
-                <input type="number" id="bugListenMinInput" inputmode="numeric" min="0" max="600" step="5" value="20">
-                <span class="unit">분</span>
+              <div class="pick-level-sec" id="bugListenPickLevelSec" hidden>
+                <span class="sd-label">레벨</span>
+                <div class="sd-stage-row sd-level-row" id="bugListenPickLevelRow"></div>
               </div>
-              <div class="min-presets" id="bugListenPresets">
-                <button class="min-preset" data-min="10">10</button>
-                <button class="min-preset" data-min="15">15</button>
-                <button class="min-preset on" data-min="20">20</button>
-                <button class="min-preset" data-min="30">30</button>
-                <button class="min-preset" data-min="45">45</button>
+              <div class="sd-sec bd-page-sec">
+                <div class="bd-page-row">
+                  <span class="sd-label bd-total" id="bugListenTotalPages">쪽수</span>
+                  <div class="min-field bd-page"><input type="number" id="bugListenStartPage" inputmode="numeric" min="1" max="9999" step="1" placeholder="1"><span class="unit">쪽</span></div>
+                  <span class="bd-tilde">~</span>
+                  <div class="min-field bd-page"><input type="number" id="bugListenEndPage" inputmode="numeric" min="1" max="9999" step="1" placeholder="끝"><span class="unit">쪽</span></div>
+                </div>
+                <p class="sd-hint" id="bugListenPageHint">한번에 듣지 못한 책은 쪽수를 기입해주세요</p>
               </div>
-            </div>
-            <div class="sd-sec sd-date-sec" id="bugListenDateSec">
-              <span class="sd-label">집중듣기 날짜</span>
-              <input type="date" id="bugListenDate" class="input small sd-date" max="2099-12-31">
-              <span class="sd-dow" id="bugListenDow"></span>
-              <button type="button" class="sd-today" id="btnListenToday" aria-pressed="false">오늘</button>
-            </div>
-            <div class="min-save-row">
-              <div class="min-hint" id="bugListenPickHint"></div>
-              <button class="btn primary" id="btnSaveListenPick">기록</button>
+              <div class="sd-sec">
+                <div class="sd-time-row">
+                  <span class="sd-label">시간</span>
+                  <div class="min-field sd-min"><input type="number" id="bugListenMinInput" inputmode="numeric" min="0" max="600" step="1" value="20"><span class="unit">분</span></div>
+                </div>
+                <div class="sd-quick" id="bugListenQuick">
+                  <button type="button" data-add="5">5분</button>
+                  <button type="button" data-add="15">15분</button>
+                  <button type="button" data-add="30">30분</button>
+                  <button type="button" data-add="60">1시간</button>
+                  <button type="button" class="sd-fix" id="btnListenQuickFix">정정</button>
+                </div>
+              </div>
+              <div class="sd-sec sd-date-sec" id="bugListenDateSec">
+                <span class="sd-label">집중듣기한 날짜</span>
+                <input type="date" id="bugListenDate" class="input small sd-date" max="2099-12-31">
+                <span class="sd-dow" id="bugListenDow"></span>
+                <button type="button" class="sd-today" id="btnListenToday" aria-pressed="false">어제</button>
+              </div>
+              <p class="sd-hint" id="bugListenPickHint"></p>
+              <div class="bd-actions">
+                <button type="button" class="btn bd-btn" id="btnListenCancel">취소</button>
+                <button type="button" class="btn bd-btn bd-read" id="btnListenDone">1권 다 들음</button>
+                <button type="button" class="btn bd-btn bd-reading" id="btnListenDoing">듣는 중</button>
+              </div>
             </div>
           </div>
 
@@ -464,12 +481,6 @@
           <span class="sun">SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span class="sat">SAT</span>
         </div>
         <div class="pf-cal-grid" id="pfCalGrid"></div>
-      </div>
-
-      <!-- 책벌레 불러오기 -->
-      <div class="pf-import-card" id="pfImportCard">
-        <div class="pf-import-list" id="pfImportList"></div>
-        <button class="pf-import-btn" id="btnPfImport">12/3 책벌레 불러오기</button>
       </div>
 
       <button class="pf-collapse" id="btnPfCollapse" aria-label="달력 접기">⌃</button>
@@ -764,8 +775,7 @@
 
     <div class="card" id="pfSubjectCard">
       <h2 class="card-title">포트폴리오 과목</h2>
-      <p class="hint">학습노트에 <b>직접 입력하는 과목</b> 목록입니다. 추가·이름 수정·순서 변경·삭제할 수 있어요.<br>
-        <span class="pf-subj-locked"><svg class="lock-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.6" y="10.8" width="14.8" height="9.8" rx="3"/><path d="M8.3 10.8V8a3.7 3.7 0 0 1 7.4 0v2.8"/></svg>책벌레 전용(자동 연동): 흘려듣기 · 집중듣기 · 영어책읽기 · 한글책읽기</span></p>
+      <p class="hint">학습노트에 <b>직접 입력하는 과목</b> 목록입니다. 추가·이름 수정·순서 변경·삭제할 수 있어요.</p>
       <div class="pf-subj-list" id="pfSubjList"></div>
       <div class="pf-subj-add">
         <input class="input small" id="pfSubjNew" placeholder="새 과목 이름 (예: 태권도)" maxlength="24" autocomplete="off">

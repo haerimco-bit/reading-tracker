@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701011855';
+const COVER_VER = '202701011922';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -5413,27 +5413,56 @@ function bugHistEntries() {
     return rows;
   }
 
-  const key = ui.bugTab === 'listen' ? 'listen' : 'stream';
   if (ui.bugTab === 'stream') return streamHistoryEntries();
-  const rows = [];
+  /* 집중듣기목록 — 책별로 묶고, 그 책의 날짜별 기록(logs)을 안에 담는다 (2027-01-01) */
+  const map = new Map();
+  const extra = [];
   for (const n of (Store.state.notes || [])) {
     if (n.who !== who) continue;
-    const it = n.items && n.items[key];
+    const it = n.items && n.items.listen;
     if (!it) continue;
     const min = +it.min || 0;
     const memo = (it.memo || '').trim();
-    if (!min && !memo) continue;
-    rows.push({ kind: 'time', date: n.date, min, memo, books: it.books || [] });
+    const books = Array.isArray(it.books) ? it.books : [];
+    if (books.length) {
+      for (const bk of books) {
+        if (!bk) continue;
+        const key = 'l|' + (bk.id || ('t:' + (bk.title || '')));
+        if (!map.has(key)) map.set(key, {
+          kind: 'listen', key, bookId: bk.id || '', title: bk.title || '집중듣기',
+          level: bk.level || '', cover: bk.cover || null, logs: []
+        });
+        const g = map.get(key);
+        if (!g.level && bk.level) g.level = bk.level;
+        if (!g.cover && bk.cover) g.cover = bk.cover;
+        g.logs.push({ date: n.date, noteDate: n.date, min: +bk.min || 0 });
+      }
+    } else if (min > 0 || memo) {
+      /* 책 목록 없이 시간만 있던 예전 기록 — 날짜별 한 줄 */
+      extra.push({ kind: 'time', date: n.date, min, memo, books: [] });
+    }
   }
-  rows.sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  return rows;
+  const rows = [...map.values()];
+  for (const r of rows) {
+    r.logs.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    r.totalMin = r.logs.reduce((a, x) => a + (x.min || 0), 0);
+    r.latest = r.logs[0] || null;
+  }
+  rows.sort((a, b) => String((b.latest || {}).date || '').localeCompare(String((a.latest || {}).date || '')));
+  extra.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  return rows.concat(extra);
 }
 
 /* 흘려듣기목록 — 영상 기록(logs) + 오디오 흘려듣기 기록(records)을 날짜별로 한 줄씩 */
 function streamHistoryEntries() { return streamHistoryEntriesFor(ui.bugWho); }
 
 function streamHistoryEntriesFor(who) {
-  const rows = [];
+  /* 흘려듣기목록 — 영상·오디오 항목별로 묶고, 날짜별 기록(logs)을 안에 담는다 (2027-01-01) */
+  const map = new Map();
+  const getG = (key, base) => {
+    if (!map.has(key)) map.set(key, Object.assign({ logs: [] }, base));
+    return map.get(key);
+  };
   for (const n of (Store.state.notes || [])) {
     if (n.who !== who) continue;
     const st = n.items && n.items.stream;
@@ -5441,28 +5470,24 @@ function streamHistoryEntriesFor(who) {
       const logs = Array.isArray(st.logs) ? st.logs : [];
       if (logs.length) {
         for (const lg of logs) {
-          rows.push({
-            kind: 'video', rid: lg.rid || '', date: lg.date || n.date, noteDate: n.date,
-            min: +lg.min || 0, title: lg.title || '흘려듣기', stage: lg.stage || '',
-            cover: lg.cover || null, rate: +lg.rate || 0, id: lg.id || ''
-          });
+          const key = 's|' + (lg.id || ('t:' + (lg.title || '')));
+          const g = getG(key, { kind: 'stream', key, id: lg.id || '', title: lg.title || '흘려듣기', stage: lg.stage || '', cover: lg.cover || null });
+          if (!g.stage && lg.stage) g.stage = lg.stage;
+          if (!g.cover && lg.cover) g.cover = lg.cover;
+          g.logs.push({ rid: lg.rid || '', date: lg.date || n.date, noteDate: n.date, min: +lg.min || 0 });
         }
       } else if ((st.min || 0) > 0) {
-        // 로그가 없던 예전 기록은 영상별 합계(또는 하루 합계)로 보여 준다
         const vids = st.videos || [];
         if (vids.length) {
           for (const v of vids) {
-            rows.push({
-              kind: 'video', legacy: true, date: n.date, noteDate: n.date,
-              min: +v.min || 0, title: v.title || '흘려듣기', stage: v.stage || '',
-              cover: v.cover || null, id: v.id || ''
-            });
+            const key = 's|' + (v.id || ('t:' + (v.title || '')));
+            const g = getG(key, { kind: 'stream', key, id: v.id || '', title: v.title || '흘려듣기', stage: v.stage || '', cover: v.cover || null });
+            g.logs.push({ legacy: true, rid: '', date: n.date, noteDate: n.date, min: +v.min || 0 });
           }
         } else {
-          rows.push({
-            kind: 'video', legacy: true, date: n.date, noteDate: n.date,
-            min: +st.min || 0, title: st.memo || '흘려듣기', stage: '', cover: null
-          });
+          const key = 'sl|' + n.date;
+          const g = getG(key, { kind: 'stream', key, id: '', title: st.memo || '흘려듣기', stage: '', cover: null });
+          g.logs.push({ legacy: true, rid: '', date: n.date, noteDate: n.date, min: +st.min || 0 });
         }
       }
     }
@@ -5471,20 +5496,24 @@ function streamHistoryEntriesFor(who) {
       const recs = Array.isArray(au.records) ? au.records : [];
       if (recs.length) {
         for (const r of recs) {
-          rows.push({
-            kind: 'audio', rid: r.rid || '', date: r.date || n.date, noteDate: n.date,
-            min: +r.min || 0, title: r.title || '오디오 흘려듣기', memo: r.memo || ''
-          });
+          const key = 'a|' + (r.title || '') + '|' + (r.memo || '');
+          const g = getG(key, { kind: 'audio', key, title: r.title || '오디오 흘려듣기', memo: r.memo || '' });
+          g.logs.push({ rid: r.rid || '', date: r.date || n.date, noteDate: n.date, min: +r.min || 0 });
         }
       } else if ((au.min || 0) > 0) {
-        rows.push({
-          kind: 'audio', legacy: true, date: n.date, noteDate: n.date,
-          min: +au.min || 0, title: '오디오 흘려듣기', memo: au.memo || ''
-        });
+        const key = 'al|' + n.date;
+        const g = getG(key, { kind: 'audio', key, title: '오디오 흘려듣기', memo: au.memo || '' });
+        g.logs.push({ legacy: true, rid: '', date: n.date, noteDate: n.date, min: +au.min || 0 });
       }
     }
   }
-  rows.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const rows = [...map.values()];
+  for (const r of rows) {
+    r.logs.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    r.totalMin = r.logs.reduce((a, x) => a + (x.min || 0), 0);
+    r.latest = r.logs[0] || null;
+  }
+  rows.sort((a, b) => String((b.latest || {}).date || '').localeCompare(String((a.latest || {}).date || '')));
   return rows;
 }
 
@@ -5541,26 +5570,114 @@ function deleteStreamEntry(info) {
   return true;
 }
 
-/* 흘려듣기 기록 줄의 삭제 버튼 (목록에 위임) */
-function wireStreamHistoryDelete(list) {
+/* 집중듣기 기록 한 날짜 지우기 — 그 날 노트의 listen 에서 이 책(또는 예전 하루 기록)을 뺀다 */
+function deleteListenLog(bookId, title, log) {
+  const noteDate = (log && (log.noteDate || log.date)) || '';
+  const note = (Store.state.notes || []).find(n => n.who === ui.bugWho && n.date === noteDate);
+  if (!note) return false;
+  const items = note.items || {};
+  const it = items.listen;
+  if (!it) return false;
+  if (bookId) {
+    const books = Array.isArray(it.books) ? it.books : [];
+    const idx = books.findIndex(b => b && (b.id === bookId || (!b.id && b.title === title)));
+    if (idx < 0) return false;
+    const bk = books[idx];
+    books.splice(idx, 1);
+    it.books = books;
+    it.min = Math.max(0, (it.min || 0) - (+bk.min || 0));
+    it.memo = books.map(b => b.title).filter(Boolean).join(', ');
+    if (!(it.min > 0) && !books.length) it.memo = '';
+  } else {
+    /* 책 목록 없이 시간만 있던 예전 기록 — 그 날 집중듣기를 지운다 */
+    it.min = 0; it.memo = ''; it.books = [];
+  }
+  Store.saveNote(ui.bugWho, note.date, items);
+  return true;
+}
+
+/* 흘려듣기·오디오 기록 한 날짜 지우기 (영상 로그·오디오 기록 모두 deleteStreamEntry 로 처리) */
+function deleteStreamLog(row, log) {
+  if (row.kind === 'audio') {
+    return deleteStreamEntry({ kind: 'audio', rid: log.rid || '', id: '', title: row.title || '', noteDate: log.noteDate });
+  }
+  return deleteStreamEntry({ kind: 'video', rid: log.rid || '', id: row.id || '', title: row.title || '', noteDate: log.noteDate });
+}
+
+/* 읽은책목록 줄의 삭제 버튼 — 확인 후 그 책의 가장 최근 읽은 기록 1건을 지운다.
+   날짜별로 골라 지우려면 책을 눌러 '읽은책 수정'에서 체크 삭제한다. */
+function wireBookHistoryDelete(list) {
   if (!list) return;
   list.onclick = (e) => {
     const del = e.target.closest('.hist-del');
-    if (!del) return;
+    if (!del) {
+      const hit = e.target.closest('.hist-row[data-bid]');
+      if (hit) { ui.histEdit = hit.dataset.bid; renderBugHistory(); window.scrollTo({ top: 0 }); }
+      return;
+    }
     e.preventDefault();
     e.stopPropagation();
     const row = del.closest('.hist-row');
     if (!row) return;
-    const info = {
-      kind: row.dataset.kind, rid: row.dataset.rid || '', id: row.dataset.vid || '',
-      title: row.dataset.title || '', noteDate: row.dataset.note || ''
-    };
-    const name = info.title || (info.kind === 'audio' ? '오디오 흘려듣기' : '흘려듣기');
-    if (!confirm(`'${name}' 흘려듣기 기록을 지울까요?\n지운 기록은 되돌릴 수 없습니다.`)) return;
-    if (deleteStreamEntry(info)) {
-      renderBug();
-      toast('흘려듣기 기록을 지웠어요');
+    const bid = row.dataset.bid || '';
+    const b = bookOf(bid);
+    const title = (b && b.title) || row.dataset.title || '이 책';
+    const rr = histBookReads(bid, ui.bugWho);
+    if (!rr.length) { toast('지울 읽은 기록이 없어요'); return; }
+    const target = rr.find(r => r.date) || rr[0];
+    const targetTxt = target.date ? `${fmtKDate(target.date)} 기록` : '날짜 미상 기록';
+    const msg = rr.length > 1
+      ? `'${title}' 읽은 기록이 총 ${rr.length}회 있어요.\n가장 최근 ${targetTxt}을(를) 지울까요?\n(날짜를 골라 지우려면 책을 눌러 '읽은책 수정'에서 체크해 주세요.)`
+      : `'${title}' ${targetTxt}을(를) 지울까요?\n지운 기록은 되돌릴 수 없습니다.`;
+    if (!confirm(msg)) return;
+    const rid = target.rid;
+    const before = Store.state.reads.length;
+    Store.state.reads = Store.state.reads.filter(r => r.rid !== rid);
+    if (Store.state.reads.length === before) { toast('지울 기록을 찾지 못했어요'); return; }
+    Store.save();
+    reindex();
+    if (ui.histEdit === bid && !histBookReads(bid, ui.bugWho).length) ui.histEdit = null;
+    renderBug();
+    updateBookshelfCounts();
+    toast(`'${title}' ${targetTxt}을(를) 지웠어요`);
+  };
+}
+
+/* 집중듣기·흘려듣기 목록 줄의 ✕ 삭제 버튼 (목록에 위임) — 확인 후 가장 최근 1건을 지운다.
+   날짜별로 골라 지우려면 항목을 눌러 수정 화면에서 체크 삭제한다. */
+function wireHistTimeList(list) {
+  if (!list) return;
+  list.onclick = (e) => {
+    const del = e.target.closest('.hist-del');
+    if (!del) {
+      const hit = e.target.closest('.hist-row[data-idx]');
+      const obj = hit ? lastHistSlice[+hit.dataset.idx] : null;
+      if (obj) { ui.histEdit = obj; renderBugHistory(); window.scrollTo({ top: 0 }); }
+      return;
     }
+    e.preventDefault();
+    e.stopPropagation();
+    const rowEl = del.closest('.hist-row');
+    const row = rowEl ? lastHistSlice[+rowEl.dataset.idx] : null;
+    if (!row) return;
+    const isListen = row.kind === 'listen' || row.kind === 'time';
+    const kindName = isListen ? '집중듣기' : '흘려듣기';
+    const rowTitle = row.title || row.memo || (row.kind === 'audio' ? '오디오 흘려듣기' : kindName);
+    const logs = row.kind === 'time' ? [{ date: row.date, noteDate: row.date, min: row.min }] : (row.logs || []);
+    if (!logs.length) { toast('지울 기록이 없어요'); return; }
+    const target = logs[0];
+    const targetTxt = target.date ? `${fmtKDate(target.date)} 기록` : '날짜 미상 기록';
+    const msg = logs.length > 1
+      ? `'${rowTitle}' ${kindName} 기록이 총 ${logs.length}회 있어요.\n가장 최근 ${targetTxt}을(를) 지울까요?\n(날짜를 골라 지우려면 항목을 눌러 수정 화면에서 체크해 주세요.)`
+      : `'${rowTitle}' ${targetTxt}을(를) 지울까요?\n지운 기록은 되돌릴 수 없습니다.`;
+    if (!confirm(msg)) return;
+    const ok = isListen
+      ? deleteListenLog(row.kind === 'listen' ? (row.bookId || '') : '', row.title || '', target)
+      : deleteStreamLog(row, target);
+    if (!ok) { toast('지울 기록을 찾지 못했어요'); return; }
+    renderBug();
+    updateBookshelfCounts();
+    toast(`'${rowTitle}' ${targetTxt}을(를) 지웠어요`);
   };
 }
 
@@ -5618,10 +5735,15 @@ function fmtKDate(s) {
   return `${y}년 ${m}월 ${d}일`;
 }
 
+let lastHistSlice = [];   /* 읽은책/집중듣기/흘려듣기 목록에 지금 그린 줄들 — ✕ 삭제가 이 줄을 찾는다 */
 function renderBugHistory() {
   const view = $('#bugHistListView'), edit = $('#bugHistEdit');
   if (!view || !edit) return;
-  if (ui.histEdit) { renderBugReadEdit(); return; }
+  if (ui.histEdit) {
+    if (typeof ui.histEdit === 'string') renderBugReadEdit();
+    else renderBugTimeEdit(ui.histEdit);
+    return;
+  }
   view.hidden = false;
   edit.hidden = true;
   edit.innerHTML = '';
@@ -5641,8 +5763,9 @@ function renderBugHistory() {
   if (ui.histPage > totalPages) ui.histPage = totalPages;
   const cur = ui.histPage;
   const slice = rows.slice((cur - 1) * HIST_PER_PAGE, cur * HIST_PER_PAGE);
+  lastHistSlice = slice;
 
-  const unit = isStream ? '회' : isTime ? '일' : '권';
+  const unit = ui.bugTab === 'stream' ? '개' : '권';
   const totalEl = $('#bugHistTotal');
   if (totalEl) {
     totalEl.textContent = rows.length
@@ -5659,31 +5782,56 @@ function renderBugHistory() {
     list.appendChild(p);
   }
 
-  for (const row of slice) {
-    if (row.kind === 'video' || row.kind === 'audio') {
+  for (let ri = 0; ri < slice.length; ri++) {
+    const row = slice[ri];
+    if (row.kind === 'stream' || row.kind === 'audio') {
+      /* 흘려듣기 — 영상·오디오 항목별로 묶은 줄 (누르면 날짜 체크 수정 화면, ✕ 는 최근 1건 빠른 삭제) */
       const el = document.createElement('div');
       el.className = 'hist-row';
+      el.dataset.idx = String(ri);
       el.dataset.kind = row.kind;
-      el.dataset.rid = row.rid || '';
-      el.dataset.vid = row.id || '';
       el.dataset.title = row.title || '';
-      el.dataset.note = row.noteDate || '';
-      const cov = row.kind === 'audio'
+      const isAudio = row.kind === 'audio';
+      const cov = isAudio
         ? '<div class="hist-cov audio">📻</div>'
         : `<div class="hist-cov">${videoCoverImg(row)}</div>`;
-      const sub = row.kind === 'audio'
+      const sub = isAudio
         ? `오디오 흘려듣기${row.memo ? ' · ' + esc(row.memo) : ''}`
         : '흘려듣기';
+      const latest = row.latest || {};
       el.innerHTML = `${cov}
         <div class="hist-body">
-          <div class="hist-title">${row.stage ? `<span class="badge-level">${esc(row.stage)}</span> ` : ''}<b>${esc(row.title || '흘려듣기')}</b></div>
-          <div class="hist-sub">${sub}</div>
+          <div class="hist-title">${!isAudio && row.stage ? `<span class="badge-level">${esc(row.stage)}</span> ` : ''}<b>${esc(row.title || '흘려듣기')}</b></div>
+          <div class="hist-sub">${sub}${row.logs.length > 1 ? ` · 합계 ${fmtHM(row.totalMin || 0)}` : ''}</div>
         </div>
         <div class="hist-right">
-          <div class="hist-date">${fmtHM(row.min || 0)}</div>
-          <div class="hist-times">${row.date ? fmtDot(row.date) : ''}</div>
+          <div class="hist-date">${latest.date ? histDateTxt(latest.date) : ''}</div>
+          <div class="hist-times">${row.logs.length > 1 ? `총 ${row.logs.length}회` : fmtHM(row.totalMin || 0)}</div>
         </div>
-        <button class="hist-del" type="button" title="삭제" aria-label="삭제">✕</button>`;
+        <button class="hist-del" type="button" title="흘려듣기 기록 삭제" aria-label="흘려듣기 기록 삭제">✕</button>`;
+      list.appendChild(el);
+      continue;
+    }
+
+    if (row.kind === 'listen') {
+      /* 집중듣기 — 책별로 묶은 줄 (누르면 날짜 체크 수정 화면, ✕ 는 최근 1건 빠른 삭제) */
+      const el = document.createElement('div');
+      el.className = 'hist-row';
+      el.dataset.idx = String(ri);
+      el.dataset.kind = 'listen';
+      el.dataset.title = row.title || '';
+      const b = (row.bookId && bookOf(row.bookId)) || { title: row.title || '집중듣기', level: row.level || '', cover: row.cover || null };
+      const latest = row.latest || {};
+      el.innerHTML = `<div class="hist-cov">${coverImg(b)}</div>
+        <div class="hist-body">
+          <div class="hist-title">${row.level ? `<span class="badge-level">${esc(row.level)}</span> ` : ''}<b>${esc(row.title || '집중듣기')}</b></div>
+          <div class="hist-sub">집중듣기${row.logs.length > 1 ? ` · 합계 ${fmtHM(row.totalMin || 0)}` : ''}</div>
+        </div>
+        <div class="hist-right">
+          <div class="hist-date">${latest.date ? histDateTxt(latest.date) : ''}</div>
+          <div class="hist-times">${row.logs.length > 1 ? `총 ${row.logs.length}회` : fmtHM(row.totalMin || 0)}</div>
+        </div>
+        <button class="hist-del" type="button" title="집중듣기 기록 삭제" aria-label="집중듣기 기록 삭제">✕</button>`;
       list.appendChild(el);
       continue;
     }
@@ -5691,11 +5839,15 @@ function renderBugHistory() {
     if (row.kind === 'time') {
       const el = document.createElement('div');
       el.className = 'hist-row';
+      el.dataset.idx = String(ri);
+      el.dataset.kind = 'time';
+      el.dataset.title = row.memo || '집중듣기';
       el.innerHTML = `<div class="hist-body">
           <div class="hist-title"><b>${fmtKDate(row.date)}</b></div>
           <div class="hist-sub">${esc(row.memo || (ui.bugTab === 'listen' ? '집중듣기' : '흘려듣기'))}</div>
         </div>
-        <div class="hist-right"><div class="hist-date">${fmtHM(row.min || 0)}</div></div>`;
+        <div class="hist-right"><div class="hist-date">${fmtHM(row.min || 0)}</div></div>
+        <button class="hist-del" type="button" title="집중듣기 기록 삭제" aria-label="집중듣기 기록 삭제">✕</button>`;
       list.appendChild(el);
       continue;
     }
@@ -5704,9 +5856,10 @@ function renderBugHistory() {
     const dated = row.reads.filter(r => r.date);
     const latest = dated[0] || null;
     const dateTxt = latest ? histDateTxt(latest.date) : '날짜 미상';
-    const el = document.createElement('button');
+    const el = document.createElement('div');
     el.className = 'hist-row';
     el.dataset.bid = b.id;
+    el.dataset.title = b.title || '';
     el.innerHTML = `<div class="hist-cov">${coverImg(b)}</div>
       <div class="hist-body">
         <div class="hist-title">${b.level ? `<span class="badge-level">${esc(b.level)}</span> ` : ''}<b>${esc(b.title)}</b></div>
@@ -5715,12 +5868,13 @@ function renderBugHistory() {
       <div class="hist-right">
         <div class="hist-date">${dateTxt}</div>
         ${row.reads.length > 1 ? `<div class="hist-times">총 ${row.reads.length}회</div>` : ''}
-      </div>`;
-    el.onclick = () => { ui.histEdit = b.id; renderBugHistory(); window.scrollTo({ top: 0 }); };
+      </div>
+      <button class="hist-del" type="button" title="읽은 기록 삭제" aria-label="읽은 기록 삭제">✕</button>`;
     list.appendChild(el);
   }
 
-  if (isStream) wireStreamHistoryDelete(list);
+  if (isStream || ui.bugTab === 'listen') wireHistTimeList(list);
+  else if (ui.bugTab === 'korean' || ui.bugTab === 'english') wireBookHistoryDelete(list);
 
   const pager = $('#bugHistPager');
   pager.innerHTML = histPagerHtml(cur, totalPages);
@@ -5808,6 +5962,71 @@ function renderBugReadEdit() {
     renderBug();
     updateBookshelfCounts();
     toast(`읽은 기록 ${removed}개를 지웠어요`);
+  };
+}
+
+/* 집중듣기·흘려듣기 항목 수정 — 날짜별 체크박스로 고른 날짜 기록만 삭제 (읽은책 수정과 같은 형태) */
+function renderBugTimeEdit(row) {
+  const view = $('#bugHistListView'), box = $('#bugHistEdit');
+  if (!view || !box) return;
+  if (!row) { ui.histEdit = null; view.hidden = false; box.hidden = true; return; }
+  view.hidden = true;
+  box.hidden = false;
+  const isListen = row.kind === 'listen' || row.kind === 'time';
+  const kindName = isListen ? '집중듣기' : '흘려듣기';
+  const logs = row.kind === 'time' ? [{ date: row.date, noteDate: row.date, min: row.min }] : (row.logs || []);
+  const total = logs.reduce((a, l) => a + (+l.min || 0), 0);
+  const latest = logs.find(l => l.date) || logs[0] || null;
+  const sub = `${kindName}록 총 <b>${logs.length}회</b> (합계 <b>${fmtHM(total)}</b>${latest && latest.date ? `, 최근 ${latest.date.replace(/-/g, '.')}` : ''})`;
+  const b = isListen ? ((row.bookId && bookOf(row.bookId)) || { title: row.title || '집중듣기', level: row.level || '', cover: row.cover || null }) : row;
+  const covHtml = isListen ? coverImg(b) : (row.kind === 'audio' ? '📻' : videoCoverImg(row));
+  const metaTxt = isListen ? '집중듣기' : (row.kind === 'audio' ? `오디오 흘려듣기${row.memo ? ' · ' + row.memo : ''}` : '흘려듣기');
+
+  box.innerHTML = `
+    <div class="bug-title-row hist-edit-head">
+      <div class="bug-title"><span class="teal-sq">■</span> <b>${kindName} 수정</b></div>
+      <button class="bug-action-btn" id="histEditBack">목록으로</button>
+    </div>
+    <p class="hist-edit-sub">${sub}</p>
+    <div class="hist-edit-book">
+      <div class="hist-edit-cov">${covHtml}</div>
+      <div class="hist-edit-info">
+        <div class="hist-edit-t">${(row.level || row.stage) ? `<span class="badge-level">${esc(row.level || row.stage)}</span> ` : ''}<b>${esc(row.title || kindName)}</b></div>
+        <div class="hist-edit-meta">${esc(metaTxt)}</div>
+      </div>
+    </div>
+    <div class="hist-dates">
+      <div class="hist-dates-head">${kindName} 날짜 <span>(삭제할 날짜에 체크하세요.)</span></div>
+      ${logs.length ? logs.map((lg, i) => `
+        <label class="hist-date-row">
+          <input type="checkbox" class="hist-chk" value="${i}">
+          <span class="hist-date-txt">${lg.date ? fmtKDate(lg.date) : '기존 기록(날짜 미상)'}</span>
+          <span class="hist-rate">${fmtHM(lg.min || 0)}</span>
+        </label>`).join('') : '<p class="hist-empty">남은 기록이 없어요.</p>'}
+    </div>
+    <div class="hist-edit-actions">
+      <button class="btn" id="histEditCancel">취소</button>
+      <button class="btn danger" id="histEditDelete">삭제</button>
+    </div>`;
+
+  $('#histEditBack').onclick = () => { ui.histEdit = null; renderBugHistory(); };
+  $('#histEditCancel').onclick = () => { ui.histEdit = null; renderBugHistory(); };
+  $('#histEditDelete').onclick = () => {
+    const idxs = [...box.querySelectorAll('.hist-chk:checked')].map(x => +x.value).filter(i => logs[i]);
+    if (!idxs.length) return toast('삭제할 날짜를 체크해 주세요');
+    let removed = 0;
+    idxs.sort((a, b) => b - a).forEach(i => {
+      const lg = logs[i];
+      const ok = isListen
+        ? deleteListenLog(row.kind === 'listen' ? (row.bookId || '') : '', row.title || '', lg)
+        : deleteStreamLog(row, lg);
+      if (ok) removed++;
+    });
+    if (!removed) { toast('지울 기록을 찾지 못했어요'); return; }
+    ui.histEdit = null;
+    renderBug();
+    updateBookshelfCounts();
+    toast(`${kindName} 기록 ${removed}개를 지웠어요`);
   };
 }
 
@@ -6056,9 +6275,12 @@ function renderBookDetail() {
 }
 
 /* 읽은날짜 — 오늘 ↔ 어제 토긇 버튼 상태 맞추기 (흘려듣기와 같은 빨간 표시) */
+/* 잠수네 방식 — 버튼에는 '누르면 바뀔 날짜'를 보여 준다: 오늘이면 '어제', 어제·다른 날짜면 '오늘'.
+   어제가 선택된 동안만 날짜·요일·버튼을 빨간 .yday 로 표시한다 (2027-01-01 해림 님 확정) */
 function syncBookDetailDateUI() {
   const d = ui.bookDetail;
   if (!d) return;
+  const isToday = d.date === todayStr();
   const isYday = d.date === yesterdayStr();
   const dateEl = $('#bdDate');
   if (dateEl && dateEl.value !== d.date) dateEl.value = d.date;
@@ -6068,10 +6290,10 @@ function syncBookDetailDateUI() {
   if (dow) dow.textContent = dowTxt(d.date);
   const btn = $('#btnBdToday');
   if (btn) {
-    btn.textContent = isYday ? '어제' : '오늘';
+    btn.textContent = isToday ? '어제' : '오늘';
     btn.classList.toggle('yday', isYday);
     btn.setAttribute('aria-pressed', isYday ? 'true' : 'false');
-    btn.title = isYday ? '누르면 오늘로 돌아갑니다' : '누르면 어제 날짜로 바뀝니다';
+    btn.title = isToday ? '누르면 어제 날짜로 바뀝니다' : '누르면 오늘로 돌아갑니다';
   }
 }
 
@@ -7122,11 +7344,12 @@ function renderBugListeningBox() {
     const author = b ? b.author : (l.author || '');
     const dateStr = l.date ? l.date.slice(2) : todayStr().slice(2);
     const minTxt = l.min ? ` · 오늘 ${fmtHM(l.min)}` : '';
+    const pgTxt = (l.start || l.end) ? ` · ${bdPagesTxt(parseInt(l.start, 10) || 0, parseInt(l.end, 10) || 0)}쪽` : '';
     return `
       <div class="reading-card-body" style="border-bottom:1px solid #f3ede4">
         <div class="reading-book-info">
           <div class="rb-title">${level ? `<span class="badge-level">${esc(level)}</span> ` : ''}<b>${esc(title)}</b></div>
-          <div class="rb-meta">${esc(author)} | 시작: ${dateStr}${minTxt}</div>
+          <div class="rb-meta">${esc(author)} | 시작: ${dateStr}${minTxt}${pgTxt}</div>
         </div>
         <div class="rb-action" style="display:flex;gap:4px">
           <button class="btn-subtle" style="background:#52525b;color:#fff;border-color:#52525b" onclick="openListenPick('${l.bid}')">+시간</button>
@@ -7236,20 +7459,69 @@ function appendMemoOnce(memo, label) {
   return parts.join(', ');
 }
 
+/* 이 아이가 이 책을 집중듣기한 기록 수 — 오늘 포함 최근 365일 포함 */
+function listenBookStats(bid, who) {
+  let total = 0, inYear = 0, recent = '';
+  const cut = recentYearCutoff();
+  for (const n of (Store.state.notes || [])) {
+    if (n.who !== who) continue;
+    const it = n.items && n.items.listen;
+    if (!it) continue;
+    const books = Array.isArray(it.books) ? it.books : [];
+    if (!books.some(x => x && x.id === bid)) continue;
+    total++;
+    if ((n.date || '') >= cut) inYear++;
+    if (n.date && n.date > recent) recent = n.date;
+  }
+  return { total, year: inYear, recent };
+}
+
 window.openListenPick = function(bid) {
   const b = bookOf(bid);
   if (!b) return;
-  ui.listenPick = { bid, date: ui.lastBugDate || todayStr() };
+  const who = ui.bugWho;
+  /* <듣는 중>에 있던 책이면 이전 끝 쪽 다음 쪽부터 이어서 듣는다 (2027-01-01) */
+  const ex = (Store.state.listening || []).find(r => r.bid === bid && r.who === who);
+  const bookPages = bookPagesNum(b);
+  let start = 1, prevEnd = 0;
+  if (ex) {
+    prevEnd = parseInt(ex.end, 10) || 0;
+    if (prevEnd > 0) {
+      start = (bookPages && prevEnd >= bookPages) ? prevEnd : prevEnd + 1;
+      if (start > 9999) start = 9999;
+    }
+  }
+  const endVal = bookPages ? String(Math.max(bookPages, start)) : (prevEnd ? String(prevEnd) : '');
+  ui.listenPick = { bid, date: ui.lastBugDate || todayStr(), start, end: endVal, resumeId: ex ? ex.id : '', prevEnd };
+
   const panel = $('#bugListenPickPanel');
   if (!panel) return;
+
+  const st = listenBookStats(bid, who);
+  const stats = $('#bugListenPickStats');
+  if (stats) stats.innerHTML = `집듣기록 총 <b>${st.total}회</b>${st.recent ? ` <span>(최근 1년 ${st.year}회, 최근 ${fmtDot(st.recent)})</span>` : ''}`;
+
   const cov = $('#bugListenPickCover');
   if (cov) cov.innerHTML = coverImg(b);
   const t = $('#bugListenPickTitle');
   if (t) t.innerHTML = `${b.level ? `<span class="badge-level">${esc(b.level)}</span> ` : ''}<b>${esc(b.title)}</b>`;
   const meta = $('#bugListenPickMeta');
-  if (meta) meta.textContent = b.author || b.category || '';
+  if (meta) meta.textContent = [b.author, b.publisher].filter(Boolean).join(' | ') || (b.author || b.category || '');
+  const meta2 = $('#bugListenPickMeta2');
+  if (meta2) meta2.textContent = [shortCat(b.category), bookPages ? `${bookPages}쪽` : ''].filter(Boolean).join(' · ');
+
+  const totalEl = $('#bugListenTotalPages');
+  if (totalEl) totalEl.innerHTML = bookPages ? `쪽수 : <b>${bookPages}쪽</b>` : '쪽수';
+  const spEl = $('#bugListenStartPage'); if (spEl) spEl.value = start ? String(start) : '';
+  const epEl = $('#bugListenEndPage'); if (epEl) epEl.value = endVal || '';
+  const pgHint = $('#bugListenPageHint');
+  if (pgHint) pgHint.textContent = (ex && prevEnd)
+    ? `앞서 ${prevEnd}쪽까지 들었어요. ${start}쪽부터 이어서 적어 주세요.`
+    : '한번에 듣지 못한 책은 쪽수를 기입해주세요';
+
   const input = $('#bugListenMinInput');
   if (input) input.value = String(ui.lastListenMin || 20);
+
   panel.hidden = false;
   renderListenPickLevel(b);
   syncListenDateUI();
@@ -7284,11 +7556,13 @@ function setListenPickLevel(level) {
   toast(next ? `레벨 ${next}로 저장했어요` : '레벨 없음으로 저장했어요');
 }
 
-/* 집중듣기 날짜 — 오늘 ↔ 어제 토긇 버튼 상태 맞추기 (읽은책·흘려듣기와 같은 빨간 표시) */
+/* 집중듣기한 날짜 — 잠수네 방식: 버튼에는 '누르면 바뀔 날짜'를 보여 주고(오늘이면 '어제', 어제·다른 날짜면 '오늘'),
+   어제가 선택된 동안만 날짜·요일·버튼을 빨간 .yday 로 표시한다 (읽은책·흘려듣기와 같음) */
 function syncListenDateUI() {
   const d = ui.listenPick;
   if (!d) return;
   const date = d.date || todayStr();
+  const isToday = date === todayStr();
   const isYday = date === yesterdayStr();
   const dateEl = $('#bugListenDate');
   if (dateEl && dateEl.value !== date) dateEl.value = date;
@@ -7298,10 +7572,10 @@ function syncListenDateUI() {
   if (dow) dow.textContent = dowTxt(date);
   const btn = $('#btnListenToday');
   if (btn) {
-    btn.textContent = isYday ? '어제' : '오늘';
+    btn.textContent = isToday ? '어제' : '오늘';
     btn.classList.toggle('yday', isYday);
     btn.setAttribute('aria-pressed', isYday ? 'true' : 'false');
-    btn.title = isYday ? '누르면 오늘로 돌아갑니다' : '누르면 어제 날짜로 바뀝니다';
+    btn.title = isToday ? '누르면 어제 날짜로 바뀝니다' : '누르면 오늘로 돌아갑니다';
   }
 }
 
@@ -7316,7 +7590,6 @@ function updateListenPickHint() {
   const add = isNaN(val) || val < 0 ? 0 : val;
   const dayTxt = date === todayStr() ? '오늘' : (date === yesterdayStr() ? '어제' : fmtKDate(date));
   hint.innerHTML = `${dayTxt} <b>${fmtHM(cur)}</b> → 기록하면 <b>${fmtHM(cur + add)}</b>`;
-  $$('#bugListenPresets .min-preset').forEach(x => x.classList.toggle('on', parseInt(x.dataset.min, 10) === add));
 }
 
 function renderListenPickPanel() {
@@ -7338,10 +7611,13 @@ window.closeListenPick = function() {
   $$('#bugListenBookResults .video-pick-item').forEach(el => el.classList.remove('on'));
 };
 
-window.saveListenPick = function() {
+/* 집중듣기 저장 — done=true '1권 다 들음'(쪽수까지 완독 기록, <듣는 중>에서 내림) /
+   done=false '듣는 중'(진행 쪽수·시간을 <듣는 중>에 저장, 다음에 이어 듣기) */
+window.saveListenPick = function(done) {
   const pick = ui.listenPick;
   const b = pick ? bookOf(pick.bid) : null;
   if (!b) return toast('책을 먼저 선택해 주세요');
+  const isDone = done !== false;
   const input = $('#bugListenMinInput');
   const addMin = parseInt(input ? input.value : '', 10);
   if (!(addMin > 0)) {
@@ -7349,17 +7625,27 @@ window.saveListenPick = function() {
     if (input) { try { input.focus(); input.select(); } catch (e) {} }
     return;
   }
+  const sp = parseInt(($('#bugListenStartPage') || {}).value, 10);
+  const ep = parseInt(($('#bugListenEndPage') || {}).value, 10);
+  const start = isNaN(sp) || sp < 1 ? 0 : sp;
+  const end = isNaN(ep) || ep < 1 ? 0 : ep;
+  if (start && end && end < start) {
+    toast('끝 쪽수가 시작 쪽수보다 작아요');
+    return;
+  }
   const dateStr = (pick && pick.date) || ui.lastBugDate || todayStr();
-  const res = addListenMinutes(b, addMin, dateStr);
+  const res = addListenMinutes(b, addMin, dateStr, { start, end, done: isDone });
   ui.lastListenMin = addMin;
   ui.listenPick = null;
   renderBugListenTab();
   const dateTxt = dateStr === todayStr() ? '오늘' : (dateStr === yesterdayStr() ? '어제' : fmtKDate(dateStr));
-  toast(`🎧 ${addMin}분 기록 · ${dateTxt} ${fmtHM(res.total)}`);
+  if (isDone) toast(`🎧 ${addMin}분 기록 · ${dateTxt} ${fmtHM(res.total)}`);
+  else toast(`🎧 ${b.title} 듣는 중 · ${addMin}분 저장했어요`);
 };
 
-function addListenMinutes(b, addMin, dateStr) {
+function addListenMinutes(b, addMin, dateStr, opt) {
   const today = dateStr || todayStr();
+  const o = opt || {};
   const note = Store.getNote(ui.bugWho, today);
   note.items = note.items || {};
   note.items['listen'] = note.items['listen'] || { min: 0, memo: '', books: [] };
@@ -7368,25 +7654,45 @@ function addListenMinutes(b, addMin, dateStr) {
   it.memo = appendMemoOnce(it.memo, b.title);
   it.books = it.books || [];
   const prev = it.books.find(x => x.id === b.id);
+  /* 쪽수 — 기본 값(1~끝)만 그대로면 쪽수를 안 적은 것으로 본다 */
+  const inS = parseInt(o.start, 10) || 0, inE = parseInt(o.end, 10) || 0;
+  const hasPages = inE > 0 || inS > 1;
+  const sp = hasPages ? inS : 0, ep = hasPages ? inE : 0;
+  const pgt = bdPagesTxt(sp, ep);
   if (prev) {
     prev.min = (prev.min || 0) + addMin;
     prev.lastMin = addMin;
     prev.level = prev.level || b.level || '';
     prev.cover = prev.cover || b.cover || null;
+    if (sp) prev.startPage = prev.startPage ? Math.min(prev.startPage, sp) : sp;
+    if (ep) prev.endPage = Math.max(prev.endPage || 0, ep);
+    const pt = bdPagesTxt(prev.startPage || 0, prev.endPage || 0);
+    if (pt) prev.pages = pt;
+    if (o.done) prev.done = true;
   } else {
-    it.books.push({ id: b.id, title: b.title, level: b.level || '', cover: b.cover || null, min: addMin, lastMin: addMin });
+    const rec = { id: b.id, title: b.title, level: b.level || '', cover: b.cover || null, min: addMin, lastMin: addMin };
+    if (sp) rec.startPage = sp;
+    if (ep) rec.endPage = ep;
+    if (pgt) rec.pages = pgt;
+    if (o.done) rec.done = true;
+    it.books.push(rec);
   }
   Store.saveNote(ui.bugWho, today, note.items);
 
-  // <듣는 중> 목록에도 추가/갱신
+  // <듣는 중> 목록 — '1권 다 들음'이면 내리고, '듣는 중'이면 진행 쪽수·시간을 저장·갱신
   Store.state.listening = Store.state.listening || [];
   const ex = Store.state.listening.find(r => r.bid === b.id && r.who === ui.bugWho);
-  if (ex) {
+  if (o.done) {
+    if (ex) Store.state.listening = Store.state.listening.filter(r => !(r.bid === b.id && r.who === ui.bugWho));
+  } else if (ex) {
     ex.min = (ex.min || 0) + addMin;
     ex.date = today;
+    const exS = parseInt(ex.start, 10) || 0, exE = parseInt(ex.end, 10) || 0;
+    if (sp) ex.start = exS ? Math.min(exS, sp) : sp;
+    if (ep) ex.end = Math.max(exE, ep);
     if (!ex.title) ex.title = b.title;
   } else {
-    Store.state.listening.push({ id: 'lb_' + Date.now() + Math.random().toString(36).slice(2, 5), bid: b.id, who: ui.bugWho, date: today, min: addMin });
+    Store.state.listening.push({ id: 'lb_' + Date.now() + Math.random().toString(36).slice(2, 5), bid: b.id, who: ui.bugWho, date: today, min: addMin, start: sp || '', end: ep || '' });
   }
   Store.save();
   return { total: it.min };
@@ -8076,9 +8382,11 @@ function yesterdayStr() {
   return todayStr(d);
 }
 
+/* 잠수네 방식 — 버튼에는 '누르면 바뀔 날짜': 오늘이면 '어제', 어제·다른 날짜면 '오늘' (2027-01-01) */
 function syncStreamDetailDateUI() {
   const d = ui.streamDetail;
   if (!d) return;
+  const isToday = d.date === todayStr();
   const isYday = d.date === yesterdayStr();
   const dateEl = $('#bugStreamDetailDate');
   if (dateEl && dateEl.value !== d.date) dateEl.value = d.date;
@@ -8088,10 +8396,10 @@ function syncStreamDetailDateUI() {
   if (dow) dow.textContent = dowTxt(d.date);
   const btn = $('#btnStreamDetailToday');
   if (btn) {
-    btn.textContent = isYday ? '어제' : '오늘';
+    btn.textContent = isToday ? '어제' : '오늘';
     btn.classList.toggle('yday', isYday);
     btn.setAttribute('aria-pressed', isYday ? 'true' : 'false');
-    btn.title = isYday ? '누르면 오늘로 돌아갑니다' : '누르면 어제 날짜로 바뀝니다';
+    btn.title = isToday ? '누르면 어제 날짜로 바뀝니다' : '누르면 오늘로 돌아갑니다';
   }
 }
 
@@ -8332,7 +8640,7 @@ window.addCustomVideo = function() {
   toast(`'${title}' 새 영상으로 등록했어요. 몇 분 봤는지 적어 주세요.`);
 };
 
-/* ============================================================ 포트폴리오 학습노트 (달력 · 책벌레 불러오기) */
+/* ============================================================ 포트폴리오 학습노트 (달력 · 책벌레 자동 연동) */
 /* 책벌레 기록과 자동으로 연동되는 과목 — 설정에서 수정할 수 없다 */
 const PF_FIXED_SUBJECTS = [
   { id: 'video',      name: '영어 > 흘려듣기',       short: '흘려듣기',      group: 'english' },
@@ -8386,13 +8694,6 @@ function pfSaveDirectSubjects(list) {
   if (ui.view === 'settings') renderSettings();
 }
 
-const PF_IMPORT_ROWS = [
-  { id: 'video', label: '흘려듣기' },
-  { id: 'engListen', label: '집중듣기' },
-  { id: 'engRead', label: '영어책' },
-  { id: 'koreanRead', label: '한글책' }
-];
-
 /* 책·영상 입력은 책벌레 탭 전용 — 포트폴리오에서는 책벌레 기록을 보여 주기만 한다. */
 const PF_LOCKED_SUBS = new Set(['video', 'engListen', 'engRead', 'koreanRead']);
 
@@ -8402,7 +8703,6 @@ const PF_WHO = {
 };
 
 ui.pfMode = ui.pfMode || 'write';
-ui.pfImportSel = ui.pfImportSel || { video: true, engListen: true, engRead: true, koreanRead: true };
 
 let pfWorking = null;       /* 지금 입력 중인 학습노트 값 */
 let pfDirty = false;        /* 임시저장에 아직 안 담긴 변경이 있는지 */
@@ -8438,12 +8738,21 @@ function pfBugMinutes(note, subId) {
   return pick(subId);
 }
 
-/* 통계·보기에서 쓰는 과목별 분: 학습노트에 입력된 값 우선, 없으면 책벌레 기록 */
-function pfSubjectMin(n, subId) {
-  const pf = (n && n.pfItems) || {};
-  if (pfMinOf(pf[subId]) > 0) return pfMinOf(pf[subId]);
-  const it = (n && n.items && n.items[subId]) || null;
+/* 과목 시간 — 책벌레 연동 과목(흘려듣기·집중듣기·영어책·한글책)은
+   사용자가 포트폴리오에서 직접 시간을 수정해 저장(minEdited)한 값이 있으면 그 값을 우선하고,
+   아직 직접 수정한 적 없는 항목만 책벌레 기록을 자동으로 쓴다 (2027-01-01). */
+function pfEffMin(note, items, subId) {
+  const it = (items && items[subId]) || {};
+  if (!PF_LOCKED_SUBS.has(subId)) return pfMinOf(it);
+  if (it.minEdited) return pfMinOf(it);
+  const bugMin = pfBugMinutes(note, subId);
+  if (bugMin > 0) return bugMin;
   return pfMinOf(it);
+}
+
+/* 통계·보기에서 쓰는 과목별 분: 직접 수정·저장한 값 우선, 없으면 책벌레 기록 */
+function pfSubjectMin(n, subId) {
+  return pfEffMin(n, (n && n.pfItems) || {}, subId);
 }
 
 function pfDayHasRecord(n) {
@@ -8451,7 +8760,37 @@ function pfDayHasRecord(n) {
   for (const k in pf) if (pfHasValue(pf[k])) return true;
   const items = (n && n.items) || {};
   for (const k in items) if (pfMinOf(items[k]) > 0) return true;
+  /* 책벌레에서 책만 읽고 시간 기록이 없는 날도 기록일로 본다 */
+  if (n && n.who && n.date && getNoteBooks(n.who, n.date).total > 0) return true;
   return false;
+}
+
+/* 책벌레 기록을 포트폴리오 학습노트에 자동으로 합쳐 보여 준다 (2027-01-01 — '책벌레 불러오기' 버튼 없이).
+   사용자가 직접 쓴 학습노트 값(pfItems: 과목 시간·메모·도서)은 그대로 두고, 책벌레 연동 과목
+   (흘려듣기·집중듣기·영어책읽기·한글책읽기)의 빈 시간·메모·도서만 책벌레 기록으로 채운다.
+   저장된 데이터는 바꾸지 않고 화면에 보여 줄 값만 계산한다. */
+function pfMergedItems(note) {
+  const pf = pfClone((note && note.pfItems) || {});
+  const nb = getNoteBooks(note && note.who, note && note.date);
+  const asBook = b => ({ id: b.id, title: b.title, level: b.level || '', cover: b.cover || null });
+  for (const s of PF_FIXED_SUBJECTS) {
+    const it = pf[s.id] || (pf[s.id] = { min: 0, memo: '' });
+    const bug = pfBugItem(note, s.id);
+    /* 시간: 직접 수정·저장한 값(minEdited)이 있으면 그 값, 없으면 책벌레 기록 */
+    const eff = pfEffMin(note, pf, s.id);
+    it.min = eff;
+    if (!String(it.memo || '').trim() && bug && String(bug.memo || '').trim()) it.memo = bug.memo;
+    if (s.id === 'video') {
+      if (bug && (bug.videos || []).length) it.videos = pfClone(bug.videos);
+    } else if (s.id === 'engListen') {
+      if (bug && (bug.books || []).length) it.books = pfClone(bug.books);
+    } else if (s.id === 'engRead') {
+      if (nb.eng.length) it.books = nb.eng.map(asBook);
+    } else if (s.id === 'koreanRead') {
+      if (nb.ko.length) it.books = nb.ko.map(asBook);
+    }
+  }
+  return pf;
 }
 
 function pfGetWorking(note) {
@@ -8502,11 +8841,15 @@ function pfBugItem(note, subId) {
   return null;
 }
 
-/* 포트폴리오 — 책·영상 과목은 입력 없이 책벌레 기록을 보여 주기만 한다 */
+/* 포트폴리오 — 책벌레 연동 과목(흘려듣기·집중듣기·영어책·한글책):
+   도서·영상·권수는 책벌레 기록을 자동으로 보여 주고, 시간은 여기서 직접 고쳐 저장할 수 있다.
+   직접 저장한 시간(minEdited)이 있으면 그 값을, 없으면 책벌레 기록 시간을 보여 준다. */
 function pfLockedBlock(s, it, note, nb) {
   const bug = pfBugItem(note, s.id);
   const bugMin = pfBugMinutes(note, s.id);
-  const min = bugMin > 0 ? bugMin : pfMinOf(it);
+  const edited = !!it.minEdited;
+  const min = pfEffMin(note, { [s.id]: it }, s.id);
+  const h = Math.floor(min / 60), mm = min % 60;
   const books = s.books === 'eng' ? nb.eng : s.books === 'ko' ? nb.ko : null;
   let strip = '';
   if (s.id === 'video') strip = pfVideoStrip((bug && bug.videos) || (it && it.videos));
@@ -8516,19 +8859,36 @@ function pfLockedBlock(s, it, note, nb) {
   const cnt = books ? books.length : 0;
   const noRecord = !(min > 0) && !(cnt > 0);
   const valTxt = min > 0 ? fmtHM(min) : (cnt > 0 ? `${cnt}권` : '기록 없음');
+  const srcTxt = edited ? '직접 수정한 시간' : (bugMin > 0 ? `책벌레 ${fmtHM(bugMin)}` : '');
   return `
     <div class="pf-wblock pf-locked" data-sub="${s.id}">
       <div class="pf-whead">
         <span class="pf-wtitle">${esc(s.name)}</span>
-        <span class="pf-lock-badge"><svg class="lock-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.6" y="10.8" width="14.8" height="9.8" rx="3"/><path d="M8.3 10.8V8a3.7 3.7 0 0 1 7.4 0v2.8"/></svg>책벌레 전용</span>
+      </div>
+      <div class="pf-wtime">
+        <input class="pf-in pf-h" type="number" inputmode="numeric" min="0" max="99" value="${h}"
+               data-sub="${s.id}" data-unit="h" aria-label="${esc(s.short)} 시간">
+        <span class="pf-unit">h</span>
+        <input class="pf-in pf-m" type="number" inputmode="numeric" min="0" max="59" value="${mm}"
+               data-sub="${s.id}" data-unit="m" aria-label="${esc(s.short)} 분">
+        <span class="pf-unit">m</span>
+        <span class="pf-quick">
+          <button type="button" data-quick="5" data-sub="${s.id}">5m</button>
+          <button type="button" data-quick="15" data-sub="${s.id}">15m</button>
+          <button type="button" data-quick="30" data-sub="${s.id}">30m</button>
+          <button type="button" data-quick="60" data-sub="${s.id}">1h</button>
+          <button type="button" data-zero="1" data-sub="${s.id}" class="zero">안함</button>
+          <button type="button" data-fix="1" data-sub="${s.id}" class="fix">정정</button>
+        </span>
       </div>
       <div class="pf-lock-row">
         <span class="pf-lock-val${noRecord ? ' empty' : ''}">${valTxt}</span>
         ${min > 0 && cnt > 0 ? `<span class="pf-lock-sub">${cnt}권</span>` : ''}
+        ${srcTxt ? `<span class="pf-lock-sub">${srcTxt}</span>` : ''}
       </div>
       ${memo ? `<div class="pf-lock-memo">${esc(memo)}</div>` : ''}
       ${strip}
-      <p class="pf-lock-hint">책벌레 탭에서 기록하면 여기에 그대로 보여요. 여기서는 입력할 수 없어요.</p>
+      <p class="pf-lock-hint">책·영상은 책벌레 기록을 그대로 보여 줘요. 시간은 위에서 직접 고쳐 저장할 수 있어요.</p>
     </div>`;
 }
 
@@ -8586,6 +8946,8 @@ function renderPfCalendar() {
   const noted = new Set();
   (Store.listNotes(ui.pfWho) || []).forEach(fill);
   function fill(n) { if (n.date && pfDayHasRecord(n)) noted.add(n.date); }
+  /* 책벌레에서 읽은 책이 있는 날 — 학습노트가 따로 없어도 달력에 표시 */
+  (Store.state.reads || []).forEach(r => { if (r.who === ui.pfWho && r.date) noted.add(r.date); });
 
   const first = new Date(y, m - 1, 1);
   const totalDays = new Date(y, m, 0).getDate();
@@ -8610,37 +8972,6 @@ function renderPfCalendar() {
       <span class="pf-cal-num">${d.getDate()}</span></button>`;
   }
   grid.innerHTML = html;
-}
-
-/* ---------- 책벌레 불러오기 미리보기 ---------- */
-function renderPfImport(note) {
-  const list = $('#pfImportList');
-  if (!list) return;
-  const nb = getNoteBooks(ui.pfWho, ui.pfDate);
-  list.innerHTML = PF_IMPORT_ROWS.map(def => {
-    let valTxt = '미입력';
-    let has = false;
-    if (def.id === 'engRead') {
-      has = nb.eng.length > 0;
-      valTxt = has ? `${nb.eng.length}권` : '미입력';
-    } else if (def.id === 'koreanRead') {
-      has = nb.ko.length > 0;
-      valTxt = has ? `${nb.ko.length}권` : '미입력';
-    } else {
-      const min = pfBugMinutes(note, def.id);
-      has = min > 0;
-      valTxt = has ? fmtHM(min) : '미입력';
-    }
-    const checked = ui.pfImportSel[def.id] ? 'checked' : '';
-    return `<label class="pf-imp-row${has ? ' has' : ''}">
-      <input type="checkbox" data-imp="${def.id}" ${checked}>
-      <span class="pf-imp-box" aria-hidden="true"></span>
-      <span class="pf-imp-label">${def.label}</span>
-      <span class="pf-imp-val">${valTxt}</span>
-    </label>`;
-  }).join('');
-  const btn = $('#btnPfImport');
-  if (btn) btn.textContent = `${pfMonthDay(ui.pfDate)} 책벌레 불러오기`;
 }
 
 /* ---------- 학습노트 쓰기 ---------- */
@@ -8680,13 +9011,20 @@ function renderPfWrite(note, working) {
           <button type="button" data-quick="15" data-sub="${s.id}">15m</button>
           <button type="button" data-quick="30" data-sub="${s.id}">30m</button>
           <button type="button" data-quick="60" data-sub="${s.id}">1h</button>
+          <button type="button" data-zero="1" data-sub="${s.id}" class="zero">안함</button>
           <button type="button" data-fix="1" data-sub="${s.id}" class="fix">정정</button>
         </span>
       </div>
       <textarea class="pf-memo" rows="2" data-sub="${s.id}" placeholder="<${esc(s.short)}> 내용을 입력해 주세요.">${esc(it.memo || '')}</textarea>
       ${strip}
     </div>`;
-  }).join('');
+  }).join('') + `
+    <div class="pf-wblock pf-memo-block" data-sub="memo">
+      <div class="pf-whead">
+        <span class="pf-wtitle">MEMO</span>
+      </div>
+      <textarea class="pf-memo pf-free-memo" rows="4" data-sub="memo" placeholder="메모를 자유롭게 적어 주세요.">${esc((working.memo && working.memo.memo) || '')}</textarea>
+    </div>`;
 }
 
 function pfReadRow(subId) {
@@ -8708,19 +9046,30 @@ function pfSetRowInputs(subId, min) {
   if (mEl) mEl.value = String(min % 60);
 }
 
+/* 책벌레 연동 과목의 시간을 고치는 동안 아래 큰 시간 표시도 바로 맞춘다 */
+function pfSyncLockedRow(subId) {
+  if (!PF_LOCKED_SUBS.has(subId)) return;
+  const block = document.querySelector(`.pf-wblock[data-sub="${subId}"]`);
+  if (!block) return;
+  const val = block.querySelector('.pf-lock-val');
+  const sub = [...block.querySelectorAll('.pf-lock-sub')].pop();
+  const min = pfReadRow(subId) || 0;
+  if (val) { val.textContent = fmtHM(min); val.classList.toggle('empty', !(min > 0)); }
+  if (sub && /^(책벌레|직접 수정한 시간)/.test(sub.textContent || '')) sub.textContent = '직접 수정한 시간';
+}
+
 /* ---------- 학습노트 보기 ---------- */
 function renderPfView(note) {
   const box = $('#pfViewBody');
   if (!box) return;
-  const pf = note.pfItems || {};
-  const nb = getNoteBooks(ui.pfWho, ui.pfDate);
+  /* 책벌레 기록을 자동으로 합친 값 — 불러오기 버튼 없이 바로 보인다 */
+  const pf = pfMergedItems(note);
   let engTotal = 0, otherTotal = 0;
   const rows = pfSubjects().map(s => {
-    const bugMin = PF_LOCKED_SUBS.has(s.id) ? pfBugMinutes(note, s.id) : 0;
-    const min = Math.max(pfMinOf(pf[s.id]), bugMin);
+    const min = pfMinOf(pf[s.id]);
     if (s.group === 'english') engTotal += min;
     else otherTotal += min;
-    const books = s.books === 'eng' ? nb.eng : s.books === 'ko' ? nb.ko : null;
+    const books = s.books ? ((pf[s.id] && pf[s.id].books) || []) : null;
     const cnt = (books && books.length > 0) ? ` <span class="pf-v-count">${books.length}권</span>` : '';
     let strip = '';
     if (s.id === 'video') strip = pfVideoStrip(pf.video && pf.video.videos);
@@ -8734,11 +9083,19 @@ function renderPfView(note) {
       ${strip ? `<div class="pf-vbooks">${strip}</div>` : ''}
     </div>`;
   }).join('');
+  const memoText = String((pf.memo && pf.memo.memo) || '');
+  const memoRow = `<div class="pf-vrow pf-vmemo" data-sub="memo">
+      <div class="pf-vline"><span class="pf-vname">MEMO</span></div>
+      ${memoText.trim()
+        ? `<div class="pf-vmemo-text">${esc(memoText)}</div>`
+        : '<div class="pf-vmemo-text empty"><span class="muted">미입력</span></div>'}
+    </div>`;
   const hasDraft = note.draftItems && Object.keys(note.draftItems).length;
   box.innerHTML = `
     <div class="pf-table-card">
       ${hasDraft ? '<div class="pf-draft-notice">임시저장된 내용이 있어요. <b>학습노트 쓰기</b>에서 <b>입력</b>을 누르면 통계에 반영돼요.</div>' : ''}
       ${rows}
+      ${memoRow}
       <div class="pf-subtotal"><span>🕒 영어 총시간 : <b>${fmtHM(engTotal)}</b></span></div>
       <div class="pf-subtotal other"><span>🕒 영어 外 총시간 : <b>${fmtHM(otherTotal)}</b></span></div>
       <div class="pf-grand-total"><span>🕒 전체 총시간 : <b>${fmtHM(engTotal + otherTotal)}</b></span></div>
@@ -8773,7 +9130,6 @@ function renderPortfolio() {
   if (bd) bd.textContent = pfBarDate(ui.pfDate);
 
   renderPfCalendar();
-  renderPfImport(note);
 
   const write = ui.pfMode === 'write';
   const writeBody = $('#pfWriteBody');
@@ -8795,7 +9151,7 @@ function renderPortfolio() {
   if (totalEl) {
     totalEl.hidden = write;
     let t = 0;
-    const pf = note.pfItems || {};
+    const pf = pfMergedItems(note);
     pfSubjects().forEach(s => { t += pfMinOf(pf[s.id]); });
     totalEl.textContent = '총 ' + fmtHM(t);
   }
@@ -8804,9 +9160,8 @@ function renderPortfolio() {
   if (draftBadge) draftBadge.hidden = !(note.draftItems && Object.keys(note.draftItems).length);
 
   const topCollapsed = !!ui.pfTopCollapsed;
-  const calCard = $('#pfCalCard'), impCard = $('#pfImportCard'), colBtn = $('#btnPfCollapse');
+  const calCard = $('#pfCalCard'), colBtn = $('#btnPfCollapse');
   if (calCard) calCard.hidden = topCollapsed;
-  if (impCard) impCard.hidden = topCollapsed || !write;
   if (colBtn) {
     colBtn.textContent = topCollapsed ? '⌄' : '⌃';
     colBtn.setAttribute('aria-label', topCollapsed ? '달력 펴기' : '달력 접기');
@@ -8842,9 +9197,7 @@ function pfWeeklyDays() {
 /* 그 날 그 과목의 분 — 보기 화면과 같은 기준(학습노트 입력 우선, 책벌레 기록도 합산) */
 function pfMinuteOn(who, ds, subId) {
   const note = Store.getNote(who, ds);
-  const pf = note.pfItems || {};
-  const bugMin = PF_LOCKED_SUBS.has(subId) ? pfBugMinutes(note, subId) : 0;
-  return Math.max(pfMinOf(pf[subId]), bugMin);
+  return pfEffMin(note, note.pfItems || {}, subId);
 }
 
 function pfShiftWeek(delta) {
@@ -8975,62 +9328,6 @@ window.pfEditSubject = function(subId) {
     block.classList.add('pf-flash');
     setTimeout(() => block.classList.remove('pf-flash'), 1500);
   }
-};
-
-/* ---------- 책벌레 불러오기 ---------- */
-window.pfImportFromBug = function() {
-  const who = ui.pfWho, date = ui.pfDate;
-  const note = Store.getNote(who, date);
-  const nb = getNoteBooks(who, date);
-  const working = pfGetWorking(note);
-  const sel = ui.pfImportSel || {};
-  const src = note.items || {};
-  const msgs = [];
-
-  function putMin(subId, min, extras) {
-    const cur = working[subId] || { min: 0, memo: '' };
-    working[subId] = Object.assign({}, cur, extras || {}, { min });
-  }
-
-  if (sel.video) {
-    const s = (src.stream && pfMinOf(src.stream) > 0) ? src.stream : src.video;
-    if (s && pfMinOf(s) > 0) {
-      const memo = (working.video && working.video.memo) || s.memo || '';
-      putMin('video', pfMinOf(s), { videos: pfClone(s.videos || []), memo });
-      msgs.push(`흘려듣기 ${fmtHM(pfMinOf(s))}`);
-    }
-  }
-  if (sel.engListen) {
-    const s = (src.listen && pfMinOf(src.listen) > 0) ? src.listen : src.engListen;
-    if (s && pfMinOf(s) > 0) {
-      const memo = (working.engListen && working.engListen.memo) || s.memo || '';
-      putMin('engListen', pfMinOf(s), { books: pfClone(s.books || []), memo });
-      msgs.push(`집중듣기 ${fmtHM(pfMinOf(s))}`);
-    }
-  }
-  if (sel.engRead && nb.eng.length > 0) {
-    const books = nb.eng.map(b => ({ id: b.id, title: b.title, level: b.level || '', cover: b.cover || null }));
-    working.engRead = Object.assign({}, working.engRead || { min: 0, memo: '' }, { books, count: books.length });
-    msgs.push(`영어책 ${books.length}권`);
-  }
-  if (sel.koreanRead && nb.ko.length > 0) {
-    const books = nb.ko.map(b => ({ id: b.id, title: b.title, level: b.level || '', cover: b.cover || null }));
-    working.koreanRead = Object.assign({}, working.koreanRead || { min: 0, memo: '' }, { books, count: books.length });
-    msgs.push(`한글책 ${books.length}권`);
-  }
-
-  if (msgs.length === 0) {
-    toast(`${pfMonthDay(date)} 책벌레에서 불러올 기록이 없어요`);
-    return;
-  }
-
-  Store.savePfItems(who, date, pfClone(working));
-  pfWorking = { who, date, items: pfClone(working) };
-  pfDirty = false;
-  clearTimeout(pfDraftTimer);
-  pfDraftTimer = null;
-  renderPortfolio();
-  toast(`✅ ${pfMonthDay(date)} 책벌레 불러오기 완료 · ${msgs.join(', ')}`, 3600);
 };
 
 /* ---------- 임시저장 · 입력 · 취소 ---------- */
@@ -9229,19 +9526,37 @@ function wire() {
     toast(`집중듣기 ${fmtHM(m)}으로 저장되었어요`);
   });
 
-  // 집중듣기: 고른 책 '몇 분' 입력 패널
+  // 집중듣기: 고른 책의 '집중듣기 입력' 패널 (시간·쪽수·날짜 — 잠수네처럼, 평가 없음)
   const listenMinInput = $('#bugListenMinInput');
   if (listenMinInput) listenMinInput.oninput = () => updateListenPickHint();
   if (listenMinInput) listenMinInput.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); saveListenPick(); }
+    if (e.key === 'Enter') { e.preventDefault(); saveListenPick(true); }
   });
-  $$('#bugListenPresets .min-preset').forEach(b => {
-    b.onclick = () => {
-      if (listenMinInput) listenMinInput.value = b.dataset.min;
+  const listenQuick = $('#bugListenQuick');
+  if (listenQuick) {
+    listenQuick.onclick = (e) => {
+      const btn = e.target.closest && e.target.closest('button');
+      if (!btn) return;
+      if (btn.id === 'btnListenQuickFix') {
+        if (listenMinInput) listenMinInput.value = '0';
+        updateListenPickHint();
+        return;
+      }
+      const add = parseInt(btn.dataset.add, 10) || 0;
+      const cur = parseInt(listenMinInput ? listenMinInput.value : '0', 10) || 0;
+      if (listenMinInput) listenMinInput.value = String(cur + add);
       updateListenPickHint();
     };
+  }
+  ['#bugListenStartPage', '#bugListenEndPage'].forEach(sel => {
+    const el = $(sel);
+    if (el) el.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); saveListenPick(true); }
+    });
   });
-  $('#btnSaveListenPick') && ($('#btnSaveListenPick').onclick = () => saveListenPick());
+  $('#btnListenDone') && ($('#btnListenDone').onclick = () => saveListenPick(true));
+  $('#btnListenDoing') && ($('#btnListenDoing').onclick = () => saveListenPick(false));
+  $('#btnListenCancel') && ($('#btnListenCancel').onclick = () => closeListenPick());
   $('#btnCloseListenPick') && ($('#btnCloseListenPick').onclick = () => closeListenPick());
   const listenDateEl = $('#bugListenDate');
   if (listenDateEl) {
@@ -9303,7 +9618,6 @@ function wire() {
     ui.pfTopCollapsed = !ui.pfTopCollapsed;
     renderPortfolio();
   });
-  $('#btnPfImport') && ($('#btnPfImport').onclick = () => pfImportFromBug());
   $('#btnPfSaveDraft') && ($('#btnPfSaveDraft').onclick = () => savePfDraftNow());
   $('#btnPfCommit') && ($('#btnPfCommit').onclick = () => pfCommitNote());
   $('#btnPfCancel') && ($('#btnPfCancel').onclick = () => pfCancelEdits());
@@ -9316,13 +9630,6 @@ function wire() {
     if (cell && cell.dataset.date) pfSelectDate(cell.dataset.date);
   });
 
-  // 책벌레 불러오기 체크박스
-  $('#pfImportList') && $('#pfImportList').addEventListener('change', e => {
-    const cb = e.target.closest('input[data-imp]');
-    if (!cb) return;
-    ui.pfImportSel[cb.dataset.imp] = cb.checked;
-  });
-
   // 학습노트 쓰기 — 시간 입력 · 빠른 버튼 · 메모
   $('#pfWriteBody') && $('#pfWriteBody').addEventListener('input', e => {
     const t = e.target;
@@ -9331,6 +9638,8 @@ function wire() {
     const it = pfWorking.items[subId] || (pfWorking.items[subId] = { min: 0, memo: '' });
     if (t.classList.contains('pf-in')) {
       it.min = pfReadRow(subId) || 0;
+      if (PF_LOCKED_SUBS.has(subId)) it.minEdited = true;
+      pfSyncLockedRow(subId);
     } else if (t.classList.contains('pf-memo')) {
       it.memo = t.value;
     } else {
@@ -9343,8 +9652,21 @@ function wire() {
     if (!btn || !pfWorking) return;
     const subId = btn.dataset.sub;
     const it = pfWorking.items[subId] || (pfWorking.items[subId] = { min: 0, memo: '' });
+    if (PF_LOCKED_SUBS.has(subId) && btn.dataset.fix) {
+      /* 책벌레 연동 과목의 정정: 직접 수정한 시간을 지우고 책벌레 기록으로 되돌린다 */
+      const note = Store.getNote(ui.pfWho, ui.pfDate);
+      const bugMin = pfBugMinutes(note, subId);
+      delete it.minEdited;
+      it.min = bugMin;
+      pfSetRowInputs(subId, bugMin);
+      pfSyncLockedRow(subId);
+      pfScheduleDraftSave();
+      toast(bugMin > 0 ? `책벌레 기록(${fmtHM(bugMin)})으로 되돌렸어요` : '책벌레 기록이 없어 0분으로 되돌렸어요');
+      return;
+    }
     if (btn.dataset.zero) {
       it.min = 0;
+      if (PF_LOCKED_SUBS.has(subId)) it.minEdited = true;
     } else if (btn.dataset.fix) {
       const note = Store.getNote(ui.pfWho, ui.pfDate);
       const bugMin = pfBugMinutes(note, subId);
@@ -9356,8 +9678,10 @@ function wire() {
       toast(`책벌레 기록(${fmtHM(bugMin)})으로 정정했어요`);
     } else {
       it.min = (it.min || 0) + (parseInt(btn.dataset.quick, 10) || 0);
+      if (PF_LOCKED_SUBS.has(subId)) it.minEdited = true;
     }
     pfSetRowInputs(subId, it.min || 0);
+    pfSyncLockedRow(subId);
     pfScheduleDraftSave();
   });
   $('#pfWriteBody') && $('#pfWriteBody').addEventListener('change', () => pfFlushDraft());

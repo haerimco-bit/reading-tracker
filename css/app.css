@@ -2858,6 +2858,8 @@ body.view-scan .hist-row{
   padding:9px 11px; box-shadow:var(--shadow); font-family:inherit;
 }
 body.view-scan button.hist-row:active{background:#faf7f1}
+body.view-scan .hist-row[data-bid]{cursor:pointer}
+body.view-scan .hist-row[data-bid]:active{background:#faf7f1}
 body.view-scan .hist-cov{flex:0 0 auto; width:34px; height:46px; border-radius:5px; overflow:hidden; background:#f6f1e9; border:1px solid #f4f4f5}
 body.view-scan .hist-cov img{width:100%; height:100%; object-fit:cover}
 body.view-scan .hist-body{flex:1; min-width:0}
@@ -3063,6 +3065,9 @@ body.view-scan .sd-card{padding:14px}
   padding:8px 0; font-size:11.5px; font-weight:800;
 }
 .sd-quick button:active{background:var(--green-soft)}
+/* 집중듣기 입력 — 간편 시간 버튼 5개(5분·15분·30분·1시간·정정), 모바일에서 더 큼직하게 (2027-01-01) */
+#bugListenQuick{grid-template-columns:repeat(5,1fr); gap:6px}
+#bugListenQuick button{padding:11px 0; font-size:12.5px}
 .sd-quick .sd-fix{background:#f8f5ee; border-color:var(--line); color:#444444}
 .sd-hint{font-size:11.5px; color:var(--muted); line-height:1.5; margin:0}
 .sd-hint b{color:var(--green); font-weight:900}
@@ -3586,10 +3591,53 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#dfd6c7
 #view-portfolio .pf-lock-hint{color:#111111}
 #view-portfolio .pf-lock-badge{color:#111111}
 /* 학습노트 보기 */
-#view-portfolio .pf-vname{color:#111111}
+#view-portfolio .pf-vname{color:#111111; display:inline-flex; align-items:center; gap:6px; font-weight:900}
+#view-portfolio .pf-vname::before{content:''; width:4px; height:13px; border-radius:2px; background:#2f7d4f; flex:0 0 auto}
 #view-portfolio .pf-vtime{color:#111111}
 #view-portfolio .pf-v-count{color:#111111}
 #view-portfolio .muted{color:#111111}
+
+/* ============================================================
+   포트폴리오 — 시간·권수 가운데 정렬로 컴팩트하게, 표지는 아담하게,
+   책·영상 제목은 잘림 없이 끝까지 (2027-01-01)
+   ============================================================ */
+/* 보기: 과목명과 시간·권수를 가운데로 모아 좌우로 퍼지지 않게 */
+#view-portfolio .pf-vline{justify-content:center; align-items:baseline; gap:10px; flex-wrap:wrap}
+#view-portfolio .pf-vtime,#view-portfolio .pf-v-count{margin-left:0}
+#view-portfolio .pf-v-count{margin-left:2px}
+#view-portfolio .pf-subtotal,#view-portfolio .pf-grand-total{justify-content:center; text-align:center}
+/* MEMO — 자유롭게 쓴 여러 줄 글을 보기에서도 그대로 줄바꿈해 보여 준다 */
+#view-portfolio .pf-memo-block{background:#faf8f3}
+#view-portfolio .pf-free-memo{width:100%; min-height:84px; margin-top:4px; border:1px solid #f0e9df; border-radius:8px; padding:9px 10px; background:#fffdf9; line-height:1.55}
+#view-portfolio .pf-vmemo-text{margin-top:6px; font-size:13px; line-height:1.55; color:#111111; white-space:pre-wrap; word-break:keep-all; overflow-wrap:anywhere}
+
+/* 과목 제목 줄 — 아래 시간·표지·내용과 확연히 구분되는 초록 띠 (2027-01-01) */
+#view-portfolio .pf-wblock{padding:12px 12px 16px; margin-top:18px; border-top:1px solid #e8e1d5; border-bottom:1px solid #e8e1d5; border-radius:12px; background:#fffdf9}
+#view-portfolio .pf-wblock:first-child{margin-top:6px}
+#view-portfolio .pf-wblock.pf-locked,#view-portfolio .pf-memo-block{background:#fffdf9}
+#view-portfolio .pf-whead{position:relative; margin:0 0 12px; padding:11px 12px 11px 18px; background:#e9f1ea; border:1px solid #cddfd1; border-radius:8px; overflow:hidden}
+#view-portfolio .pf-whead::before{content:''; position:absolute; left:0; top:0; bottom:0; width:5px; background:#2f7d4f}
+#view-portfolio .pf-wtitle{font-size:15px; font-weight:900; color:#111111; letter-spacing:-.03em}
+#view-portfolio .pf-wsrc{color:#3f3f46; font-weight:800}
+/* 주간 표: 모바일 폭(360px) 안에 들어오게 칸을 줄이고 가운데 정렬 */
+#view-portfolio .pf-weekly-table{min-width:0; width:100%; table-layout:fixed; font-size:10px}
+#view-portfolio .pf-weekly-table thead th{padding:5px 1px; font-size:9.5px; white-space:normal; line-height:1.15}
+#view-portfolio .pf-weekly-table thead th .d{font-size:9.5px}
+#view-portfolio .pf-weekly-table thead th .w{font-size:8.5px; margin-top:0}
+#view-portfolio .pf-weekly-table thead th.pf-wk-tc{font-size:9px}
+#view-portfolio .pf-weekly-table th.pf-wk-corner{width:46px; max-width:46px; padding:5px 2px; font-size:8px; text-align:center; white-space:normal}
+#view-portfolio .pf-weekly-table tbody th.pf-wk-name{width:46px; max-width:46px; padding:6px 2px; font-size:9.5px; letter-spacing:-.04em; text-align:center; white-space:normal; line-height:1.15}
+#view-portfolio .pf-weekly-table tbody td.pf-wk-cell{padding:6px 1px; font-size:9.5px; letter-spacing:-.04em}
+/* 표지 썸네일 — 아담하게(세로 62px) */
+#view-portfolio .read-books-strip{gap:7px; padding:4px 0 6px}
+#view-portfolio .mini-book-thumb{width:46px; flex:0 0 46px}
+#view-portfolio .mini-book-thumb .cov{width:46px; height:62px; border-radius:5px}
+/* 제목 — 잘림(-webkit-line-clamp·overflow hidden) 없이 끝까지 줄바꿈 */
+#view-portfolio .mini-book-thumb .thumb-t{
+  display:block; -webkit-line-clamp:unset; -webkit-box-orient:initial; overflow:visible;
+  white-space:normal; word-break:keep-all; overflow-wrap:anywhere;
+  font-size:9.5px; line-height:1.25;
+}
 
 /* ============================================================
    책벌레 검색 결과 — 위클리 수록 도서 나뭇잎 (2026-12-10)
