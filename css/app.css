@@ -3823,6 +3823,13 @@ input[type="search"]::-webkit-search-results-decoration{
 
 /* 과목 카드 — 여백 최소, 풀폭 제목 띠 */
 #view-portfolio .pf-editor{border-radius:10px}
+/* 2027-01-01: 학습노트 바 스크롤 고정 — 상단 헤더(.topbar) 바로 아래에 붙어 취소|날짜|입력 버튼을 항상 누를 수 있다 */
+#view-portfolio .pf-editor{overflow:visible}
+#view-portfolio .pf-editor-bar{
+  position:sticky; top:var(--topbar-h, 50px); z-index:29;
+  border-radius:10px 10px 0 0; background:var(--pf-green, #52525b);
+}
+#view-portfolio .pf-write-body, #view-portfolio .pf-view-body{border-radius:0 0 9px 9px}
 #view-portfolio .pf-write-body{padding:0; background:#fffdf9}
 #view-portfolio .pf-wblock{
   padding:0 0 9px; margin:0; border:0; border-bottom:5px solid #efeae2; border-radius:0; background:#fffdf9;

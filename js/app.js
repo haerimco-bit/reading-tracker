@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701012219';
+const COVER_VER = '202701012223';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -9510,7 +9510,7 @@ function renderPortfolio() {
   const viewBody = $('#pfViewBody');
   if (writeBody) writeBody.hidden = !write;
   if (viewBody) viewBody.hidden = write;
-  ['#btnPfCancel', '#btnPfSaveDraft', '#btnPfCommit'].forEach(sel => {
+  ['#btnPfCancel', '#btnPfCommit'].forEach(sel => {
     const el = $(sel);
     if (el) el.hidden = !write;
   });
@@ -9712,18 +9712,7 @@ window.pfEditSubject = function(subId) {
   }
 };
 
-/* ---------- 임시저장 · 입력 · 취소 ---------- */
-window.savePfDraftNow = function() {
-  if (!pfWorking) return;
-  clearTimeout(pfDraftTimer);
-  pfDraftTimer = null;
-  Store.savePfDraft(pfWorking.who, pfWorking.date, pfClone(pfWorking.items));
-  pfDirty = false;
-  const badge = $('#pfBarDraft');
-  if (badge) badge.hidden = false;
-  toast('임시저장했어요. 입력을 누르면 통계에 반영돼요', 2600);
-};
-
+/* ---------- 입력 · 취소 (임시저장 버튼은 2027-01-01 제거 — 타이핑 중 자동 보관만 유지) ---------- */
 window.pfCommitNote = function() {
   if (!pfWorking) return;
   clearTimeout(pfDraftTimer);
@@ -10141,7 +10130,6 @@ function wire() {
     ui.pfTopCollapsed = !ui.pfTopCollapsed;
     renderPortfolio();
   });
-  $('#btnPfSaveDraft') && ($('#btnPfSaveDraft').onclick = () => savePfDraftNow());
   $('#btnPfCommit') && ($('#btnPfCommit').onclick = () => pfCommitNote());
   $('#btnPfCancel') && ($('#btnPfCancel').onclick = () => pfCancelEdits());
   $('#btnPfWeekPrev') && ($('#btnPfWeekPrev').onclick = () => pfShiftWeek(-1));
