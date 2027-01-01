@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701011623';
+const COVER_VER = '202701011845';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -1445,7 +1445,7 @@ function streamDetailFrom(v) {
     cover: v.cover || '', rating: v.rating || '',
     minutes: v.minutes || 0, category: (v.categories && v.categories[0]) || '',
     year: v.year || '',
-    date: todayStr(), rate: 0,
+    date: ui.lastBugDate || todayStr(), rate: 0,
     min: (v.minutes || ui.lastStreamMin || 30)
   };
 }
@@ -5935,7 +5935,7 @@ window.openBookPick = function(bid, opts) {
 
   ui.bookDetail = {
     bid: b.id,
-    date: todayStr(),
+    date: ui.lastBugDate || todayStr(),
     rate: (last && last.rating) || 0,
     start,
     end: endVal,
@@ -6063,6 +6063,7 @@ function wireBookDetail() {
     dateEl.onchange = () => {
       if (!dateEl.value) return;
       ui.bookDetail.date = dateEl.value;
+      ui.lastBugDate = ui.bookDetail.date;
       syncBookDetailDateUI();
     };
   }
@@ -6070,6 +6071,7 @@ function wireBookDetail() {
     const d = ui.bookDetail;
     if (!d) return;
     d.date = d.date === todayStr() ? yesterdayStr() : todayStr();
+    ui.lastBugDate = d.date;
     syncBookDetailDateUI();
   });
   ['#bdStartPage', '#bdEndPage'].forEach(sel => {
@@ -7802,6 +7804,9 @@ window.streamRegisterOnline = function(i) {
 /* ---------- 흘려듣기: 고른 영상의 상세 입력 카드 ---------- */
 ui.streamDetail = ui.streamDetail || null;
 ui.lastStreamMin = ui.lastStreamMin || 30;
+/* 책벌레 입력 날짜 기억 — 한 번 고른 날짜를 다음 책·영상에도 유지한다.
+   메모리에만 두므로 새로고침하면 todayStr()(오늘)로 돌아온다. localStorage 저장 금지! */
+ui.lastBugDate = ui.lastBugDate || '';
 
 /* 흘려듣기 단계 — 영상에 단계(JD1~JD9)가 없을 때 상세 카드에서 직접 고른다 */
 const STREAM_STAGES = ['JD1', 'JD2', 'JD3', 'JD4', 'JD5', 'JD6', 'JD7', 'JD8', 'JD9'];
@@ -8070,6 +8075,7 @@ function wireStreamDetail() {
     dateEl.onchange = () => {
       if (!dateEl.value) return;
       ui.streamDetail.date = dateEl.value;
+      ui.lastBugDate = ui.streamDetail.date;
       syncStreamDetailDateUI();
       updateStreamDetailHint();
     };
@@ -8079,6 +8085,7 @@ function wireStreamDetail() {
     if (!d) return;
     /* 오늘이면 → 어제, 그 밖(어제·다른 날짜)이면 → 오늘 */
     d.date = d.date === todayStr() ? yesterdayStr() : todayStr();
+    ui.lastBugDate = d.date;
     syncStreamDetailDateUI();
     updateStreamDetailHint();
   });
