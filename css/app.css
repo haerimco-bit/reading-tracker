@@ -28,7 +28,7 @@ img{display:block}
 .topbar{
   position:sticky; top:0; z-index:30; display:flex; align-items:center; justify-content:space-between;
   gap:10px; padding:9px 14px; background:rgba(246,246,243,.92); backdrop-filter:blur(8px);
-  border-bottom:1px solid var(--line);
+  border-bottom:1px solid #e5e7eb; box-shadow:none;
 }
 .topbar-title{
   display:inline-flex; align-items:center; width:fit-content; margin:0;
@@ -2495,7 +2495,7 @@ body.auth-locked .floating-back-btn{display:none !important}
   --pf-green-soft:#f4f4f5;
   --pf-orange:#ea580c;
   --pf-orange-soft:#fdf1e8;
-  --pf-shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.04);
+  --pf-shadow:none;
 }
 
 
@@ -3829,6 +3829,11 @@ input[type="search"]::-webkit-search-results-decoration{
   position:sticky; top:var(--topbar-h, 50px); z-index:29;
   border-radius:10px 10px 0 0; background:var(--pf-green, #52525b);
 }
+/* 2027-01-01: 상단 고정 바·카드의 회색 그림자 제거 — 필요하면 얇은 단색 테우리 정도만 */
+.topbar, #view-portfolio .pf-editor, #view-portfolio .pf-editor-bar,
+#view-portfolio .pf-main-bar, #view-portfolio .pf-cal-card,
+#view-portfolio .pf-weekly-card, #view-portfolio .pf-import-card{box-shadow:none !important}
+#view-portfolio .pf-editor{border-color:#e5e7eb}
 #view-portfolio .pf-write-body, #view-portfolio .pf-view-body{border-radius:0 0 9px 9px}
 #view-portfolio .pf-write-body{padding:0; background:#fffdf9}
 #view-portfolio .pf-wblock{
@@ -3837,7 +3842,7 @@ input[type="search"]::-webkit-search-results-decoration{
 #view-portfolio .pf-wblock:last-child{border-bottom:0}
 #view-portfolio .pf-wblock.pf-memo-block{padding-bottom:10px}
 #view-portfolio .pf-whead{
-  position:static; margin:0; padding:8px 12px; background:#e7efe9; border:0; border-radius:0;
+  position:relative; margin:0; padding:8px 12px; background:#e9f1ea; border:0; border-left:5px solid #2f7d4f; border-radius:0;
   overflow:visible; display:flex; align-items:center; gap:6px;
 }
 #view-portfolio .pf-whead::before{display:none}
@@ -3977,6 +3982,13 @@ input[type="search"]::-webkit-search-results-decoration{
 #view-stats .card-head .sy-lab{font-size:13px; line-height:1.2}
 #view-stats .eng3-head .sy-btn{width:28px; height:28px; border-color:#cddfd1; border-radius:9px; font-size:16px}
 #view-stats .eng3-head .sy-lab{font-size:13px; line-height:1.2}
+/* 2027-01-01: < > 버튼 가운데 연도/월 글자도 흰 배경 + 연초록 테두리로 버튼과 한 세트 */
+#view-stats .card-head .sy-nav .sy-lab,
+#view-stats .card-head .month-nav .mn-title{
+  display:inline-flex; align-items:center; justify-content:center; min-height:28px; box-sizing:border-box;
+  padding:0 9px; background:#ffffff; border:1px solid #cddfd1; border-radius:9px; color:#111827;
+  font-size:13px; font-weight:900; line-height:1.2; letter-spacing:-.02em; white-space:nowrap;
+}
 /* 영어3종 (39740) — 제목 띠 아래 체크박스 줄 → 학년도 12개월 누적 직각 막대 */
 #view-stats .eng3-toggles{display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:5px 12px; margin:0 0 10px}
 #view-stats .eng3-tg{display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:800; color:#111827; white-space:nowrap; cursor:pointer; line-height:1.2}
@@ -4064,13 +4076,16 @@ input[type="search"]::-webkit-search-results-decoration{
 .sy-nav-row{display:flex; align-items:center; gap:6px; margin:2px 0 8px}
 .sy-nav-daily{justify-content:center}
 #statStageCard .sy-nav-row .seg2{margin-left:auto}
+/* 2027-01-01: 책단계분석 — 학년도 화살표는 제목 띠 오른쪽, 쪽수|권수 · 분기별|연도별은 그 아래 줄 */
+.stage-mode-row{display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; margin:2px 0 8px}
 .seg2{display:inline-flex; border:1px solid #d5dbe4; border-radius:8px; overflow:hidden; background:#ffffff; flex:0 0 auto}
 .seg2 button{
   border:0; background:transparent; padding:5px 9px; font-family:inherit; font-size:11.5px;
   font-weight:800; color:#4b5563; letter-spacing:-.02em; cursor:pointer; white-space:nowrap;
   -webkit-appearance:none; appearance:none;
 }
-.seg2 button.on{background:var(--st-who); color:#ffffff; font-weight:900}
+/* 2027-01-01: 책단계 분석 선택(활성) 버튼 = 다른 토글과 같은 어두운 차콜(#3f3f46) + 흰 글씨 */
+.seg2 button.on{background:#3f3f46; color:#ffffff; font-weight:900}
 .stage-period-title{text-align:center; font-size:14px; font-weight:900; color:#111111; margin:4px 0 10px; letter-spacing:-.02em}
 
 /* 12개월(3월~다음해 2월) 학년도 표 — 왼쪽 구분 고정 + 오른쪽 연간/계 고정 */

@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701012321';
+const COVER_VER = '202701012328';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -2707,6 +2707,8 @@ function renderStats() {
     return;
   }
   if (!ui.statCat) ui.statCat = 'english';
+  /* 2027-01-01: 상단 권수|쪽수 토글 제거 — 책단계 분석의 쪽수|권수 값(ui.statStageUnit, 기본 쪽수)을 책 통계 전체가 함께 따른다 */
+  ui.statUnit = ui.statStageUnit === 'books' ? 'books' : 'pages';
   const listen = isListenCat();
   const pagesMode = !listen && ui.statUnit === 'pages';
   syncStatCatSwitch();
@@ -2843,12 +2845,17 @@ function renderYearChart(rs, dated) {
 }
 
 function renderMonthChart(dated) {
-  const sel = $('#yearSel');
-  /* 2027-01-01: 기본 연도 = 조회 당일의 해(CUR_YEAR). 이전 해는 드롭다운으로 고른다 (고른 값은 세션 동안 유지) */
-  const years = [...new Set([String(CUR_YEAR), ...dated.map(r => r.date.slice(0, 4))])].sort().reverse();
+  const nav = $('#monthYearNav'), lab = $('#monthYearLab');
+  /* 2027-01-01: 기본 연도 = 조회 당일의 해(CUR_YEAR). 이전 해는 ‹ › 화살표로 오간다 (고른 값은 세션 동안 유지) */
+  const years = [...new Set([String(CUR_YEAR), ...dated.map(r => r.date.slice(0, 4))])].sort();
   if (!years.includes(ui.statYear)) ui.statYear = String(CUR_YEAR);
-  sel.innerHTML = years
-    .map(y => `<option value="${y}"${y === ui.statYear ? ' selected' : ''}>${y}년</option>`).join('');
+  if (lab) lab.textContent = ui.statYear + '년';
+  if (nav) {
+    const yi = years.indexOf(ui.statYear);
+    const pv = nav.querySelector('[data-year-nav="-1"]'), nx = nav.querySelector('[data-year-nav="1"]');
+    if (pv) { pv.disabled = yi <= 0; pv.onclick = () => { if (yi > 0) { ui.statYear = years[yi - 1]; renderMonthChart(dated); } }; }
+    if (nx) { nx.disabled = yi >= years.length - 1; nx.onclick = () => { if (yi < years.length - 1) { ui.statYear = years[yi + 1]; renderMonthChart(dated); } }; }
+  }
   const counts = Array(12).fill(0);
   for (const r of dated) if (r.date.slice(0, 4) === ui.statYear) counts[+r.date.slice(5, 7) - 1]++;
   const max = Math.max(1, ...counts);
@@ -3012,13 +3019,18 @@ function renderPageStats() {
 }
 
 function renderPageMonthChart(dated) {
-  const sel = $('#pageYearSel');
-  if (!sel) return;
-  /* 2027-01-01: 기본 연도 = 조회 당일의 해(CUR_YEAR) */
-  const years = [...new Set([String(CUR_YEAR), ...dated.map(r => r.date.slice(0, 4))])].sort().reverse();
+  const nav = $('#pageMonthYearNav'), lab = $('#pageMonthYearLab');
+  if (!nav && !lab) return;
+  /* 2027-01-01: 기본 연도 = 조회 당일의 해(CUR_YEAR), ‹ › 화살표로 이전 해 */
+  const years = [...new Set([String(CUR_YEAR), ...dated.map(r => r.date.slice(0, 4))])].sort();
   if (!years.includes(ui.pageStatYear)) ui.pageStatYear = String(CUR_YEAR);
-  sel.innerHTML = years
-    .map(y => `<option value="${y}"${y === ui.pageStatYear ? ' selected' : ''}>${y}년</option>`).join('');
+  if (lab) lab.textContent = ui.pageStatYear + '년';
+  if (nav) {
+    const yi = years.indexOf(ui.pageStatYear);
+    const pv = nav.querySelector('[data-page-year-nav="-1"]'), nx = nav.querySelector('[data-page-year-nav="1"]');
+    if (pv) { pv.disabled = yi <= 0; pv.onclick = () => { if (yi > 0) { ui.pageStatYear = years[yi - 1]; renderPageMonthChart(dated); } }; }
+    if (nx) { nx.disabled = yi >= years.length - 1; nx.onclick = () => { if (yi < years.length - 1) { ui.pageStatYear = years[yi + 1]; renderPageMonthChart(dated); } }; }
+  }
   const sums = Array(12).fill(0);
   for (const r of dated) {
     if (r.date.slice(0, 4) === ui.pageStatYear) sums[+r.date.slice(5, 7) - 1] += readPagesNum(r);
@@ -3208,17 +3220,20 @@ function renderStatAnalysis(rs) {
 
 /* ---------- ① 단계별 보기 — 월 × 단계 표 ---------- */
 function renderStatMatrix(rs) {
-  const title = $('#statMatrixTitle'), sel = $('#statMatrixYear'), wrap = $('#statMatrixWrap'), note = $('#statMatrixNote');
+  const title = $('#statMatrixTitle'), lab = $('#statMatrixYearLab'), nav = $('#statMatrixYearNav'), wrap = $('#statMatrixWrap'), note = $('#statMatrixNote');
   if (!wrap) return;
   const catLabel = ui.statCat === 'korean' ? '한글책' : '영어책';
   if (title) title.textContent = catLabel + ' 단계별 보기';
   const dated = rs.filter(r => r.date);
-  /* 2027-01-01: 기본 연도 = 조회 당일의 해(CUR_YEAR) */
-  const years = [...new Set([String(CUR_YEAR), ...dated.map(r => r.date.slice(0, 4))])].sort().reverse();
+  /* 2027-01-01: 기본 연도 = 조회 당일의 해(CUR_YEAR), ‹ › 화살표로 이전 해 */
+  const years = [...new Set([String(CUR_YEAR), ...dated.map(r => r.date.slice(0, 4))])].sort();
   if (!years.includes(ui.statMatrixYear)) ui.statMatrixYear = String(CUR_YEAR);
-  if (sel) {
-    sel.innerHTML = years
-      .map(y => `<option value="${y}"${y === ui.statMatrixYear ? ' selected' : ''}>${y}년</option>`).join('');
+  if (lab) lab.textContent = ui.statMatrixYear + '년';
+  if (nav) {
+    const yi = years.indexOf(ui.statMatrixYear);
+    const pv = nav.querySelector('[data-matrix-year-nav="-1"]'), nx = nav.querySelector('[data-matrix-year-nav="1"]');
+    if (pv) { pv.disabled = yi <= 0; pv.onclick = () => { if (yi > 0) { ui.statMatrixYear = years[yi - 1]; renderStats(); } }; }
+    if (nx) { nx.disabled = yi >= years.length - 1; nx.onclick = () => { if (yi < years.length - 1) { ui.statMatrixYear = years[yi + 1]; renderStats(); } }; }
   }
   const grid = new Map();   // 단계 -> 12개월 값
   for (const r of dated) {
@@ -3289,7 +3304,7 @@ function renderStatMatrix(rs) {
    - 특정 연도 + 전체   → 그 연도의 전체 달(날짜 있는 기록만)
    - 특정 연도 + N월    → 그 연도의 N월 기록 */
 function renderStatKindView(rs) {
-  const title = $('#statKindTitle'), yearSel = $('#statKindYear'), tabs = $('#statKindTabs'), wrap = $('#statKindTableWrap');
+  const title = $('#statKindTitle'), yearSel = $('#statKindYearNav'), tabs = $('#statKindTabs'), wrap = $('#statKindTableWrap');
   const bar = $('#statKindBar'), legend = $('#statKindLegend'), hint = $('#statKindHint');
   if (!wrap) return;
   const ko = ui.statCat === 'korean';
@@ -3304,10 +3319,13 @@ function renderStatKindView(rs) {
   if (!sy || !syOpts.includes(sy)) sy = curSY;
   ui.statKindYear = sy;
   if (yearSel) {
-    const yOpts = syOpts.slice().reverse().map(y => `<option value="${y}">${y}학년도</option>`).join('');
-    if (yearSel.innerHTML !== yOpts) yearSel.innerHTML = yOpts;
-    yearSel.value = String(sy);
+    const syi = syOpts.indexOf(sy);
+    const syLab = $('#statKindYearLab');
+    if (syLab) syLab.textContent = sy + '년';
     yearSel.setAttribute('aria-label', catLabel + ' 종류별 보기 학년도');
+    const pv = $('#statKindYearPrev'), nx = $('#statKindYearNext');
+    if (pv) { pv.disabled = syi <= 0; pv.onclick = () => { if (syi > 0) { ui.statKindYear = syOpts[syi - 1]; renderStatKindView(statsReads()); } }; }
+    if (nx) { nx.disabled = syi >= syOpts.length - 1; nx.onclick = () => { if (syi < syOpts.length - 1) { ui.statKindYear = syOpts[syi + 1]; renderStatKindView(statsReads()); } }; }
   }
 
   const months = syMonths(sy);
@@ -3513,6 +3531,8 @@ function syMonths(sy) {
   return out;
 }
 function syGradeTitle(who, sy) { return `${sy}학년도 · ${gradeText(who, parseDate(`${sy}-05-01`))}`; }
+/* 2027-01-01: 통계 화살표 연도 라벨 — 길다란 '학년도'를 빼고 짧게 (2026 · 초3) */
+function syNavLabel(who, sy) { return `${sy} · ${gradeText(who, parseDate(`${sy}-05-01`))}`; }
 function daysInMonth(y, m) { return new Date(y, m, 0).getDate(); }
 /* 시간 표기 — 9m · 1h 21m · 4h 46m (캡처 39724·39732·39738 처럼 h/m 만) */
 function fmtHMShort(min) {
@@ -3603,7 +3623,7 @@ function renderListenStats() {
   const yearTotal = months.reduce((s, mo) => s + sum[mo.key], 0);
 
   const lab = $('#listenSyLab');
-  if (lab) lab.textContent = syGradeTitle(who, sy);
+  if (lab) lab.textContent = syNavLabel(who, sy);
   $$('#listenSyNav .sy-btn').forEach(b => {
     const dir = +b.dataset.sy;
     b.disabled = dir < 0 ? sy <= minSY : sy >= maxSY;
@@ -4992,11 +5012,13 @@ function renderTimeDaily(who, notes) {
   const yearDays = monthAgg.reduce((s, m) => s + m.n, 0);
   const yearByRow = rows.map((r, i) => monthAgg.reduce((s, m) => s + m.byRow[i], 0));
 
-  let html = `<div class="card-head"><h2 class="card-title">일평균 학습 시간</h2></div>
-  <div class="sy-nav-row sy-nav-daily">
-    <button type="button" class="sy-btn" data-daily-sy="-1" aria-label="이전 학년도"${sy <= minSY ? ' disabled' : ''}>‹</button>
-    <div class="sy-title">${esc(syGradeTitle(who, sy))}</div>
-    <button type="button" class="sy-btn" data-daily-sy="1" aria-label="다음 학년도"${sy >= maxSY ? ' disabled' : ''}>›</button>
+  /* 2027-01-01: 학년도 이동을 풀폭 연초록 제목 띠 오른쪽으로 (영어 3종 · 학습 진행률과 같은 모양, 360px에서는 자동 줄바꿈) */
+  let html = `<div class="card-head sy-head"><h2 class="card-title">일평균 학습 시간</h2>
+    <div class="sy-nav">
+      <button type="button" class="sy-btn" data-daily-sy="-1" aria-label="이전 학년도"${sy <= minSY ? ' disabled' : ''}>‹</button>
+      <span class="sy-lab">${esc(syNavLabel(who, sy))}</span>
+      <button type="button" class="sy-btn" data-daily-sy="1" aria-label="다음 학년도"${sy >= maxSY ? ' disabled' : ''}>›</button>
+    </div>
   </div>
   <p class="hint">*월별 &lt;기록일수&gt;를 누르면 그 달 월간 보기로 이동합니다.</p>`;
 
@@ -5047,15 +5069,15 @@ const ENG3_SERIES = [
   { key: 'listen', label: '집중듣기' },
   { key: 'read', label: '영어책읽기' }
 ];
-/* 2027-01-01: 은우·지우 모두 같은 선명한 3색 — 흘려듣기 파랑 · 집중듣기 앰버 · 영어책읽기 에메랄드 (한눈에 구분) */
+/* 2027-01-01: 하단 탭바 아이콘 3색 — 흘려듣기 포트폴리오(#f87171) · 집중듣기 책벌레(#fde68a) · 영어책읽기 책나무(#7fd08f) */
 const ENG3_COLORS = {
-  eunwoo: { video: '#2563eb', listen: '#f59e0b', read: '#10b981' },
-  jiu: { video: '#2563eb', listen: '#f59e0b', read: '#10b981' }
+  eunwoo: { video: '#f87171', listen: '#fde68a', read: '#7fd08f' },
+  jiu: { video: '#f87171', listen: '#fde68a', read: '#7fd08f' }
 };
-/* 체크박스 라벨 글씨 — 막대 색이 옅은 앰버·에메랄드여도 흰 바탕에서 또렷한 진한 색 */
+/* 체크박스 라벨 글씨 — 막대 색이 옅어도 흰 바탕에서 또렷한 진한 색 */
 const ENG3_LABEL_COLORS = {
-  eunwoo: { video: '#2563eb', listen: '#d97706', read: '#059669' },
-  jiu: { video: '#2563eb', listen: '#d97706', read: '#059669' }
+  eunwoo: { video: '#dc2626', listen: '#b45309', read: '#2f855a' },
+  jiu: { video: '#dc2626', listen: '#b45309', read: '#2f855a' }
 };
 function eng3On(key) {
   if (!ui.eng3) ui.eng3 = { video: true, listen: true, read: true };
@@ -5130,7 +5152,7 @@ function renderTimeEnglish3(who, notes) {
 
   /* 전용 학년도 이동 줄 — 요소는 HTML에 있고, 글자·화살표 상태만 여기서 그린다 */
   const syT = $('#eng3SyTitle');
-  if (syT) syT.textContent = syGradeTitle(who, sy);
+  if (syT) syT.textContent = syNavLabel(who, sy);
   $$('#statEng3Card .sy-btn[data-eng3-sy]').forEach(b => {
     const d = +b.dataset.eng3Sy;
     b.disabled = d < 0 ? sy <= minSY : sy >= curSY;
@@ -5420,7 +5442,7 @@ function renderBookStageAnalysis() {
   if (sy > maxSY) sy = maxSY;
   ui.statStageSY = sy;
 
-  if (titleEl) titleEl.textContent = syGradeTitle(who === 'all' ? 'eunwoo' : who, sy);
+  if (titleEl) titleEl.textContent = syNavLabel(who === 'all' ? 'eunwoo' : who, sy);
   const prevB = $('#statStagePrev'), nextB = $('#statStageNext');
   if (prevB) { prevB.disabled = sy <= minSY; prevB.onclick = () => { ui.statStageSY = sy - 1; renderBookStageAnalysis(); }; }
   if (nextB) { nextB.disabled = sy >= maxSY; nextB.onclick = () => { ui.statStageSY = sy + 1; renderBookStageAnalysis(); }; }
@@ -10453,7 +10475,7 @@ function wire() {
     b.onclick = () => { ui.statStageMode = b.dataset.md === 'year' ? 'year' : 'quarter'; renderBookStageAnalysis(); };
   });
   $$('#statStageUnitSwitch button').forEach(b => {
-    b.onclick = () => { ui.statStageUnit = b.dataset.un === 'books' ? 'books' : 'pages'; renderBookStageAnalysis(); };
+    b.onclick = () => { ui.statStageUnit = b.dataset.un === 'books' ? 'books' : 'pages'; ui.statUnit = ui.statStageUnit; renderStats(); };
   });
 
   // 집중듣기 · 흘려듣기 단계별 보기 — 학년도 이전·다음
@@ -10491,19 +10513,7 @@ function wire() {
     };
   });
 
-  // 단계별 보기 연도 선택
-  const matrixYearSel = $('#statMatrixYear');
-  if (matrixYearSel) matrixYearSel.onchange = (e) => {
-    ui.statMatrixYear = e.target.value;
-    renderStats();
-  };
-
-  // 종류별 보기 학년도 선택
-  const kindYearSel = $('#statKindYear');
-  if (kindYearSel) kindYearSel.onchange = (e) => {
-    ui.statKindYear = +e.target.value || '';
-    renderStatKindView(statsReads());
-  };
+  // (단계별 보기 연도 · 종류별 보기 학년도는 각 렌더 함수에서 ‹ › 버튼에 직접 연결한다)
 
   // 종류별 보기 기간 탭 (전체 · 1월~12월)
   const kindTabs = $('#statKindTabs');
@@ -10525,10 +10535,6 @@ function wire() {
       saveUiMemory();
     };
   });
-  if ($('#pageYearSel')) $('#pageYearSel').onchange = (e) => {
-    ui.pageStatYear = e.target.value;
-    renderPageMonthChart(statsReads().filter(r => r.date));
-  };
   if ($('#pageStageMode')) $('#pageStageMode').onchange = (e) => {
     ui.stageMode = e.target.value;
     if ($('#stageMode')) $('#stageMode').value = ui.stageMode;
@@ -10602,7 +10608,7 @@ function wire() {
   if ($('#wkMonthPrev')) $('#wkMonthPrev').onclick = () => wkShift(-1);
   if ($('#wkMonthNext')) $('#wkMonthNext').onclick = () => wkShift(1);
 
-  $('#yearSel').onchange = (e) => { ui.statYear = e.target.value; renderMonthChart(statsReads().filter(r => r.date)); };
+  // (월별 읽은 책 연도는 renderMonthChart 에서 ‹ › 버튼에 직접 연결한다)
   $('#stageMode').onchange = (e) => {
     ui.stageMode = e.target.value;
     if ($('#pageStageMode')) $('#pageStageMode').value = ui.stageMode;
@@ -10930,7 +10936,7 @@ function init() {
     if (['korean', 'english', 'listen', 'stream'].indexOf(mem.bugTab) >= 0) ui.bugTab = mem.bugTab;
     if (['english', 'korean', 'listen', 'stream'].indexOf(mem.statCat) >= 0) ui.statCat = mem.statCat;
     if (mem.statKind === 'books' || mem.statKind === 'time') ui.statKind = mem.statKind;
-    if (mem.unitV === 'pages' && (mem.statUnit === 'books' || mem.statUnit === 'pages')) ui.statUnit = mem.statUnit;
+    if (mem.unitV === 'pages' && (mem.statUnit === 'books' || mem.statUnit === 'pages')) { ui.statUnit = mem.statUnit; ui.statStageUnit = mem.statUnit; }
     if (mem.pfMode === 'write' || mem.pfMode === 'view') ui.pfMode = mem.pfMode;
     if (mem.libLang === 'ko' || mem.libLang === 'en' || mem.libLang === 'video' || mem.libLang === 'math') ui.libLang = mem.libLang;
   }
