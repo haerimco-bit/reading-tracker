@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701012230';
+const COVER_VER = '202701012302';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -2720,6 +2720,15 @@ function renderStats() {
   if (knd) knd.hidden = listen || !(ui.statCat === 'english' || ui.statCat === 'korean');
   const stg = $('#statStageSection');
   if (stg) stg.hidden = listen;
+  /* 2027-01-01: 한글책 탭에서는 '한글책 종류별 보기' 카드를 맨 아래로, 영어책 탭은 맨 위 그대로 */
+  const sec = $('#statBooksSection');
+  if (sec && knd && stg) {
+    if (ui.statCat === 'korean') {
+      if (sec.lastElementChild !== knd) sec.appendChild(knd);
+    } else if (knd.nextElementSibling !== stg) {
+      sec.insertBefore(knd, stg);
+    }
+  }
   if (listen) { renderListenStats(); return; }
   const rs = statsReads();
   const dated = rs.filter(r => r.date);
@@ -3129,7 +3138,7 @@ const STAT_KIND_ORDER = {
 const STAT_KIND_COLOR = {
   '챕터북': '#06b6d4', '그림책': '#f43f5e', '지식책': '#8b5cf6',
   '그림책같은리더스': '#f59e0b', '리더스': '#84cc16',
-  '문학': '#8b5cf6', '만화': '#f59e0b', '소설': '#94a3b8', '기타': '#cbd5e1'
+  '문학': '#06b6d4', '만화': '#f59e0b', '소설': '#94a3b8', '기타': '#cbd5e1'
 };
 /* 화면에 보이는 종류 이름 — 캡처처럼 '그림책같은리더스북' · '리더스북' */
 const STAT_KIND_LABEL = { '그림책같은리더스': '그림책같은리더스북', '리더스': '리더스북' };
@@ -4980,7 +4989,8 @@ function renderTimeDaily(who, notes) {
   const yearDays = monthAgg.reduce((s, m) => s + m.n, 0);
   const yearByRow = rows.map((r, i) => monthAgg.reduce((s, m) => s + m.byRow[i], 0));
 
-  let html = `<div class="sy-nav-row sy-nav-daily">
+  let html = `<div class="card-head"><h2 class="card-title">일평균 학습 시간</h2></div>
+  <div class="sy-nav-row sy-nav-daily">
     <button type="button" class="sy-btn" data-daily-sy="-1" aria-label="이전 학년도"${sy <= minSY ? ' disabled' : ''}>‹</button>
     <div class="sy-title">${esc(syGradeTitle(who, sy))}</div>
     <button type="button" class="sy-btn" data-daily-sy="1" aria-label="다음 학년도"${sy >= maxSY ? ' disabled' : ''}>›</button>
@@ -5027,7 +5037,102 @@ function renderTimeDaily(who, notes) {
   });
 }
 
-/* 월간 (39726) — 과목별 진행률 직각 막대(진행일수 · 안한 날 · %) + 월간 학습시간 달력 */
+/* 영어3종 (39740) — 학년도 12개월(3월~2월) 영어 3종 누적 직각 막대(가로 스크롤 · 가로 눈금 기준선).
+   값 = 그 달 기록일 기준 일평균 시간. 위 체크박스로 흘려듣기 · 집중듣기 · 영어책읽기를 켜고 끈다. */
+const ENG3_SERIES = [
+  { key: 'video', label: '흘려듣기' },
+  { key: 'listen', label: '집중듣기' },
+  { key: 'read', label: '영어책읽기' }
+];
+const ENG3_COLORS = {
+  eunwoo: { video: '#5b8def', listen: '#a8d0f5', read: '#46a8d6' },
+  jiu: { video: '#ec4899', listen: '#fbcfe8', read: '#f472b6' }
+};
+function eng3On(key) {
+  if (!ui.eng3) ui.eng3 = { video: true, listen: true, read: true };
+  return ui.eng3[key] !== false;
+}
+function renderTimeEnglish3(who, notes) {
+  const box = $('#eng3Chart');
+  if (!box) return;
+  if (!ui.eng3) ui.eng3 = { video: true, listen: true, read: true };
+  const idx = statTimeIndex(who, notes);
+  const curSY = schoolYearOf(new Date());
+  const dataSY = [...new Set([...idx.days.keys()].map(d => syOf(d)))].sort((a, b) => a - b);
+  const minSY = Math.min(curSY, ...(dataSY.length ? dataSY : [curSY]));
+  let sy = +ui.statDailySY || (dataSY.length ? Math.max(...dataSY) : curSY);
+  if (sy < minSY) sy = minSY;
+  if (sy > curSY) sy = curSY;
+  const months = syMonths(sy);
+  const palette = ENG3_COLORS[who === 'jiu' ? 'jiu' : 'eunwoo'];
+
+  /* 달별 합계(분) · 기록일수 — 기록일 = 그 달에 시간 기록이 있는 날(일평균 표의 기록일수와 같은 기준) */
+  const sums = months.map(() => ({ video: 0, listen: 0, read: 0, days: 0 }));
+  for (const [ds, day] of idx.days) {
+    if (syOf(ds) !== sy) continue;
+    const si = months.findIndex(mo => mo.key === ds.slice(0, 7));
+    if (si < 0) continue;
+    const o = sums[si];
+    o.days += 1;
+    o.video += day.byId['video'] || 0;
+    o.listen += day.byId['engListen'] || 0;
+    o.read += day.byId['engRead'] || 0;
+  }
+  const on = { video: eng3On('video'), listen: eng3On('listen'), read: eng3On('read') };
+  const avgs = sums.map(o => {
+    const d = Math.max(1, o.days);
+    return {
+      video: on.video ? o.video / d / 60 : 0,
+      listen: on.listen ? o.listen / d / 60 : 0,
+      read: on.read ? o.read / d / 60 : 0
+    };
+  });
+  const totals = avgs.map(a => a.video + a.listen + a.read);
+  const maxH = Math.max(0, ...totals);
+  const steps = [1, 2, 5, 10, 20];
+  let step = steps[steps.length - 1];
+  for (const s of steps) { if (maxH <= s * 5) { step = s; break; } }
+  const top = Math.max(step, Math.ceil(maxH / step) * step);
+  const ticks = []; for (let t = 0; t <= top + 1e-9; t += step) ticks.push(Math.round(t * 100) / 100);
+  const fmtTick = t => Number.isInteger(t) ? String(t) : t.toFixed(1);
+  const ylabs = ticks.slice().reverse().map(t => `<span>${fmtTick(t)}</span>`).join('');
+  const grid = ticks.map(t => `<i class="e3-gl" style="bottom:${(t / top * 100).toFixed(2)}%"></i>`).join('');
+  const cols = avgs.map((a, i) => {
+    const segs = ENG3_SERIES.map(s => {
+      const v = a[s.key]; if (!(v > 0)) return '';
+      const pct = Math.min(100, v / top * 100);
+      return `<i class="e3-seg" data-k="${s.key}" style="height:${pct.toFixed(2)}%;background:${palette[s.key]}"></i>`;
+    }).join('');
+    const o = sums[i];
+    const tip = `${months[i].label} · 기록 ${o.days}일 · 일평균 ${totals[i] ? totals[i].toFixed(1) : 0}시간`;
+    return `<div class="e3-col" data-mi="${i}" title="${esc(tip)}"><div class="e3-stack">${segs}</div></div>`;
+  }).join('');
+  const xlabs = months.map(mo => `<span class="e3-xl" data-mi="${months.indexOf(mo)}">${mo.label}</span>`).join('');
+  box.innerHTML = `<div class="e3-unit">(시간)</div>
+    <div class="e3-body">
+      <div class="e3-y">${ylabs}</div>
+      <div class="e3-scroll"><div class="e3-inner">
+        <div class="e3-plot"><div class="e3-grid">${grid}</div><div class="e3-cols">${cols}</div></div>
+        <div class="e3-xlabs">${xlabs}</div>
+      </div></div>
+    </div>`;
+
+  /* 체크박스 색·상태 동기화 + 클릭 시 누적 막대 즉시 갱신 */
+  $$('#eng3Toggles input[data-e3]').forEach(inp => {
+    const k = inp.dataset.e3;
+    inp.checked = on[k];
+    inp.style.accentColor = palette[k] || '#2563eb';
+    const lab = inp.closest('.eng3-tg');
+    if (lab) { lab.style.color = palette[k] || '#111827'; lab.classList.toggle('off', !on[k]); }
+    inp.onchange = () => {
+      if (!ui.eng3) ui.eng3 = { video: true, listen: true, read: true };
+      ui.eng3[k] = inp.checked;
+      renderTimeEnglish3(who, notes);
+    };
+  });
+}
+
+/* 월간 (39726) — 과목별 진행률 직각 막대(진행일수 · 안한 날 · %) — 2027-01-01 'N월 학습시간' 달력 카드 제거 */
 function renderTimeMonth(who, notes) {
   const box = $('#statTimeMonth');
   if (!box) return;
@@ -5061,23 +5166,7 @@ function renderTimeMonth(who, notes) {
     if (doneOf(s.id) > 0) { progSubs.push(s); seen.add(s.id); }
   }
 
-  const mnUnits = [{ key: 'all', label: '전체' }, { key: 'english', label: '영어' }];
-  for (const s of monthSubs) {
-    if (s.group === 'english') continue;
-    mnUnits.push({ key: s.id, label: statSubjectName(idx, s.id) });
-  }
-  if (!mnUnits.some(u => u.key === ui.statMonthFilter)) ui.statMonthFilter = 'all';
-
   const prevM = monthShift(ui.statMonth, -1), nextM = monthShift(ui.statMonth, 1);
-  const prevY = monthShift(ui.statMonth, -12), nextY = monthShift(ui.statMonth, 12);
-  const nav = `<div class="month-nav">
-    <button type="button" class="mn-btn" data-mn="-12" aria-label="이전 해"${prevY < (dataMonths[0] || prevY) ? ' disabled' : ''}>«</button>
-    <button type="button" class="mn-btn" data-mn="-1" aria-label="이전 달"${prevM < (dataMonths[0] || prevM) ? ' disabled' : ''}>‹</button>
-    <div class="mn-title">${Y}년 ${M}월</div>
-    <button type="button" class="mn-btn" data-mn="1" aria-label="다음 달"${nextM > curM ? ' disabled' : ''}>›</button>
-    <button type="button" class="mn-btn" data-mn="12" aria-label="다음 해"${nextY > curM ? ' disabled' : ''}>»</button>
-  </div>`;
-
   const goal = Math.max(1, elapsedDays);
   let progHtml = '';
   for (const s of progSubs) {
@@ -5098,89 +5187,30 @@ function renderTimeMonth(who, notes) {
     </div>`;
   }
 
-  const filterBtns = mnUnits.map(u => `<button type="button" data-mf="${esc(u.key)}" class="${ui.statMonthFilter === u.key ? 'on' : ''}">${esc(u.label)}</button>`).join('');
-
-  /* 달력 — 일요일 시작, 그 날 기록한 과목 이름 표시 */
-  const first = new Date(Y, M - 1, 1);
-  const startDow = first.getDay();
-  const cellsN = Math.ceil((startDow + dim) / 7) * 7;
-  const heads = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
-  let cal = `<div class="mc-grid">` + heads.map((h, i) => `<div class="mc-head${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${h}</div>`).join('');
-  const todayS = todayStr();
-  for (let i = 0; i < cellsN; i++) {
-    const dayNum = i - startDow + 1;
-    let ds, dn, other = false;
-    if (dayNum < 1) { const pd = new Date(Y, M - 1, dayNum); ds = todayStr(pd); dn = pd.getDate(); other = true; }
-    else if (dayNum > dim) { const nd = new Date(Y, M - 1, dayNum); ds = todayStr(nd); dn = nd.getDate(); other = true; }
-    else { ds = `${Y}-${String(M).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`; dn = dayNum; }
-    let items = [];
-    if (!other) {
-      const obj = monthDays.get(dayNum);
-      if (obj) {
-        const filt = ui.statMonthFilter;
-        if (filt === 'all') {
-          if (obj.eng > 0) items.push('영어');
-          for (const s of idx.metas) {
-            if (!(obj.byId[s.id] > 0)) continue;
-            if (pfGroupOn(who, ds, s.id) === 'english') continue;
-            const lab = statSubjectName(idx, s.id);
-            if (!items.includes(lab)) items.push(lab);
-          }
-        } else if (filt === 'english') {
-          if (obj.eng > 0) items.push('영어');
-        } else if (obj.byId[filt] > 0) {
-          items.push(statSubjectName(idx, filt));
-        }
-      }
-    }
-    cal += `<div class="mc-cell${other ? ' other' : ''}${ds === todayS ? ' today' : ''}" data-date="${ds}"${other ? '' : ' role="button" tabindex="0"'}>
-      <span class="mc-dnum">${dn}</span>${items.length ? `<div class="mc-items">${items.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}</div>`;
-  }
-  cal += `</div>`;
-
-  box.innerHTML = `${nav}
+  /* 2027-01-01: 'N월 학습시간' 달력 카드 제거 · 달별 이동 화살표(‹ ›)를 진행률 카드 제목 띠 양옆에 */
+  box.innerHTML = `
     <div class="card month-card">
-      <div class="month-pill">${M}월 학습 진행률</div>
+      <div class="month-pill">
+        <button type="button" class="mn-btn" data-mn="-1" aria-label="이전 달"${prevM < (dataMonths[0] || prevM) ? ' disabled' : ''}>‹</button>
+        <span class="month-pill-txt">${Y}년 ${M}월 학습 진행률</span>
+        <button type="button" class="mn-btn" data-mn="1" aria-label="다음 달"${nextM > curM ? ' disabled' : ''}>›</button>
+      </div>
       <div class="mp-chart">${progHtml || '<p class="hint">이 달에는 진행 기록이 없어요.</p>'}</div>
       <div class="mp-legend"><span><i class="done"></i>진행일수</span><span><i class="miss"></i>안한 날</span></div>
-    </div>
-    <div class="card month-card">
-      <div class="month-pill">${M}월 학습시간</div>
-      <div class="month-filter-row">
-        <button type="button" class="mf-arrow" data-mf-scroll="-1" aria-label="이전 과목">‹</button>
-        <div class="month-filters" id="monthFilters">${filterBtns}</div>
-        <button type="button" class="mf-arrow" data-mf-scroll="1" aria-label="다음 과목">›</button>
-      </div>
-      ${cal}
     </div>`;
 
   $$('#statTimeMonth .mn-btn').forEach(b => {
     b.onclick = () => { ui.statMonth = monthShift(ui.statMonth, +b.dataset.mn); ui.statMonthFilter = 'all'; renderTimeStats(); };
   });
-  $$('#statTimeMonth .month-filters button').forEach(b => {
-    b.onclick = () => { ui.statMonthFilter = b.dataset.mf; renderTimeStats(); };
-  });
-  $$('#statTimeMonth .mf-arrow').forEach(b => {
-    b.onclick = () => {
-      const el = $('#monthFilters');
-      if (el) el.scrollBy({ left: (+b.dataset.mfScroll) * 140, behavior: 'smooth' });
-    };
-  });
-  $$('#statTimeMonth .mc-cell[role="button"]').forEach(c => {
-    const go = () => { const ds = c.dataset.date; if (!ds) return; showView('portfolio'); pfSelectDate(ds); };
-    c.onclick = go;
-    c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
-  });
 }
 
-/* 학습 시간 통계 진입점 — 서브 탭 없이 일평균 · 월간 · 그래프를 한 화면에 위→아래로 */
+/* 학습 시간 통계 진입점 — 영어3종 → 일평균 12개월 표 → < N월 학습 진행률 > 막대 (2027-01-01) */
 function renderTimeStats() {
   const who = statTimeWho();
   const notes = Store.listNotes(who);
   renderTimeDaily(who, notes);
+  renderTimeEnglish3(who, notes);
   renderTimeMonth(who, notes);
-  renderTimeWeekChart(notes);
-  renderTimeMonthChart(notes);
 }
 
 function renderTimeWeekChart(notes) {

@@ -9,7 +9,7 @@
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202701012230';
+  var BUILD = '202701012302';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -34,11 +34,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="css/app.css?v=202701012230">
+<link rel="stylesheet" href="css/app.css?v=202701012302">
 <!-- 도서 데이터는 암호화 번들(data/bundle.enc.json)로만 받는다.
      js/auth.js 가 비밀번호를 확인해 복호화한 뒤 js/app.js 를 불러온다. -->
-<script src="js/store.js?v=202701012230"></script>
-<script src="js/auth.js?v=202701012230" defer></script>
+<script src="js/store.js?v=202701012302"></script>
+<script src="js/auth.js?v=202701012302" defer></script>
 </head>
 <body class="view-scan auth-locked">
 
@@ -697,35 +697,24 @@
     </div>
 
     <div id="statTimeSection" hidden>
-      <!-- 일 평균 (39724) -->
-      <div id="statTimeDaily"></div>
-
-      <!-- 월간 (39726) -->
-      <div id="statTimeMonth"></div>
-
-      <!-- 그래프 — 주별·월별 학습 시간 -->
-      <div id="statTimeGraph">
-        <div class="card">
-          <div class="card-head">
-            <h2 class="card-title">주별 학습 시간 <span class="muted">(최근 12주)</span></h2>
+      <!-- 영어3종 누적 직각 막대 (39740) -->
+      <div class="card" id="statEng3Card">
+        <div class="card-head eng3-head">
+          <h2 class="card-title">영어3종</h2>
+          <div class="eng3-toggles" id="eng3Toggles" role="group" aria-label="영어3종 항목">
+            <label class="eng3-tg"><input type="checkbox" data-e3="video" checked><span>흘려듣기</span></label>
+            <label class="eng3-tg"><input type="checkbox" data-e3="listen" checked><span>집중듣기</span></label>
+            <label class="eng3-tg"><input type="checkbox" data-e3="read" checked><span>영어책읽기</span></label>
           </div>
-          <div class="bars" id="chartTimeWeek"></div>
-          <p class="hint">막대를 누르면 그 주의 과목별 상세 시간이 표시됩니다.</p>
         </div>
-
-        <div class="card">
-          <div class="card-head">
-            <h2 class="card-title">월별 학습 시간</h2>
-            <select id="timeYearSel" class="select small"></select>
-          </div>
-          <div class="bars" id="chartTimeMonth"></div>
-        </div>
-
-        <div class="card" id="timeDetailCard" hidden>
-          <h2 class="card-title" id="timeDetailTitle">선택한 기간 과목별 시간</h2>
-          <div id="timeDetailContent" class="time-detail-list"></div>
-        </div>
+        <div id="eng3Chart"></div>
       </div>
+
+      <!-- 일 평균 (39724) -->
+      <div id="statTimeDaily" class="card"></div>
+
+      <!-- 월간 (39726) — N월 학습 진행률 (2027-01-01: 학습시간 달력 · 주별/월별 학습 시간 그래프 제거) -->
+      <div id="statTimeMonth"></div>
     </div>
   </section>
 
