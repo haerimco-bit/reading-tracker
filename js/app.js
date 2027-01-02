@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701021817';
+const COVER_VER = '202701021825';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -868,7 +868,7 @@ function buildCatChips() {
   };
 
   /* 영어영상 — 단계 칩 위에 OTT 필터 칩(전체·디즈니+·넷플릭스·쿠팡플레이·왓챠·웨이브, 내 OTT 칩 제거 2027-01-02),
-     그 아래 영상이 있는 JD1~JD9 단계 칩 + 맨 마지막에 '전체' (2026-12-19 복원) */
+     그 아래 '전체' + 영상이 있는 JD1~JD10 단계 칩 (2027-01-02 요청 — 전체를 맨 앞으로, 한글책·영어책 단계별과 같은 순서) */
   if (isVideoLib()) {
     buildVideoOttChips(videoOttBox);
     const vcounts = new Map();
@@ -881,8 +881,9 @@ function buildCatChips() {
     /* 고른 단계가 없거나 사라졌으면 첫 단계(JD1)로 잡는다. '전체'(ui.catAll)를 고른 빈 값은 그대로 둔다. */
     if (!ui.catAll && (!ui.cat || !vcounts.has(ui.cat))) ui.cat = stages[0] || '';
     META.categories = stages.map(name => ({ name, count: vcounts.get(name) }));
-    for (const s of stages) mk(s, s);
+    /* 2027-01-02 요청 — 전체를 맨 앞으로: 전체 · JD1 · JD2 · … · JD10 (기본 선택 JD1·클릭·OTT 조합 필터 그대로) */
     mk('', '전체');
+    for (const s of stages) mk(s, s);
     return;
   }
 
