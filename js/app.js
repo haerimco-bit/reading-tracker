@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701021753';
+const COVER_VER = '202701021807';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -1043,9 +1043,9 @@ function buildKoStageChips(box) {
     };
     box.appendChild(el);
   };
-  /* 영어책 단계별과 같은 차례 — JK1 · JK2 · … · JK10 · 전체(맨 끝) */
-  for (const l of levels) mk(l, l);
+  /* 2027-01-02 요청 — 전체를 맨 앞으로: 전체 · JK1 · JK2 · … · JK10 */
   mk('', '전체');
+  for (const l of levels) mk(l, l);
 }
 /* 영어책 — 서브탭 '단계별 | 베스트' (2027-01-02 한글책 '단계별 | 위클리 | 베스트'와 같은 위쪽 탭·같은 모양).
    단계별: J0~J10·전체 칩 / 베스트: 그림책·지식책·그림책같은리더스·리더스·챕터북·소설 칩. 기본 진입 탭은 베스트. */
