@@ -346,9 +346,20 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   .chips.ko-chips .chip[data-grade="mid3"]{flex:1.7 1 0; font-size:11px; letter-spacing:-.07em}
 }
 .chips[hidden]{display:none}
-/* 한글책 상단 3탭 — 단계별 | 위클리 | 베스트 (영어책 서브탭과 같은 모양) */
+/* 영어책 베스트 6칩(그림책·지식책·그림책같은리더스·리더스·챕터북·소설)이 390px 폭에서도 한 줄에 다 보이게 배분 — 글자가 긴 '그림책같은리더스' 칩은 더 넓게 (2027-01-02) */
+.chips.en-chips{gap:3px; overflow-x:visible}
+.chips.en-chips .chip{flex:1 1 0; min-width:0; padding:7px 0; text-align:center; font-size:12px; letter-spacing:-.03em}
+.chips.en-chips .chip[data-val="그림책같은리더스 베스트"]{flex:2.5 1 0; font-size:11.5px; letter-spacing:-.06em}
+@media (max-width:360px){
+  .chips.en-chips{gap:2px}
+  .chips.en-chips .chip{padding:7px 0; font-size:11.5px}
+  .chips.en-chips .chip[data-val="그림책같은리더스 베스트"]{flex:2.7 1 0; font-size:11px; letter-spacing:-.07em}
+}
+/* 책나무 상단 탭 — 한글책 단계별 | 위클리 | 베스트 · 영어책 단계별 | 베스트 (같은 위치·같은 모양, 2027-01-02 통일) */
 .ko-main-tabs{margin:0 0 8px}
 .ko-main-tabs + .chips{margin-bottom:10px}
+/* 영어책 단계별 J 칩 줄 — 위 베스트 칩 줄과 같은 간격 */
+#enStageChips{margin-bottom:10px}
 /* 목록에 없는 책 등록 — 단계 칩 (2026-12-11) */
 .lvl-pick{display:flex; flex-direction:column; gap:8px}
 .lvl-group{display:flex; align-items:flex-start; gap:8px}

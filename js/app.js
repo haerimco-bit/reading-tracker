@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701021653';
+const COVER_VER = '202701021721';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -431,8 +431,9 @@ const ui = {
   timeStatYear: String(CUR_YEAR),
   wkPlan: 1,
   wkMonth: null,
-  enSub: 'best',            // 영어책 서브탭: best(베스트) | stage(단계별) (2026-12-22)
+  enSub: 'best',            // 영어책 서브탭(상단 탭): stage(단계별) | best(베스트) — 2027-01-02 한글책과 통일
   enStage: '',              // 영어책 단계별에서 고른 J단계 ('' = 전체)
+  enBestCat: '',            // 영어책 베스트에서 마지막으로 보던 분류 (단계별 ↔ 베스트 전환 복귀용)
   koSub: 'weekly',          // 한글책 서브탭: stage(단계별) | weekly(위클리) | best(베스트) (2027-01-02 확정)
   koStage: '',              // 한글책 단계별에서 고른 JK단계 ('' = 전체)
   noteWho: 'eunwoo',
@@ -773,11 +774,11 @@ function buildCatChips() {
   const box = $('#catChips');
   box.innerHTML = '';
   box.hidden = false;
-  box.classList.remove('ko-chips');
+  box.classList.remove('ko-chips', 'en-chips');
   const koTabs = $('#koTabs');
   if (koTabs) { koTabs.hidden = true; koTabs.innerHTML = ''; }
-  const subBox = $('#koSubTabs');
-  if (subBox) { subBox.hidden = true; subBox.innerHTML = ''; }
+  const enTabs = $('#enTabs');
+  if (enTabs) { enTabs.hidden = true; enTabs.innerHTML = ''; }
   const enStageBox = $('#enStageChips');
   if (enStageBox) { enStageBox.hidden = true; enStageBox.innerHTML = ''; }
   const koStageBox = $('#koStageChips');
@@ -786,10 +787,10 @@ function buildCatChips() {
     const el = document.createElement('button');
     el.className = 'chip' + (ui.cat === val ? ' on' : '');
     el.textContent = label;
+    el.dataset.val = val;
     el.onclick = () => {
       const whole = val === '';
       if (ui.cat !== val || ui.catAll !== whole) { ui.wkPlan = 1; ui.wkMonth = null; }
-      if (ui.libLang === 'en' && (ui.cat !== val || ui.catAll !== whole)) ui.enStage = '';
       ui.cat = val; ui.catAll = whole;
       buildCatChips(); buildLevelOptions(); renderLibrary(true);
     };
@@ -879,15 +880,26 @@ function buildCatChips() {
     return;
   }
 
-  /* 영어책 칩 — libCatOrder 순서 + 순서에 없는 분류(직접 등록한 책 등)도 남긴다.
-     한글책·영어책 같은 언어 분류와 옛 영책베스트 J1-J5 칩은 숨긴다 — 책은 '전체'·'단계별' 보기와 검색·통계에 그대로 나온다 */
-  const cats = libCatOrder().filter(c => counts.has(c) && !isHiddenLibCat(c));
-  for (const c of [...counts.keys()].sort()) if (c && !isHiddenLibCat(c) && cats.indexOf(c) < 0) cats.push(c);
+  /* 영어책 — 상단 서브탭 '단계별 | 베스트' (2027-01-02 한글책과 같은 위치·모양으로 통일).
+     단계별은 J0~J10·전체 칩으로 영어책 전체를 J단계별 그리드 조회,
+     베스트는 6개 베스트 분류 칩(그림책·지식책·그림책같은리더스·리더스·챕터북·소설)으로 5권 묶음 카드 조회 */
+  if (ui.enSub !== 'stage' && ui.enSub !== 'best') ui.enSub = 'best';
+  buildEnTabs();
+  if (ui.enSub === 'stage') {
+    box.hidden = true;
+    buildEnStageChips(enStageBox);
+    return;
+  }
+  const cats = EN_SUB_CATS.slice();
+  /* 영어책 베스트 6칩 — 한글책 학년 칩처럼 390px 폭에서도 한 줄에 다 들어가게 균등 배분(그림책같은리더스만 넓게) */
+  box.classList.add('en-chips');
   META.categories = cats.map(name => ({ name, count: counts.get(name) }));
-  if (!ui.catAll && (!ui.cat || cats.indexOf(ui.cat) < 0)) ui.cat = cats[0] || '';
-  for (const c of META.categories) mk(c.name, labelOfCat(c.name));
-  mk('', '전체');
-  buildEnSubTabs();
+  if (ui.catAll || !ui.cat || cats.indexOf(ui.cat) < 0) {
+    ui.cat = (ui.enBestCat && cats.indexOf(ui.enBestCat) >= 0) ? ui.enBestCat : cats[0];
+    ui.catAll = false;
+  }
+  ui.enBestCat = ui.cat;
+  for (const c of cats) mk(c, labelOfCat(c));
 }
 
 /* 영어책 — 베스트 카테고리를 고르면 바로 아래에 나오는 '단계별 | 베스트' 서브탭 (2026-12-22, 단계별을 왼쪽으로)
@@ -909,8 +921,8 @@ function hasEnBestEntry(b, cat) {
   return false;
 }
 function enSubScopeOk() {
-  if (ui.libLang !== 'en') return false;
-  return ui.catAll || EN_SUB_CATS.indexOf(ui.cat) >= 0;
+  /* 2027-01-02: 영어책 서브탭이 상단 탭(단계별 | 베스트)으로 바뀌어 영어책 탭이면 항상 쓴다 */
+  return ui.libLang === 'en';
 }
 /* 한글책 → 베스트 서브탭 필터 (2027-01-02) — 한글 베스트 8개 분류(베스트 1~6학년·중등·중3이상)에서
    실제 베스트 목록에 오른 책만 남긴다. 1~6학년 베스트는 appearances.substage 가 '베스트 N위',
@@ -959,41 +971,45 @@ function buildKoStageChips(box) {
   for (const l of levels) mk(l, l);
   mk('', '전체');
 }
-function buildEnSubTabs() {
-  const box = $('#koSubTabs');
+/* 영어책 — 서브탭 '단계별 | 베스트' (2027-01-02 한글책 '단계별 | 위클리 | 베스트'와 같은 위쪽 탭·같은 모양).
+   단계별: J0~J10·전체 칩 / 베스트: 그림책·지식책·그림책같은리더스·리더스·챕터북·소설 칩. 기본 진입 탭은 베스트. */
+function buildEnTabs() {
+  const box = $('#enTabs');
   if (!box) return;
-  if (!enSubScopeOk()) { box.hidden = true; box.innerHTML = ''; return; }
-  box.hidden = false; box.innerHTML = '';
+  if (ui.libLang !== 'en') { box.hidden = true; box.innerHTML = ''; return; }
+  const sub = ui.enSub === 'stage' ? 'stage' : 'best';
+  box.hidden = false;
+  box.innerHTML = '';
   [['stage', '단계별'], ['best', '베스트']].forEach(([k, label]) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'ko-subtab' + (ui.enSub === k ? ' on' : '');
+    b.className = 'ko-subtab' + (sub === k ? ' on' : '');
     b.setAttribute('role', 'tab');
-    b.setAttribute('aria-selected', ui.enSub === k ? 'true' : 'false');
+    b.setAttribute('aria-selected', sub === k ? 'true' : 'false');
     b.dataset.sub = k;
     b.textContent = label;
     b.onclick = () => {
       if (ui.enSub === k) return;
-      ui.enSub = k; ui.enStage = '';
+      if (k === 'stage') {
+        ui.enSub = 'stage'; ui.cat = ''; ui.catAll = true;
+      } else {
+        ui.enSub = 'best';
+        ui.cat = (ui.enBestCat && EN_SUB_CATS.indexOf(ui.enBestCat) >= 0) ? ui.enBestCat : EN_SUB_CATS[0];
+        ui.catAll = false;
+      }
       buildCatChips(); buildLevelOptions(); renderLibrary(true);
     };
     box.appendChild(b);
   });
-  if (ui.enSub === 'stage') buildEnStageChips($('#enStageChips'));
 }
-function enScopeBooks() {
-  const out = [];
-  for (const b of allBooks()) {
-    if (isKoBook(b)) continue;
-    if (ui.cat && !ui.catAll && !inCat(b, ui.cat)) continue;
-    out.push(b);
-  }
-  return out;
-}
+/* 영어책 → 단계별 탭에서 고를 수 있는 J 단계 — 지금 영어책 전체에 있는 J0~J10만 오름차순 */
 function buildEnStageChips(box) {
   if (!box) return;
   const set = new Set();
-  for (const b of enScopeBooks()) if (b.level) set.add(b.level);
+  for (const b of allBooks()) {
+    if (isKoBook(b)) continue;
+    if (/^J\d+$/.test(b.level || '')) set.add(b.level);
+  }
   const levels = [...set].sort(cmpLevel);
   if (ui.enStage && levels.indexOf(ui.enStage) < 0) ui.enStage = '';
   box.hidden = false; box.innerHTML = '';
@@ -1011,7 +1027,7 @@ function buildEnStageChips(box) {
     };
     box.appendChild(el);
   };
-  /* '전체' 칩은 맨 끝(J0 · J1 · … · 전체)에 둔다 (2026-12-22). 기본 선택(ui.enStage '')과 필터 동작은 그대로 */
+  /* '전체' 칩은 맨 끝(J0 · J1 · … · J10 · 전체)에 둔다. 기본 선택(ui.enStage '')과 필터 동작은 그대로 */
   for (const l of levels) mk(l, l);
   mk('', '전체');
 }
@@ -1023,7 +1039,7 @@ function setLibLang(lang) {
   ui.level = '';
   ui.wkPlan = 1;
   ui.wkMonth = null;
-  ui.enSub = 'best'; ui.enStage = '';
+  ui.enSub = 'best'; ui.enStage = ''; ui.enBestCat = '';
   ui.koSub = 'weekly'; ui.koStage = '';
   ui.cat = next === 'ko' ? weeklyCatFor(ui.who) : '';
   ui.catAll = false;
@@ -1203,13 +1219,16 @@ function renderLibrary(reset) {
   grid.appendChild(frag);
   ui.shown += slice.length;
   $('#btnMore').hidden = ui.shown >= currentList.length;
+  /* 2027-01-02: 상단 권수는 시리즈 대표 카드(isSeriesEntry)를 빼고 실제 낱권만 센다 (카드 표시는 그대로) */
+  const leafTotal = leafBookCount(currentList);
+  const leafShown = leafBookCount(currentList.slice(0, ui.shown));
   if (enStageView) {
     const scope = (ui.cat && !ui.catAll) ? labelOfCat(ui.cat) : '영어책 전체';
-    $('#libCount').textContent = `${scope}${ui.enStage ? ' · ' + ui.enStage : ''} — ${currentList.length.toLocaleString()}권 중 ${Math.min(ui.shown, currentList.length).toLocaleString()}권 표시`;
+    $('#libCount').textContent = `${scope}${ui.enStage ? ' · ' + ui.enStage : ''} — ${leafTotal.toLocaleString()}권 중 ${leafShown.toLocaleString()}권 표시`;
   } else if (koStageView) {
-    $('#libCount').textContent = `한글책 전체${ui.koStage ? ' · ' + ui.koStage : ''} — ${currentList.length.toLocaleString()}권 중 ${Math.min(ui.shown, currentList.length).toLocaleString()}권 표시`;
+    $('#libCount').textContent = `한글책 전체${ui.koStage ? ' · ' + ui.koStage : ''} — ${leafTotal.toLocaleString()}권 중 ${leafShown.toLocaleString()}권 표시`;
   } else {
-    $('#libCount').textContent = `${currentList.length.toLocaleString()}권 중 ${Math.min(ui.shown, currentList.length).toLocaleString()}권 표시`;
+    $('#libCount').textContent = `${leafTotal.toLocaleString()}권 중 ${leafShown.toLocaleString()}권 표시`;
   }
   /* 목록에 없는 책은 책벌레처럼 온라인에서도 찾아본다 — 조회 전용(도서 정보 시트) */
   scheduleOnlineSearch(ui.q || '', false, 'libOnlineSec', 'lib', currentList);
@@ -1244,6 +1263,13 @@ function videoSeriesEntriesFirst(list) {
   const ser = [], rest = [];
   for (const v of list) (isVideoSeriesEntry(v) ? ser : rest).push(v);
   return ser.concat(rest);
+}
+/* 2027-01-02: 상단 권수 문구용 — 시리즈 대표 카드(isSeriesEntry)는 권수로 세지 않고 실제 낱권만 센다.
+   카드 자체(목록·그리드·검색)는 지금처럼 그대로 보여 준다. */
+function leafBookCount(list) {
+  let n = 0;
+  for (const b of list || []) if (!isSeriesEntry(b)) n++;
+  return n;
 }
 function unifiedSearchGroups() {
   const tokens = queryTokens(ui.q);
@@ -1281,7 +1307,9 @@ function renderUnifiedSearch(reset) {
     if (gEnd <= ui.shown || gStart >= end) continue;
     const head = document.createElement('div');
     head.className = 'search-group';
-    head.innerHTML = `<span>${esc(g.label)}</span><span class="n">${g.items.length.toLocaleString()}${g.unit}</span>`;
+    const gCnt = (g.label === '한글책' || g.label === '영어책')
+      ? g.items.filter(it => !isSeriesEntry(it.b)).length : g.items.length;
+    head.innerHTML = `<span>${esc(g.label)}</span><span class="n">${gCnt.toLocaleString()}${g.unit}</span>`;
     frag.appendChild(head);
     for (let i = Math.max(gStart, ui.shown); i < Math.min(gEnd, end); i++) {
       const it = g.items[i - gStart];
@@ -1299,7 +1327,9 @@ function renderUnifiedSearch(reset) {
   grid.appendChild(frag);
   ui.shown += drawn;
   $('#btnMore').hidden = ui.shown >= total;
-  const nMath = mathCount || 0, nBook = books.length, nVid = total - nBook - nMath;
+  const nMath = mathCount || 0, nBookAll = books.length, nVid = total - nBookAll - nMath;
+  /* 2027-01-02: 검색 결과 권수도 시리즈 대표 카드를 빼고 실제 낱권만 센다 */
+  const nBook = leafBookCount(books);
   $('#libCount').textContent = `‘${ui.q.trim()}’ 통합 검색 — 책 ${nBook.toLocaleString()}권 · 영상 ${nVid.toLocaleString()}편` +
     (nMath ? ` · 수학문제집 ${nMath.toLocaleString()}권` : '');
   /* 목록에 없는 책은 온라인(카카오 · Google Books · Open Library)에서도 찾아 맨 아래에 잇는다 */
@@ -2198,9 +2228,11 @@ function renderWeeklyPlan() {
 
   // 선택한 (Plan · 월)의 책
   let entries = all.filter(e => e.plan === ui.wkPlan && e.month === ui.wkMonth);
-  const total = entries.length;
+  /* 2027-01-02: 상단 권수는 시리즈 대표 카드를 빼고 실제 낱권만 센다 (카드 표시는 그대로) */
+  const total = entries.filter(e => !isSeriesEntry(e.book)).length;
   if (ui.level) entries = entries.filter(e => e.book.level === ui.level);
   entries = entries.filter(e => wkReadOk(e.book));
+  const leafN = entries.filter(e => !isSeriesEntry(e.book)).length;
 
   const weekNums = [...new Set(entries.map(e => e.week))].sort((a, b) => a - b);
   const sortFn = (a, b) => {
@@ -2216,8 +2248,8 @@ function renderWeeklyPlan() {
   const box = $('#wkWeeks');
   box.innerHTML = '';
 
-  $('#libCount').textContent = `${labelOfCat(cat)} · Plan ${ui.wkPlan} · ${ui.wkMonth}월 — ${entries.length}권` +
-    (entries.length !== total ? ` (전체 ${total}권 중)` : '');
+  $('#libCount').textContent = `${labelOfCat(cat)} · Plan ${ui.wkPlan} · ${ui.wkMonth}월 — ${leafN}권` +
+    (leafN !== total ? ` (전체 ${total}권 중)` : '');
 
   if (!entries.length) {
     const p = document.createElement('p');
@@ -2376,8 +2408,9 @@ function renderBest(reset) {
   ui.bestShown = to;
 
   $('#btnMore').hidden = to >= groups;
-  $('#libCount').textContent = `${labelOfCat(cat)} — ${total.toLocaleString()}권 중 ` +
-    `${Math.min(to * 5, total).toLocaleString()}권 표시`;
+  /* 2027-01-02: 상단 권수는 시리즈 대표 카드(isSeriesEntry)를 빼고 실제 낱권만 센다 (카드·순위 표시는 그대로) */
+  $('#libCount').textContent = `${labelOfCat(cat)} — ${leafBookCount(list).toLocaleString()}권 중 ` +
+    `${leafBookCount(list.slice(0, to * 5)).toLocaleString()}권 표시`;
 }
 
 /* opts.mark — 통합 검색 카드: 종류·영역까지 한 줄 더 보여 준다 */
@@ -4307,6 +4340,8 @@ async function searchBooks(q) {
   const tokens = queryTokens(q);
   if (!tokens.length) return out;
   for (const b of allBooks()) {
+    /* 2027-01-02: 책벌레 검색 결과에서는 시리즈 대표 카드(isSeriesEntry)를 빼고 실제 낱권만 보여 준다 */
+    if (isSeriesEntry(b)) continue;
     if (hasAllTokens([b.title, b.author, b.titleEn, b.koTitle, b.isbn13], tokens)) out.push(b);
     if (out.length > 30) break;
   }
@@ -8002,8 +8037,9 @@ function renderBookSearchResults(opts) {
 
   const moreKey = (isEng ? 'en|' : 'ko|') + rawQ;
   if (moreKey !== bugSearchMoreKey) { bugSearchMoreKey = moreKey; bugSearchMore = false; }
-  /* 시리즈 대표를 낱권보다 먼저 — 10건 자르기 전에 맨 위에 오게 (2026-12-25) */
-  const localMatch = seriesEntriesFirst(localFound);
+  /* 2027-01-02: 책벌레 검색 결과에서는 시리즈 대표 카드(isSeriesEntry)를 빼고 실제 낱권 도서만 보여 준다.
+     (책나무 검색은 시리즈 대표를 맨 위에 두는 규칙 그대로) */
+  const localMatch = localFound.filter(b => !isSeriesEntry(b));
   const hits = bugSearchMore ? localMatch : localMatch.slice(0, 10);
   const moreN = localMatch.length - hits.length;
 
@@ -8048,7 +8084,7 @@ function renderBookSearchResults(opts) {
   if (btnMore) btnMore.onclick = () => { bugSearchMore = true; renderBookSearchResults(); };
 
   /* 잠수네 목록에 없는 책은 온라인(카카오 · Google Books · Open Library)에서도 찾아본다 */
-  scheduleOnlineSearch(rawQ, isEng, 'bugOnlineSec', 'book', localMatch);
+  scheduleOnlineSearch(rawQ, isEng, 'bugOnlineSec', 'book', localFound);
 }
 
 /* ============================================================
@@ -8803,13 +8839,15 @@ function renderListenSearchResults() {
   }
   res.hidden = false;
 
-  const hits = allBooks().filter(b => {
+  const localFound = allBooks().filter(b => {
     const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책' || b.category === '한글책')) ||
                  (b.level && b.level.startsWith('JK'));
     if (isKo) return false;
     return (b.title && b.title.toLowerCase().includes(q)) ||
            (b.author && b.author.toLowerCase().includes(q));
-  }).slice(0, 20);
+  });
+  /* 2027-01-02: 책벌레 집중듣기 검색 결과에서도 시리즈 대표 카드(isSeriesEntry)는 빼고 실제 낱권만 보여 준다 */
+  const hits = localFound.filter(b => !isSeriesEntry(b)).slice(0, 20);
 
   const hitHtml = hits.length === 0
     ? '<div style="padding:12px;text-align:center;font-size:12px;color:#888">일치하는 영어책이 없습니다.<br>다른 제목이나 ISBN으로 다시 찾아보세요.</div>'
@@ -8829,7 +8867,7 @@ function renderListenSearchResults() {
   res.innerHTML = hitHtml + '<div class="bug-online-sec" id="listenOnlineSec" hidden></div>';
 
   /* 목록에 없는 영어책은 온라인에서도 찾아본다 (고르면 새 영어책으로 등록 후 분 입력) */
-  scheduleOnlineSearch(rawQ, true, 'listenOnlineSec', 'listen', hits);
+  scheduleOnlineSearch(rawQ, true, 'listenOnlineSec', 'listen', localFound);
 }
 
 /* ---------- 집중듣기: ISBN·바코드로 영어책 찾아 바로 '몇 분' 입력 ----------
@@ -12083,6 +12121,7 @@ function init() {
   ui.cat = normLibLang(ui.libLang) === 'ko' ? weeklyCatFor(ui.who) : '';
   ui.catAll = false;
   ui.koSub = 'weekly'; ui.koStage = '';
+  ui.enSub = 'best'; ui.enStage = ''; ui.enBestCat = '';
   buildCatChips();
   buildLevelOptions();
   syncChildSwitches();
