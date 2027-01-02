@@ -1,12 +1,12 @@
 :root{
   --bg:#f6f6f3; --card:#fffdf9; --ink:#111111; --muted:#595550;
   --line:#e6ddd0; --green:#52525b; --green-soft:#f4f4f5;
-  /* 의미 색 — 은우 파랑 / 지우 핑크 (2027-01-01 샘플 승인) · 모양은 그대로 동그란 점, 색만 바뀐다 */
+  /* 의미 색 — 은우 파랑 / 지우 초록 (2027-01-02 핑크 → 초록 복원) · 모양은 그대로 동그란 점, 색만 바뀐다 */
   --red:#d6336c; --red-soft:#fdeaf0;
   --eon:#2563eb; --eon-ink:#1d4ed8; --eon-soft:#eff6ff; --eon-line:#bfdbfe;
   --eon-2:#3b82f6; --eon-3:#60a5fa;
-  --jiu:#ec4899; --jiu-ink:#be185d; --jiu-soft:#fdf2f8; --jiu-line:#fbcfe8;
-  --jiu-2:#f472b6; --jiu-3:#f9a8d4;
+  --jiu:#16a34a; --jiu-ink:#1b7a3f; --jiu-soft:#eaf6ee; --jiu-line:#bfe0c9;
+  --jiu-2:#22c55e; --jiu-3:#86efac;
   --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.04);
   --r:16px;
 }
@@ -3471,7 +3471,7 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#dfd6c7
 /* ============================================================ 도전! 영어책 (1000권 나무 · 읽기 분석 · My 도전)
    2027-01-01 — 잠수네 '도전! 영어책' 캡처(39748 · 39750) 그대로 */
 .chal-app{--ch-who:#2563eb; --ch-soft:#eff6ff}
-.chal-app.who-jiu{--ch-who:#ec4899; --ch-soft:#fdf2f8}
+.chal-app.who-jiu{--ch-who:#16a34a; --ch-soft:#eaf6ee}
 /* 제목 띠 — 풀폭 연초록 + 왼쪽 진초록 5px 선 · 아래 한 줄 밝은 세그먼트 탭(신청/수정 | My 목록 | My 도전 · 활성 차콜 #3f3f46) */
 .chal-head{position:relative; display:flex; align-items:center; gap:6px; flex-wrap:wrap; row-gap:6px;
   margin:0 0 8px; padding:8px 12px 8px 17px; background:#e9f1ea; border:1px solid #cddfd1; border-radius:8px; overflow:hidden}
@@ -3846,7 +3846,7 @@ input[type="search"]::-webkit-search-results-decoration{
    포트폴리오 — 39707 잠수네식 간결·컴팩트 개편 (2027-01-01)
    · 풀폭 과목 제목 띠 · 작은 빨간 시간칸 + 한 줄 버튼
    · 단계별 묶음: 위 표지 가로 → 아래 제목 한 줄씩
-   · 은우 파랑 · 지우 핑크 (--pf-who)
+   · 은우 파랑 · 지우 초록 (--pf-who)
    ============================================================ */
 #view-portfolio.who-eunwoo{--pf-who:var(--eon); --pf-who-2:var(--eon-2); --pf-who-3:var(--eon-3)}
 #view-portfolio.who-jiu{--pf-who:var(--jiu); --pf-who-2:var(--jiu-2); --pf-who-3:var(--jiu-3)}
@@ -4004,10 +4004,10 @@ input[type="search"]::-webkit-search-results-decoration{
 #bugListeningBody .rv-tile .rv-thumb{cursor:pointer}
 
 /* ============================================================
-   통계 — 산뜻하고 선명한 그래프 색 (은우 파랑 · 지우 핑크 · 멀티 파스텔) (2027-01-01)
+   통계 — 산뜻하고 선명한 그래프 색 (은우 파랑 · 지우 초록 · 멀티 파스텔) (2027-01-01)
    ============================================================ */
 #view-stats{--st-who:#2563eb; --st-2:#3b82f6; --st-3:#60a5fa; --st-soft:#eff6ff; --st-ink:#1d4ed8}
-#view-stats.who-jiu{--st-who:#ec4899; --st-2:#f472b6; --st-3:#f9a8d4; --st-soft:#fdf2f8; --st-ink:#be185d}
+#view-stats.who-jiu{--st-who:#16a34a; --st-2:#22c55e; --st-3:#86efac; --st-soft:#eaf6ee; --st-ink:#1b7a3f}
 #view-stats .kpi .v{color:var(--st-ink)}
 #view-stats .bar .fill{background:linear-gradient(180deg, var(--st-2), var(--st-who))}
 #view-stats .bar.undated .fill{background:linear-gradient(180deg, var(--st-3), var(--st-2)); opacity:.55}
@@ -4094,7 +4094,7 @@ input[type="search"]::-webkit-search-results-decoration{
 
 /* 과목별 누적 시간 — 표 + 직각 막대(border-radius:0) + 시간 눈금 기준선 */
 .ts-wrap{--ts:#2563eb; --ts-2:#3b82f6; --ts-3:#60a5fa; --ts-soft:#eff6ff; --ts-ink:#1d4ed8}
-.ts-wrap.who-jiu{--ts:#ec4899; --ts-2:#f472b6; --ts-3:#f9a8d4; --ts-soft:#fdf2f8; --ts-ink:#be185d}
+.ts-wrap.who-jiu{--ts:#16a34a; --ts-2:#22c55e; --ts-3:#86efac; --ts-soft:#eaf6ee; --ts-ink:#1b7a3f}
 .ts-summary{display:flex; align-items:center; justify-content:space-between; gap:8px; margin:2px 0 10px}
 .ts-who{display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:900; color:#111111}
 .ts-dot{display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--ts)}

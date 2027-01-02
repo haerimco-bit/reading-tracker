@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701021040';
+const COVER_VER = '202701021048';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -497,7 +497,7 @@ window.currentGradeOf = currentGradeOf;
 function syncChildSwitches() {
   $$('.kid-switch .child-btn, .top-kid').forEach(b => b.classList.toggle('on', b.dataset.who === ui.who));
   $$('.top-kid').forEach(b => b.setAttribute('aria-pressed', b.dataset.who === ui.who ? 'true' : 'false'));
-  /* 아이별 색 변수(은우 파랑 · 지우 핑크)를 통계·포트폴리오 화면에 걸어 둔다 */
+  /* 아이별 색 변수(은우 파랑 · 지우 초록)를 통계·포트폴리오 화면에 걸어 둔다 */
   for (const id of ['view-stats', 'view-portfolio']) {
     const el = document.getElementById(id);
     if (el) {
@@ -3691,7 +3691,7 @@ function renderListenStats() {
 
   const cellOf = v => v > 0 ? fmtHMShort(v) : '<span class="smt-z">-</span>';
 
-  /* 달별·계(시간) 열 최댓값(그 달 가장 많이 들은/본 단계) — 은우 파랑 · 지우 핑크 굵게 */
+  /* 달별·계(시간) 열 최댓값(그 달 가장 많이 들은/본 단계) — 은우 파랑 · 지우 초록 굵게 */
   const monthMax = {}; months.forEach(mo => { monthMax[mo.key] = 0; });
   let annualMax = 0;
   for (const st of stages) {
@@ -10483,7 +10483,7 @@ function renderPortfolio() {
     wBtn.classList.toggle('on', ui.pfMode === 'write');
     vBtn.classList.toggle('on', ui.pfMode === 'view');
   }
-  /* 아이 색(은우 파랑 · 지우 핑크)을 달력 점 등 포트폴리오 안에서도 쓰도록 */
+  /* 아이 색(은우 파랑 · 지우 초록)을 달력 점 등 포트폴리오 안에서도 쓰도록 */
   const pv = $('#view-portfolio');
   if (pv) {
     pv.classList.toggle('who-eunwoo', ui.pfWho === 'eunwoo');
