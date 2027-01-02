@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701021604';
+const COVER_VER = '202701021646';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -433,6 +433,8 @@ const ui = {
   wkMonth: null,
   enSub: 'best',            // 영어책 서브탭: best(베스트) | stage(단계별) (2026-12-22)
   enStage: '',              // 영어책 단계별에서 고른 J단계 ('' = 전체)
+  koSub: 'weekly',          // 한글책 서브탭: stage(단계별) | weekly(위클리) | best(베스트) (2027-01-02 확정)
+  koStage: '',              // 한글책 단계별에서 고른 JK단계 ('' = 전체)
   noteWho: 'eunwoo',
   noteDate: todayStr(),
   calYear: CUR_YEAR,
@@ -539,7 +541,15 @@ function selectChild(who) {
   const stayedLang = (prevLang === 'video' || prevLang === 'math') ? prevLang : 'ko';
   ui.libLang = stayedLang;
   syncLibLangSwitch();
-  if (stayedLang === 'ko') { ui.cat = weeklyCatFor(who); ui.catAll = false; }
+  if (stayedLang === 'ko') {
+    if (ui.koSub === 'stage') { ui.cat = ''; ui.catAll = true; }
+    else {
+      const wk = weeklyCatFor(who);
+      const g = koGradeOfCat(wk);
+      ui.cat = ui.koSub === 'best' ? koGradeCats(g).best : wk;
+      ui.catAll = false;
+    }
+  }
   else if (stayedLang === 'video') { ui.cat = ''; ui.catAll = false; }
   /* 수학문제집은 학교급 칩(초등/중등/고등/전체)을 그대로 둔다 */
   buildCatChips();
@@ -725,17 +735,17 @@ function koGradeCats(g) {
   if (g === 'mid3') return { weekly: '중3이상 위클리', best: '중3이상 베스트', labels: ['중3이상 위클리', '중3이상 베스트'] };
   return { weekly: `위클리 ${g}학년`, best: `베스트 ${g}학년`, labels: [`초${g} 위클리`, `초${g} 베스트`] };
 }
-/* 한글책 — 학년 칩(초N·중등·중3이상)을 고르면 바로 아래에 나오는 '위클리 | 베스트' 서브탭 */
-function buildKoSubTabs() {
-  const box = $('#koSubTabs');
+/* 한글책 — 서브탭 '단계별 | 위클리 | 베스트' (2027-01-02 사용자 확정 구조)
+   단계별: JK1~JK10·전체 칩 / 위클리·베스트: 초1~초6·중등·중3이상 학년 칩.
+   기본 진입 탭은 위클리(그 아이의 학년 위클리)다. */
+function buildKoTabs() {
+  const box = $('#koTabs');
   if (!box) return;
-  const g = koGradeOfCat(ui.cat);
-  if (ui.libLang !== 'ko' || ui.catAll || g === null) { box.hidden = true; box.innerHTML = ''; return; }
-  const cats = koGradeCats(g);
-  const sub = /베스트/.test(ui.cat || '') ? 'best' : 'weekly';
+  if (ui.libLang !== 'ko') { box.hidden = true; box.innerHTML = ''; return; }
+  const sub = (ui.koSub === 'best' || ui.koSub === 'stage') ? ui.koSub : 'weekly';
   box.hidden = false;
   box.innerHTML = '';
-  [['weekly', cats.labels[0]], ['best', cats.labels[1]]].forEach(([k, label]) => {
+  [['stage', '단계별'], ['weekly', '위클리'], ['best', '베스트']].forEach(([k, label]) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'ko-subtab' + (sub === k ? ' on' : '');
@@ -744,10 +754,15 @@ function buildKoSubTabs() {
     b.dataset.sub = k;
     b.textContent = label;
     b.onclick = () => {
-      if (koGradeOfCat(ui.cat) !== g) return;
-      const next = k === 'best' ? cats.best : cats.weekly;
-      if (ui.cat === next && !ui.catAll) return;
-      ui.cat = next; ui.catAll = false; ui.wkPlan = 1; ui.wkMonth = null;
+      if (ui.koSub === k) return;
+      ui.wkPlan = 1; ui.wkMonth = null;
+      const g = koGradeOfCat(ui.cat) || koGradeOfCat(weeklyCatFor(ui.who)) || 1;
+      if (k === 'stage') {
+        ui.koSub = 'stage'; ui.cat = ''; ui.catAll = true;
+      } else {
+        const cats = koGradeCats(g);
+        ui.koSub = k; ui.cat = k === 'best' ? cats.best : cats.weekly; ui.catAll = false;
+      }
       buildCatChips(); buildLevelOptions(); renderLibrary(true);
     };
     box.appendChild(b);
@@ -757,11 +772,16 @@ function buildKoSubTabs() {
 function buildCatChips() {
   const box = $('#catChips');
   box.innerHTML = '';
+  box.hidden = false;
   box.classList.remove('ko-chips');
+  const koTabs = $('#koTabs');
+  if (koTabs) { koTabs.hidden = true; koTabs.innerHTML = ''; }
   const subBox = $('#koSubTabs');
   if (subBox) { subBox.hidden = true; subBox.innerHTML = ''; }
   const enStageBox = $('#enStageChips');
   if (enStageBox) { enStageBox.hidden = true; enStageBox.innerHTML = ''; }
+  const koStageBox = $('#koStageChips');
+  if (koStageBox) { koStageBox.hidden = true; koStageBox.innerHTML = ''; }
   const mk = (val, label) => {
     const el = document.createElement('button');
     el.className = 'chip' + (ui.cat === val ? ' on' : '');
@@ -820,18 +840,23 @@ function buildCatChips() {
   /* 한글책 칩은 초1~초6·중등·중3이상·전체 9개가 한 줄에 다 보이도록 살짝 좁게 그린다 */
   box.classList.toggle('ko-chips', ko);
 
-  /* 한글책 — 초1~초6 · 중등 · 중3이상 · 전체 칩. 학년을 고르면 아래에 '초N 위클리 | 초N 베스트' 서브탭 (2026-12-22) */
+  /* 한글책 — 상단 서브탭 단계별 | 위클리 | 베스트 (2027-01-02 확정).
+     단계별은 JK1~JK10·전체 칩 줄, 위클리·베스트는 초1~초6·중등·중3이상 학년 칩 8개 */
   if (ko) {
+    if (ui.koSub !== 'weekly' && ui.koSub !== 'best' && ui.koSub !== 'stage') ui.koSub = 'weekly';
+    buildKoTabs();
+    if (ui.koSub === 'stage') {
+      box.hidden = true;
+      buildKoStageChips(koStageBox);
+      return;
+    }
     const valid = new Set(['중등 위클리', '중등 베스트', '중3이상 위클리', '중3이상 베스트']);
     for (let g = 1; g <= 6; g++) { valid.add(`위클리 ${g}학년`); valid.add(`베스트 ${g}학년`); }
-    /* 기본 선택은 그 아이의 학년 위클리. 예전 분류(중등 위클리·중3이상 …)는 새 칩에 맞게 옮긴다. */
-    if (!ui.catAll && (!ui.cat || !valid.has(ui.cat))) {
-      const g = koGradeOfCat(ui.cat);
-      if (g !== null) ui.cat = koGradeCats(g).weekly;
-      else {
-        const want = weeklyCatFor(ui.who);
-        ui.cat = valid.has(want) ? want : '위클리 1학년';
-      }
+    /* 보고 있는 서브탭(위클리/베스트)에 맞는 분류가 없으면 그 아이의 학년으로 맞춘다 */
+    if (ui.catAll || !ui.cat || !valid.has(ui.cat)) {
+      const g = koGradeOfCat(ui.cat) || koGradeOfCat(weeklyCatFor(ui.who)) || 1;
+      ui.cat = koGradeCats(g)[ui.koSub === 'best' ? 'best' : 'weekly'];
+      ui.catAll = false;
     }
     META.categories = [...valid].map(name => ({ name, count: counts.get(name) || 0 }));
     const mkGrade = (g, label) => {
@@ -841,11 +866,9 @@ function buildCatChips() {
       el.textContent = label;
       el.dataset.grade = g;
       el.onclick = () => {
-        if (ui.catAll || koGradeOfCat(ui.cat) !== g) {
-          /* 학년을 새로 고르면 기본은 그 학년의 '위클리' — 이미 이 학년을 보고 있으면 서브탭 그대로 */
-          ui.wkPlan = 1; ui.wkMonth = null;
-          ui.cat = koGradeCats(g).weekly; ui.catAll = false;
-        }
+        if (!ui.catAll && koGradeOfCat(ui.cat) === g) return;
+        ui.wkPlan = 1; ui.wkMonth = null;
+        ui.cat = koGradeCats(g)[ui.koSub === 'best' ? 'best' : 'weekly']; ui.catAll = false;
         buildCatChips(); buildLevelOptions(); renderLibrary(true);
       };
       box.appendChild(el);
@@ -853,16 +876,6 @@ function buildCatChips() {
     for (let g = 1; g <= 6; g++) mkGrade(g, `초${g}`);
     mkGrade('mid', '중등');
     mkGrade('mid3', '중3이상');
-    const allEl = document.createElement('button');
-    allEl.className = 'chip' + (ui.catAll ? ' on' : '');
-    allEl.textContent = '전체';
-    allEl.onclick = () => {
-      if (!ui.catAll) { ui.wkPlan = 1; ui.wkMonth = null; }
-      ui.cat = ''; ui.catAll = true;
-      buildCatChips(); buildLevelOptions(); renderLibrary(true);
-    };
-    box.appendChild(allEl);
-    buildKoSubTabs();
     return;
   }
 
@@ -898,6 +911,53 @@ function hasEnBestEntry(b, cat) {
 function enSubScopeOk() {
   if (ui.libLang !== 'en') return false;
   return ui.catAll || EN_SUB_CATS.indexOf(ui.cat) >= 0;
+}
+/* 한글책 → 베스트 서브탭 필터 (2027-01-02) — 한글 베스트 8개 분류(베스트 1~6학년·중등·중3이상)에서
+   실제 베스트 목록에 오른 책만 남긴다. 1~6학년 베스트는 appearances.substage 가 '베스트 N위',
+   중등·중3이상 베스트는 'JK9단계'·'JK10단계' + 점수(score>0)로 표시된다. substage 가 비어 있는
+   시리즈 낱권(난 책읽기가 좋아 1~3단계 100권 등)·시리즈 대표는 베스트 순위가 없으므로 제외한다.
+   검색 모드·단계별 보기·전체 칩에는 모든 책이 그대로 나온다. */
+const KO_BEST_CATS = ['베스트 1학년', '베스트 2학년', '베스트 3학년', '베스트 4학년', '베스트 5학년', '베스트 6학년', '중등 베스트', '중3이상 베스트'];
+function hasKoBestEntry(b, cat) {
+  for (const a of (b && b.appearances) || []) {
+    if (!a || a.category !== cat) continue;
+    const sub = a.substage || '';
+    if (/^베스트\s*\d+위$/.test(sub)) return true;
+    if (/^JK\d+단계$/.test(sub)) {
+      const sc = a.score;
+      if (sc != null && sc !== '' && +sc > 0) return true;
+    }
+  }
+  return false;
+}
+/* 한글책 → 단계별 탭에서 고를 수 있는 JK 단계 — 지금 한글책 전체에 있는 JK1~JK10만 오름차순 */
+function buildKoStageChips(box) {
+  if (!box) return;
+  const set = new Set();
+  for (const b of allBooks()) {
+    if (!isKoBook(b)) continue;
+    if (/^JK\d+$/.test(b.level || '')) set.add(b.level);
+  }
+  const levels = [...set].sort(cmpLevel);
+  if (ui.koStage && levels.indexOf(ui.koStage) < 0) ui.koStage = '';
+  box.hidden = false; box.innerHTML = '';
+  const mk = (val, label) => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'chip' + (ui.koStage === val ? ' on' : '');
+    el.textContent = label;
+    el.dataset.stage = val;
+    el.setAttribute('role', 'tab');
+    el.setAttribute('aria-selected', ui.koStage === val ? 'true' : 'false');
+    el.onclick = () => {
+      if (ui.koStage === val) return;
+      ui.koStage = val; buildKoStageChips(box); renderLibrary(true);
+    };
+    box.appendChild(el);
+  };
+  /* 영어책 단계별과 같은 차례 — JK1 · JK2 · … · JK10 · 전체(맨 끝) */
+  for (const l of levels) mk(l, l);
+  mk('', '전체');
 }
 function buildEnSubTabs() {
   const box = $('#koSubTabs');
@@ -964,6 +1024,7 @@ function setLibLang(lang) {
   ui.wkPlan = 1;
   ui.wkMonth = null;
   ui.enSub = 'best'; ui.enStage = '';
+  ui.koSub = 'weekly'; ui.koStage = '';
   ui.cat = next === 'ko' ? weeklyCatFor(ui.who) : '';
   ui.catAll = false;
   /* 검색어는 어느 탭을 바꿔도 그대로 둔다 — 검색 중에는 탭과 상관없이
@@ -1068,13 +1129,17 @@ function filteredBooks() {
   const ko = ui.libLang !== 'en';
   const enBestOnly = ui.libLang === 'en' && ui.enSub === 'best' && !q.length && !ui.catAll
     && !!ui.cat && EN_SUB_CATS.indexOf(ui.cat) >= 0;
+  const koBestOnly = ui.libLang !== 'en' && ui.koSub === 'best' && !q.length && !ui.catAll
+    && !!ui.cat && KO_BEST_CATS.indexOf(ui.cat) >= 0;
   const out = [];
   for (const b of allBooks()) {
     if (ui.cat) { if (!inCat(b, ui.cat)) continue; }
     else if (isKoBook(b) !== ko) continue;
     if (ui.level && b.level !== ui.level) continue;
     if (ui.libLang === 'en' && ui.enSub === 'stage' && ui.enStage && b.level !== ui.enStage) continue;
+    if (ui.libLang === 'ko' && ui.koSub === 'stage' && ui.koStage && b.level !== ui.koStage) continue;
     if (enBestOnly && !hasEnBestEntry(b, ui.cat)) continue;
+    if (koBestOnly && !hasKoBestEntry(b, ui.cat)) continue;
     if (ui.read) {
       const e = hasRead(b.id, 'eunwoo'), j = hasRead(b.id, 'jiu');
       if (ui.read === 'read' && !e && !j) continue;
@@ -1101,8 +1166,9 @@ function renderLibrary(reset) {
   const math = isMathLib();
   const searching = !!(ui.q && ui.q.trim());
   const enStageView = !video && !math && !searching && enSubScopeOk() && ui.enSub === 'stage';
+  const koStageView = !video && !math && !searching && ui.libLang === 'ko' && ui.koSub === 'stage';
   const weekly = !video && !math && !searching && weeklyMode();
-  const best = !video && !math && !searching && !weekly && !enStageView && bestMode();
+  const best = !video && !math && !searching && !weekly && !enStageView && !koStageView && bestMode();
   const panel = $('#wkPanel'), weeks = $('#wkWeeks'), grid = $('#bookGrid');
   const moreWrap = document.querySelector('.more-wrap');
   if (panel) panel.hidden = !weekly;
@@ -1140,6 +1206,8 @@ function renderLibrary(reset) {
   if (enStageView) {
     const scope = (ui.cat && !ui.catAll) ? labelOfCat(ui.cat) : '영어책 전체';
     $('#libCount').textContent = `${scope}${ui.enStage ? ' · ' + ui.enStage : ''} — ${currentList.length.toLocaleString()}권 중 ${Math.min(ui.shown, currentList.length).toLocaleString()}권 표시`;
+  } else if (koStageView) {
+    $('#libCount').textContent = `한글책 전체${ui.koStage ? ' · ' + ui.koStage : ''} — ${currentList.length.toLocaleString()}권 중 ${Math.min(ui.shown, currentList.length).toLocaleString()}권 표시`;
   } else {
     $('#libCount').textContent = `${currentList.length.toLocaleString()}권 중 ${Math.min(ui.shown, currentList.length).toLocaleString()}권 표시`;
   }
@@ -12014,6 +12082,7 @@ function init() {
   /* 한글책이면 그 아이의 학년 위클리, 영어책이면 첫 분류, 영어영상이면 첫 단계(JD1), 수학문제집이면 첫 학교급(초등) */
   ui.cat = normLibLang(ui.libLang) === 'ko' ? weeklyCatFor(ui.who) : '';
   ui.catAll = false;
+  ui.koSub = 'weekly'; ui.koStage = '';
   buildCatChips();
   buildLevelOptions();
   syncChildSwitches();
