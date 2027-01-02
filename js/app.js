@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701021415';
+const COVER_VER = '202701021423';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -9748,7 +9748,6 @@ function renderStreamDetail() {
             <button type="button" class="sd-fix" id="btnStreamDetailFix">정정</button>
           </div>
         </div>
-        <p class="sd-hint">2편(회) 이상 본 경우 총 시간을 입력해 주세요.</p>
       </div>
 
       <div class="sd-sec sd-date-sec">
