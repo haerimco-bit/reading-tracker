@@ -3325,6 +3325,22 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#dfd6c7
   font-size:10px; font-weight:700; color:#fff; background:#887d70;
   border-radius:8px; padding:1px 6px; line-height:1.5; white-space:nowrap;
 }
+/* ---------- 온라인에서 찾은 책 '새 책 등록' 확인 카드 (2027-01-02) ----------
+   [등록]을 누르기 전에는 저장하지 않는다 — 표지·제목·저자·ISBN·쪽수·단계 선택 + 취소/등록 */
+.oc-card{padding:4px 10px 10px;}
+.oc-top{display:flex; gap:10px; align-items:flex-start;}
+.oc-cov{
+  width:42px; height:56px; flex-shrink:0; border-radius:3px; overflow:hidden; background:#eee;
+  display:flex; align-items:center; justify-content:center;
+}
+.oc-cov img{width:100%; height:100%; object-fit:cover;}
+.oc-info{flex:1; min-width:0;}
+.oc-title{font-size:13px; font-weight:700; color:#111; line-height:1.35;}
+.oc-sub{font-size:11px; color:#595550; margin-top:2px; line-height:1.35;}
+.oc-level{display:flex; align-items:center; gap:8px; margin-top:10px;}
+.oc-level label{font-size:11.5px; font-weight:700; color:#3f3f46; white-space:nowrap;}
+.oc-level .select{flex:1; min-width:0; font-size:12px; padding:6px 8px;}
+.oc-actions{display:flex; gap:6px; justify-content:flex-end; margin-top:10px;}
 /* ---------- 표지 없는 책: 제목 텍스트 표지 카드 (2026-12-21) ----------
    빨간 책 이모지 자리표시자 대신, 크림·베이지 종이 바탕에 제목을 가운데로 담는다.
    상자는 부모(책나무 그리드·썸네일·정보 시트)를 그대로 채우고, 글자 크기는

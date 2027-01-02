@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701021837';
+const COVER_VER = '202701021847';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -8133,7 +8133,7 @@ function renderBookSearchResults(opts) {
   if (!input || !resBox) return;
   const rawQ = input.value.trim();
   const q = rawQ.toLowerCase();
-  if (!q) { resBox.innerHTML = ''; resBox.hidden = true; return; }
+  if (!q) { onlineSearch.pending = null; resBox.innerHTML = ''; resBox.hidden = true; return; }
 
   /* 검색어를 공백으로 나눠 단어 순서와 상관없이 모든 단어가 든 책을 찾는다 (2026-12-22) —
      '가방 들어주는 아이' ↔ '가방 들어 주는 아이', '마법 천자문' 같은 검색 */
@@ -8270,7 +8270,8 @@ const onlineSearch = {
   localKeys: { isbn: new Set(), title: new Set() },
   cache: new Map(),          // key → { items, notes, at }
   shown: [],
-  lastPick: null
+  lastPick: null,
+  pending: null              // 온라인 결과 '새 책 등록' 확인 카드 { it, mode, isEng, targetId } (2027-01-02)
 };
 
 const kakaoKeyOf = () => String((Store.getSettings() || {}).kakaoKey || '').trim();
@@ -8491,6 +8492,8 @@ function scheduleOnlineSearch(qRaw, isEng, targetId, mode, localBooks) {
   st.targetId = targetId || 'bugOnlineSec';
   st.mode = mode || 'book';
   st.localKeys = localKeysOf(localBooks);
+  /* 새 검색을 시작하면 떠 있던 확인 카드는 닫는다 (2027-01-02) */
+  if (st.key !== key) st.pending = null;
   if (st.key === key) { renderOnlineSection(); return; }
 
   clearTimeout(st.timer);
@@ -8660,6 +8663,12 @@ function renderOnlineSection() {
   if (!box) return;
   const q = (st.key || '').split('|')[1] || '';
   st.shown = filterOnlineForLocal(st.items, st.localKeys);
+  /* 2027-01-02: 새 책 등록 확인 카드가 떠 있는 동안에는 목록 대신 확인 카드를 그린다 */
+  if (st.pending) {
+    box.innerHTML = onlineConfirmHtml(st.pending);
+    box.hidden = false;
+    return;
+  }
   if (!st.key || q.length < 2) {
     box.hidden = true;
     box.innerHTML = '';
@@ -8695,8 +8704,8 @@ function findExistingBookFor(it) {
   return (Store.state.custom || []).find(x => normTitle(x.title) === k) || null;
 }
 
-/* 외부에서 찾은 책을 '직접 등록' 목록에 넣고 id를 돌려준다 */
-function addOnlineBookToStore(it, isEng) {
+/* 외부에서 찾은 책을 '직접 등록' 목록에 넣고 id를 돌려준다 — 사용자가 확인 카드에서 [등록]을 누를 때만 부른다 (2027-01-02) */
+function addOnlineBookToStore(it, isEng, level) {
   const id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   Store.state.custom = Store.state.custom || [];
   Store.state.custom.push({
@@ -8708,9 +8717,9 @@ function addOnlineBookToStore(it, isEng) {
     cover: it.cover || null,
     pages: it.pages || '',
     category: isEng ? '새 영어책' : '새 한글책',
-    stage: '직접 등록',
+    stage: level || '직접 등록',
     substage: '',
-    level: '',
+    level: level || '',
     onlineSource: it.source || '',
     initialRead: { eunwoo: false, jiu: false }
   });
@@ -8718,6 +8727,67 @@ function addOnlineBookToStore(it, isEng) {
   Store.save();
   return id;
 }
+
+/* ---------- 온라인에서 찾은 책 '새 책 등록' 확인 카드 (2027-01-02) ----------
+   "내가 등록 안 누르면 등록 되면 안 되지" — 확인 카드에서 [등록]을 직접 누르기 전에는
+   Store.state.custom 에 아무것도 저장하지 않는다. [취소]를 누르면 저장 없이 온라인 결과 목록으로 돌아간다. */
+function onlineConfirmCoverHtml(it) {
+  if (it && it.cover) return `<img src="${esc(it.cover)}" alt="" loading="lazy" data-title="${esc(it.title || '')}" onerror="onOnlineCoverError(this)">`;
+  return textCoverHtml({ title: (it && it.title) || '' });
+}
+function onlineConfirmHtml(p) {
+  const it = p.it || {};
+  const code = isbn13Of(it.isbn13) || String(it.isbn13 || '').replace(/[^0-9Xx]/g, '');
+  const meta = [it.author, it.publisher].filter(Boolean).map(esc).join(' · ');
+  const extra = [code ? `ISBN ${code}` : '', it.pages ? `${it.pages}쪽` : ''].filter(Boolean).join(' · ');
+  return `<div class="online-head"><span class="online-title">🌐 새 책으로 등록</span><span class="online-src">${esc(it.source || '온라인')}</span></div>
+    <div class="oc-card" id="onlineConfirmCard">
+      <div class="oc-top">
+        <span class="oc-cov">${onlineConfirmCoverHtml(it)}</span>
+        <div class="oc-info">
+          <div class="oc-title">${esc(it.title || '')}</div>
+          <div class="oc-sub">${meta || '저자·출판사 정보 없음'}</div>
+          <div class="oc-sub">${extra || 'ISBN·쪽수 정보 없음'}</div>
+        </div>
+      </div>
+      <div class="oc-level">
+        <label for="onlineConfirmLevel">잠수네 단계</label>
+        <select id="onlineConfirmLevel" class="select">${levelOptionsHtml(!p.isEng)}</select>
+      </div>
+      <div class="oc-actions">
+        <button type="button" class="btn small" id="btnOnlineConfirmCancel" onclick="cancelOnlineRegister()">취소</button>
+        <button type="button" class="btn small primary" id="btnOnlineConfirmRegister" onclick="confirmOnlineRegister()">등록</button>
+      </div>
+    </div>`;
+}
+function showOnlineConfirm(it, opt) {
+  const p = Object.assign({ it, mode: 'book', isEng: false, targetId: 'bugOnlineSec' }, opt || {});
+  onlineSearch.pending = p;
+  onlineSearch.targetId = p.targetId;
+  onlineSearch.mode = p.mode;
+  renderOnlineSection();
+}
+window.cancelOnlineRegister = function () {
+  onlineSearch.pending = null;
+  renderOnlineSection();
+};
+window.confirmOnlineRegister = function () {
+  const p = onlineSearch.pending;
+  if (!p) return;
+  const sel = document.getElementById('onlineConfirmLevel');
+  const level = sel ? sel.value : '';
+  onlineSearch.pending = null;
+  const id = addOnlineBookToStore(p.it, p.isEng, level);
+  if (p.mode === 'listen') {
+    const res = document.getElementById(p.targetId || 'listenOnlineSec');
+    if (res) { res.hidden = true; res.innerHTML = ''; }
+    openListenPick(id);
+    toast(`🌐 ${p.it.source || '온라인'}에서 찾은 '${p.it.title}' 등록 — 몇 분 들었는지 적어 주세요`, 3200);
+  } else {
+    openBookPick(id);
+    toast(`🌐 ${p.it.source || '온라인'}에서 찾은 '${p.it.title}' 등록 — 쪽수를 적고 아래 버튼을 눌러 주세요`, 3600);
+  }
+};
 
 /* 온라인 결과 선택 — 책벌레(한글책/영어책) */
 window.pickOnlineResult = function (idx) {
@@ -8741,10 +8811,8 @@ function pickOnlineBook(idx) {
     return;
   }
 
-  const id = addOnlineBookToStore(it, isEng);
-  /* openBookPick 이 쪽수·끝쪽을 채우고, 카카오처럼 쪽수가 없으면 ISBN으로 자동 조회한다 */
-  openBookPick(id);
-  toast(`🌐 ${it.source}에서 찾은 '${it.title}' 등록 — 쪽수를 적고 아래 버튼을 눌러 주세요`, 3600);
+  /* 2027-01-02: 온라인 결과는 [등록]을 눌러야만 저장한다 — 바로 등록하지 않고 확인 카드를 먼저 보여 준다 */
+  showOnlineConfirm(it, { mode: 'book', isEng, targetId: onlineSearch.targetId || 'bugOnlineSec' });
 }
 
 /* 온라인 결과 선택 — 책나무(조회 전용). 목록에 있는 책이면 그 책의 정보 시트를,
@@ -8776,18 +8844,22 @@ function pickOnlineInfo(idx) {
   openBookInfo(hit ? hit.id : onlineBookView(it));
 }
 
-/* 온라인 결과 선택 — 집중듣기 (영어책으로 등록한 뒤 분 입력 패널을 연다) */
+/* 온라인 결과 선택 — 집중듣기 (목록에 있으면 바로 분 입력, 없으면 [등록] 확인을 거쳐 영어책으로 등록한 뒤 분 입력 패널을 연다) */
 function pickOnlineListenBook(idx) {
   const it = (onlineSearch.shown || onlineSearch.items)[idx];
   if (!it) return;
   onlineSearch.lastPick = { idx, it, at: Date.now() };
   const hit = findExistingBookFor(it);
-  const bid = hit ? hit.id : addOnlineBookToStore(it, true);
-  if (hit && it.pages && !bookPagesNum(hit)) rememberBookPages(hit.id, it.pages);
-  const res = document.getElementById(onlineSearch.targetId);
-  if (res) { res.hidden = true; res.innerHTML = ''; }
-  openListenPick(bid);
-  toast(`🌐 ${it.source}에서 찾은 '${it.title}' — 몇 분 들었는지 적어 주세요`, 3200);
+  if (hit) {
+    if (it.pages && !bookPagesNum(hit)) rememberBookPages(hit.id, it.pages);
+    const res = document.getElementById(onlineSearch.targetId);
+    if (res) { res.hidden = true; res.innerHTML = ''; }
+    openListenPick(hit.id);
+    toast(`🌐 ${it.source}에서 찾은 '${it.title}' — 몇 분 들었는지 적어 주세요`, 3200);
+    return;
+  }
+  /* 2027-01-02: 온라인 결과는 [등록]을 눌러야만 저장한다 — 확인 카드를 먼저 보여 준다 */
+  showOnlineConfirm(it, { mode: 'listen', isEng: true, targetId: onlineSearch.targetId || 'listenOnlineSec' });
 }
 
 /* 설정에서 카카오 키를 바꾸면 다음 검색부터 새 키로 — 캐시를 비운다 */
@@ -8797,6 +8869,7 @@ function refreshOnlineSectionForKeyChange() {
   onlineSearch.items = [];
   onlineSearch.notes = [];
   onlineSearch.loading = false;
+  onlineSearch.pending = null;
   if (onlineSearch.ctrl) { try { onlineSearch.ctrl.abort(); } catch (e) {} onlineSearch.ctrl = null; }
 }
 
@@ -8969,21 +9042,26 @@ function renderListenSearchResults() {
 
   /* 검색어를 넣기 전에는 책 목록을 펼치지 않는다 — 찾는 책만 골라 기록한다 */
   if (!q) {
+    onlineSearch.pending = null;
     res.hidden = true;
     res.innerHTML = '';
     return;
   }
   res.hidden = false;
 
+  /* 2027-01-02: 책나무 검색과 같은 토큰 매칭 — 단어 순서 무관, 제목·저자·영문제목·한글제목·시리즈명·ISBN(보조 바코드 altIsbns 포함) */
+  const tokens = queryTokens(rawQ);
   const localFound = allBooks().filter(b => {
     const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책' || b.category === '한글책')) ||
                  (b.level && b.level.startsWith('JK'));
     if (isKo) return false;
-    return (b.title && b.title.toLowerCase().includes(q)) ||
-           (b.author && b.author.toLowerCase().includes(q));
+    const head = seriesHeadOf(b);
+    const seriesTitle = head ? head.title : '';
+    return hasAllTokens([b.title, b.author, b.titleEn, b.koTitle, seriesTitle].concat(bookIsbnTokens(b)), tokens);
   });
-  /* 2027-01-02: 책벌레 집중듣기 검색 결과에서도 시리즈 대표 카드(isSeriesEntry)는 빼고 실제 낱권만 보여 준다 */
-  const hits = localFound.filter(b => !isSeriesEntry(b)).slice(0, 20);
+  /* 2027-01-02: 책벌레 집중듣기 검색 결과에서도 시리즈 대표 카드(isSeriesEntry)는 빼고 실제 낱권만 —
+     권 번호 순(compareSeriesItems)으로 정렬해 긴 시리즈(82권 Horrid Henry 등)도 뒤쪽 권이 잘리지 않게 50권까지 */
+  const hits = localFound.filter(b => !isSeriesEntry(b)).sort(compareSeriesItems).slice(0, 50);
 
   const hitHtml = hits.length === 0
     ? '<div style="padding:12px;text-align:center;font-size:12px;color:#888">일치하는 영어책이 없습니다.<br>다른 제목이나 ISBN으로 다시 찾아보세요.</div>'
@@ -9031,10 +9109,18 @@ async function handleListenIsbn(isbn) {
     return;
   }
   if (info && info.title) {
-    /* 온라인 결과에 ISBN이 비어 있을 때가 있어(Google Books·Open Library) 찍은 ISBN을 같이 저장한다 */
-    const bid = addOnlineBookToStore({ ...info, isbn13: info.isbn13 || code }, true);
-    openListenPick(bid);
-    toast(`🌐 ${info.source || '온라인'}에서 찾은 '${info.title}' 등록 — 몇 분 들었는지 적어 주세요`, 3200);
+    /* 2027-01-02: 온라인에서 찾은 책은 확인 카드에서 [등록]을 눌러야만 저장한다 (자동 등록 금지) —
+       [취소]를 누르면 Store.state.custom 에 아무것도 남지 않는다. */
+    const it = { ...info, isbn13: info.isbn13 || code };
+    if (qEl) qEl.value = '';
+    if (onlineSearch.ctrl) { try { onlineSearch.ctrl.abort(); } catch (e) {} onlineSearch.ctrl = null; }
+    onlineSearch.key = '';
+    onlineSearch.items = [];
+    onlineSearch.notes = [];
+    onlineSearch.loading = false;
+    const resBox = document.getElementById('bugListenBookResults');
+    if (resBox) { resBox.hidden = false; resBox.innerHTML = '<div class="bug-online-sec" id="listenOnlineSec" hidden></div>'; }
+    showOnlineConfirm(it, { mode: 'listen', isEng: true, targetId: 'listenOnlineSec' });
     return;
   }
 
@@ -12190,6 +12276,91 @@ function cleanupHideAndSeekFix1231Once() {
   try { localStorage.setItem(KEY, '1'); } catch (e) {}
 }
 
+/* 2027-01-02: 온라인 검색 결과를 확인 없이 자동 등록하던 문제로 이 기기에 저장된 보조 바코드 책
+   (9781510103597 → b11249, 9788958855828 → b14308)을 한 번만 정리한다. 읽음·읽는 중·집중듣기·보유·쪽수·
+   학습노트에 남은 custom id 는 진짜 책 ID 로 옮겨 기록이 사라지지 않게 한 뒤, 잘못 등록된 책만 지운다. */
+function cleanupBadCustomAltIsbn0102Once() {
+  const KEY = 'rt_cleanup_bad_custom_20270102';
+  try { if (localStorage.getItem(KEY)) return; } catch (e) { return; }
+  const BY_ISBN = { '9781510103597': 'b11249', '9788958855828': 'b14308' };
+  const customs = Array.isArray(Store.state.custom) ? Store.state.custom : [];
+  const MOVE = {};
+  for (const c of customs) {
+    if (!c || !c.id) continue;
+    const digits = String(c.isbn13 == null ? '' : c.isbn13).replace(/[^0-9Xx]/g, '');
+    const to = BY_ISBN[digits] || BY_ISBN[isbn13Of(c.isbn13)];
+    if (to) MOVE[c.id] = to;
+  }
+  if (!Object.keys(MOVE).length) { try { localStorage.setItem(KEY, '1'); } catch (e) {} return; }
+
+  /* 읽음 기록 — 진짜 책 ID 로 옮긴다. 같은 아이·같은 날짜·같은 메모의 기록이 진짜 책에 이미 있을 때만 하나로 합치고,
+     다른 날짜 기록은 하나도 잃지 않도록 모두 옮긴다. */
+  const reads = Array.isArray(Store.state.reads) ? Store.state.reads : [];
+  const readKeyOf = (r, bid) => [bid, r.who || '', r.date || '', r.note || ''].join('|');
+  const keepReadKeys = new Set(reads.filter(r => r && !MOVE[r.bid]).map(r => readKeyOf(r, r.bid)));
+  const movedReadKeys = new Set();
+  const nextReads = [];
+  for (const r of reads) {
+    if (!r) continue;
+    if (!MOVE[r.bid]) { nextReads.push(r); continue; }
+    const to = MOVE[r.bid];
+    const k = readKeyOf(r, to);
+    if (keepReadKeys.has(k) || movedReadKeys.has(k)) continue;
+    movedReadKeys.add(k);
+    nextReads.push(Object.assign({}, r, { bid: to }));
+  }
+  Store.state.reads = nextReads;
+
+  /* 목록형 상태(읽는 중·집중듣기·보유)의 책 ID 를 진짜 책으로 바꾼다 */
+  const fixList = (arr, same) => {
+    if (!Array.isArray(arr) || !arr.some(x => x && MOVE[x.bid])) return arr;
+    const out = [];
+    for (const x of arr) {
+      if (!x || !MOVE[x.bid]) { out.push(x); continue; }
+      const to = MOVE[x.bid];
+      if (same && arr.some(y => y && y.bid === to && same(x, y))) continue;
+      out.push(Object.assign({}, x, { bid: to }));
+    }
+    return out;
+  };
+  Store.state.reading = fixList(Store.state.reading, (x, y) => x.who === y.who);
+  Store.state.listening = fixList(Store.state.listening, (x, y) => x.who === y.who && (x.date || '') === (y.date || ''));
+  Store.state.owned = fixList(Store.state.owned, (x, y) => x.who === y.who);
+
+  /* 쪽수 기억 — 잘못 등록된 ID 키를 진짜 책으로 옮긴다 */
+  if (Store.state.bookPages && typeof Store.state.bookPages === 'object') {
+    for (const old in MOVE) {
+      if (!Object.prototype.hasOwnProperty.call(Store.state.bookPages, old)) continue;
+      const to = MOVE[old];
+      if (!Object.prototype.hasOwnProperty.call(Store.state.bookPages, to)) Store.state.bookPages[to] = Store.state.bookPages[old];
+      delete Store.state.bookPages[old];
+    }
+  }
+
+  /* 학습노트의 집중듣기 목록에 남은 책 ID */
+  for (const n of (Store.state.notes || [])) {
+    const list = n && n.items && n.items.listen && Array.isArray(n.items.listen.books) ? n.items.listen.books : null;
+    if (!list) continue;
+    for (const bk of list) {
+      if (!bk || !MOVE[bk.id]) continue;
+      const to = MOVE[bk.id];
+      const dest = typeof bookOf === 'function' ? bookOf(to) : null;
+      bk.id = to;
+      if (dest) { bk.title = dest.title || bk.title; bk.level = dest.level || ''; bk.cover = dest.cover || null; }
+    }
+  }
+
+  /* 잘못 등록된 책을 목록에서 지운다 */
+  const before = customs.length;
+  Store.state.custom = customs.filter(c => !(c && MOVE[c.id]));
+  const removed = before - Store.state.custom.length;
+
+  reindex();
+  Store.save();
+  if (removed > 0) toast(`잘못 등록된 바코드 책 ${removed}권을 정리했어요`);
+  try { localStorage.setItem(KEY, '1'); } catch (e) {}
+}
+
 /* 검색창 커스텀 × 지우기 버튼 (2026-12-31) — #q · #bugSearchInput · #bugListenQ · #bugStreamQ
    입력값이 있을 때만 .show 로 보이고, 누르면 값을 비운 뒤 input 이벤트로 기존 검색을 다시 돌린다. */
 function initSearchClearButtons() {
@@ -12224,6 +12395,7 @@ function init() {
   cleanupMergedBooks1229Once();
   cleanupMergedBooks1230Once();
   cleanupHideAndSeekFix1231Once();
+  cleanupBadCustomAltIsbn0102Once();
   wire();
   initSearchClearButtons();
   buildCatChips();
