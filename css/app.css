@@ -367,10 +367,9 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
   .chips.en-kind-chips .chip{padding:7px 0; font-size:11.5px}
   .chips.en-kind-chips .chip[data-kind="그림책같은리더스"]{flex:2.6 1 0; font-size:11px; letter-spacing:-.07em}
 }
-/* 영어영상 — OTT 필터 칩 7개(전체·내 OTT·디즈니+·넷플릭스·쿠팡플레이·왓챠·웨이브)가 390px 폭에서도 한 줄에 다 보이게 배분 — 글자가 긴 칩은 더 넓게 (2027-01-02) */
+/* 영어영상 — OTT 필터 칩 6개(전체·디즈니+·넷플릭스·쿠팡플레이·왓챠·웨이브, 내 OTT 칩 제거 2027-01-02)가 390px 폭에서도 한 줄에 다 보이게 배분 — 글자가 긴 칩은 더 넓게 */
 .chips.video-ott-chips{gap:3px; overflow-x:visible; margin-bottom:6px}
 .chips.video-ott-chips .chip{flex:1 1 0; min-width:0; padding:7px 0; text-align:center; font-size:11.5px; letter-spacing:-.04em}
-.chips.video-ott-chips .chip[data-ott="my"]{flex:1.05 1 0}
 .chips.video-ott-chips .chip[data-ott="디즈니+"]{flex:1.08 1 0; font-size:11px; letter-spacing:-.06em}
 .chips.video-ott-chips .chip[data-ott="넷플릭스"]{flex:1.18 1 0; font-size:11px; letter-spacing:-.06em}
 .chips.video-ott-chips .chip[data-ott="쿠팡플레이"]{flex:1.55 1 0; font-size:11px; letter-spacing:-.06em}

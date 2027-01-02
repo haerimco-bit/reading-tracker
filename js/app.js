@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701021807';
+const COVER_VER = '202701021811';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -402,7 +402,7 @@ const ui = {
   cat: '',
   catAll: false,           // 책나무 칩 맨 마지막 '전체'를 골라 그 탭 전체를 보는 중 (2026-12-19)
   libLang: 'ko',           // ko(한글책: 위클리·베스트) | en(영어책: 나머지) | video(영어영상) | math(수학문제집) — 책나무 상단 스위치
-  videoOtt: '',            // 영어영상 OTT 필터 — ''(전체) | my(내 OTT: 넷플릭스·디즈니+·쿠팡플레이) | 서비스명 (2027-01-02)
+  videoOtt: '',            // 영어영상 OTT 필터 — ''(전체) | 서비스명 (2027-01-02 · 내 OTT 칩 제거)
   level: '',
   read: '',
   q: '',
@@ -776,10 +776,8 @@ function buildKoTabs() {
    videos.json 각 항목의 ott { flatrate, free, buy_rent, justwatchUrl }.
    구독 정액(flatrate) 우선, 없으면 무료(free), 그것도 없으면 대여/구매(buy_rent)만 — 서로 헷갈리지 않게 붙여 보여 준다.
    시리즈 대표(isSeries)의 ott 는 개별 편 제공 현황의 합집합이다. */
-const VIDEO_OTT_MY = ['넷플릭스', '디즈니+', '쿠팡플레이'];
 const VIDEO_OTT_FILTERS = [
   { key: '', label: '전체' },
-  { key: 'my', label: '내 OTT' },
   { key: '디즈니+', label: '디즈니+' },
   { key: '넷플릭스', label: '넷플릭스' },
   { key: '쿠팡플레이', label: '쿠팡플레이' },
@@ -808,7 +806,6 @@ function videoOttMatches(v, key) {
   if (!key) return true;
   const fl = videoOtt(v).flatrate;
   if (!fl.length) return false;
-  if (key === 'my') return fl.some(n => VIDEO_OTT_MY.includes(n));
   return fl.includes(key);
 }
 /* 카드용 — 러닝타임 바로 옆에 붙는 작은 OTT 배지 (이름이 잘리지 않게 줄바꿈 허용) */
@@ -870,7 +867,7 @@ function buildCatChips() {
     box.appendChild(el);
   };
 
-  /* 영어영상 — 단계 칩 위에 OTT 필터 칩(전체·내 OTT·디즈니+·넷플릭스·쿠팡플레이·왓챠·웨이브, 2027-01-02),
+  /* 영어영상 — 단계 칩 위에 OTT 필터 칩(전체·디즈니+·넷플릭스·쿠팡플레이·왓챠·웨이브, 내 OTT 칩 제거 2027-01-02),
      그 아래 영상이 있는 JD1~JD9 단계 칩 + 맨 마지막에 '전체' (2026-12-19 복원) */
   if (isVideoLib()) {
     buildVideoOttChips(videoOttBox);
@@ -1152,9 +1149,9 @@ function buildEnStageChips(box) {
     };
     box.appendChild(el);
   };
-  /* '전체' 칩은 맨 끝(J0 · J1 · … · J10 · 전체)에 둔다. 기본 선택(ui.enStage '')과 필터 동작은 그대로 */
-  for (const l of levels) mk(l, l);
+  /* 2027-01-02 요청 — 전체를 맨 앞으로: 전체 · J0 · J1 · … · J10 (기본 선택 ui.enStage ''·필터 동작 그대로) */
   mk('', '전체');
+  for (const l of levels) mk(l, l);
 }
 
 /* 책나무 한글책 ↔ 영어책 ↔ 영어영상 ↔ 수학문제집 전환 */
