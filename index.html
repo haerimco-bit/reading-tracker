@@ -9,7 +9,7 @@
 /* 배포 직후에도 폰·홈화면 앱이 옛 화면을 계속 보여 주지 않도록,
    서버의 빌드 번호(data/version.json)와 이 파일의 빌드 번호가 다르면 한 번 새로 불러온다. */
 (function () {
-  var BUILD = '202701021246';
+  var BUILD = '202701021415';
   try {
     fetch('data/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -34,11 +34,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&family=Playfair+Display:ital,wght@1,500;1,700&family=Nanum+Pen+Script&display=swap" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="css/app.css?v=202701021246">
+<link rel="stylesheet" href="css/app.css?v=202701021415">
 <!-- 도서 데이터는 암호화 번들(data/bundle.enc.json)로만 받는다.
      js/auth.js 가 비밀번호를 확인해 복호화한 뒤 js/app.js 를 불러온다. -->
-<script src="js/store.js?v=202701021246"></script>
-<script src="js/auth.js?v=202701021246" defer></script>
+<script src="js/store.js?v=202701021415"></script>
+<script src="js/auth.js?v=202701021415" defer></script>
 </head>
 <body class="view-scan auth-locked">
 
@@ -207,7 +207,10 @@
       <div id="bugListenSection" class="bug-tab-content" hidden>
         <div class="bug-title-row">
           <div class="bug-title"><span class="teal-sq">■</span> <b>집중듣기 입력</b></div>
+          <div class="bug-actions"><button type="button" class="bug-import-btn" id="btnListenImport" aria-expanded="false">읽은책 가져오기</button></div>
         </div>
+        <!-- 집중듣기 읽은책 가져오기 — 형제·자매가 기간에 집중듣기한 영어책을 체크해서 한 번에 추가 -->
+        <div id="bugListenImportPanel" class="rgi-panel" hidden></div>
 
         <!-- ① 집중듣기 책 검색 (탭 맨 위 · 한글책·영어책과 같은 검색창 모양) -->
         <div id="bugListenSearchCard">
@@ -264,9 +267,11 @@
                 <p class="sd-hint" id="bugListenPageHint">한번에 듣지 못한 책은 쪽수를 기입해주세요</p>
               </div>
               <div class="sd-sec">
-                <div class="sd-time-row">
-                  <span class="sd-label">시간</span>
-                  <div class="min-field sd-min"><input type="number" id="bugListenMinInput" inputmode="numeric" min="0" max="600" step="1" value="20"><span class="unit">분</span></div>
+                <div class="sd-time-row sd-hm-row">
+                  <div class="min-field sd-min sd-hm" role="group" aria-label="집중듣기 시간">
+                    <input type="number" id="bugListenHour" inputmode="numeric" min="0" max="99" step="1" value="0" aria-label="집중듣기 시간"><span class="unit">시간</span>
+                    <input type="number" id="bugListenMinInput" inputmode="numeric" min="0" max="59" step="1" value="20" aria-label="집중듣기 분"><span class="unit">분</span>
+                  </div>
                   <div class="sd-quick" id="bugListenQuick">
                     <button type="button" data-add="5">5분</button>
                     <button type="button" data-add="15">15분</button>
@@ -295,22 +300,6 @@
         </div>
 
         <!-- ② 오늘 시간 & 간편 버튼 (흘려듣기 '오늘 흘려듣기' 카드와 같은 모양) -->
-        <div class="card bug-time-card" id="bugListenTimeCard">
-          <div class="stream-today-head">
-            <span>오늘 집중듣기</span>
-            <b id="bugListenTotalDisp">0분</b>
-          </div>
-          <div class="bug-time-quick">
-            <button class="btn-time" data-min="5">+5분</button>
-            <button class="btn-time" data-min="15">+15분</button>
-            <button class="btn-time" data-min="30">+30분</button>
-            <button class="btn-time" data-min="60">+1시간</button>
-            <button class="btn-time time-custom" id="btnCustomListen">직접입력</button>
-          </div>
-          <div class="memo-field-wrap">
-            <input type="text" id="bugListenMemo" class="input small" placeholder="메모 (선택, 책 선택 시 자동 입력)">
-          </div>
-        </div>
 
         <!-- ③ <듣는 중> 상자 (집중듣기 책 목록) -->
         <div class="bug-reading-card" id="bugListeningCard" hidden>
@@ -331,15 +320,7 @@
             <div class="bug-title"><span class="teal-sq">■</span> <b>흘려듣기 입력</b></div>
           </div>
 
-          <!-- ※ 최근 흘려듣기 목록 (표지 + 선택 표시) — 2027-01-02: 초록 띠 없이 '흘려듣기 입력' 바로 아래 소제목으로 -->
-          <div class="recent-videos-box" id="bugStreamRecentBox">
-            <div class="rv-header">※ 최근 흘려듣기 목록</div>
-            <div class="rv-strip" id="bugStreamRecentStrip">
-              <!-- JS 동적 주입 -->
-            </div>
-          </div>
-
-          <!-- 검색 · JD1~JD9 필터 · 새 영상 등록 -->
+          <!-- 검색 · 새 영상 등록 — 2027-01-02: 검색창을 위로 올리고 최근 목록은 그 아래에 -->
           <div class="stream-filter-card card" id="bugStreamSearchCard">
             <div class="bug-search-box">
               <div class="bug-search-inner">
@@ -356,30 +337,51 @@
 
             <div id="bugStreamVideoResults" class="video-results-list"></div>
 
-            <!-- 새 영상 즉시 등록 — 위쪽 '＋ 새 영상 등록' 버튼을 눌렀을 때만 펼쳐진다 -->
-            <details class="new-item-details" id="bugStreamNewVideoBox" hidden>
-              <summary>＋ 새 영상 등록</summary>
+            <!-- 새 영상 등록 — 위쪽 '＋ 새 영상 등록' 버튼을 누르거나 검색 결과를 고르면 펼쳐진다.
+                 단계(JD1~JD10)를 고른 뒤 [등록]을 눌렀을 때만 등록된다 -->
+            <div class="new-item-details nv-form" id="bugStreamNewVideoBox" hidden>
+              <div class="nv-head">새 영상 등록</div>
               <div class="new-item-body">
-                <input type="text" id="bugNewVideoTitle" class="input small" placeholder="영상·유튜브 채널 이름">
-                <select id="bugNewVideoStage" class="select small">
-                  <option value="">단계 없음</option>
-                  <option value="JD1">JD1</option>
-                  <option value="JD2">JD2</option>
-                  <option value="JD3">JD3</option>
-                  <option value="JD4">JD4</option>
-                  <option value="JD5">JD5</option>
-                  <option value="JD6">JD6</option>
-                  <option value="JD7">JD7</option>
-                  <option value="JD8">JD8</option>
-                  <option value="JD9">JD9</option>
-                </select>
-                <button class="btn small primary" id="btnAddCustomVideo">등록</button>
+                <input type="text" id="bugNewVideoTitle" class="input small" placeholder="영상 제목 (예: Bluey)" autocomplete="off">
+                <div class="nv-row">
+                  <select id="bugNewVideoStage" class="select small" aria-label="단계 (필수)">
+                    <option value="">단계 선택 (필수)</option>
+                    <option value="JD1">JD1</option>
+                    <option value="JD2">JD2</option>
+                    <option value="JD3">JD3</option>
+                    <option value="JD4">JD4</option>
+                    <option value="JD5">JD5</option>
+                    <option value="JD6">JD6</option>
+                    <option value="JD7">JD7</option>
+                    <option value="JD8">JD8</option>
+                    <option value="JD9">JD9</option>
+                    <option value="JD10">JD10</option>
+                  </select>
+                  <select id="bugNewVideoKind" class="select small" aria-label="종류 (선택)">
+                    <option value="">종류 (선택)</option>
+                    <option value="애니">애니</option>
+                    <option value="영화">영화</option>
+                    <option value="학습">학습</option>
+                  </select>
+                </div>
+                <div class="nv-row">
+                  <div class="min-field nv-min"><input type="number" id="bugNewVideoMin" inputmode="numeric" min="1" max="600" step="1" placeholder="회당"><span class="unit">분</span></div>
+                  <button class="btn small primary" id="btnAddCustomVideo" type="button">등록</button>
+                  <button class="btn small" id="btnCancelCustomVideo" type="button">취소</button>
+                </div>
+                <p class="nv-hint" id="bugNewVideoHint">단계를 고르고 [등록]을 누르면 내 영상으로 등록돼요.</p>
               </div>
               <div id="bugCustomVideoList" class="custom-video-list"></div>
-            </details>
+            </div>
           </div>
 
-          <!-- ※ 최근 흘려듣기 목록은 위(제목 띠 바로 아래)로 옮겼다 (2027-01-02) -->
+          <!-- ※ 최근 흘려듣기 목록 (표지 + 선택 표시) — 검색창 아래에 -->
+          <div class="recent-videos-box" id="bugStreamRecentBox">
+            <div class="rv-header">※ 최근 흘려듣기 목록</div>
+            <div class="rv-strip" id="bugStreamRecentStrip">
+              <!-- JS 동적 주입 -->
+            </div>
+          </div>
         </div>
 
         <!-- C-2) 영상 상세 입력 카드 (검색 결과·최근 목록에서 영상을 누르면) -->
