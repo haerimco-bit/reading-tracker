@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701021459';
+const COVER_VER = '202701021521';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -880,14 +880,18 @@ function buildCatChips() {
 /* 영어책 — 베스트 카테고리를 고르면 바로 아래에 나오는 '단계별 | 베스트' 서브탭 (2026-12-22, 단계별을 왼쪽으로)
    베스트(기본 선택): 기존 카테고리 전체 목록(베스트는 5권씩 카드), 단계별: J0·J1·J2… 단계 칩 + 맨 끝 '전체' 칩으로 골라 보기 */
 const EN_SUB_CATS = ['그림책 베스트', '지식책 베스트', '그림책같은리더스 베스트', '리더스 베스트', '챕터북 베스트', '소설 베스트'];
-/* 영어책 → 베스트 서브탭 필터 (2026-12-31) — 잠수네 베스트 목록(점수>0 또는 'N위')으로 준 책만 보여 준다.
+/* 영어책 → 베스트 서브탭 필터 (2027-01-02) — 잠수네 베스트 목록으로 준 책은 appearances 에
+   'J4단계' 같은 단계 표기(또는 'N위')와 베스트 점수가 함께 있다. 점수 숫자만 있고 substage 가 빈
+   시리즈 낱권 133권(챕터북 106·지식책 18·그림책같은리더스 9)은 베스트가 아니므로 제외한다.
    단계별 서브탭·전체 칩·통합 검색에는 모든 책이 그대로 나온다. */
 function hasEnBestEntry(b, cat) {
   for (const a of (b && b.appearances) || []) {
     if (!a || a.category !== cat) continue;
+    const sub = a.substage || '';
+    if (!/단계|위/.test(sub)) continue;
+    if (/위/.test(sub)) return true;
     const sc = a.score;
     if (sc != null && sc !== '' && +sc > 0) return true;
-    if (/위/.test(a.substage || '')) return true;
   }
   return false;
 }
