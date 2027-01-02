@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701021437';
+const COVER_VER = '202701021441';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -7557,7 +7557,7 @@ function renderBookDetail() {
   const pagesNum = bookPagesNum(b);
   const pageHint = (d.resumeId && d.prevEnd)
     ? `앞서 ${d.prevEnd}쪽까지 읽었어요. ${d.start}쪽부터 이어서 적어 주세요.`
-    : '한번에 읽지 못한 책은 쪽수를 기입해주세요.';
+    : '';
   const meta1 = [b.author || '저자 미상', shortCat(b.category)].filter(Boolean).join(' | ');
   const meta2 = [b.field, pagesNum ? `${pagesNum}쪽` : ''].filter(Boolean).join(' · ');
   /* 새로 등록한 책(또는 레벨이 비어 있던 책)만 레벨을 고를 수 있다 */
@@ -7606,7 +7606,7 @@ function renderBookDetail() {
           <span class="bd-tilde">~</span>
           <div class="min-field bd-page"><input type="number" id="bdEndPage" inputmode="numeric" min="1" max="9999" step="1" value="${d.end == null ? '' : d.end}" placeholder="끝"><span class="unit">쪽</span></div>
         </div>
-        <p class="sd-hint">${esc(pageHint)}</p>
+        ${pageHint ? `<p class="sd-hint">${esc(pageHint)}</p>` : ''}
       </div>
 
       <div class="sd-sec sd-date-sec">
@@ -8879,9 +8879,13 @@ window.openListenPick = function(bid) {
   const spEl = $('#bugListenStartPage'); if (spEl) spEl.value = start ? String(start) : '';
   const epEl = $('#bugListenEndPage'); if (epEl) epEl.value = endVal || '';
   const pgHint = $('#bugListenPageHint');
-  if (pgHint) pgHint.textContent = (ex && prevEnd)
-    ? `앞서 ${prevEnd}쪽까지 들었어요. ${start}쪽부터 이어서 적어 주세요.`
-    : '한번에 듣지 못한 책은 쪽수를 기입해주세요';
+  if (pgHint) {
+    const pgTxt = (ex && prevEnd)
+      ? `앞서 ${prevEnd}쪽까지 들었어요. ${start}쪽부터 이어서 적어 주세요.`
+      : '';
+    pgHint.textContent = pgTxt;
+    pgHint.hidden = !pgTxt;
+  }
 
   hmWriteMin('#bugListenHour', '#bugListenMinInput', ui.lastListenMin || 20);
 
