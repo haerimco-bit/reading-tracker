@@ -4744,3 +4744,12 @@ body.view-scan .bug-title-row.sd-head .sd-stats{min-width:0}
 .ce-field .input{font-size:14px; padding:10px 12px}
 .ce-actions{display:flex; gap:8px; margin-top:16px}
 .ce-actions .btn{flex:1; padding:11px 0; font-size:14px}
+
+/* ============================================================ 2027-01-02 읽은책 목록 엑셀(.xlsx) 내려받기 */
+/* 제목 띠 오른쪽 [엑셀] — 흰 바탕·연초록 테두리 작은 버튼(읽은책 가져오기 버튼과 같은 결) */
+body.view-scan .bug-title-row .bug-xlsx-btn{
+  height:26px; padding:0 9px; font-size:11.5px; font-weight:900; border-radius:8px;
+  display:inline-flex; align-items:center; justify-content:center; line-height:1; flex:0 0 auto;
+}
+body.view-scan .bug-title-row .bug-xlsx-btn[hidden]{display:none}
+#btnReadsXlsx{white-space:normal}

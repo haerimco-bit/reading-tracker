@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701022021';
+const COVER_VER = '202701022030';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -7151,6 +7151,9 @@ function renderBugHistory() {
       : isStream ? '흘려듣기 기록'
       : `${ui.bugTab === 'english' ? '영어책' : '한글책'} 읽은책 목록`;
   }
+  /* 엑셀(.xlsx) 버튼 — 한글책·영어책 읽은책 목록에서만 보인다 (2027-01-02) */
+  const xlsxBtn = $('#btnHistXlsx');
+  if (xlsxBtn) xlsxBtn.hidden = !(ui.bugTab === 'korean' || ui.bugTab === 'english');
 
   const rows = bugHistEntries();
   const totalPages = Math.max(1, Math.ceil(rows.length / HIST_PER_PAGE));
@@ -7286,6 +7289,172 @@ function histPagerHtml(cur, total) {
   }
   html += `<button class="hist-pg nav" data-p="${cur + 1}"${cur === total ? ' disabled' : ''}>다음</button>`;
   return html;
+}
+
+/* ============================================================ 읽은책 목록 엑셀(.xlsx) 내려받기 (2027-01-02)
+   '책벌레 > 한글책/영어책 > 읽은책 목록'의 [엑셀] 버튼과 '설정 > 기록 백업'의 버튼이 함께 쓴다.
+   이 브라우저 안에서 바로 .xlsx 를 만들어 저장한다(서버 전송 없음 · 외부 라이브러리 없음 → js/xlsx.js).
+   - 완독: 읽은책 목록 화면과 같은 묶음 — 책 한 권에 한 줄, 날짜는 그 책의 가장 최근 읽은 날짜
+   - 읽는 중: '읽는 중'에 담긴 책은 상태 '읽는 중', 날짜는 읽는 중에 담은 날, 읽은 쪽수는 지금 읽은 쪽수
+   정렬: 날짜 최신순(날짜 없는 줄은 맨 아래) → 아이(은우·지우) → 제목 */
+const READS_XLSX_COLS = [
+  { key: 'who',       label: '아이',        wch: 6,  align: 'c' },
+  { key: 'lang',      label: '구분',        wch: 7,  align: 'c' },
+  { key: 'state',     label: '상태',        wch: 8,  align: 'c' },
+  { key: 'date',      label: '날짜',        wch: 12, align: 'c' },
+  { key: 'title',     label: '제목',        wch: 46, align: 'l' },
+  { key: 'author',    label: '저자',        wch: 18, align: 'l' },
+  { key: 'publisher', label: '출판사',      wch: 16, align: 'l' },
+  { key: 'level',     label: '잠수네 단계', wch: 11, align: 'c' },
+  { key: 'kind',      label: '종류',        wch: 12, align: 'c' },
+  { key: 'pages',     label: '전체 쪽수',   wch: 9,  align: 'r' },
+  { key: 'readPages', label: '읽은 쪽수',   wch: 9,  align: 'r' },
+  { key: 'isbn',      label: 'ISBN',        wch: 15, align: 'c' },
+];
+
+/* 책 한 권의 '종류' 글자 — 통계 > 종류별 보기와 같은 규칙(statKindOf)으로 다듬은 이름
+   (그림책 · 문학 · 지식책 · 리더스 · 그림책같은리더스 · 챕터북 · 소설 · 기타) */
+function readBookKindTxt(b) {
+  return b ? statKindOf(b) : '';
+}
+
+/* 한 아이의 읽은책 줄 — lang: 'korean' | 'english' | null(한글·영어 모두) */
+function readsXlsxRows(who, lang) {
+  const wantKo = lang === 'korean' ? true : lang === 'english' ? false : null;
+  const rows = [];
+  /* 완독 — 읽은책 목록 화면과 같은 묶음(책 한 권에 한 줄, 가장 최근 읽은 날짜) */
+  const map = new Map();
+  for (const r of (Store.state.reads || [])) {
+    if (!r || r.who !== who) continue;
+    const b = bookOf(r.bid);
+    if (!b) continue;
+    if (wantKo !== null && isKoBook(b) !== wantKo) continue;
+    if (!map.has(b.id)) map.set(b.id, { book: b, reads: [] });
+    map.get(b.id).reads.push(r);
+  }
+  for (const g of map.values()) {
+    g.reads.sort(cmpReadDesc);
+    const latest = g.reads.find(r => r.date) || null;
+    const b = g.book;
+    rows.push({
+      date: latest ? latest.date : '', who, title: b.title || '', tone: '',
+      cells: [
+        whoName(who),
+        isKoBook(b) ? '한글책' : '영어책',
+        '완독',
+        latest ? latest.date : '',
+        b.title || '',
+        b.author || '',
+        b.publisher || '',
+        b.level || '',
+        readBookKindTxt(b),
+        bookPagesNum(b) || '',
+        readPagesNum(latest || g.reads[0]) || '',
+        b.isbn13 || ''
+      ]
+    });
+  }
+  /* 읽는 중 — Store.state.reading */
+  for (const r of (Store.state.reading || [])) {
+    if (!r || r.who !== who) continue;
+    const ko = readingItemIsKo(r);
+    if (wantKo !== null && ko !== wantKo) continue;
+    const b = bookOf(r.bid) || null;
+    const pn = parseInt(r.pages, 10);
+    const date = r.date || r.start || '';
+    rows.push({
+      date, who, title: (b ? b.title : (r.title || '도서')) || '', tone: 'read',
+      cells: [
+        whoName(who),
+        ko ? '한글책' : '영어책',
+        '읽는 중',
+        date,
+        b ? (b.title || '') : (r.title || '도서'),
+        b ? (b.author || '') : (r.author || ''),
+        b ? (b.publisher || '') : (r.publisher || ''),
+        b ? (b.level || '') : (r.level || ''),
+        b ? readBookKindTxt(b) : '',
+        (b && bookPagesNum(b)) || '',
+        (!isNaN(pn) && pn > 0) ? pn : '',
+        b ? (b.isbn13 || '') : ''
+      ]
+    });
+  }
+  return rows;
+}
+
+function cmpReadsXlsxRow(a, b) {
+  const ad = a.date || '', bd = b.date || '';
+  if (!ad && bd) return 1;
+  if (ad && !bd) return -1;
+  const d = bd.localeCompare(ad);
+  if (d) return d;
+  const w = (a.who === 'eunwoo' ? 0 : 1) - (b.who === 'eunwoo' ? 0 : 1);
+  if (w) return w;
+  return String(a.title || '').localeCompare(String(b.title || ''), 'ko');
+}
+
+function readsXlsxSheet(name, rows) {
+  rows.sort(cmpReadsXlsxRow);
+  return {
+    name,
+    cols: READS_XLSX_COLS.map(c => ({ key: c.key, wch: c.wch, align: c.align })),
+    header: READS_XLSX_COLS.map(c => c.label),
+    rows: rows.map(r => ({ cells: r.cells, tone: r.tone || '' }))
+  };
+}
+
+let readsXlsxBusy = false;
+async function runReadsXlsxExport(btn, fn) {
+  if (readsXlsxBusy) return;
+  readsXlsxBusy = true;
+  if (btn) btn.disabled = true;
+  try { await fn(); }
+  finally { readsXlsxBusy = false; if (btn) btn.disabled = false; }
+}
+
+async function saveReadsXlsx(sheets, fileName, okMsg) {
+  if (!window.XLSXLite) { toast('엑셀 파일 도구를 불러오지 못했어요'); return; }
+  try {
+    const blob = await window.XLSXLite.build(sheets);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 5000);
+    toast(okMsg);
+  } catch (e) {
+    console.error('엑셀 저장 실패', e);
+    toast('엑셀 파일을 만들지 못했어요');
+  }
+}
+
+/* 책벌레 > 읽은책 목록의 [엑셀] — 그 아이 · 그 언어(한글책/영어책)만 한 시트로 */
+async function downloadChildReadsXlsx(who, lang) {
+  const langTxt = lang === 'english' ? '영어책' : '한글책';
+  const rows = readsXlsxRows(who, lang);
+  if (!rows.length) { toast('저장할 읽은책 기록이 없어요'); return; }
+  await saveReadsXlsx([readsXlsxSheet(whoName(who), rows)],
+    `누쥬네도서관_${whoName(who)}_${langTxt}_읽은책_${todayStr().replace(/-/g, '')}.xlsx`,
+    `${whoName(who)} ${langTxt} 읽은 목록 ${rows.length.toLocaleString()}건 저장했어요`);
+}
+
+/* 설정 > 기록 백업 > [읽은책 목록 엑셀(.xlsx) 다운로드] — 전체 · 은우 · 지우 3시트 */
+async function downloadAllReadsXlsx() {
+  const all = ['eunwoo', 'jiu'].flatMap(w => readsXlsxRows(w, null));
+  if (!all.length) { toast('저장할 읽은책 기록이 없어요'); return; }
+  const sheets = [
+    readsXlsxSheet('전체', all.slice()),
+    readsXlsxSheet('은우', all.filter(r => r.who === 'eunwoo')),
+    readsXlsxSheet('지우', all.filter(r => r.who === 'jiu')),
+  ];
+  await saveReadsXlsx(sheets,
+    `누쥬네도서관_읽은책_전체_${todayStr().replace(/-/g, '')}.xlsx`,
+    `읽은책 전체 ${all.length.toLocaleString()}건 저장했어요`);
 }
 
 function renderBugReadEdit() {
@@ -12254,6 +12423,9 @@ function wire() {
   if ($('#manualInput')) $('#manualInput').addEventListener('keydown', e => { if (e.key === 'Enter') manualSearch(); });
 
   $('#btnExport').onclick = exportJSON;
+  /* 읽은책 목록 엑셀(.xlsx) — 설정 탭 [다운로드] 와 책벌레 읽은책 목록 [엑셀] (2027-01-02) */
+  if ($('#btnReadsXlsx')) $('#btnReadsXlsx').onclick = () => runReadsXlsxExport($('#btnReadsXlsx'), () => downloadAllReadsXlsx());
+  if ($('#btnHistXlsx')) $('#btnHistXlsx').onclick = () => runReadsXlsxExport($('#btnHistXlsx'), () => downloadChildReadsXlsx(ui.bugWho, ui.bugTab === 'english' ? 'english' : 'korean'));
   $('#btnImport').onclick = () => $('#fileImport').click();
   $('#fileImport').onchange = (e) => { const f = e.target.files[0]; if (f) importJSON(f); e.target.value = ''; };
   $('#btnReset').onclick = () => {
