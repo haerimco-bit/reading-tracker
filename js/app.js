@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701021727';
+const COVER_VER = '202701021733';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -433,6 +433,7 @@ const ui = {
   wkMonth: null,
   enSub: 'best',            // 영어책 서브탭(상단 탭): stage(단계별) | best(베스트) — 2027-01-02 한글책과 통일
   enStage: '',              // 영어책 단계별에서 고른 J단계 ('' = 전체)
+  enStageKind: '',          // 영어책 단계별에서 고른 종류 ('' = 전체 · 그림책 · 지식책 · 그림책같은리더스 · 리더스 · 챕터북 · 소설) — 2027-01-02
   enBestCat: '',            // 영어책 베스트에서 마지막으로 보던 분류 (단계별 ↔ 베스트 전환 복귀용)
   koSub: 'weekly',          // 한글책 서브탭: stage(단계별) | weekly(위클리) | best(베스트) (2027-01-02 확정)
   koStage: '',              // 한글책 단계별에서 고른 JK단계 ('' = 전체)
@@ -781,6 +782,8 @@ function buildCatChips() {
   if (enTabs) { enTabs.hidden = true; enTabs.innerHTML = ''; }
   const enStageBox = $('#enStageChips');
   if (enStageBox) { enStageBox.hidden = true; enStageBox.innerHTML = ''; }
+  const enKindBox = $('#enKindChips');
+  if (enKindBox) { enKindBox.hidden = true; enKindBox.innerHTML = ''; }
   const koStageBox = $('#koStageChips');
   if (koStageBox) { koStageBox.hidden = true; koStageBox.innerHTML = ''; }
   const mk = (val, label) => {
@@ -887,6 +890,7 @@ function buildCatChips() {
   buildEnTabs();
   if (ui.enSub === 'stage') {
     box.hidden = true;
+    buildEnKindChips(enKindBox);
     buildEnStageChips(enStageBox);
     return;
   }
@@ -1002,6 +1006,44 @@ function buildEnTabs() {
     box.appendChild(b);
   });
 }
+/* 영어책 → 단계별 탭의 '종류' 칩 (2027-01-02 사용자 요청) — 전체 · 그림책 · 지식책 · 그림책같은리더스 · 리더스 · 챕터북 · 소설.
+   '전체'(ui.enStageKind '')가 기본이고, 고른 종류 안에서 다시 J단계 칩으로 좁힌다(종류 × 단계). */
+const EN_STAGE_KINDS = ['그림책', '지식책', '그림책같은리더스', '리더스', '챕터북', '소설'];
+/* 책 한 권의 영어 종류 — kind(그림책·지식책·…)를 먼저 보고, kind가 빈 옛 등록 책은
+   분류(appearances 포함)의 '○○ 베스트'에서 종류를 읽는다(그림책 베스트 ↔ 그림책).
+   kind가 만화처럼 6종류 밖이거나 비어 종류를 알 수 없으면 '' — '전체'에만 나온다. */
+function enKindOf(b) {
+  if (!b) return '';
+  const k = b.kind || '';
+  if (EN_STAGE_KINDS.indexOf(k) >= 0) return k;
+  if (k) return '';
+  for (const c of bookCats(b)) {
+    const guess = String(c).replace(/\s*베스트$/, '');
+    if (guess !== c && EN_STAGE_KINDS.indexOf(guess) >= 0) return guess;
+  }
+  return '';
+}
+function buildEnKindChips(box) {
+  if (!box) return;
+  if (EN_STAGE_KINDS.indexOf(ui.enStageKind) < 0) ui.enStageKind = '';
+  box.hidden = false; box.innerHTML = '';
+  const mk = (val, label) => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'chip' + (ui.enStageKind === val ? ' on' : '');
+    el.textContent = label;
+    el.dataset.kind = val;
+    el.setAttribute('role', 'tab');
+    el.setAttribute('aria-selected', ui.enStageKind === val ? 'true' : 'false');
+    el.onclick = () => {
+      if (ui.enStageKind === val) return;
+      ui.enStageKind = val; buildEnKindChips(box); buildEnStageChips($('#enStageChips')); renderLibrary(true);
+    };
+    box.appendChild(el);
+  };
+  mk('', '전체');
+  for (const k of EN_STAGE_KINDS) mk(k, k);
+}
 /* 영어책 → 단계별 탭에서 고를 수 있는 J 단계 — 지금 영어책 전체에 있는 J0~J10만 오름차순 */
 function buildEnStageChips(box) {
   if (!box) return;
@@ -1012,13 +1054,24 @@ function buildEnStageChips(box) {
   }
   const levels = [...set].sort(cmpLevel);
   if (ui.enStage && levels.indexOf(ui.enStage) < 0) ui.enStage = '';
+  /* 고른 종류에 실제로 있는 낱권이 0권인 단계는 흐리게(.zero) 표시한다 — 칩은 그대로 둔다 */
+  const kind = EN_STAGE_KINDS.indexOf(ui.enStageKind) >= 0 ? ui.enStageKind : '';
+  const kindCount = new Map();
+  for (const b of allBooks()) {
+    if (isKoBook(b) || isSeriesEntry(b)) continue;
+    const lv = b.level || '';
+    if (!/^J\d+$/.test(lv)) continue;
+    if (kind && enKindOf(b) !== kind) continue;
+    kindCount.set(lv, (kindCount.get(lv) || 0) + 1);
+  }
   box.hidden = false; box.innerHTML = '';
   const mk = (val, label) => {
     const el = document.createElement('button');
     el.type = 'button';
-    el.className = 'chip' + (ui.enStage === val ? ' on' : '');
+    el.className = 'chip' + (ui.enStage === val ? ' on' : '') + ((val && !(kindCount.get(val) > 0)) ? ' zero' : '');
     el.textContent = label;
     el.dataset.stage = val;
+    if (val) el.dataset.count = String(kindCount.get(val) || 0);
     el.setAttribute('role', 'tab');
     el.setAttribute('aria-selected', ui.enStage === val ? 'true' : 'false');
     el.onclick = () => {
@@ -1039,7 +1092,7 @@ function setLibLang(lang) {
   ui.level = '';
   ui.wkPlan = 1;
   ui.wkMonth = null;
-  ui.enSub = 'best'; ui.enStage = ''; ui.enBestCat = '';
+  ui.enSub = 'best'; ui.enStage = ''; ui.enStageKind = ''; ui.enBestCat = '';
   ui.koSub = 'weekly'; ui.koStage = '';
   ui.cat = next === 'ko' ? weeklyCatFor(ui.who) : '';
   ui.catAll = false;
@@ -1153,6 +1206,7 @@ function filteredBooks() {
     else if (isKoBook(b) !== ko) continue;
     if (ui.level && b.level !== ui.level) continue;
     if (ui.libLang === 'en' && ui.enSub === 'stage' && ui.enStage && b.level !== ui.enStage) continue;
+    if (ui.libLang === 'en' && ui.enSub === 'stage' && ui.enStageKind && enKindOf(b) !== ui.enStageKind) continue;
     if (ui.libLang === 'ko' && ui.koSub === 'stage' && ui.koStage && b.level !== ui.koStage) continue;
     if (enBestOnly && !hasEnBestEntry(b, ui.cat)) continue;
     if (koBestOnly && !hasKoBestEntry(b, ui.cat)) continue;
@@ -1223,7 +1277,9 @@ function renderLibrary(reset) {
   const leafTotal = leafBookCount(currentList);
   const leafShown = leafBookCount(currentList.slice(0, ui.shown));
   if (enStageView) {
-    const scope = (ui.cat && !ui.catAll) ? labelOfCat(ui.cat) : '영어책 전체';
+    /* 종류를 고르면 '영어책 그림책 · J3 — N권 중 M권 표시'처럼 종류 × 단계를 보여 준다 */
+    const scope = ui.enStageKind ? `영어책 ${ui.enStageKind}`
+      : (ui.cat && !ui.catAll) ? labelOfCat(ui.cat) : '영어책 전체';
     $('#libCount').textContent = `${scope}${ui.enStage ? ' · ' + ui.enStage : ''} — ${leafTotal.toLocaleString()}권 중 ${leafShown.toLocaleString()}권 표시`;
   } else if (koStageView) {
     $('#libCount').textContent = `한글책 전체${ui.koStage ? ' · ' + ui.koStage : ''} — ${leafTotal.toLocaleString()}권 중 ${leafShown.toLocaleString()}권 표시`;
@@ -12121,7 +12177,7 @@ function init() {
   ui.cat = normLibLang(ui.libLang) === 'ko' ? weeklyCatFor(ui.who) : '';
   ui.catAll = false;
   ui.koSub = 'weekly'; ui.koStage = '';
-  ui.enSub = 'best'; ui.enStage = ''; ui.enBestCat = '';
+  ui.enSub = 'best'; ui.enStage = ''; ui.enStageKind = ''; ui.enBestCat = '';
   buildCatChips();
   buildLevelOptions();
   syncChildSwitches();
