@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701021429';
+const COVER_VER = '202701021437';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -7476,9 +7476,9 @@ async function fetchPagesByIsbn(isbn) {
 }
 
 /* 카드가 열려 있는 책이면 쪽수 표시와 끝쪽 칸을 바로 채운다.
-   2027-01-02: 읽은 쪽수 입력칸 바로 왼쪽에 책 전체 쪽수를 보여 준다 (예: 52쪽 [1 쪽] ~ [52 쪽]) */
+   2027-01-02: 읽은 쪽수 입력칸 왼쪽에 책 전체 쪽수를 '쪽수 : 52쪽' 라벨로 보여 준다 ([1 쪽] ~ [52 쪽]) */
 function bdTotalLabelHtml(n) {
-  return n ? `<b>${n}쪽</b>` : '쪽수';
+  return n ? `쪽수 : <b>${n}쪽</b>` : '쪽수';
 }
 function applyBookPagesUI(bid, n) {
   const d = ui.bookDetail;
@@ -8875,7 +8875,7 @@ window.openListenPick = function(bid) {
   if (meta2) meta2.textContent = [shortCat(b.category), bookPages ? `${bookPages}쪽` : ''].filter(Boolean).join(' · ');
 
   const totalEl = $('#bugListenTotalPages');
-  if (totalEl) totalEl.innerHTML = bookPages ? `<b>${bookPages}쪽</b>` : '쪽수';
+  if (totalEl) totalEl.innerHTML = bdTotalLabelHtml(bookPages);
   const spEl = $('#bugListenStartPage'); if (spEl) spEl.value = start ? String(start) : '';
   const epEl = $('#bugListenEndPage'); if (epEl) epEl.value = endVal || '';
   const pgHint = $('#bugListenPageHint');

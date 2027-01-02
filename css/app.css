@@ -4626,7 +4626,7 @@ body.view-scan .hrow-ko{font-size:12.5px; font-weight:600; color:#8a8a8a}
 .nv-form .nv-row .btn{flex:1 1 0; height:34px; padding:0 10px; display:inline-flex; align-items:center; justify-content:center; line-height:1}
 .nv-form .nv-hint{margin:2px 0 0; font-size:11.5px; line-height:1.4; color:#6b6459}
 #btnAddCustomVideo.nv-ready{box-shadow:0 0 0 2px rgba(47,125,79,.25)}
-/* 2027-01-02: 읽은 쪽수 입력 줄 — 책 전체 쪽수를 입력칸 바로 왼쪽에 붙인 배지로 */
-.bd-page-row .bd-total{display:inline-flex; align-items:center; height:32px; padding:0 8px; border-radius:8px; background:#f4f0e8; color:#6b6459; font-size:11.5px}
-.bd-page-row .bd-total b{color:#3f3f46; font-size:12.5px; letter-spacing:-.02em}
+/* 2027-01-02: 읽은 쪽수 입력 줄 — 책 전체 쪽수를 '쪽수 : 52쪽' 텍스트 라벨로 (회색 배지 배경 없음) */
+.bd-page-row .bd-total{display:inline-block; height:auto; padding:0; border-radius:0; background:none; color:#6b6459; font-size:12px; font-weight:800; letter-spacing:-.02em; white-space:nowrap}
+.bd-page-row .bd-total b{color:#2a2a2a; font-size:12.5px; font-weight:900; letter-spacing:-.02em}
 body.view-scan .bug-title-row.sd-head .sd-stats{min-width:0}
