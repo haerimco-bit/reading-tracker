@@ -649,6 +649,20 @@ main{padding:14px 14px 24px; max-width:980px; margin:0 auto}
 .bst-score{color:var(--red); font-weight:800; margin-left:3px}
 .bst-row .dots{position:static; flex:0 0 auto; margin-left:8px; box-shadow:none}
 .bst-row .dot{box-shadow:0 0 0 1.5px #fffdf9}
+/* ---------- 영어책 베스트 음원 배지 — 오더블(앰버) · 스토리텔(코랄) · 에픽(블루) (2027-01-02) ----------
+   사용자 지시 "배지만 넣어주고탭은 넣지마" — 탭·필터 없이 배지만.
+   음원 정보가 있는 책의 베스트 목록 행은 제목 아래에 작은 파스텔 배지 칩을 한 줄 더 둔다(.wk-main). */
+.bst-row.has-audio .wk-main{flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:3px}
+.bst-row.has-audio .wk-main .wk-title{flex:none; width:100%}
+.aud-badges{display:flex; flex-wrap:wrap; gap:3px; min-width:0}
+.aud-b, .aud-link{display:inline-block; border:1px solid transparent; border-radius:6px; font-weight:800;
+  letter-spacing:-.02em; line-height:1.35; word-break:keep-all; white-space:nowrap}
+.aud-b{padding:1px 5px; font-size:9px}
+.aud-b.aud-audible, .aud-link.aud-audible{background:#fff1d6; color:#94570a; border-color:#f2d399}
+.aud-b.aud-storytel, .aud-link.aud-storytel{background:#ffe6e1; color:#a63d2c; border-color:#f4c1b6}
+.aud-b.aud-epic, .aud-link.aud-epic{background:#e3efff; color:#1e56a8; border-color:#b9d4f3}
+@media (max-width:360px){ .aud-b{font-size:8.5px; padding:1px 4px} }
+@media (min-width:720px){ .aud-b{font-size:10.5px; padding:1.5px 6px; border-radius:7px} }
 @media (min-width:720px){
   /* PC는 기존 flex 가운데 정렬 그대로 — 모바일 그리드가 상속되지 않게 display:flex 명시 */
   .bst-covers{display:flex; justify-content:center}
@@ -3444,6 +3458,11 @@ body.view-scan .sd-card .bd-page:focus-within{outline:none; border-color:#dfd6c7
 .bi-link-book:focus-visible{outline:2px solid var(--green); outline-offset:2px; border-radius:4px}
 .bi-link-book .blb-go{display:inline-block; margin-left:3px; font-weight:900; color:var(--green); text-decoration:none}
 .bi-row-ko .bi-link-book .blb-go{color:#b07a2a}
+/* 음원 행 (2027-01-02) — 오더블·스토리텔·에픽 배지가 각각 플랫폼 페이지로 새 탭 이동 */
+.bi-row-audio .bi-v{display:flex; flex-wrap:wrap; gap:6px}
+.aud-link{padding:2px 8px; font-size:12px; text-decoration:none; cursor:pointer}
+.aud-link:active{opacity:.65}
+.aud-link:focus-visible{outline:2px solid var(--green); outline-offset:2px}
 .bi-read{margin-top:14px}
 .bi-read-title{font-size:13px; font-weight:800; color:#2a2a2a; margin-bottom:7px}
 .bi-child{display:flex; align-items:center; gap:8px; padding:8px 12px; margin-bottom:6px;

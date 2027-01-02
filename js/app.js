@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701021923';
+const COVER_VER = '202701022021';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -847,6 +847,35 @@ function buildVideoOttChips(box) {
     };
     box.appendChild(el);
   }
+}
+
+/* ============================================================ 영어책 베스트 음원 배지 (오더블·스토리텔·에픽, 2027-01-02)
+   books.json 의 영어책 베스트 276권에 audio { audible, storytel, epic } URL 이 있다(없는 플랫폼은 키 자체가 없다).
+   사용자 지시 "배지만 넣어주고탭은 넣지마" — 탭·필터 칩은 만들지 않고
+   ① 베스트 목록 행(제목·단계 메타 아래)에 작은 배지 칩 ② 도서 정보 시트의 '음원' 행에 링크만 보여 준다. */
+const AUDIO_PLATFORMS = [
+  ['audible', '오더블'],
+  ['storytel', '스토리텔'],
+  ['epic', '에픽']
+];
+function audioItemsOf(b) {
+  const a = (b && b.audio) || null;
+  if (!a) return [];
+  const out = [];
+  for (const [key, label] of AUDIO_PLATFORMS) if (a[key]) out.push({ key: key, label: label, url: String(a[key]) });
+  return out;
+}
+/* 목록 행용 — 행 전체가 카드(버튼)라서 링크가 아닌 일반 배지 칩으로 둔다 */
+function audioBadgesHtml(b) {
+  const items = audioItemsOf(b);
+  if (!items.length) return '';
+  return '<span class="aud-badges">' + items.map(it => `<span class="aud-b aud-${it.key}">${esc(it.label)}</span>`).join('') + '</span>';
+}
+/* 도서 정보 시트 '음원' 행 — 누르면 해당 플랫폼 페이지가 새 탭으로 열린다 */
+function audioLinksHtml(b) {
+  const items = audioItemsOf(b);
+  if (!items.length) return '';
+  return items.map(it => `<a class="aud-link aud-${it.key}" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.label)} ↗</a>`).join('');
 }
 
 function buildCatChips() {
@@ -2510,10 +2539,13 @@ function bestCard(items, g, idx) {
     const m = idx.get(b.id) || {};
     const meta = [b.level || '', b.field || ''].filter(Boolean).join(' ');
     const score = m.score ? `<span class="bst-score">(${m.score})</span>` : '';
+    /* 2027-01-02: 음원 배지(오더블·스토리텔·에픽)가 있는 책은 제목 아래에 배지 칩을 한 줄 더 둔다 */
+    const aud = audioBadgesHtml(b);
+    const title = `<span class="wk-title">${esc(b.title)}${score}</span>`;
     const row = document.createElement('button');
-    row.className = 'wk-row bst-row';
+    row.className = 'wk-row bst-row' + (aud ? ' has-audio' : '');
     row.innerHTML = `<span class="wk-meta">${esc(meta || '단계 미정')}</span>` +
-      `<span class="wk-title">${esc(b.title)}${score}</span>` + wkDots(b, true);
+      (aud ? `<span class="wk-main">${title}${aud}</span>` : title) + wkDots(b, true);
     row.onclick = () => openDetail(b.id);
     rows.appendChild(row);
   }
@@ -2777,6 +2809,9 @@ function openBookInfo(idOrBook, opts) {
     ['쪽수', pagesNum ? `${pagesNum.toLocaleString()}쪽` : ''],
     ['ISBN', b.isbn13 || '']
   ].filter(r => r[1]);
+  /* 2027-01-02: 음원 배지가 있는 책만 '음원' 행 — 오더블·스토리텔·에픽 링크(새 탭) */
+  const audioLinks = audioLinksHtml(b);
+  if (audioLinks) rows.push(['음원', '', audioLinks]);
 
   $('#sheet').innerHTML = `
     <div class="result-head">
@@ -2790,12 +2825,15 @@ function openBookInfo(idOrBook, opts) {
       </div>
     </div>
     ${seriesLinkHtml(b, sHead)}
-    ${rows.length ? `<div class="bi-table">${rows.map(([k, v]) => {
+    ${rows.length ? `<div class="bi-table">${rows.map(([k, v, linkHtml]) => {
       const linked = k === '영어책' ? linkEnBook : (k === '한글책' ? linkKoBook : null);
-      const valHtml = linked
+      const valHtml = linkHtml
+        ? linkHtml
+        : linked
         ? `<button type="button" class="bi-link-book" data-link="${esc(linked.id)}" aria-label="${esc(v)} — ${k === '영어책' ? '영어책' : '한글책'} 상세 보기"><span class="blb-t">${esc(v)}</span><span class="blb-go" aria-hidden="true">›</span></button>`
         : esc(v);
-      return `<div class="bi-row${k === '영어책' ? ' bi-row-en' : (k === '한글책' ? ' bi-row-ko' : '')}"><span class="bi-k">${k}</span><span class="bi-v">${valHtml}</span></div>`;
+      const rowCls = k === '영어책' ? ' bi-row-en' : (k === '한글책' ? ' bi-row-ko' : (k === '음원' ? ' bi-row-audio' : ''));
+      return `<div class="bi-row${rowCls}"><span class="bi-k">${k}</span><span class="bi-v">${valHtml}</span></div>`;
     }).join('')}</div>` : ''}
     <div class="bi-read">
       <div class="bi-read-title">읽은 기록</div>
