@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701021825';
+const COVER_VER = '202701021837';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -128,6 +128,8 @@ function hasAllTokens(fields, tokens) {
   const hay = normLoose(fields.filter(Boolean).join(' ').replace(/[-‐‑–]/g, ''));
   return tokens.every(t => hay.includes(t));
 }
+/* 한 책의 바코드 목록 — 대표 ISBN + 다른 판본의 보조 바코드(altIsbns). 검색 매칭에 함께 넣는다 (2027-01-02) */
+const bookIsbnTokens = b => [b.isbn, b.isbn13].concat(Array.isArray(b.altIsbns) ? b.altIsbns : []);
 
 /* 잠수네 책벌레 QR코드 문자열을 찾기용 키로 — 대소문자·공백 차이를 없앤다 (2026-12-22) */
 const qrKeyOf = raw => String(raw == null ? '' : raw).toLowerCase().replace(/\s+/g, ' ').trim();
@@ -139,6 +141,8 @@ const byNorm = new Map();
 for (const b of BOOKS) {
   byId.set(b.id, b);
   if (b.isbn13) byIsbn.set(b.isbn13, b);
+  /* 2027-01-02: 한 책의 다른 판본 바코드(구판·개정판)도 같은 책으로 찾도록 보조 바코드 altIsbns 를 인덱스에 넣는다 */
+  if (Array.isArray(b.altIsbns)) for (const a of b.altIsbns) if (a && !byIsbn.has(a)) byIsbn.set(a, b);
   if (b.qr) { const qk = qrKeyOf(b.qr); if (qk && !byQr.has(qk)) byQr.set(qk, b); }
   const k = normTitle(b.title);
   if (k) {
@@ -1288,7 +1292,7 @@ function filteredBooks() {
       if (ui.read === 'jiu' && !j) continue;
       if (ui.read === 'both' && !(e && j)) continue;
     }
-    if (q.length && !hasAllTokens([b.title, b.author, b.titleEn, b.koTitle, b.isbn13], q)) continue;
+    if (q.length && !hasAllTokens([b.title, b.author, b.titleEn, b.koTitle].concat(bookIsbnTokens(b)), q)) continue;
     out.push(b);
   }
   if (ui.sort === 'title') out.sort((a, b) => a.title.localeCompare(b.title, 'ko'));
@@ -1367,7 +1371,7 @@ function renderLibrary(reset) {
 /* 통합 검색 매칭 — 검색어를 공백으로 나눠 단어 순서와 상관없이 모든 단어가 든 항목을 찾는다 (2026-12-22) */
 function matchesBookQuery(b, q) {
   const tokens = Array.isArray(q) ? q : queryTokens(q);
-  return hasAllTokens([b.title, b.author, b.titleEn, b.koTitle, b.isbn13], tokens);
+  return hasAllTokens([b.title, b.author, b.titleEn, b.koTitle].concat(bookIsbnTokens(b)), tokens);
 }
 function matchesVideoQuery(v, q) {
   const tokens = Array.isArray(q) ? q : queryTokens(q);
@@ -4472,7 +4476,7 @@ async function searchBooks(q) {
   for (const b of allBooks()) {
     /* 2027-01-02: 책벌레 검색 결과에서는 시리즈 대표 카드(isSeriesEntry)를 빼고 실제 낱권만 보여 준다 */
     if (isSeriesEntry(b)) continue;
-    if (hasAllTokens([b.title, b.author, b.titleEn, b.koTitle, b.isbn13], tokens)) out.push(b);
+    if (hasAllTokens([b.title, b.author, b.titleEn, b.koTitle].concat(bookIsbnTokens(b)), tokens)) out.push(b);
     if (out.length > 30) break;
   }
   return out;
@@ -8138,7 +8142,7 @@ function renderBookSearchResults(opts) {
     const isKo = (b.category && (b.category.includes('위클리') || b.category.includes('학년 베스트') || b.category === '새 한글책' || b.category === '한글책')) ||
                  (b.level && b.level.startsWith('JK'));
     if (eng ? isKo : !isKo) return false;
-    return hasAllTokens([b.title, b.author, b.titleEn, b.koTitle, b.isbn, b.isbn13], tokens);
+    return hasAllTokens([b.title, b.author, b.titleEn, b.koTitle].concat(bookIsbnTokens(b)), tokens);
   });
 
   let isEng = ui.bugTab === 'english';
@@ -8429,6 +8433,8 @@ function localKeysOf(books) {
   for (const b of books || []) {
     const code = isbn13Of(b.isbn13 || b.isbn);
     if (code) isbn.add(code);
+    /* 2027-01-02: 보조 바코드(altIsbns)로 들어온 온라인 결과도 이미 목록에 있는 책으로 본다 */
+    if (Array.isArray(b.altIsbns)) for (const a of b.altIsbns) { const ac = isbn13Of(a); if (ac) isbn.add(ac); }
     const k = normTitle(b.title);
     if (k) title.add(k);
   }
@@ -8983,9 +8989,7 @@ function renderListenSearchResults() {
     ? '<div style="padding:12px;text-align:center;font-size:12px;color:#888">일치하는 영어책이 없습니다.<br>다른 제목이나 ISBN으로 다시 찾아보세요.</div>'
     : hits.map(b => `
     <div class="video-pick-item${ui.listenPick && ui.listenPick.bid === b.id ? ' on' : ''}" data-bid="${b.id}" onclick="openListenPick('${b.id}')">
-      <div style="width:32px;height:44px;border-radius:3px;overflow:hidden;background:#eee;flex-shrink:0">
-        ${coverImg(b)}
-      </div>
+      <div class="vp-poster">${coverImg(b)}</div>
       <div style="flex:1;min-width:0;font-size:12px">
         ${b.level ? `<span class="badge-level">${esc(b.level)}</span> ` : ''}<b>${esc(b.title)}</b>
         <div style="color:#595550;font-size:11px;margin-top:2px">${esc(b.author || '')}</div>
