@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701021744';
+const COVER_VER = '202701021753';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -402,6 +402,7 @@ const ui = {
   cat: '',
   catAll: false,           // 책나무 칩 맨 마지막 '전체'를 골라 그 탭 전체를 보는 중 (2026-12-19)
   libLang: 'ko',           // ko(한글책: 위클리·베스트) | en(영어책: 나머지) | video(영어영상) | math(수학문제집) — 책나무 상단 스위치
+  videoOtt: '',            // 영어영상 OTT 필터 — ''(전체) | my(내 OTT: 넷플릭스·디즈니+·쿠팡플레이) | 서비스명 (2027-01-02)
   level: '',
   read: '',
   q: '',
@@ -771,11 +772,80 @@ function buildKoTabs() {
   });
 }
 
+/* ============================================================ 영어영상 OTT 배지·필터 (2027-01-02)
+   videos.json 각 항목의 ott { flatrate, free, buy_rent, justwatchUrl }.
+   구독 정액(flatrate) 우선, 없으면 무료(free), 그것도 없으면 대여/구매(buy_rent)만 — 서로 헷갈리지 않게 붙여 보여 준다.
+   시리즈 대표(isSeries)의 ott 는 개별 편 제공 현황의 합집합이다. */
+const VIDEO_OTT_MY = ['넷플릭스', '디즈니+', '쿠팡플레이'];
+const VIDEO_OTT_FILTERS = [
+  { key: '', label: '전체' },
+  { key: 'my', label: '내 OTT' },
+  { key: '디즈니+', label: '디즈니+' },
+  { key: '넷플릭스', label: '넷플릭스' },
+  { key: '쿠팡플레이', label: '쿠팡플레이' },
+  { key: '왓챠', label: '왓챠' },
+  { key: '웨이브', label: '웨이브' }
+];
+function videoOtt(v) {
+  const o = (v && v.ott) || {};
+  const arr = x => (Array.isArray(x) ? x.filter(Boolean) : []);
+  const flatrate = arr(o.flatrate), free = arr(o.free), buy_rent = arr(o.buy_rent);
+  let kind = '', names = [];
+  if (flatrate.length) { kind = 'flatrate'; names = flatrate; }
+  else if (free.length) { kind = 'free'; names = free; }
+  else if (buy_rent.length) { kind = 'rent'; names = buy_rent; }
+  return { kind, names, flatrate, free, buy_rent, justwatchUrl: o.justwatchUrl || '' };
+}
+/* 상세 시트 배지용 한 줄 문구 — '디즈니+ · 넷플릭스' / '무료 Plex' / '대여/구매 웨이브' */
+function videoOttText(v) {
+  const o = videoOtt(v);
+  if (!o.names.length) return '';
+  if (o.kind === 'free') return '무료 ' + o.names.join(' · ');
+  if (o.kind === 'rent') return '대여/구매 ' + o.names.join(' · ');
+  return o.names.join(' · ');
+}
+function videoOttMatches(v, key) {
+  if (!key) return true;
+  const fl = videoOtt(v).flatrate;
+  if (!fl.length) return false;
+  if (key === 'my') return fl.some(n => VIDEO_OTT_MY.includes(n));
+  return fl.includes(key);
+}
+/* 카드용 — 러닝타임 바로 옆에 붙는 작은 OTT 배지 (이름이 잘리지 않게 줄바꿈 허용) */
+function videoOttPillsHtml(v) {
+  const o = videoOtt(v);
+  if (!o.names.length) return '';
+  const pre = o.kind === 'free' ? '무료 ' : o.kind === 'rent' ? '대여/구매 ' : '';
+  return `<span class="vott ${o.kind}">` + o.names.map(n => `<span class="vott-b">${esc(pre + n)}</span>`).join('') + '</span>';
+}
+function buildVideoOttChips(box) {
+  if (!box) return;
+  box.hidden = false;
+  box.innerHTML = '';
+  if (!VIDEO_OTT_FILTERS.some(f => f.key === ui.videoOtt)) ui.videoOtt = '';
+  for (const f of VIDEO_OTT_FILTERS) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'chip' + (ui.videoOtt === f.key ? ' on' : '');
+    el.textContent = f.label;
+    el.dataset.ott = f.key;
+    el.onclick = () => {
+      if (ui.videoOtt === f.key) return;
+      ui.videoOtt = f.key;
+      buildCatChips();
+      renderLibrary(true);
+    };
+    box.appendChild(el);
+  }
+}
+
 function buildCatChips() {
   const box = $('#catChips');
   box.innerHTML = '';
   box.hidden = false;
   box.classList.remove('ko-chips', 'en-chips');
+  const videoOttBox = $('#videoOttChips');
+  if (videoOttBox) { videoOttBox.hidden = true; videoOttBox.innerHTML = ''; }
   const koTabs = $('#koTabs');
   if (koTabs) { koTabs.hidden = true; koTabs.innerHTML = ''; }
   const enTabs = $('#enTabs');
@@ -800,8 +870,10 @@ function buildCatChips() {
     box.appendChild(el);
   };
 
-  /* 영어영상 — 영상이 있는 JD1~JD9 단계 칩 + 맨 마지막에 '전체' (2026-12-19 복원) */
+  /* 영어영상 — 단계 칩 위에 OTT 필터 칩(전체·내 OTT·디즈니+·넷플릭스·쿠팡플레이·왓챠·웨이브, 2027-01-02),
+     그 아래 영상이 있는 JD1~JD9 단계 칩 + 맨 마지막에 '전체' (2026-12-19 복원) */
   if (isVideoLib()) {
+    buildVideoOttChips(videoOttBox);
     const vcounts = new Map();
     for (const v of allVideos()) {
       const st = v.stage || '';
@@ -1500,8 +1572,9 @@ function filteredVideos() {
   for (const v of allVideos()) {
     /* 시리즈 개별 편은 기본 목록에서 빼고 대표 카드 안에 보여 준다 (검색어가 있으면 통합검색에서 그대로 찾는다) */
     if (!q.length && isVideoSeriesMember(v)) continue;
-    /* 단계 칩은 목록을 거르고, 검색어를 넣으면 고른 단계와 상관없이 전체 영상에서 찾는다 */
+    /* 단계 칩·OTT 필터는 목록을 거르고(서로 조합), 검색어를 넣으면 고른 칩과 상관없이 전체 영상에서 찾는다 */
     if (!q.length && ui.cat && (v.stage || '') !== ui.cat) continue;
+    if (!q.length && ui.videoOtt && !videoOttMatches(v, ui.videoOtt)) continue;
     if (q.length && !matchesVideoQuery(v, q)) continue;
     out.push(v);
   }
@@ -1520,13 +1593,14 @@ function videoCard(v, opts) {
   const meta = [v.stage || '', v.minutes ? `${v.minutes}분` : ''].filter(Boolean).join(' · ');
   /* opts.mark — 통합 검색 카드: 장르까지 한 줄 더 */
   const extra = opts && opts.mark ? (v.categories || []).join(' · ') : '';
+  const ottPills = videoOttPillsHtml(v);
   const covHtml = isVS
     ? seriesStackHtml(vsFront, videoSeriesBackCovers(v), seriesBadgeLabel(videoSeriesMembers(v).length, '편'), '')
     : `<div class="cov">${videoCoverImg(v)}</div>`;
   el.innerHTML = `
     ${covHtml}
     <div class="tt">${esc(v.title)}</div>
-    <div class="lv">${esc(meta || '영어영상')}</div>
+    <div class="lv${ottPills ? ' vmeta' : ''}">${ottPills ? `<span class="vmeta-t">${esc(meta || '영어영상')}</span>${ottPills}` : esc(meta || '영어영상')}</div>
     ${extra ? `<div class="lv lv2">${esc(extra)}</div>` : ''}`;
   return el;
 }
@@ -1543,7 +1617,8 @@ function renderLibVideos(reset) {
   ui.shown += slice.length;
   $('#btnMore').hidden = ui.shown >= currentVideoList.length;
   const shown = Math.min(ui.shown, currentVideoList.length);
-  $('#libCount').textContent = `${ui.cat && !ui.q ? ui.cat + ' ' : ''}영어영상 ${currentVideoList.length.toLocaleString()}편 중 ${shown.toLocaleString()}편 표시`;
+  const ottLabel = ui.videoOtt ? ((VIDEO_OTT_FILTERS.find(f => f.key === ui.videoOtt) || {}).label || '') : '';
+  $('#libCount').textContent = `${ottLabel && !ui.q ? ottLabel + ' ' : ''}${ui.cat && !ui.q ? ui.cat + ' ' : ''}영어영상 ${currentVideoList.length.toLocaleString()}편 중 ${shown.toLocaleString()}편 표시`;
 }
 
 /* 영상 시트 포스터 — 못 불러오면 🎬 자리 표시로 바꾼다 */
@@ -1614,9 +1689,10 @@ function openVideoInfo(v, opts) {
       : `<div class="bi-series">${videoSeriesBars(v, true)}<span>개별 편 목록이 없어 시청 비율은 알 수 없어요.</span></div>`)
     : '';
 
+  const ottText = videoOttText(v);
   const rows = [
     ['단계', v.stage || ''],
-    ['추천 시간', v.minutes ? `${v.minutes}분` : ''],
+    ['러닝타임', v.minutes ? `${v.minutes}분` : ''],
     ['등급', v.rating || ''],
     ['장르', (v.categories || []).join(', ')],
     ['공개 연도', v.year ? `${v.year}년` : '']
@@ -1630,7 +1706,7 @@ function openVideoInfo(v, opts) {
           ? `<button type="button" class="t bi-tap-title" id="biSeriesTapTitle" aria-label="${esc(v.title)} — 시리즈 개별 영상 목록 보기">${esc(v.title)}</button>`
           : `<div class="t">${esc(v.title)}</div>`}
         ${sub ? `<div class="a">${esc(sub)}</div>` : ''}
-        <div class="badge">${esc([v.stage || '단계 없음', v.minutes ? `${v.minutes}분` : ''].filter(Boolean).join(' · '))}</div>
+        <div class="badge">${esc([v.stage || '단계 없음', v.minutes ? `${v.minutes}분` : '', ottText].filter(Boolean).join(' · '))}</div>
       </div>
     </div>
     ${videoSeriesLinkHtml(v, head)}
@@ -4788,7 +4864,7 @@ function buildSubjectCard(s, note, nb) {
     <div class="video-picker">
       <div class="vp-head">
         <span>🎬 잠수네 영어영상 DB <b>${VIDEOS.length.toLocaleString()}</b>편</span>
-        <span class="vp-hint">제목을 검색하면 JD단계·추천 시간이 나와요</span>
+        <span class="vp-hint">제목을 검색하면 JD단계·러닝타임이 나와요</span>
       </div>
       <input class="input vp-input" id="videoQ" type="search" autocomplete="off"
              placeholder="영상 검색 (한글·영문) 예: Peppa Pig, 페파피그, 토이스토리">
@@ -4936,7 +5012,7 @@ function renderVideoResults(q, box) {
         <div class="vp-meta"><span class="vp-badge">${esc(v.stage)}</span>
           ${esc((v.categories || []).join('·'))}${v.rating ? ' · ' + esc(v.rating) : ''}${v.year ? ' · ' + esc(v.year) : ''}</div>
       </div>
-      <div class="vp-min">추천<b>${v.minutes}분</b></div>
+      <div class="vp-min">러닝타임<b>${v.minutes}분</b></div>
     </button>`).join('');
   box.querySelectorAll('.vp-item').forEach(b => { b.onclick = () => applyVideo(b.dataset.vid); });
 }
@@ -9526,7 +9602,7 @@ function streamLocalHits(q) {
 }
 
 function streamLocalCardHTML(v) {
-  const meta = [v.rating || '', v.minutes ? `추천 ${v.minutes}분` : ''].filter(Boolean).join(' · ');
+  const meta = [v.rating || '', v.minutes ? `러닝타임 ${v.minutes}분` : ''].filter(Boolean).join(' · ');
   return `
       <div class="video-pick-item${ui.streamDetail && ui.streamDetail.id === v.id ? ' on' : ''}" data-vid="${esc(v.id)}" onclick="openStreamPick('${esc(v.id)}')">
         <div class="vp-poster">${videoCoverImg(v)}</div>
@@ -9871,7 +9947,7 @@ function renderStreamDetail() {
 
   const stats = streamLogStats(ui.bugWho, { id: d.id, title: d.title });
   const dayTotal = streamDayTotal(d.date);
-  const meta1 = [d.category, d.minutes ? `추천 ${d.minutes}분` : ''].filter(Boolean).join(' | ') || '잠수네 영어영상';
+  const meta1 = [d.category, d.minutes ? `러닝타임 ${d.minutes}분` : ''].filter(Boolean).join(' | ') || '잠수네 영어영상';
   const meta2 = [d.rating ? `등급 ${d.rating}` : '', d.year ? `${d.year}년` : ''].filter(Boolean).join(' · ');
 
   box.hidden = false;
