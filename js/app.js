@@ -2,7 +2,7 @@
 /* 표지 파일 캐시 버스팅 — bump_cache.py 가 빌드 번호(COVER_VER)를 함께 올린다.
    우리 사이트의 상대 경로 표지(covers/·covers_video/·covers_math/)에만 ?v= 를 붙이고,
    data: URL 과 외부 URL(Open Library·Google Books 등)은 그대로 둔다. */
-const COVER_VER = '202701021847';
+const COVER_VER = '202701021902';
 function coverUrl(u) {
   if (!u) return u;
   const s = String(u);
@@ -157,6 +157,15 @@ for (const b of BOOKS) {
 const allBooks = () => BOOKS.concat(Store.state.custom || []);
 
 const bookOf = id => byId.get(id) || (Store.state.custom || []).find(c => c.id === id);
+/* 내가 직접 등록한 책(Store.state.custom)인지 — 이 책만 상세/입력 카드에서 수정·삭제할 수 있다 (2027-01-02) */
+const customBookOf = b => (b && b.id) ? ((Store.state.custom || []).find(c => c && c.id === b.id) || null) : null;
+const isCustomBook = b => !!customBookOf(b);
+/* 직접 등록한 책을 수정·삭제하면 제목·단계로 만들어 둔 파생 캐시(언어 연결·시리즈 목록)를 비운다 */
+function invalidateBookCaches() {
+  LANG_LINK_CACHE = null;
+  SERIES_MEMBERS = null;
+  SERIES_HEAD_OF = null;
+}
 
 /* ============================================================ 날짜 */
 function todayStr(d) {
@@ -2796,6 +2805,11 @@ function openBookInfo(idOrBook, opts) {
     </div>
     ${b.onlineSource ? `<p class="bi-note">🌐 ${esc(b.onlineSource)}에서 찾은 책이에요 — 아직 우리 목록에는 없어요. 책벌레 탭에서 같은 검색어로 찾으면 이 책을 등록하고 읽은 기록을 남길 수 있어요.</p>` : ''}
     <p class="bi-note">도서 정보 조회 화면이에요. 읽음 기록 입력은 <b>책벌레</b> 탭에서 할 수 있어요.</p>
+    ${isCustomBook(b) ? `<div class="bi-custom-actions" id="biCustomActions">
+      <span class="bi-custom-tag">직접 등록한 책</span>
+      <button type="button" class="btn small" id="biCustomEdit">정보 수정</button>
+      <button type="button" class="btn small bi-custom-del" id="biCustomDel">삭제</button>
+    </div>` : ''}
     <div class="row gap" style="margin-top:16px">
       <button class="btn" id="dClose" style="flex:1">닫기</button>
     </div>`;
@@ -2808,6 +2822,9 @@ function openBookInfo(idOrBook, opts) {
   if (sl) sl.onclick = () => openBookInfo(sl.dataset.head, { scrollSeries: true });
   $$('#sheet .sm-row').forEach(el => { el.onclick = () => openBookInfo(el.dataset.mid); });
   $$('#sheet .bi-link-book').forEach(el => { el.onclick = () => openBookInfo(el.dataset.link); });
+  /* 직접 등록한 책 — 정보 수정 / 삭제 (2027-01-02) */
+  const biCe = $('#sheet #biCustomEdit'); if (biCe) biCe.onclick = () => openCustomEdit(id, 'info');
+  const biCd = $('#sheet #biCustomDel'); if (biCd) biCd.onclick = () => deleteCustomBook(id, 'info');
   /* 시리즈 대표 책: 표지나 제목을 다시 누르면 아래의 시리즈 개별 책 목록으로 스크롤 (2026-12-21) */
   if (canTapSeries) {
     const tapSeries = () => scrollSheetToSeries(true);
@@ -5460,6 +5477,13 @@ function renderTimeEnglish3(who, notes) {
   });
 }
 
+/* 2027-01-02: 학습 진행률 막대 아래 과목 이름 — 390px 한 화면에 9과목이 들어가며 칸이 좁아(≈34px)
+   긴 이름은 두 줄로 접힌다. 끊는 자리를 '흘려|듣기 · 집중|듣기 · 영어책|읽기 · 한글책|읽기' 로 고르게 표시한다. */
+function mpLabHtml(name) {
+  const t = String(name == null ? '' : name);
+  const m = t.match(/^(흘려|집중|영어책|한글책)(?=듣기|읽기)/);
+  return esc(m ? m[1] + '\u200b' + t.slice(m[1].length) : t);
+}
 /* 월간 (39726) — 과목별 진행률 직각 막대(진행일수 · 안한 날 · %) — 2027-01-01 'N월 학습시간' 달력 카드 제거 */
 function renderTimeMonth(who, notes) {
   const box = $('#statTimeMonth');
@@ -5512,7 +5536,7 @@ function renderTimeMonth(who, notes) {
         </div>
         <span class="mp-pct" style="bottom:${Math.max(1, dh - 14).toFixed(1)}%">${pct}%</span>
       </div>
-      <div class="mp-lab">${esc(statSubjectName(idx, s.id))}</div>
+      <div class="mp-lab">${mpLabHtml(statSubjectName(idx, s.id))}</div>
     </div>`;
   }
 
@@ -7862,6 +7886,11 @@ function renderBookDetail() {
         <button type="button" class="btn bd-btn bd-read" id="btnBdRead">1권 다 읽음</button>
         <button type="button" class="btn bd-btn bd-reading" id="btnBdReading">읽는 중</button>
       </div>
+      ${isCustomBook(b) ? `<div class="bd-custom-actions" id="bdCustomActions">
+        <span class="bd-custom-tag">직접 등록한 책</span>
+        <button type="button" class="btn small" id="bdCustomEdit">정보 수정</button>
+        <button type="button" class="btn small bd-custom-del" id="bdCustomDel">삭제</button>
+      </div>` : ''}
     </div>`;
 
   wireBookDetail();
@@ -7939,6 +7968,9 @@ function wireBookDetail() {
   $$('#bugBookDetail .sm-row').forEach(el => { el.onclick = () => window.openBookPick(el.dataset.mid); });
   const bsl = $('#bdSeriesLink');
   if (bsl) bsl.onclick = () => openBookInfo(bsl.dataset.head, { scrollSeries: true });
+  /* 직접 등록한 책 — 정보 수정 / 삭제 (2027-01-02) */
+  const bdCe = $('#bdCustomEdit'); if (bdCe) bdCe.onclick = () => openCustomEdit(ui.bookDetail && ui.bookDetail.bid, 'detail');
+  const bdCd = $('#bdCustomDel'); if (bdCd) bdCd.onclick = () => deleteCustomBook(ui.bookDetail && ui.bookDetail.bid, 'detail');
 }
 
 /* 책 레벨 저장 — 새로 등록한 책은 Store.state.custom 에, 목록에 있는 책은 이 기기 기억(levelFix)에 남긴다 */
@@ -7958,6 +7990,168 @@ function applyBookLevel(b, level) {
   Store.save();
   return next;
 }
+
+/* ============================================================ 직접 등록한 책 정보 수정·삭제 (2027-01-02)
+   요청: "내가 없는책은 등록할수있잖아 / 수정할수도 있게해줘" — Store.state.custom 의 책만
+   제목·저자·출판사·잠수네 단계·쪽수·ISBN 을 고치거나 삭제한다.
+   책 ID 는 그대로 두므로 그동안 남긴 읽음·집중듣기 기록은 수정 뒤에도 그대로 남는다. */
+const CUSTOM_EDIT_LEVELS_EN = ['J0', 'J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'J10'];
+const CUSTOM_EDIT_LEVELS_KO = ['JK1', 'JK2', 'JK3', 'JK4', 'JK5', 'JK6', 'JK7', 'JK8', 'JK9', 'JK10'];
+const CUSTOM_EDIT = { id: '', from: 'info' };
+
+function customLevelOptionsHtml(current) {
+  const cur = current || '';
+  const opt = l => `<option value="${l}"${cur === l ? ' selected' : ''}>${esc(formatLevel(l))}</option>`;
+  const extra = cur && CUSTOM_EDIT_LEVELS_EN.indexOf(cur) < 0 && CUSTOM_EDIT_LEVELS_KO.indexOf(cur) < 0 ? opt(cur) : '';
+  return `<option value=""${cur ? '' : ' selected'}>단계 없음</option>` +
+    `<optgroup label="영어책">${CUSTOM_EDIT_LEVELS_EN.map(opt).join('')}</optgroup>` +
+    `<optgroup label="한글책">${CUSTOM_EDIT_LEVELS_KO.map(opt).join('')}</optgroup>` +
+    (extra ? `<optgroup label="기타">${extra}</optgroup>` : '');
+}
+
+/* 정보 수정 시트 — from: 'info'(도서 정보 시트에서 열었음) | 'detail'(책벌레 읽은책 입력 카드에서 열었음) */
+window.openCustomEdit = function(id, from) {
+  const c = (Store.state.custom || []).find(x => x && x.id === id);
+  if (!c) return;
+  CUSTOM_EDIT.id = id; CUSTOM_EDIT.from = from || 'info';
+  const pagesNum = bookPagesNum(c);
+  $('#sheet').innerHTML = `
+    <div class="ce-head">
+      <div class="ce-cover">${infoCover(c)}</div>
+      <div class="ce-headinfo">
+        <div class="ce-title">책 정보 수정</div>
+        <div class="ce-sub">직접 등록한 책 · 고쳐도 그동안 남긴 읽은 기록은 그대로 남아요</div>
+      </div>
+    </div>
+    <div class="ce-form" id="ceForm">
+      <div class="ce-field"><label class="ce-k" for="ceTitle">제목</label>
+        <input class="input" id="ceTitle" type="text" value="${esc(c.title || '')}" placeholder="책 제목" autocomplete="off"></div>
+      <div class="ce-field"><label class="ce-k" for="ceAuthor">저자</label>
+        <input class="input" id="ceAuthor" type="text" value="${esc(c.author || '')}" placeholder="저자" autocomplete="off"></div>
+      <div class="ce-field"><label class="ce-k" for="cePublisher">출판사</label>
+        <input class="input" id="cePublisher" type="text" value="${esc(c.publisher || '')}" placeholder="출판사" autocomplete="off"></div>
+      <div class="ce-field"><label class="ce-k" for="ceLevel">잠수네 단계</label>
+        <select class="input select" id="ceLevel">${customLevelOptionsHtml(c.level || '')}</select></div>
+      <div class="ce-field"><label class="ce-k" for="cePages">쪽수</label>
+        <input class="input" id="cePages" type="number" inputmode="numeric" min="1" max="9999" step="1" value="${pagesNum || ''}" placeholder="쪽수"></div>
+      <div class="ce-field"><label class="ce-k" for="ceIsbn">ISBN</label>
+        <input class="input" id="ceIsbn" type="text" inputmode="numeric" value="${esc(c.isbn13 || '')}" placeholder="ISBN 13자리" autocomplete="off"></div>
+      <div class="ce-actions">
+        <button type="button" class="btn" id="ceCancel">취소</button>
+        <button type="button" class="btn primary" id="ceSave">저장</button>
+      </div>
+    </div>`;
+  $('#modal').hidden = false;
+  const sheetEl = $('#sheet'); if (sheetEl) sheetEl.scrollTop = 0;
+  $('#ceCancel').onclick = closeCustomEdit;
+  $('#ceSave').onclick = () => saveCustomEdit();
+  const formEl = $('#ceForm');
+  if (formEl) formEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveCustomEdit(); } });
+};
+
+function closeCustomEdit() {
+  hideSheetOnly();
+  /* 도서 정보 시트에서 열었으면 그 시트로 돌아간다 */
+  if (CUSTOM_EDIT.from === 'info' && CUSTOM_EDIT.id) {
+    const c = (Store.state.custom || []).find(x => x && x.id === CUSTOM_EDIT.id);
+    if (c) openBookInfo(CUSTOM_EDIT.id);
+  }
+}
+
+/* 수정 저장 — custom 항목을 고치고 캐시·인덱스·화면을 다시 그린다 (ID 유지) */
+function saveCustomEdit() {
+  const id = CUSTOM_EDIT.id;
+  const c = (Store.state.custom || []).find(x => x && x.id === id);
+  if (!c) return;
+  const title = (($('#ceTitle') || {}).value || '').trim();
+  if (!title) { toast('제목을 적어 주세요'); try { $('#ceTitle').focus(); } catch (e) {} return; }
+  const author = (($('#ceAuthor') || {}).value || '').trim();
+  const publisher = (($('#cePublisher') || {}).value || '').trim();
+  const level = ($('#ceLevel') || {}).value || '';
+  const pagesRaw = (($('#cePages') || {}).value || '').trim();
+  const pagesNum = parseInt(pagesRaw, 10);
+  const pages = (!isNaN(pagesNum) && pagesNum > 0 && pagesNum <= 9999) ? pagesNum : '';
+  const isbnRaw = (($('#ceIsbn') || {}).value || '').trim();
+  const isbnOk = isbn13Of(isbnRaw);
+  const isbn = isbnOk || isbnRaw.replace(/[^0-9Xx]/g, '').toUpperCase();
+
+  c.title = title;
+  c.author = author;
+  c.publisher = publisher;
+  c.pages = pages;
+  c.isbn13 = isbn;
+  c.level = level;
+  c.stage = level || '직접 등록';
+  /* 단계를 반대 언어(영어 J ↔ 한글 JK)로 바꿔 고르면 책 분류도 그 언어로 옷을 갈아입힌다 */
+  if (/^JK/.test(level)) c.category = '새 한글책';
+  else if (/^J\d+$/.test(level)) c.category = '새 영어책';
+  /* 쪽수를 직접 적었으니 이 책 ID 에 예전에 기억해 둔 전체 쪽수는 지운다 */
+  if (Store.state.bookPages && Object.prototype.hasOwnProperty.call(Store.state.bookPages, id)) delete Store.state.bookPages[id];
+
+  invalidateBookCaches();
+  reindex();
+  Store.save();
+
+  const from = CUSTOM_EDIT.from;
+  hideSheetOnly();
+  updateBookshelfCounts();
+  if (ui.view === 'library') renderLibrary(true);
+  else if (ui.view === 'stats') renderStats();
+  if (from === 'detail' || ui.view === 'scan') {
+    /* 책벌레 입력 카드가 열려 있으면 그 카드를 다시 그린다 */
+    if (ui.view === 'scan') renderBug();
+  }
+  if (from === 'info') openBookInfo(id);
+
+  if (isbnRaw && !isbnOk) toast('ISBN은 13자리(또는 10자리) 숫자예요 — 적은 값 그대로 저장했어요', 3000);
+  else {
+    const other = isbn && (Store.state.custom || []).find(x => x && x.id !== id && x.isbn13 === isbn);
+    const dbHit = isbn && byIsbn.get(isbn);
+    if (other) toast(`저장했어요 · 같은 ISBN의 책이 이미 있어요 (${other.title})`, 3200);
+    else if (dbHit) toast(`저장했어요 · 이 ISBN은 목록에 있는 '${dbHit.title}' 책이에요`, 3400);
+    else toast('책 정보를 수정했어요');
+  }
+}
+
+/* 삭제 — 확인 뒤 custom 에서 빼고, 이 책 ID 로 남은 기록(읽음·읽는 중·집중듣기·보유·쪽수·학습노트)도 함께 정리한다 */
+window.deleteCustomBook = function(id, from) {
+  const c = (Store.state.custom || []).find(x => x && x.id === id);
+  if (!c) return;
+  const title = c.title || '이 책';
+  const nReads = (Store.state.reads || []).filter(r => r && r.bid === id).length;
+  const nReading = (Store.state.reading || []).filter(r => r && r.bid === id).length;
+  const nListen = (Store.state.listening || []).filter(r => r && r.bid === id).length;
+  const extra = [
+    nReads ? `읽은 기록 ${nReads}건` : '',
+    nReading ? '읽는 중 기록' : '',
+    nListen ? `집중듣기 기록 ${nListen}건` : ''
+  ].filter(Boolean);
+  const msg = `'${title}'을(를) 직접 등록한 책에서 삭제할까요?` +
+    (extra.length ? `\n이 책에 남긴 ${extra.join(' · ')}도 함께 지워지고 되돌릴 수 없어요.` : '\n되돌릴 수 없어요.');
+  if (!window.confirm(msg)) return;
+
+  Store.state.custom = (Store.state.custom || []).filter(x => !(x && x.id === id));
+  Store.state.reads = (Store.state.reads || []).filter(r => !(r && r.bid === id));
+  Store.state.reading = (Store.state.reading || []).filter(r => !(r && r.bid === id));
+  Store.state.listening = (Store.state.listening || []).filter(r => !(r && r.bid === id));
+  Store.state.owned = (Store.state.owned || []).filter(r => !(r && r.bid === id));
+  if (Store.state.bookPages && Object.prototype.hasOwnProperty.call(Store.state.bookPages, id)) delete Store.state.bookPages[id];
+  for (const n of (Store.state.notes || [])) {
+    const list = n && n.items && n.items.listen && Array.isArray(n.items.listen.books) ? n.items.listen.books : null;
+    if (list) n.items.listen.books = list.filter(bk => !(bk && bk.id === id));
+  }
+  if (ui.bookDetail && ui.bookDetail.bid === id) ui.bookDetail = null;
+
+  invalidateBookCaches();
+  reindex();
+  Store.save();
+  closeDetail();
+  updateBookshelfCounts();
+  if (ui.view === 'library') renderLibrary(true);
+  else if (ui.view === 'stats') renderStats();
+  if (ui.view === 'scan') renderBug();
+  toast(`'${title}'을(를) 삭제했어요`);
+};
 
 /* 카드 제목 옆 레벨 배지 — 카드를 다시 그리지 않고 그 자리에서만 바꾼다 */
 function syncBookDetailTitleLevel(b) {

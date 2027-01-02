@@ -4313,12 +4313,12 @@ input[type="search"]::-webkit-search-results-decoration{
   display:inline-block; background:var(--st-who); color:#ffffff; font-size:12.5px; font-weight:900;
   padding:6px 14px; border-radius:999px; margin:0 0 10px; letter-spacing:-.01em;
 }
-.mp-chart{display:flex; gap:6px; overflow-x:auto; padding:16px 2px 2px; scrollbar-width:none; -webkit-overflow-scrolling:touch}
+.mp-chart{display:flex; gap:3px; overflow-x:visible; padding:16px 0 2px}
 .mp-chart::-webkit-scrollbar{display:none}
-.mp-col{flex:0 0 56px; min-width:56px; text-align:center}
+.mp-col{flex:1 1 0; min-width:0; text-align:center}
 .mp-plot{position:relative; height:132px}
-.mp-pair{display:flex; align-items:flex-end; justify-content:center; gap:4px; height:100%}
-.mp-bw{flex:0 0 15px; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center}
+.mp-pair{display:flex; align-items:flex-end; justify-content:center; gap:2px; height:100%}
+.mp-bw{flex:0 0 11px; width:11px; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center}
 .mp-cnt{font-size:10.5px; font-weight:900; color:#111111; line-height:1.2; margin-bottom:2px}
 .mp-cnt.miss{color:#9ca3af}
 .mp-bar{display:block; width:100%}
@@ -4326,10 +4326,10 @@ input[type="search"]::-webkit-search-results-decoration{
 .mp-bar.miss{background:#d1d5db}
 .mp-pct{
   position:absolute; left:50%; transform:translateX(-50%); background:#ffffff; border:1px solid #cbd5e1;
-  border-radius:5px; padding:1px 4px; font-size:10.5px; font-weight:900; color:#111111; line-height:1.25;
+  border-radius:5px; padding:1px 2px; font-size:9px; font-weight:900; color:#111111; line-height:1.25;
   white-space:nowrap; z-index:1;
 }
-.mp-lab{font-size:10.5px; font-weight:800; color:#374151; margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.mp-lab{font-size:9.5px; font-weight:800; color:#374151; margin-top:6px; line-height:1.2; white-space:normal; word-break:keep-all; overflow-wrap:anywhere; overflow:visible; text-overflow:clip}
 .mp-legend{display:flex; justify-content:center; gap:18px; margin-top:8px; font-size:11.5px; font-weight:700; color:#4b5563}
 .mp-legend i{display:inline-block; width:12px; height:12px; margin-right:4px; vertical-align:-1px}
 .mp-legend i.done{background:var(--st-who)}
@@ -4695,3 +4695,33 @@ body.view-scan .hrow-ko{font-size:12.5px; font-weight:600; color:#8a8a8a}
 .bd-page-row .bd-total{display:inline-block; height:auto; padding:0; border-radius:0; background:none; color:#6b6459; font-size:12px; font-weight:800; letter-spacing:-.02em; white-space:nowrap}
 .bd-page-row .bd-total b{color:#2a2a2a; font-size:12.5px; font-weight:900; letter-spacing:-.02em}
 body.view-scan .bug-title-row.sd-head .sd-stats{min-width:0}
+
+/* ============================================================ 2027-01-02: 직접 등록한 책 — 정보 수정 · 삭제
+   Store.state.custom 의 책 상세(도서 정보 시트)·읽은책 입력 카드에만 보이는 [정보 수정] [삭제] 와 수정 시트 */
+.bi-custom-actions,
+.bd-custom-actions{
+  display:flex; align-items:center; gap:6px; margin-top:12px;
+  padding-top:10px; border-top:1px dashed #efe8dd;
+}
+.bi-custom-tag,
+.bd-custom-tag{
+  font-size:11px; font-weight:800; color:#7a6f62; background:#f6f1e9;
+  border-radius:8px; padding:3px 8px; margin-right:auto; white-space:nowrap;
+}
+.bi-custom-actions .btn.small,
+.bd-custom-actions .btn.small{padding:6px 10px; font-size:12px; border-radius:9px}
+.bi-custom-actions .bi-custom-del,
+.bd-custom-actions .bd-custom-del{color:#c92a2a; border-color:#f1c9c9; background:#fffdfd}
+.ce-head{display:flex; align-items:center; gap:12px}
+.ce-cover{width:54px; height:74px; flex:0 0 auto; border-radius:8px; overflow:hidden; background:#f6f1e9}
+.ce-cover img{width:100%; height:100%; object-fit:cover}
+.ce-cover .tcov{border-radius:8px}
+.ce-headinfo{flex:1; min-width:0}
+.ce-title{font-size:17px; font-weight:900; color:var(--ink); line-height:1.3}
+.ce-sub{font-size:11.5px; color:var(--muted); margin-top:4px; line-height:1.45}
+.ce-form{margin-top:10px}
+.ce-field{margin-top:10px}
+.ce-k{display:block; font-size:12px; font-weight:800; color:#595550; margin-bottom:5px}
+.ce-field .input{font-size:14px; padding:10px 12px}
+.ce-actions{display:flex; gap:8px; margin-top:16px}
+.ce-actions .btn{flex:1; padding:11px 0; font-size:14px}
